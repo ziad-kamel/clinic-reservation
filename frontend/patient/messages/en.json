@@ -124,6 +124,36 @@
       "network": "We could not reach the server. Please try again."
     }
   },
+  "myAppointments": {
+    "title": "My appointments",
+    "subtitle": "Your upcoming and past visits.",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "No visits here yet.",
+    "doctor": "Doctor",
+    "price": "You pay",
+    "status": {
+      "pending": "Waiting for confirmation",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "Missed"
+    },
+    "cancel": "Cancel visit",
+    "cancelConfirm": "Yes, cancel this visit",
+    "keep": "Keep it",
+    "cancelling": "Cancelling…",
+    "cancelledNote": "Your visit was cancelled.",
+    "deadline": "You can cancel until {when}.",
+    "loading": "Loading…",
+    "signInNeeded": "Please sign in to see your appointments.",
+    "signIn": "Sign in",
+    "errors": {
+      "load": "We could not load your appointments. Please try again.",
+      "closed": "This visit can no longer be cancelled. The 2-hour window may have closed. Reload the page to see its status.",
+      "network": "We could not reach the server. Please try again."
+    }
+  },
   "languages": {
     "ar": "العربية",
     "en": "English"
