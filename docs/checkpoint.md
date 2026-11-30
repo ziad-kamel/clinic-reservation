@@ -128,3 +128,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, 159 backend unit tests (pricing and rounding, outside working hours refused, already-booked slot refused, race at the database refused, lock taken, snapshot values, WhatsApp link, patient-only, doctor not bookable), `npm run build -w @clinic/patient`.
 - Not yet verified: a live booking against a database, and the exclusion constraint itself. Ziad's Phase 2 manual test covers both.
 
+### Phase 2, card 2.5: My appointments and cancellation. Done in code (PR open, see below)
+- `GET /me/appointments` (patients only): own visits, with `canCancel`, the reason if not, and the cancel deadline. Times are in clinic time.
+- `POST /appointments/:id/cancel`: cancels a pending or confirmed visit up to 2 hours before it starts (BR-5). Audited (D-160).
+- Shared state machine in `backend/src/appointments/appointment-status.ts`, which the cancel check uses.
+- Patient site: "My appointments" at `/appointments`, upcoming and past, with a two-step cancel.
+- Verified: lint, typecheck, backend unit tests (1 hour before refused, 3 hours before allowed, the exact 2-hour boundary, finished visits refused, another patient's visit not found, lost race refused, staff refused, list deadline), `npm run build -w @clinic/patient`.
+- Not yet verified: a live list and cancel against a database. Ziad's Phase 2 manual test covers them.
+

@@ -236,3 +236,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-158 | 30 Nov 2026 | The visit price is `price x (1 - type%) x (1 - offer%)`, each step rounded to the cent, with percentages worked in basis points. Offers apply in Phase 6, so the offer column is nullable until then. The complaint is required (2 to 1000 characters) and is stored with the booking. A patient books only with a signed-in patient session | Claude |
 | D-159 | 30 Nov 2026 | The WhatsApp handoff is a `wa.me` link carrying the patient's name, the doctor, the date, the time and the price. It does not carry the complaint, so medical detail stays out of the URL. The message is in Arabic or English, following the site's language. The clinic's number comes from `CLINIC_WHATSAPP_NUMBER` when it is set; without it, the link opens WhatsApp's own chooser, until the WhatsApp Business account exists | Claude |
 
+## Phase 2: patient booking (card 2.5)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-160 | 30 Nov 2026 | Appointment statuses follow one state machine (`appointment-status.ts`). A pending or confirmed visit can be cancelled by the patient up to 2 hours before it starts (BR-5); the deadline is inclusive at exactly 2 hours. Completed, cancelled and missed visits cannot be cancelled. The cancel itself is a conditional update, so a change made at the same moment is refused. The list shows upcoming and past visits in clinic time, and says when cancelling closes | Claude |
+
