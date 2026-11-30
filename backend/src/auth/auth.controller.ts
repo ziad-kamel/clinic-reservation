@@ -74,9 +74,9 @@ export class AuthController {
 
   /** Who is signed in. Useful for the frontends to check a session. */
   @Get('me')
-  @ApiOkResponse({ description: 'The signed-in subject' })
-  me(@CurrentUser() user: AuthUser): AuthUser {
-    return user;
+  @ApiOkResponse({ description: 'The signed-in subject, with its display name' })
+  async me(@CurrentUser() user: AuthUser): Promise<AuthUser & { displayName: string }> {
+    return { ...user, displayName: await this.auth.displayName(user) };
   }
 
   private setSessionCookies(res: Response, session: Session): void {

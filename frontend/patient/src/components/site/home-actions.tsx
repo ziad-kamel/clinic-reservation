@@ -9,10 +9,10 @@ export function HomeActions() {
   const t = useTranslations('home');
   const session = usePatientSession();
 
-  if (session === 'loading') {
+  if (session.status === 'loading') {
     return null;
   }
-  if (session === 'guest') {
+  if (session.status === 'guest') {
     return (
       <div className="flex flex-wrap gap-3">
         <Link href="/login" className="inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground hover:opacity-90">
