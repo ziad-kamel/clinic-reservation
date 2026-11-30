@@ -136,3 +136,18 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, backend unit tests (1 hour before refused, 3 hours before allowed, the exact 2-hour boundary, finished visits refused, another patient's visit not found, lost race refused, staff refused, list deadline), `npm run build -w @clinic/patient`.
 - Not yet verified: a live list and cancel against a database. Ziad's Phase 2 manual test covers them.
 
+
+### Phase 2, card 2.6: Patient manual test fixes. Done (PR #23 and PR #24 merged, Trello to be closed by ziad's review)
+- PR #23: patient navigation after sign-in and registration. Header nav for a signed-in patient (Doctors, My appointments, My medical history, Sign out), and home page cards.
+- PR #24: the header re-reads the session on every page change and after sign-in, registration and sign-out, so Sign in no longer stays after login. The header shows the patient's name and "Patient" (مريض in Arabic). `GET /auth/me` now also returns `displayName`. PR #24 came from `claude/patient-header-session` by mistake (not the project branch), and was left as it was rather than force-pushed.
+- Ziad's card 2.6 manual test passed on everything except the two header items, fixed in PR #24.
+- Verified: typecheck, lint, `npm run build -w @clinic/patient`, backend auth unit tests (42 passing).
+- Not yet verified: the header against a live backend (ziad's manual test covers it).
+
+## Phase 2 complete (cards 2.1 to 2.6)
+- Cards 2.1 to 2.5 merged (PRs #19 to #22 and the earlier Phase 2 PRs), each with its checkpoint. Card 2.6 is the manual test of the whole patient flow, and its two header fixes are in PRs #23 and #24.
+- Still open for the dev database: `btree_gist` on the dev Supabase, and `npm run db:deploy -w @clinic/backend` to apply the migrations for cards 2.2 and 2.4.
+
+### Security fix: search_path on the medical history trigger. Done (PR opened, see below)
+- Supabase security advisor warning on `public.medical_history_reject_change` (mutable search_path, from card 2.2). Migration `20261201050000_medical_history_fix_search_path` pins it to `''`. The function body only raises an exception, so no table names need qualifying.
+- Ziad approved the PR. Not yet applied on dev: run `npm run db:deploy -w @clinic/backend` after the merge.
