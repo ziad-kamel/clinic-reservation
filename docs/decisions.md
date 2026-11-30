@@ -159,3 +159,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-131 | 30 Nov 2026 | Access token: JWT, 15 minutes, in an HTTP-only cookie at path `/`. Refresh token: HTTP-only cookie at path `/auth`, 30 days. Both are SameSite=Lax and Secure in production. A Bearer header is also accepted for API clients | Claude |
 | D-132 | 30 Nov 2026 | Every route needs a valid access token unless marked `@Public()`. Routes marked `@Roles(...)` accept only staff with a listed role. Staff accounts are checked at refresh time, so a disabled account loses access within 15 minutes | Claude |
 | D-133 | 30 Nov 2026 | Passwords are hashed with argon2id. The seeded super-admin password comes from `SEED_SUPERADMIN_PASSWORD` (at least 12 characters) | Claude |
+
+## Audit log (card 0.4)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-134 | 30 Nov 2026 | The audit log is append-only, enforced by a database trigger that refuses UPDATE, DELETE and TRUNCATE, even for the backend's role. Its table has `created_at` only, with no `updated_at`, because rows never change. Views of clinical records are logged by calling `AuditService.recordView` in the service that returns the record. A global interceptor is deferred until the first clinical endpoints exist (Phase 2 onward) | Claude |

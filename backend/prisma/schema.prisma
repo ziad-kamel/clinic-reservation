@@ -128,3 +128,21 @@ model RefreshToken {
   @@index([subjectType, subjectId])
   @@map("refresh_tokens")
 }
+
+/// Append-only audit trail (D-108). Rows are never updated or deleted: a database
+/// trigger rejects UPDATE, DELETE and TRUNCATE (see the audit_log migration).
+/// No updated_at: rows never change.
+model AuditLog {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String      @map("clinic_id") @db.Uuid
+  actorType   SubjectType @map("actor_type")
+  actorId     String      @map("actor_id") @db.Uuid
+  action      String
+  tableName   String      @map("table_name")
+  recordId    String?     @map("record_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([clinicId, createdAt])
+  @@index([actorType, actorId])
+  @@map("audit_log")
+}
