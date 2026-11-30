@@ -54,3 +54,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 
 ### Next step: Phase 1, clinic setup (waiting for ziad's approval)
 - Phase 1 starts only after ziad approves it. Plan: `docs/plan.md`, section "Phase 1: Clinic setup".
+
+### Phase 1, card 1.1: Account administration. Done in code (PR open, see below)
+- Endpoints under `/admin/accounts` (super-admin and manager only): list, create, edit name, disable, enable, reset password (D-139 to D-141).
+- Rules in `backend/src/accounts/account-rules.ts`: super-admin manages managers, doctors, staff and marketers; manager manages doctors, staff and marketers; nobody manages super-admins.
+- Creating a doctor also creates a `doctors` profile row (table in migration `20261201010000_doctors`, RLS on; D-142).
+- Temporary passwords: random 12 characters, shown once, stored as argon2id (D-140). Disable and reset end the account's sessions (D-141).
+- Emails are lowercase on creation and login (D-143).
+- Dashboard: `/accounts` lists accounts, with a create form, disable and enable, and reset password. The password is shown once in a notice.
+- Verified: lint, 40 backend unit tests, and an API test run against the local database (role rules, duplicate email, disable, enable, reset, profile row, audit rows). Browser test of the accounts screen (create, reset, disable, duplicate error).
+

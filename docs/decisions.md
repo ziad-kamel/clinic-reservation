@@ -174,3 +174,13 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-136 | 30 Nov 2026 | Role checks in the frontend (menu and route guard) are for usability only. The backend `@Roles()` guard enforces access. The menu table in `frontend/dashboard/src/lib/roles.ts` must match the backend rules whenever a role's access changes | Claude |
 | D-137 | 30 Nov 2026 | Each frontend keeps its own small API client and i18n setup, with no shared package yet. Move them into a shared package when a third copy is needed | Claude |
 | D-138 | 30 Nov 2026 | The clinic ID comes from `NEXT_PUBLIC_CLINIC_ID` for now, because login needs it and the system serves one clinic. It is not a secret. Per-clinic URLs come when multiple clinics are sold | Claude |
+
+## Phase 1: clinic setup (card 1.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-139 | 30 Nov 2026 | Account rules. Only the super-admin creates, edits, disables or resets a manager. A manager manages doctor, staff and marketer accounts. Nobody creates or changes a super-admin through the API. A role is fixed at creation. The display name can be edited, and the email is the login | Claude |
+| D-140 | 30 Nov 2026 | New and reset accounts get a random 12-character temporary password. It is shown once in the response and stored only as an argon2id hash. Staff set their own password through the WhatsApp reset once it is live, the same way patients do (D-13) | Claude |
+| D-141 | 30 Nov 2026 | Disabling an account blocks sign-in and ends its sessions at once. Re-enabling restores sign-in, but the old sessions stay ended. A password reset also ends sessions. Nobody can disable their own account | Claude |
+| D-142 | 30 Nov 2026 | Every doctor has a `doctors` profile row, created with the account. Price, slot length and specialty stay empty until card 1.3. The table is created in card 1.1 so that account creation follows its own rule | Claude |
+| D-143 | 30 Nov 2026 | Emails are stored and matched in lowercase, with surrounding spaces removed. This applies to account creation and to login | Claude |
