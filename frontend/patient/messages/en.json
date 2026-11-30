@@ -52,6 +52,31 @@
       "config": "This site is not set up yet. The clinic ID is missing."
     }
   },
+  "medicalHistory": {
+    "title": "My medical history",
+    "subtitle": "Keep your allergies, conditions, medicines and past surgeries up to date. Each save keeps a copy of the earlier version.",
+    "version": "Version {version} · saved {date}",
+    "neverSaved": "You have not saved your medical history yet.",
+    "sections": {
+      "allergies": "Allergies",
+      "chronicConditions": "Chronic conditions",
+      "currentMedications": "Current medicines",
+      "pastSurgeries": "Past surgeries",
+      "notes": "Other notes"
+    },
+    "hint": "Up to 2000 characters per section. Leave a section empty if it does not apply.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Your medical history is saved as a new version.",
+    "loading": "Loading…",
+    "signInNeeded": "Please sign in to see your medical history.",
+    "signIn": "Sign in",
+    "errors": {
+      "load": "We could not load your medical history. Please try again.",
+      "conflict": "Your history was saved from another screen. Reload the page and try again.",
+      "network": "We could not reach the server. Please try again."
+    }
+  },
   "languages": {
     "ar": "العربية",
     "en": "English"

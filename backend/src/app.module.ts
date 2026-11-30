@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AccountsModule } from './accounts/accounts.module';
 import { DoctorsModule } from './doctors/doctors.module';
+import { MedicalHistoryModule } from './medical-history/medical-history.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
@@ -26,6 +27,7 @@ import { SpecialtiesModule } from './specialties/specialties.module';
     SpecialtiesModule,
     PatientTypesModule,
     DoctorsModule,
+    MedicalHistoryModule,
   ],
 })
 export class AppModule {}

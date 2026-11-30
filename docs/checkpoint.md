@@ -106,3 +106,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, 123 backend unit tests (phone formats, duplicate refused, race refused, invalid phone refused, DTO rules), `npm run build -w @clinic/patient`.
 - Not yet verified: a live register and sign-in against the local database, and a browser test (ziad's Phase 2 manual test covers them).
 
+### Phase 2, card 2.2: Medical history profile. Done in code (PR open, see below)
+- `GET` and `PUT /me/medical-history` (patients only). Each save adds a version; the table refuses UPDATE, DELETE and TRUNCATE (migration `20261201030000_medical_history`, RLS on, D-154).
+- Reads of the latest version and saves are audited (`view` and `create` on `medical_history_versions`).
+- Patient site: "My medical history" at `/medical-history` in ar and en, with a sign-in prompt when there is no session.
+- Verified: lint, typecheck, 131 backend unit tests (patient-only rule, version numbering, first save, audit on read and save, concurrent save refused, 2000-character limit), `npm run build -w @clinic/patient`.
+- Not yet verified: a live save and reload. The local database and the backend `.env` are not running in this session. Dev Supabase needs `npm run db:deploy -w @clinic/backend` to apply migration `20261201030000_medical_history`.
+
