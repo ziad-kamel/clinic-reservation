@@ -55,7 +55,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 ### Next step: Phase 1, clinic setup (waiting for ziad's approval)
 - Phase 1 starts only after ziad approves it. Plan: `docs/plan.md`, section "Phase 1: Clinic setup".
 
-### Phase 1, card 1.1: Account administration. Done in code (PR open, see below)
+### Phase 1, card 1.1: Account administration. Done (PR #13 merged, Trello complete)
 - Endpoints under `/admin/accounts` (super-admin and manager only): list, create, edit name, disable, enable, reset password (D-139 to D-141).
 - Rules in `backend/src/accounts/account-rules.ts`: super-admin manages managers, doctors, staff and marketers; manager manages doctors, staff and marketers; nobody manages super-admins.
 - Creating a doctor also creates a `doctors` profile row (table in migration `20261201010000_doctors`, RLS on; D-142).
@@ -64,3 +64,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: `/accounts` lists accounts, with a create form, disable and enable, and reset password. The password is shown once in a notice.
 - Verified: lint, 40 backend unit tests, and an API test run against the local database (role rules, duplicate email, disable, enable, reset, profile row, audit rows). Browser test of the accounts screen (create, reset, disable, duplicate error).
 
+### Phase 1, card 1.2: Specialties and patient types. Done in code (PR open, see below)
+- `/admin/specialties` and `/admin/patient-types`: list, create, update, delete. Super-admin and manager only (D-144).
+- Patient type code is fixed after creation. Discount must be 0 to 100, at most two decimals (D-145).
+- Delete is refused while doctors (specialty) or patients (patient type) use the item.
+- Audit log now records `delete` as an action.
+- Dashboard: `/specialties` and `/patient-types`, with create, inline edit and two-step delete. Built menu items link to them.
+- Verified: lint, 63 backend unit tests (including discount and code validation), API run against the local database (create, update, delete, duplicates, discount limit, audit row), browser test (create, rename, delete, discount edit).

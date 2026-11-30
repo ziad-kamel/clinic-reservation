@@ -97,5 +97,73 @@
       "notFound": "That account no longer exists.",
       "network": "Something went wrong. Please try again."
     }
+  },
+  "specialties": {
+    "title": "Specialties",
+    "subtitle": "The specialties this clinic offers. Doctors choose one of them.",
+    "newTitle": "New specialty",
+    "fields": {
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)"
+    },
+    "create": "Add specialty",
+    "creating": "Adding…",
+    "table": {
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "actions": "Actions"
+    },
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "empty": "No specialties yet.",
+    "loading": "Loading specialties…",
+    "errors": {
+      "load": "Could not load specialties.",
+      "duplicate": "A specialty with this English name already exists.",
+      "inUse": "Doctors use this specialty. Move them to another specialty first.",
+      "notFound": "That specialty no longer exists.",
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again."
+    }
+  },
+  "patientTypes": {
+    "title": "Patient types",
+    "subtitle": "Patient types and the discount each one gets off the doctor price.",
+    "newTitle": "New patient type",
+    "fields": {
+      "code": "Code",
+      "discount": "Discount (%)",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)"
+    },
+    "codeHint": "Lowercase letters, digits and underscores. Starts with a letter. Can't be changed later.",
+    "create": "Add patient type",
+    "creating": "Adding…",
+    "table": {
+      "code": "Code",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "discount": "Discount",
+      "actions": "Actions"
+    },
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "empty": "No patient types yet.",
+    "loading": "Loading patient types…",
+    "errors": {
+      "load": "Could not load patient types.",
+      "duplicate": "A patient type with this code already exists.",
+      "discount": "The discount must be between 0 and 100.",
+      "inUse": "Patients have this type. Move them to another type first.",
+      "notFound": "That patient type no longer exists.",
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again."
+    }
   }
 }

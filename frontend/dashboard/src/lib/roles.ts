@@ -21,8 +21,8 @@ export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; liv
 // Each href is the route the screen will use. Items without live: true show as "coming soon".
 export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
-  { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'] },
-  { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'] },
+  { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
+  { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'] },
   { key: 'schedule', href: '/schedule', roles: ['doctor'] },
   { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },

@@ -3,7 +3,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** What happened. Keep this list short and add to it deliberately. */
-export type AuditAction = 'create' | 'update' | 'view' | 'login' | 'logout';
+export type AuditAction = 'create' | 'update' | 'delete' | 'view' | 'login' | 'logout';
 
 const TABLE_NAME = /^[a-z_]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
