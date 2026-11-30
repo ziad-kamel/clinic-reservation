@@ -1,0 +1,136 @@
+# Decisions Log
+
+Every business and technical decision for the clinic reservation system. Add new decisions at the bottom of the right section with the next number. Do not delete a decision; if it changes, mark it "Superseded by D-xx" and add the new one.
+
+**Decided by:**
+- **ziad**: the project owner decided it.
+- **Claude**: ziad delegated the decision ("anything I can't answer, Claude decides what's best").
+
+The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
+
+## Product and scope
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-01 | 30 Nov 2026 | One clinic with most medical specialties for now. Later sold to multiple clinics as a product, so every business table carries `clinic_id` from day one | ziad | 1.2, NFR-9 |
+| D-02 | 30 Nov 2026 | Scope is reservations and scheduling only. No billing, insurance, or online payments | ziad | 1.2 |
+| D-03 | 30 Nov 2026 | Planning load: about 50 doctors and about 2,500 patients a month (about 80 bookings per day) | ziad | 1.4 |
+| D-04 | 30 Nov 2026 | Arabic and English interfaces, with right-to-left layout for Arabic | ziad | NFR-7 |
+| D-05 | 30 Nov 2026 | Web app only; no native mobile apps | ziad | 1.2 |
+| D-06 | 30 Nov 2026 | Final documentation is delivered as both PDF and Markdown | ziad | |
+| D-07 | 30 Nov 2026 | Clinic time zone Africa/Cairo; all times stored in UTC. Prices in EGP | Claude | 1.4 |
+
+## Patients and booking
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-10 | 30 Nov 2026 | Patients self-register through a public link with phone number and password | ziad | FR-P1 |
+| D-11 | 30 Nov 2026 | Phone numbers are not verified (no one-time code) in this version | ziad | FR-P1, R-1 |
+| D-12 | 30 Nov 2026 | Forgotten password: reset link sent by WhatsApp, valid 15 minutes, single use | ziad | FR-P13 |
+| D-13 | 30 Nov 2026 | Until the WhatsApp Cloud API is live, staff set a temporary password for a patient instead | Claude | FR-S7 |
+| D-14 | 30 Nov 2026 | Patient types: normal, subscribed, company, discount, business. One type per patient | ziad | BR-1 |
+| D-15 | 30 Nov 2026 | Patient-type discount is a percentage off the doctor's price | ziad | BR-2 |
+| D-16 | 30 Nov 2026 | Staff assign the patient type at registration or booking | ziad | FR-S6 |
+| D-17 | 30 Nov 2026 | When staff change a patient's type, open (Pending and Confirmed) bookings are recalculated; final ones keep their snapshot | Claude | FR-S6 |
+| D-18 | 30 Nov 2026 | Patients choose doctor, date and slot; only the doctor's working dates and slots are offered, and the API rejects anything else | ziad | FR-P3, FR-P4 |
+| D-19 | 30 Nov 2026 | Booking is saved as Pending, then the patient is handed off to the clinic's WhatsApp chat with a prefilled message | ziad | FR-P5 |
+| D-20 | 30 Nov 2026 | A booking is confirmed when the patient replies in WhatsApp; staff mark it Confirmed manually | ziad | FR-S3 |
+| D-21 | 30 Nov 2026 | Patients can cancel up to 2 hours before the appointment; after that only staff can | ziad | BR-5 |
+| D-22 | 30 Nov 2026 | Patient has a saved medical history profile plus a free-text complaint per visit | ziad | FR-P6, FR-P7 |
+| D-23 | 30 Nov 2026 | Medical history is versioned (each update is a new row); nothing is deleted | Claude | FR-P6 |
+| D-24 | 30 Nov 2026 | Patients can see their own past prescriptions | ziad | FR-P9 |
+| D-25 | 30 Nov 2026 | Price, type discount and offer discount are snapshotted on the appointment at booking time | Claude (price), ziad (offer) | BR-9 |
+| D-26 | 30 Nov 2026 | Staff mark no-shows, after the appointment time | Claude | FR-S4 |
+| D-27 | 30 Nov 2026 | The WhatsApp prefilled message includes patient name, doctor, date, time and final price | Claude | FR-P5 |
+
+## Ratings
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-30 | 30 Nov 2026 | Patients rate the doctor 1 to 5 stars in a popup after a completed visit; it repeats on every login until rated, with no expiry | ziad | FR-P11 |
+| D-31 | 30 Nov 2026 | Doctor list ordered by raw average rating; rating count is the tie-break | ziad (average), Claude (tie-break) | BR-8 |
+| D-32 | 30 Nov 2026 | Ratings cannot be edited after submission; doctors cannot see their own ratings | Claude | FR-P12, FR-D9 |
+
+## Doctors, prescriptions and staff
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-40 | 30 Nov 2026 | Super-admin and manager create doctor and staff accounts | ziad | FR-A1 |
+| D-41 | 30 Nov 2026 | Each doctor sets own price, slot length, working schedule and time off (full days or hours) | ziad | FR-D8 |
+| D-42 | 30 Nov 2026 | Doctor sees booked patients, their history, tests, and all past prescriptions from any doctor in the clinic | ziad | FR-D3, BR-12 |
+| D-43 | 30 Nov 2026 | Each medicine line is structured fields or free text, chosen with a toggle | ziad | FR-D4 |
+| D-44 | 30 Nov 2026 | Prescriptions are editable by the author for 24 hours, then locked; never deleted | ziad | FR-D7, BR-10 |
+| D-45 | 30 Nov 2026 | Prescriptions print as PDF with clinic name, doctor, patient, date and medicines. No letterhead design | ziad | FR-D5 |
+| D-46 | 30 Nov 2026 | Staff upload test results | ziad | FR-S1 |
+| D-47 | 30 Nov 2026 | Staff have no access to clinical content (history, complaints, prescriptions) | Claude | FR-S5 |
+| D-48 | 30 Nov 2026 | Only the super-admin creates manager accounts | Claude | FR-A1 |
+
+## Manager reports
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-50 | 30 Nov 2026 | Dashboard: visit counts, top doctor per specialty, patient-type statistics | ziad | FR-M1 to FR-M3 |
+| D-51 | 30 Nov 2026 | Financial report counts completed visits only, using the price snapshot minus discounts | ziad | FR-M4, BR-9 |
+| D-52 | 30 Nov 2026 | Daily and monthly reports; export to PDF and Excel | ziad | FR-M5, FR-M6 |
+| D-53 | 30 Nov 2026 | Reports show the offer discount separately from the patient-type discount | ziad | FR-M4 |
+| D-54 | 30 Nov 2026 | Add an offers report (visits and discount per offer) | Claude | FR-M7 |
+
+## Offers
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-60 | 30 Nov 2026 | A public offers page, and a Marketer role with its own dashboard to add and remove offers | ziad | 3.7 |
+| D-61 | 30 Nov 2026 | Offers have a start and end time and are hidden automatically after the end | ziad | FR-O3, FR-O4 |
+| D-62 | 30 Nov 2026 | Offers are clinic-wide, with an image and Arabic and English text | ziad | FR-O1, FR-O2 |
+| D-63 | 30 Nov 2026 | An offer is a percentage off the booking price | ziad | FR-O1 |
+| D-64 | 30 Nov 2026 | Offer stacks with the patient-type discount, one after the other: price × (1 − type%) × (1 − offer%) | ziad | BR-14 |
+| D-65 | 30 Nov 2026 | Offer % is snapshotted at booking | ziad | FR-O7 |
+| D-66 | 30 Nov 2026 | When several offers are active, only the biggest applies | ziad | FR-O6, BR-15 |
+| D-67 | 30 Nov 2026 | The offer is chosen by booking time, not appointment time | Claude | BR-16 |
+| D-68 | 30 Nov 2026 | Equal-percentage tie: the offer that ends first is credited | Claude | BR-15 |
+| D-69 | 30 Nov 2026 | Offer percentage range 1 to 90. Marketer can edit only before start; after start can end early or remove. Removal is a soft delete so reports keep the record | Claude | FR-O1, FR-O5 |
+| D-70 | 30 Nov 2026 | Final price is rounded to 2 decimals once, at the end | Claude | BR-14 |
+| D-71 | 30 Nov 2026 | Offer images go in a public Storage bucket (marketing content); JPEG, PNG or WebP up to 2 MB | Claude | 7.6 |
+| D-72 | 30 Nov 2026 | Marketer accounts are created by super-admin or manager | Claude | FR-A1 |
+
+## WhatsApp and notifications
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-80 | 30 Nov 2026 | WhatsApp reminders 24 hours and 2 hours before, for confirmed bookings only | ziad (timing), Claude (confirmed only) | FR-N1 |
+| D-81 | 30 Nov 2026 | No WhatsApp Business / Cloud API account yet. Plan for it later; the wa.me handoff works without it | ziad | 7.11 |
+| D-82 | 30 Nov 2026 | Reminders and WhatsApp password reset are built in a late phase, behind a provider interface that can be mocked | Claude | 7.11 |
+| D-83 | 30 Nov 2026 | If a booking is confirmed less than 24 hours ahead, the 24-hour reminder is skipped | Claude | FR-N3 |
+
+## Technical
+
+| ID | Date | Decision | Decided by | SRS |
+|---|---|---|---|---|
+| D-90 | 30 Nov 2026 | One repository with `/frontend` and `/backend` folders; npm | ziad | 7.1 |
+| D-91 | 30 Nov 2026 | Backend: NestJS + Prisma, migrations from code, Swagger API docs | ziad | 7.1 |
+| D-92 | 30 Nov 2026 | Frontend: two Next.js apps (patient site and staff dashboard), Tailwind + shadcn/ui | ziad | 7.1 |
+| D-93 | 30 Nov 2026 | No design; visual reference https://alexclinics.com/#home | ziad | 2.4 |
+| D-94 | 30 Nov 2026 | Unit tests only, plus manual testing by ziad after each phase | ziad | NFR-10 |
+| D-95 | 30 Nov 2026 | Local environment only for now | ziad | 7.12 |
+| D-96 | 30 Nov 2026 | Database and file storage: Supabase (Postgres + Storage). ziad sets it up manually; Claude does not create Supabase resources | ziad | 7.13 |
+| D-97 | 30 Nov 2026 | Supabase region: Frankfurt (eu-central-1) recommended. Egypt PDPL 151/2020 may require a permit for health data abroad; legal check before go-live | Claude (recommendation) | 7.13 |
+| D-98 | 30 Nov 2026 | Hosting: local now; Vercel later for the Next.js apps. The NestJS backend needs an always-on host for the reminder cron (Railway, Render or Fly.io; chosen at go-live) | ziad (Vercel), Claude (always-on host) | 7.12 |
+| D-99 | 30 Nov 2026 | Only the backend talks to Supabase. RLS is enabled on every table with no policies, blocking the Data API | Claude | 7.3 |
+| D-100 | 30 Nov 2026 | Double booking prevented by a Postgres exclusion constraint (btree_gist) plus a row lock in the booking transaction | Claude | 7.4 |
+| D-101 | 30 Nov 2026 | Prescription lock and no-delete rules enforced by database triggers as well as the API | Claude | 7.7 |
+| D-102 | 30 Nov 2026 | Auth: JWT access token (15 min) and rotating refresh token (30 days) in an HTTP-only cookie; passwords hashed with argon2 | Claude | 7.3 |
+| D-103 | 30 Nov 2026 | i18n with next-intl; folders `/frontend/patient` and `/frontend/dashboard`; npm workspaces | Claude | 7.1 |
+| D-104 | 30 Nov 2026 | PDFs rendered from HTML with headless Chromium (Puppeteer) for correct Arabic; Excel with exceljs | Claude | 7.1 |
+| D-105 | 30 Nov 2026 | Scheduler: @nestjs/schedule cron in the backend, every minute | Claude | 7.2 |
+| D-106 | 30 Nov 2026 | Uptime target: 99.5% monthly for the patient site and API, during clinic working hours | Claude | NFR-6 |
+| D-107 | 30 Nov 2026 | Backups: Supabase Pro daily backups (7 days), plus a nightly pg_dump outside Supabase kept 30 days, with monthly copies kept 12 months; restore tested before go-live and quarterly | Claude | NFR-8 |
+| D-108 | 30 Nov 2026 | Append-only audit log of every create, change and view of clinical data | Claude | NFR-3 |
+
+## Ways of working
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-120 | 30 Nov 2026 | Claude asks technical questions; anything ziad can't answer, Claude decides and records it here | ziad |
+| D-121 | 30 Nov 2026 | Work feature by feature, one pull request per feature; ziad tests manually after each phase | ziad |
+| D-122 | 30 Nov 2026 | Progress tracked on the Trello board "Clinic Reservation System": one list per phase, one card per feature with description and checklist | ziad |
+| D-123 | 30 Nov 2026 | Every decision, business and technical, goes into this file | ziad |
