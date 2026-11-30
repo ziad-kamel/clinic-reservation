@@ -38,7 +38,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dev Supabase project: `audit_log` table present, RLS on, triggers confirmed, 0 rows.
 - Security advisor WARN `function_search_path_mutable` on `audit_log_reject_change`. Fixed by migration `20261201000000_audit_log_fix_search_path` (`search_path = ''`). Applied locally and tested. **Not yet applied to the dev Supabase project**: ziad runs `npm run db:deploy -w @clinic/backend`, then the advisor WARN should be gone.
 
-### Phase 0, card 0.5: Frontend shells, i18n and RTL. Done (PR open, see below)
+### Phase 0, card 0.5: Frontend shells, i18n and RTL. Done (PR #10 merged, Trello complete)
 - next-intl in both apps. Locales `ar` (default) and `en`. Arabic sets `dir="rtl"`. Language switcher keeps the same page (D-135).
 - Locale in the URL: `/ar/...` and `/en/...`. Next 16 request proxy (`src/proxy.ts`) chooses the locale.
 - API client (`src/lib/api.ts` in each app): sends cookies, refreshes once on 401, then retries (D-131). Concurrent 401s share one refresh.
