@@ -113,7 +113,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, 131 backend unit tests (patient-only rule, version numbering, first save, audit on read and save, concurrent save refused, 2000-character limit), `npm run build -w @clinic/patient`.
 - Not yet verified: a live save and reload (ziad's Phase 2 manual test covers it). The local database and the backend `.env` are not running in this session. Dev Supabase needs `npm run db:deploy -w @clinic/backend` to apply migration `20261201030000_medical_history`.
 
-### Phase 2, card 2.3: Doctor list and availability. Done in code (PR open, see below)
+### Phase 2, card 2.3: Doctor list and availability. Done (PR #20 merged, Trello complete)
 - Public endpoints: `GET /doctors` (optional specialty filter), `GET /doctors/:id/availability?date=` and `GET /doctors/:id/bookable-dates?month=`. The clinic is named in the query, as on the patient site (D-156).
 - Slot rules in `backend/src/doctors/browse/availability.rules.ts`: weekly window split by slot length, minus time off, minus past slots, minus bookings (none until card 2.4). Clinic timezone throughout (D-155).
 - Patient site: "Our doctors" at `/doctors` (specialty filter), and each doctor at `/doctors/[id]` with a month calendar that allows only days with free times, and the free times for the chosen day. Booking follows in card 2.4.
