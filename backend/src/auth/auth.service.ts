@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_TOKEN_TTL_MS } from './auth.constants';
 import type { AccessTokenPayload, SubjectType } from './auth.types';
-import { verifyPassword } from './password';
+import { normalizeEgyptianMobile } from './phone';
+import { hashPassword, verifyPassword } from './password';
 import { generateRefreshToken, hashRefreshToken } from './tokens';
 import type { UserRole } from '../generated/prisma/client';
 
@@ -57,10 +58,73 @@ export class AuthService {
     };
   }
 
+  /**
+   * Self-registration (card 2.1, D-151 to D-153). The patient gets the clinic's default type ("normal"),
+   * and is signed in straight away. A phone number can be registered once per clinic.
+   */
+  async registerPatient(input: {
+    clinicId: string;
+    fullName: string;
+    phone: string;
+    password: string;
+    consentWhatsapp: boolean;
+  }) {
+    const phone = normalizeEgyptianMobile(input.phone);
+    if (!phone) {
+      throw new BadRequestException('Enter a valid Egyptian mobile number.');
+    }
+    const defaultType = await this.prisma.patientType.findFirst({
+      where: { clinicId: input.clinicId, code: 'normal' },
+      select: { id: true },
+    });
+    if (!defaultType) {
+      throw new NotFoundException('The default patient type is missing for this clinic.');
+    }
+    const taken = await this.prisma.patient.findUnique({
+      where: { clinicId_phone: { clinicId: input.clinicId, phone } },
+      select: { id: true },
+    });
+    if (taken) {
+      throw new ConflictException('An account with this phone number already exists.');
+    }
+
+    let patient: { id: string; fullName: string; clinicId: string };
+    try {
+      patient = await this.prisma.patient.create({
+        data: {
+          clinicId: input.clinicId,
+          patientTypeId: defaultType.id,
+          phone,
+          fullName: input.fullName.trim(),
+          consentWhatsapp: input.consentWhatsapp,
+          passwordHash: await hashPassword(input.password),
+        },
+        select: { id: true, fullName: true, clinicId: true },
+      });
+    } catch (err) {
+      // Two sign-ups with the same phone at once: the unique index refuses the second one.
+      if ((err as { code?: string }).code === 'P2002') {
+        throw new ConflictException('An account with this phone number already exists.');
+      }
+      throw err;
+    }
+
+    const session = await this.issueSession({
+      clinicId: patient.clinicId,
+      subjectType: 'patient',
+      subjectId: patient.id,
+    });
+    return { session, patient };
+  }
+
   /** Patient login by phone within a clinic. */
   async loginPatient(input: { clinicId: string; phone: string; password: string }) {
+    const phone = normalizeEgyptianMobile(input.phone);
+    if (!phone) {
+      throw new UnauthorizedException(INVALID_CREDENTIALS);
+    }
     const patient = await this.prisma.patient.findUnique({
-      where: { clinicId_phone: { clinicId: input.clinicId, phone: input.phone } },
+      where: { clinicId_phone: { clinicId: input.clinicId, phone } },
     });
     if (!patient || !patient.passwordHash || !(await verifyPassword(patient.passwordHash, input.password))) {
       throw new UnauthorizedException(INVALID_CREDENTIALS);

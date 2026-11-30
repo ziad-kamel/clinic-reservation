@@ -206,3 +206,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-148 | 30 Nov 2026 | `PUT /doctor/schedule` replaces the whole weekly schedule in one transaction. Each window must end after it starts, and windows on the same weekday must not overlap (touching is allowed). An empty list clears the schedule | Claude |
 | D-149 | 30 Nov 2026 | Time off is stored as a UTC range in `doctor_time_off`. A whole-day absence runs from local midnight to the next local midnight. A partial-day absence gives start and end minutes on one date, and the end must be after the start. The list shows only time off that has not ended yet. Phase 2 will check these ranges when it builds availability | Claude |
 | D-150 | 30 Nov 2026 | In the dashboard, a window that ends at 00:00 means midnight (minute 1440), since a time input cannot show 24:00. Time off and schedules use the same convention | Claude |
+
+## Phase 2: patient booking (card 2.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-151 | 30 Nov 2026 | Patient phone numbers are Egyptian mobiles: 01 followed by 0, 1, 2 or 5, then 8 digits. Any spelling (01…, +201…, 201…, 00201…) is accepted and stored as +201XXXXXXXXX. Login uses the same normalisation, so a patient can sign in with any spelling. Phone numbers are not verified in this phase | Claude |
+| D-152 | 30 Nov 2026 | A patient who signs up chooses a password of 8 to 200 characters. This is shorter than the 12-character temporary password for staff, because a patient can reset it by WhatsApp link later (FR-P2) | Claude |
+| D-153 | 30 Nov 2026 | Registration gives the patient the clinic's default type ("normal") and signs them in straight away. The WhatsApp consent checkbox is optional and stored as given. A phone number can be registered once per clinic, and a race between two sign-ups is also refused as a conflict | Claude |
+

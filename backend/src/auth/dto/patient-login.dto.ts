@@ -6,7 +6,7 @@ export class PatientLoginDto {
   @IsUUID()
   clinicId!: string;
 
-  /** Digits with an optional leading +. The Egyptian mobile check is added in card 2.1. */
+  /** Any spelling of an Egyptian mobile (01…, +201…, 00201…). The service normalises it (D-151). */
   @ApiProperty({ example: '+201001234567' })
   @IsString()
   @Matches(/^\+?[0-9]{7,15}$/)

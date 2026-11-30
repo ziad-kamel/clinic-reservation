@@ -1,12 +1,13 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { ApiConflictResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_TTL_SECONDS, REFRESH_COOKIE_PATH, REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_TTL_MS } from './auth.constants';
 import { AuthService, Session } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { PatientLoginDto } from './dto/patient-login.dto';
+import { PatientRegisterDto } from './dto/patient-register.dto';
 import { StaffLoginDto } from './dto/staff-login.dto';
 import type { AuthRequest, AuthUser } from './auth.types';
 
@@ -36,6 +37,17 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'Wrong credentials' })
   async patientLogin(@Body() body: PatientLoginDto, @Res({ passthrough: true }) res: Response) {
     const { session, patient } = await this.auth.loginPatient(body);
+    this.setSessionCookies(res, session);
+    return { subjectType: 'patient', ...patient };
+  }
+
+  /** Patient self-registration. Signs the new patient in (card 2.1). */
+  @Public()
+  @Post('patients/register')
+  @ApiOkResponse({ description: 'Account created and signed in. Tokens are set as HTTP-only cookies.' })
+  @ApiConflictResponse({ description: 'This phone number is already registered in the clinic' })
+  async patientRegister(@Body() body: PatientRegisterDto, @Res({ passthrough: true }) res: Response) {
+    const { session, patient } = await this.auth.registerPatient(body);
     this.setSessionCookies(res, session);
     return { subjectType: 'patient', ...patient };
   }
