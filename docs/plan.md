@@ -67,12 +67,12 @@ clinic-reservation/
 
 ### 0.3 Authentication and roles
 **Description:** Login for clinic users and patients with JWT access tokens and rotating refresh tokens in HTTP-only cookies. Role and clinic guards used by every later endpoint.
-- [ ] argon2 password hashing
-- [ ] POST /auth/staff/login, /auth/patients/login, /auth/refresh, /auth/logout
-- [ ] refresh_tokens table, rotation and revocation
-- [ ] JWT guard, @Roles() decorator and RolesGuard, clinic scoping from the token
-- [ ] CORS for the two frontend origins with credentials
-- [ ] Unit tests: token rotation, role guard, disabled user cannot log in
+- [x] argon2 password hashing
+- [x] POST /auth/staff/login, /auth/patients/login, /auth/refresh, /auth/logout
+- [x] refresh_tokens table, rotation and revocation
+- [x] JWT guard, @Roles() decorator and RolesGuard, clinic scoping from the token
+- [x] CORS for the two frontend origins with credentials
+- [x] Unit tests: token rotation, role guard, disabled user cannot log in
 
 ### 0.4 Audit log module
 **Description:** Append-only audit log used by every clinical feature from Phase 2 on.

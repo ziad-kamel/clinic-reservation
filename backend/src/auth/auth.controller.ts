@@ -1,0 +1,97 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { ACCESS_TOKEN_COOKIE, ACCESS_TOKEN_TTL_SECONDS, REFRESH_COOKIE_PATH, REFRESH_TOKEN_COOKIE, REFRESH_TOKEN_TTL_MS } from './auth.constants';
+import { AuthService, Session } from './auth.service';
+import { CurrentUser } from './decorators/current-user.decorator';
+import { Public } from './decorators/public.decorator';
+import { PatientLoginDto } from './dto/patient-login.dto';
+import { StaffLoginDto } from './dto/staff-login.dto';
+import type { AuthRequest, AuthUser } from './auth.types';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly config: ConfigService,
+  ) {}
+
+  @Public()
+  @Post('staff/login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Signed in. Tokens are set as HTTP-only cookies.' })
+  @ApiUnauthorizedResponse({ description: 'Wrong credentials, or the account is disabled' })
+  async staffLogin(@Body() body: StaffLoginDto, @Res({ passthrough: true }) res: Response) {
+    const { session, user } = await this.auth.loginStaff(body);
+    this.setSessionCookies(res, session);
+    return { subjectType: 'staff', ...user };
+  }
+
+  @Public()
+  @Post('patients/login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Signed in. Tokens are set as HTTP-only cookies.' })
+  @ApiUnauthorizedResponse({ description: 'Wrong credentials' })
+  async patientLogin(@Body() body: PatientLoginDto, @Res({ passthrough: true }) res: Response) {
+    const { session, patient } = await this.auth.loginPatient(body);
+    this.setSessionCookies(res, session);
+    return { subjectType: 'patient', ...patient };
+  }
+
+  /** Rotates the refresh token and issues a new access token. */
+  @Public()
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'New tokens set as cookies' })
+  @ApiUnauthorizedResponse({ description: 'No valid refresh token' })
+  async refresh(@Req() req: AuthRequest, @Res({ passthrough: true }) res: Response) {
+    const session = await this.auth.refresh(req.cookies?.[REFRESH_TOKEN_COOKIE]);
+    this.setSessionCookies(res, session);
+    return { ok: true };
+  }
+
+  @Public()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(@Req() req: AuthRequest, @Res({ passthrough: true }) res: Response): Promise<void> {
+    await this.auth.logout(req.cookies?.[REFRESH_TOKEN_COOKIE]);
+    this.clearSessionCookies(res);
+  }
+
+  /** Who is signed in. Useful for the frontends to check a session. */
+  @Get('me')
+  @ApiOkResponse({ description: 'The signed-in subject' })
+  me(@CurrentUser() user: AuthUser): AuthUser {
+    return user;
+  }
+
+  private setSessionCookies(res: Response, session: Session): void {
+    const secure = this.isProduction();
+    res.cookie(ACCESS_TOKEN_COOKIE, session.accessToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure,
+      path: '/',
+      maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
+    });
+    res.cookie(REFRESH_TOKEN_COOKIE, session.refreshToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure,
+      path: REFRESH_COOKIE_PATH,
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    });
+  }
+
+  private clearSessionCookies(res: Response): void {
+    const secure = this.isProduction();
+    res.clearCookie(ACCESS_TOKEN_COOKIE, { httpOnly: true, sameSite: 'lax', secure, path: '/' });
+    res.clearCookie(REFRESH_TOKEN_COOKIE, { httpOnly: true, sameSite: 'lax', secure, path: REFRESH_COOKIE_PATH });
+  }
+
+  private isProduction(): boolean {
+    return this.config.get<string>('NODE_ENV') === 'production';
+  }
+}

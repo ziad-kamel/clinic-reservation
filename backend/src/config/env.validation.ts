@@ -1,6 +1,17 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsString, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Max,
+  MinLength,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 /** Environment variables the app needs to start. Validated once at boot. */
 export class EnvironmentVariables {
@@ -11,7 +22,17 @@ export class EnvironmentVariables {
 
   /** Direct or session connection (port 5432). Used only by the Prisma CLI (migrate, seed). */
   @IsString()
-  DIRECT_URL: string = '';
+  @IsOptional()
+  DIRECT_URL?: string;
+
+  /** Signs access tokens. Generate with: openssl rand -base64 48 */
+  @IsString()
+  @MinLength(32)
+  JWT_ACCESS_SECRET!: string;
+
+  @IsOptional()
+  @IsIn(['development', 'test', 'production'])
+  NODE_ENV: string = 'development';
 
   @IsInt()
   @Min(1)
