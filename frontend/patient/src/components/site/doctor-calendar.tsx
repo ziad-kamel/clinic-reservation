@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import type { Doctor } from './doctors-list';
+import { BookingPanel } from './booking-panel';
 
 type Slot = { startsAt: string; endsAt: string };
 
@@ -18,6 +19,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
   const [timeZone, setTimeZone] = useState('Africa/Cairo');
   const [selected, setSelected] = useState<string | null>(null);
   const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [chosen, setChosen] = useState<Slot | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,11 +51,17 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone });
   const dayFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
 
+  function pickDay(date: string) {
+    setSelected(date);
+    setChosen(null);
+  }
+
   function shiftMonth(delta: number) {
     const d = new Date(Date.UTC(y, m - 1 + delta, 1));
     setMonth(d.toISOString().slice(0, 7));
     setSelected(null);
     setSlots(null);
+    setChosen(null);
   }
 
   return (
@@ -89,7 +97,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
                   key={date}
                   type="button"
                   disabled={!open}
-                  onClick={() => setSelected(date)}
+                  onClick={() => pickDay(date)}
                   aria-pressed={selected === date}
                   className={`rounded-md border px-2 py-2 text-sm ${open ? 'bg-card hover:border-primary' : 'text-muted-foreground opacity-40'} ${selected === date ? 'border-primary font-semibold' : ''}`}
                 >
@@ -112,15 +120,24 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
           ) : (
             <ul className="flex flex-wrap gap-2">
               {slots.map((s) => (
-                <li key={s.startsAt} className="rounded-md border px-3 py-1 text-sm" dir="ltr">
-                  {timeFmt.format(new Date(s.startsAt))}
+                <li key={s.startsAt}>
+                  <button
+                    type="button"
+                    dir="ltr"
+                    aria-pressed={chosen?.startsAt === s.startsAt}
+                    onClick={() => setChosen(s)}
+                    className={`rounded-md border px-3 py-1 text-sm hover:border-primary ${chosen?.startsAt === s.startsAt ? 'border-primary font-semibold' : ''}`}
+                  >
+                    {timeFmt.format(new Date(s.startsAt))}
+                  </button>
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-xs text-muted-foreground">{t('bookingSoon')}</p>
         </div>
       )}
+
+      {selected && chosen && <BookingPanel key={chosen.startsAt} doctorId={doctor.id} startsAt={chosen.startsAt} timeZone={timeZone} />}
     </section>
   );
 }

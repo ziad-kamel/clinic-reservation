@@ -228,3 +228,11 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-155 | 30 Nov 2026 | A day's free slots come from the doctor's weekly schedule, cut into slots of the doctor's slot length (each slot must fit inside its window). Time off removes the slots it overlaps, and slots that have already started are removed. Existing bookings also remove their slots, but bookings only exist from card 2.4, so card 2.3 passes none. Days are worked out in clinic time (D-147). A doctor with no price or slot length has no bookable slots (D-146) | Claude |
 | D-156 | 30 Nov 2026 | Browsing the doctor list, free times and bookable dates is public, like the clinic's own site, so the clinic is named in the query (`clinicId`). Only doctors whose account is active are listed. The specialty filter's choices come from the doctors who are listed, so there is no separate endpoint. The rating order is added in Phase 5 | Claude |
 
+## Phase 2: patient booking (card 2.4)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-157 | 30 Nov 2026 | A booking is saved as `pending` with snapshot prices. Booking locks the doctor's row, then re-checks the slot against the weekly schedule, time off and existing bookings. A database exclusion constraint (`appointments_no_overlap`, using `btree_gist`) refuses two live bookings for one doctor that overlap, so a race that slips past the check is still refused. Cancelled bookings do not block a slot. Statuses: pending, confirmed, completed, cancelled, no_show | Claude |
+| D-158 | 30 Nov 2026 | The visit price is `price x (1 - type%) x (1 - offer%)`, each step rounded to the cent, with percentages worked in basis points. Offers apply in Phase 6, so the offer column is nullable until then. The complaint is required (2 to 1000 characters) and is stored with the booking. A patient books only with a signed-in patient session | Claude |
+| D-159 | 30 Nov 2026 | The WhatsApp handoff is a `wa.me` link carrying the patient's name, the doctor, the date, the time and the price. It does not carry the complaint, so medical detail stays out of the URL. The message is in Arabic or English, following the site's language. The clinic's number comes from `CLINIC_WHATSAPP_NUMBER` when it is set; without it, the link opens WhatsApp's own chooser, until the WhatsApp Business account exists | Claude |
+

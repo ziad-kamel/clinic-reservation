@@ -120,3 +120,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, backend unit tests (slot splitting in Cairo time, fit inside window, time off, past slots, bookings, no slot length, other weekdays, midnight window, month and leap-year days), `npm run build -w @clinic/patient`.
 - Not yet verified: the three endpoints against a database (none is running in this session), and a browser test of the calendar. Ziad's Phase 2 manual test covers them.
 
+### Phase 2, card 2.4: Booking with price snapshot and WhatsApp handoff. Done in code (PR open, see below)
+- `appointments` table (migration `20261201040000_appointments`, RLS on). Guards: status and price checks, and the no-overlap exclusion constraint for live bookings (D-157). Needs the `btree_gist` extension on dev Supabase.
+- `GET /appointments/price-preview?doctorId=` and `POST /appointments` (patients only). Booking re-checks the slot under a doctor row lock, stores the snapshot prices, and returns the WhatsApp handoff link (D-157 to D-159).
+- Shared pricing function in `backend/src/appointments/pricing.ts`, used by both the preview and the booking (D-158).
+- Patient site: free times on the doctor page are now buttons. Picking one opens the booking panel, with the price breakdown, a complaint field, and confirm, which goes to WhatsApp.
+- Verified: lint, typecheck, 159 backend unit tests (pricing and rounding, outside working hours refused, already-booked slot refused, race at the database refused, lock taken, snapshot values, WhatsApp link, patient-only, doctor not bookable), `npm run build -w @clinic/patient`.
+- Not yet verified: a live booking against a database, and the exclusion constraint itself. Ziad's Phase 2 manual test covers both.
+

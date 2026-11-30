@@ -1,0 +1,186 @@
+import { ConflictException, ForbiddenException } from '@nestjs/common';
+import type { AuthUser } from '../auth/auth.types';
+import type { AuditService } from '../audit/audit.service';
+import type { PrismaService } from '../prisma/prisma.service';
+import { weekdayOf } from '../doctors/browse/availability.rules';
+import { AppointmentsService } from './appointments.service';
+import { clinicDateOf, handoffMessage, isExclusionViolation, whatsappHandoffUrl } from './booking.rules';
+import { priceBreakdown } from './pricing';
+
+const CLINIC = '11111111-1111-4111-8111-111111111111';
+const DOCTOR = '77777777-7777-4777-8777-777777777777';
+const PATIENT = '44444444-4444-4444-8444-444444444444';
+const APPT = '88888888-8888-4888-8888-888888888888';
+const DATE = '2026-12-10'; // Cairo is UTC+2 in December: 09:00 local is 07:00 UTC
+const WD = weekdayOf(DATE);
+
+const patient: AuthUser = { subjectType: 'patient', subjectId: PATIENT, clinicId: CLINIC };
+const staff: AuthUser = { subjectType: 'staff', subjectId: '66666666-6666-4666-8666-666666666666', clinicId: CLINIC, role: 'doctor' };
+
+const request = { doctorId: DOCTOR, startsAt: '2026-12-10T07:00:00.000Z', complaint: '  Headache for three days  ', locale: 'en' as const };
+
+function build(opts: { price?: number | null; busy?: unknown[]; createError?: unknown } = {}) {
+  const tx = {
+    $queryRaw: jest.fn().mockResolvedValue([]),
+    doctorSchedule: { findMany: jest.fn().mockResolvedValue([{ weekday: WD, startMinute: 540, endMinute: 660 }]) },
+    doctorTimeOff: { findMany: jest.fn().mockResolvedValue([]) },
+    appointment: {
+      findMany: jest.fn().mockResolvedValue(opts.busy ?? []),
+      create: jest.fn().mockImplementation(async ({ data }) => {
+        if (opts.createError) throw opts.createError;
+        return { id: APPT, startsAt: data.startsAt, endsAt: data.endsAt, status: data.status, finalPrice: data.finalPrice, priceSnapshot: data.priceSnapshot };
+      }),
+    },
+  };
+  const prisma = {
+    $transaction: jest.fn((cb: (t: unknown) => unknown) => cb(tx)),
+    doctor: {
+      findFirst: jest.fn().mockResolvedValue({
+        id: DOCTOR,
+        price: opts.price === undefined ? 500 : opts.price,
+        slotMinutes: 30,
+        user: { fullName: 'Dr. Hala Ibrahim' },
+      }),
+    },
+    patient: { findFirst: jest.fn().mockResolvedValue({ fullName: 'Sara Ali', patientType: { discountPercent: 10 } }) },
+    clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
+  };
+  const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const config = { get: jest.fn().mockReturnValue('+20 100 123 4567') };
+  const service = new AppointmentsService(prisma as unknown as PrismaService, audit as unknown as AuditService, config as never);
+  return { service, prisma, tx, audit };
+}
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: new Date('2026-11-30T12:00:00Z') });
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('pricing (card 2.4, D-158)', () => {
+  it('applies the patient-type discount to the doctor price', () => {
+    expect(priceBreakdown({ doctorPrice: 500, typeDiscountPercent: 10 })).toMatchObject({ finalPrice: 450, typeDiscountAmount: 50 });
+  });
+
+  it('applies the offer after the type discount, not on the full price', () => {
+    // 500 x 0.90 = 450, then x 0.80 = 360
+    const price = priceBreakdown({ doctorPrice: 500, typeDiscountPercent: 10, offerDiscountPercent: 20 });
+    expect(price.finalPrice).toBe(360);
+    expect(price.offerDiscountAmount).toBe(90);
+  });
+
+  it('keeps the price when there is no discount', () => {
+    expect(priceBreakdown({ doctorPrice: 250.5, typeDiscountPercent: 0 }).finalPrice).toBe(250.5);
+  });
+
+  it('rounds each step to the cent, and handles two-decimal percentages exactly', () => {
+    expect(priceBreakdown({ doctorPrice: 100, typeDiscountPercent: 33.33 }).finalPrice).toBe(66.67);
+    expect(priceBreakdown({ doctorPrice: 333.33, typeDiscountPercent: 10 }).finalPrice).toBe(300);
+  });
+});
+
+describe('booking rules (card 2.4)', () => {
+  it('works out the clinic-local date of an instant', () => {
+    expect(clinicDateOf(new Date('2026-12-09T23:30:00Z'), 'Africa/Cairo')).toBe('2026-12-10');
+  });
+
+  it('builds the wa.me link with the clinic number when it is set, and without one otherwise', () => {
+    expect(whatsappHandoffUrl({ clinicNumber: '+20 100 123 4567', message: 'Hi' })).toBe('https://wa.me/201001234567?text=Hi');
+    expect(whatsappHandoffUrl({ message: 'Hi' })).toBe('https://wa.me/?text=Hi');
+  });
+
+  it('writes the handoff message in the chosen language, with no complaint in it', () => {
+    const en = handoffMessage('en', { patient: 'Sara', doctor: 'Dr. Hala', date: '2026-12-10', time: '09:00', price: 450 });
+    expect(en).toContain('Price: 450.00');
+    expect(en).not.toMatch(/complaint/i);
+    expect(handoffMessage('ar', { patient: 'Sara', doctor: 'Dr. Hala', date: '2026-12-10', time: '09:00', price: 450 })).toContain('السعر: 450.00');
+  });
+
+  it('recognises the exclusion-constraint violation from Postgres', () => {
+    expect(isExclusionViolation({ code: '23P01' })).toBe(true);
+    expect(isExclusionViolation({ meta: { code: '23P01' } })).toBe(true);
+    expect(isExclusionViolation(new Error('something else'))).toBe(false);
+  });
+});
+
+describe('price preview', () => {
+  it('shows the patient what they will pay, with their type discount', async () => {
+    const { service } = build();
+    expect(await service.pricePreview(patient, DOCTOR)).toMatchObject({ doctorId: DOCTOR, finalPrice: 450 });
+  });
+
+  it('a doctor with no price yet cannot be booked', async () => {
+    const { service } = build({ price: null });
+    await expect(service.pricePreview(patient, DOCTOR)).rejects.toBeInstanceOf(ConflictException);
+  });
+});
+
+describe('booking (card 2.4)', () => {
+  it('only patients can book', async () => {
+    const { service, prisma } = build();
+    await expect(service.create(staff, request)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('saves a pending booking with snapshot prices, locks the doctor row, and returns the WhatsApp link', async () => {
+    const { service, tx, audit } = build();
+    const result = await service.create(patient, request);
+
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(1); // the FOR UPDATE lock on the doctor
+    const data = tx.appointment.create.mock.calls[0][0].data;
+    expect(data).toMatchObject({
+      clinicId: CLINIC,
+      patientId: PATIENT,
+      doctorId: DOCTOR,
+      status: 'pending',
+      complaint: 'Headache for three days',
+      priceSnapshot: 500,
+      typeDiscountPercent: 10,
+      offerDiscountPercent: null,
+      finalPrice: 450,
+    });
+    expect(data.startsAt.toISOString()).toBe('2026-12-10T07:00:00.000Z');
+    expect(data.endsAt.toISOString()).toBe('2026-12-10T07:30:00.000Z');
+    expect(audit.record).toHaveBeenCalledWith(patient, 'create', 'appointments', APPT);
+
+    expect(result.appointment).toMatchObject({ id: APPT, status: 'pending', finalPrice: 450 });
+    const url = new URL(result.whatsappUrl);
+    expect(url.origin + url.pathname).toBe('https://wa.me/201001234567');
+    expect(url.searchParams.get('text')).toContain('Dr. Hala Ibrahim');
+    expect(url.searchParams.get('text')).toContain('Price: 450.00');
+  });
+
+  it('a time outside the doctor\'s working hours is refused', async () => {
+    const { service, tx } = build();
+    // 09:15 is not on the 30-minute grid that starts at 09:00
+    await expect(service.create(patient, { ...request, startsAt: '2026-12-10T07:15:00.000Z' })).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it('a time after the working hours end is refused', async () => {
+    const { service } = build();
+    // 11:00 local is the end of the window, so the slot would not fit
+    await expect(service.create(patient, { ...request, startsAt: '2026-12-10T09:00:00.000Z' })).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('a slot already booked by someone else is refused (concurrent booking)', async () => {
+    const { service, tx } = build({
+      busy: [{ startsAt: new Date('2026-12-10T07:00:00Z'), endsAt: new Date('2026-12-10T07:30:00Z') }],
+    });
+    await expect(service.create(patient, request)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it('a booking that loses the race at the database is refused as a conflict', async () => {
+    const { service, audit } = build({ createError: Object.assign(new Error('exclusion'), { code: '23P01' }) });
+    await expect(service.create(patient, request)).rejects.toBeInstanceOf(ConflictException);
+    expect(audit.record).not.toHaveBeenCalled();
+  });
+
+  it('a doctor who has not set a price or slot length cannot be booked', async () => {
+    const { service, tx } = build({ price: null });
+    await expect(service.create(patient, request)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.appointment.create).not.toHaveBeenCalled();
+  });
+});
