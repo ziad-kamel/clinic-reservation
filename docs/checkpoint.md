@@ -106,10 +106,17 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, 123 backend unit tests (phone formats, duplicate refused, race refused, invalid phone refused, DTO rules), `npm run build -w @clinic/patient`.
 - Not yet verified: a live register and sign-in against the local database, and a browser test (ziad's Phase 2 manual test covers them).
 
-### Phase 2, card 2.2: Medical history profile. Done in code (PR open, see below)
+### Phase 2, card 2.2: Medical history profile. Done (PR #19 merged, Trello complete)
 - `GET` and `PUT /me/medical-history` (patients only). Each save adds a version; the table refuses UPDATE, DELETE and TRUNCATE (migration `20261201030000_medical_history`, RLS on, D-154).
 - Reads of the latest version and saves are audited (`view` and `create` on `medical_history_versions`).
 - Patient site: "My medical history" at `/medical-history` in ar and en, with a sign-in prompt when there is no session.
 - Verified: lint, typecheck, 131 backend unit tests (patient-only rule, version numbering, first save, audit on read and save, concurrent save refused, 2000-character limit), `npm run build -w @clinic/patient`.
-- Not yet verified: a live save and reload. The local database and the backend `.env` are not running in this session. Dev Supabase needs `npm run db:deploy -w @clinic/backend` to apply migration `20261201030000_medical_history`.
+- Not yet verified: a live save and reload (ziad's Phase 2 manual test covers it). The local database and the backend `.env` are not running in this session. Dev Supabase needs `npm run db:deploy -w @clinic/backend` to apply migration `20261201030000_medical_history`.
+
+### Phase 2, card 2.3: Doctor list and availability. Done in code (PR open, see below)
+- Public endpoints: `GET /doctors` (optional specialty filter), `GET /doctors/:id/availability?date=` and `GET /doctors/:id/bookable-dates?month=`. The clinic is named in the query, as on the patient site (D-156).
+- Slot rules in `backend/src/doctors/browse/availability.rules.ts`: weekly window split by slot length, minus time off, minus past slots, minus bookings (none until card 2.4). Clinic timezone throughout (D-155).
+- Patient site: "Our doctors" at `/doctors` (specialty filter), and each doctor at `/doctors/[id]` with a month calendar that allows only days with free times, and the free times for the chosen day. Booking follows in card 2.4.
+- Verified: lint, typecheck, backend unit tests (slot splitting in Cairo time, fit inside window, time off, past slots, bookings, no slot length, other weekdays, midnight window, month and leap-year days), `npm run build -w @clinic/patient`.
+- Not yet verified: the three endpoints against a database (none is running in this session), and a browser test of the calendar. Ziad's Phase 2 manual test covers them.
 
