@@ -64,10 +64,18 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: `/accounts` lists accounts, with a create form, disable and enable, and reset password. The password is shown once in a notice.
 - Verified: lint, 40 backend unit tests, and an API test run against the local database (role rules, duplicate email, disable, enable, reset, profile row, audit rows). Browser test of the accounts screen (create, reset, disable, duplicate error).
 
-### Phase 1, card 1.2: Specialties and patient types. Done in code (PR open, see below)
+### Phase 1, card 1.2: Specialties and patient types. Done (PR #14 merged, Trello complete)
 - `/admin/specialties` and `/admin/patient-types`: list, create, update, delete. Super-admin and manager only (D-144).
 - Patient type code is fixed after creation. Discount must be 0 to 100, at most two decimals (D-145).
 - Delete is refused while doctors (specialty) or patients (patient type) use the item.
 - Audit log now records `delete` as an action.
 - Dashboard: `/specialties` and `/patient-types`, with create, inline edit and two-step delete. Built menu items link to them.
 - Verified: lint, 63 backend unit tests (including discount and code validation), API run against the local database (create, update, delete, duplicates, discount limit, audit row), browser test (create, rename, delete, discount edit).
+
+### Phase 1, card 1.3: Doctor profile. Done in code (PR open, see below)
+- `GET` and `PUT /doctor/profile` (doctor role only): the doctor sets visit price (above zero, two decimals) and slot length (5 to 120 minutes) (D-146).
+- `PUT /admin/doctors/:userId/specialty` (super-admin and manager): sets or clears the doctor's specialty.
+- The `doctors` table comes from card 1.1 (migration `20261201010000_doctors`, RLS on).
+- Account list shows each doctor's specialty, with a "Set specialty" control.
+- Dashboard: "My profile" for doctors, with price and slot length. Built menu items link to it.
+- Verified: lint, 79 backend unit tests (including price and slot validation), API run against the local database (get, set, out-of-range refused, specialty set by super-admin, refused for doctor and manager on the doctor route), browser test (super-admin sets specialty, doctor saves price and slot, values persist after reload).

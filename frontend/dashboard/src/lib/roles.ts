@@ -13,7 +13,8 @@ export type MenuKey =
   | 'prescriptions'
   | 'bookings'
   | 'testResults'
-  | 'offers';
+  | 'offers'
+  | 'profile';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
 export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
@@ -29,6 +30,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'bookings', href: '/bookings', roles: ['doctor', 'staff'] },
   { key: 'testResults', href: '/test-results', roles: ['staff'] },
   { key: 'offers', href: '/offers', roles: ['super_admin', 'marketer'] },
+  { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
 ];
 
 export function menuFor(role: Role): MenuItem[] {
