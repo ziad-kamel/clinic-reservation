@@ -1,0 +1,105 @@
+// Base schema for card 0.2. Every business table carries clinic_id (D-01).
+// Ids are UUIDs, times are stored in UTC (D-07).
+// Row Level Security is enabled on every table by the raw SQL migration
+// (see prisma/migrations/*_rls_and_extensions). Add RLS for any new table.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  generatedFileExtension = "ts"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  super_admin
+  manager
+  doctor
+  staff
+  marketer
+
+  @@map("user_role")
+}
+
+model Clinic {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  timezone  String   @default("Africa/Cairo")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  users        User[]
+  patients     Patient[]
+  patientTypes PatientType[]
+  specialties  Specialty[]
+
+  @@map("clinics")
+}
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId     String   @map("clinic_id") @db.Uuid
+  email        String
+  fullName     String   @map("full_name")
+  role         UserRole
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@unique([clinicId, email])
+  @@map("users")
+}
+
+model Specialty {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  nameAr    String   @map("name_ar")
+  nameEn    String   @map("name_en")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@unique([clinicId, nameEn])
+  @@map("specialties")
+}
+
+model PatientType {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId        String   @map("clinic_id") @db.Uuid
+  code            String
+  nameAr          String   @map("name_ar")
+  nameEn          String   @map("name_en")
+  discountPercent Decimal  @default(0) @map("discount_percent") @db.Decimal(5, 2)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic   Clinic    @relation(fields: [clinicId], references: [id])
+  patients Patient[]
+
+  @@unique([clinicId, code])
+  @@map("patient_types")
+}
+
+model Patient {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId        String   @map("clinic_id") @db.Uuid
+  patientTypeId   String   @map("patient_type_id") @db.Uuid
+  phone           String
+  fullName        String   @map("full_name")
+  consentWhatsapp Boolean  @default(false) @map("consent_whatsapp")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  patientType PatientType @relation(fields: [patientTypeId], references: [id])
+
+  @@unique([clinicId, phone])
+  @@map("patients")
+}

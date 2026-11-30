@@ -1,6 +1,7 @@
 import { validateEnv } from './env.validation';
 
 const valid = {
+  DATABASE_URL: 'postgresql://postgres:secret@localhost:5433/clinic',
   PATIENT_APP_URL: 'http://localhost:3000',
   DASHBOARD_APP_URL: 'http://localhost:3001',
 };
@@ -16,10 +17,12 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...valid, PORT: '4100' }).PORT).toBe(4100);
   });
 
+  it('rejects a missing database URL', () => {
+    expect(() => validateEnv({ ...valid, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
+  });
+
   it('rejects a missing frontend URL', () => {
-    expect(() => validateEnv({ DASHBOARD_APP_URL: valid.DASHBOARD_APP_URL })).toThrow(
-      /PATIENT_APP_URL/,
-    );
+    expect(() => validateEnv({ ...valid, PATIENT_APP_URL: undefined })).toThrow(/PATIENT_APP_URL/);
   });
 
   it('rejects an out-of-range port', () => {

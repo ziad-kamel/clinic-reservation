@@ -14,5 +14,14 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - btree_gist and pgcrypto are installed. Sign-ups and the Data API are off.
 - Buckets: `test-results` is private, 10 MB, allows PDF, JPEG and PNG (also WebP). `offer-images` is public, 2 MB, JPEG, PNG and WebP.
 
-### Phase 0, card 0.2: Database connection and base schema. In progress
-- Next step: Prisma schema, raw SQL migration (btree_gist, RLS on every table), Prisma service, `GET /health`, seed script.
+### Phase 0, card 0.2: Database connection and base schema. Done (PR open, see below)
+- Prisma 7 with the pg driver adapter. `DATABASE_URL` (pooled) for the app, `DIRECT_URL` (session) for migrate and seed. Config in `backend/prisma.config.ts`.
+- Models: clinics, users (roles: super_admin, manager, doctor, staff, marketer), specialties, patient_types, patients. UUID ids, created_at and updated_at, clinic_id on every business table.
+- Migrations: `20261130175029_base_schema` (Prisma) and `20261130235959_rls_and_extensions` (raw SQL: btree_gist, RLS on every public table, no policies).
+- Seed (`npm run db:seed -w @clinic/backend`): one clinic, one super-admin, five patient types at 0%, four sample specialties. Idempotent.
+- `GET /health` checks the database: 200 when up, 503 when down.
+- Tested against a local Postgres 16: migrations, seed run twice, health up and down, Swagger. Not yet run against the Supabase dev project; that happens when ziad runs `db:deploy` with the real `DIRECT_URL`.
+- Open for card 0.3: no password hash yet on users or patients, so the seeded super-admin cannot log in until 0.3 adds it.
+
+### Next step: card 0.3 Authentication and roles (not started; waiting for ziad's go-ahead)
+- Add `password_hash` to users and patients, argon2 hashing, login and refresh endpoints, refresh_tokens table, role guard. Then set the super-admin password from the seed.
