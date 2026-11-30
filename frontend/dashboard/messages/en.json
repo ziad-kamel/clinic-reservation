@@ -172,6 +172,37 @@
       "network": "Something went wrong. Please try again."
     }
   },
+  "schedule": {
+    "title": "My schedule",
+    "subtitle": "Your weekly working hours and your days off. Times are in clinic time.",
+    "weeklyTitle": "Weekly hours",
+    "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "from": "From",
+    "to": "To",
+    "addWindow": "Add hours",
+    "removeWindow": "Remove",
+    "dayOff": "Day off",
+    "endHint": "Use 00:00 to finish at midnight.",
+    "save": "Save schedule",
+    "saving": "Saving…",
+    "saved": "Your schedule is saved.",
+    "timeOffTitle": "Days off",
+    "timeOffNew": "Add a day off",
+    "date": "Date",
+    "allDay": "Whole day",
+    "reason": "Reason (optional)",
+    "add": "Add",
+    "adding": "Adding…",
+    "remove": "Remove",
+    "empty": "No days off planned.",
+    "loading": "Loading…",
+    "errors": {
+      "load": "Could not load your schedule.",
+      "invalid": "Check the hours. Each window must end after it starts, and windows on the same day cannot overlap.",
+      "timeOff": "Check the date and times. The end must be after the start.",
+      "network": "Something went wrong. Please try again."
+    }
+  },
   "profile": {
     "title": "My profile",
     "subtitle": "Your price and slot length. Set them before patients can book.",

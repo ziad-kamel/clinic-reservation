@@ -197,3 +197,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-146 | 30 Nov 2026 | A doctor sets their own visit price and slot length (FR-D8, D-41). Price must be above zero, with at most two decimals. Slot length is a whole number of minutes from 5 to 120. A super-admin or manager sets the specialty, and a doctor can't change it (FR-A2). Phase 2 requires both price and slot length before a doctor can take bookings | Claude |
+
+## Phase 1: clinic setup (card 1.4)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-147 | 30 Nov 2026 | A doctor's weekly hours are stored as windows in `doctor_schedules`: weekday 0 (Sunday) to 6 (Saturday), start and end as minutes from the clinic's local midnight (0 to 1440). Clinic time comes from `clinics.timezone`, and conversion to UTC uses Intl, so no date library is added | Claude |
+| D-148 | 30 Nov 2026 | `PUT /doctor/schedule` replaces the whole weekly schedule in one transaction. Each window must end after it starts, and windows on the same weekday must not overlap (touching is allowed). An empty list clears the schedule | Claude |
+| D-149 | 30 Nov 2026 | Time off is stored as a UTC range in `doctor_time_off`. A whole-day absence runs from local midnight to the next local midnight. A partial-day absence gives start and end minutes on one date, and the end must be after the start. The list shows only time off that has not ended yet. Phase 2 will check these ranges when it builds availability | Claude |
+| D-150 | 30 Nov 2026 | In the dashboard, a window that ends at 00:00 means midnight (minute 1440), since a time input cannot show 24:00. Time off and schedules use the same convention | Claude |

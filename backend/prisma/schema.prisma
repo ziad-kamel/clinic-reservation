@@ -39,11 +39,13 @@ model Clinic {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  users        User[]
-  patients     Patient[]
-  patientTypes PatientType[]
-  specialties  Specialty[]
-  doctors      Doctor[]
+  users           User[]
+  patients        Patient[]
+  patientTypes    PatientType[]
+  specialties     Specialty[]
+  doctors         Doctor[]
+  doctorSchedules DoctorSchedule[]
+  doctorTimeOff   DoctorTimeOff[]
 
   @@map("clinics")
 }
@@ -161,10 +163,50 @@ model Doctor {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic    Clinic     @relation(fields: [clinicId], references: [id])
-  user      User       @relation(fields: [userId], references: [id])
-  specialty Specialty? @relation(fields: [specialtyId], references: [id])
+  clinic    Clinic           @relation(fields: [clinicId], references: [id])
+  user      User             @relation(fields: [userId], references: [id])
+  specialty Specialty?       @relation(fields: [specialtyId], references: [id])
+  schedules DoctorSchedule[]
+  timeOff   DoctorTimeOff[]
 
   @@index([clinicId])
   @@map("doctors")
+}
+
+/// One working window on one weekday, in clinic local time. weekday: 0 = Sunday ... 6 = Saturday.
+/// Minutes count from local midnight, so 9:00 is 540 and 17:30 is 1050.
+model DoctorSchedule {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  doctorId    String   @map("doctor_id") @db.Uuid
+  weekday     Int
+  startMinute Int      @map("start_minute")
+  endMinute   Int      @map("end_minute")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, weekday])
+  @@map("doctor_schedules")
+}
+
+/// Time the doctor is not available: a full day or a range of hours. Stored as absolute times.
+model DoctorTimeOff {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  doctorId  String   @map("doctor_id") @db.Uuid
+  startsAt  DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt    DateTime @map("ends_at") @db.Timestamptz(3)
+  allDay    Boolean  @default(false) @map("all_day")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, startsAt])
+  @@map("doctor_time_off")
 }
