@@ -86,4 +86,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Clinic-local time helper in `backend/src/doctors/timezone.ts` (Intl-based, no new dependency).
 - Dashboard: "My schedule" (live for doctors) with the weekly hours editor and the days-off list (add whole day or part day, remove).
 - Verified: lint, typecheck, 101 backend unit tests (timezone conversion including Cairo winter time, overlap and end-after-start rules, time-off range resolution, DTO bounds), `npm run build -w @clinic/dashboard`.
-- Not yet verified: a live API run and a browser test (card 1.5 covers them). Both need the backend running with a seeded doctor on the local database, and the backend `.env` is not set up in this session. Ziad's manual test (card 1.5) covers them.
+- Verified in card 1.5 (ziad's manual test): see the Phase 1 entry below. Both need the backend running with a seeded doctor on the local database, and the backend `.env` is not set up in this session. Ziad's manual test (card 1.5) covers them.
+
+### Phase 1, card 1.5: Manual test. Done (ziad's test passed, no failures, Trello complete)
+- Ziad set up a realistic clinic: a manager, two doctors, a staff user and a marketer, with specialties and patient types.
+- Checked: the manager cannot create another manager; a patient type discount can be edited; a doctor can set price, slot length, weekly hours and a day off; a disabled account cannot log in.
+
+## Phase 1 complete (clinic setup)
+- Cards 1.1 to 1.5 are merged or tested: accounts (D-139 to D-143), specialties and patient types (D-144, D-145), doctor profile (D-146), doctor schedule and time off (D-147 to D-150), and the manual test.
+- Decisions for Phase 1 are in `docs/decisions.md`. The next phase is Phase 2, patient booking, which starts only after ziad approves it.
