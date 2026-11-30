@@ -143,3 +143,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-125 | 30 Nov 2026 | Backend unit tests use Jest with ts-jest, as in the plan. The Nest CLI template's default Vitest setup is not used | Claude |
 | D-126 | 30 Nov 2026 | shadcn/ui: components.json and `src/components/ui` committed in each app. The Button was written to shadcn's layout because the component registry was unreachable from the build environment; later components can be added with `npx shadcn add` | Claude |
 | D-127 | 30 Nov 2026 | Frontends use Next.js 16 (App Router) and Tailwind CSS 4 through the PostCSS plugin. Experimental Next.js template options are removed. One shared ESLint config at the root; Prettier uses single quotes | Claude |
+
+## Supabase
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-128 | 30 Nov 2026 | The development Supabase project stays in Ireland (eu-west-1). It holds test data only. The production project will be in Frankfurt (eu-central-1) per D-97, and the PDPL check applies before real data goes there | ziad |
