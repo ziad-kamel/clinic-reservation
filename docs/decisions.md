@@ -191,3 +191,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-144 | 30 Nov 2026 | Specialties and patient types are managed by the super-admin and the manager (the menu already lists them for both). A specialty or patient type that is still in use (by doctors or patients) can't be deleted; the user is asked to move those first | Claude |
 | D-145 | 30 Nov 2026 | A patient type's code is fixed after creation, because reports use it. Its discount is a percentage from 0 to 100, with at most two decimals, stored as Decimal(5,2). Names are required in Arabic and English | Claude |
+
+## Phase 1: clinic setup (card 1.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-146 | 30 Nov 2026 | A doctor sets their own visit price and slot length (FR-D8, D-41). Price must be above zero, with at most two decimals. Slot length is a whole number of minutes from 5 to 120. A super-admin or manager sets the specialty, and a doctor can't change it (FR-A2). Phase 2 requires both price and slot length before a doctor can take bookings | Claude |

@@ -18,6 +18,8 @@ const ACCOUNT_SELECT = {
   role: true,
   isActive: true,
   createdAt: true,
+  // Doctors show their specialty in the account list. Other roles have no doctor profile.
+  doctor: { select: { specialty: { select: { id: true, nameAr: true, nameEn: true } } } },
 } as const;
 
 @Injectable()

@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/components/dashboard/dashboard-shell';
 import { apiFetch, ApiError } from '@/lib/api';
 import type { Role } from '@/lib/roles';
+
+type Specialty = { id: string; nameAr: string; nameEn: string };
 
 type Account = {
   id: string;
@@ -14,6 +16,7 @@ type Account = {
   role: Role;
   isActive: boolean;
   createdAt: string;
+  doctor?: { specialty: Specialty | null } | null;
 };
 
 type Issued = { account: Account; temporaryPassword: string };
@@ -34,6 +37,7 @@ function creatableRoles(actorRole: Role): Role[] {
 export function AccountsScreen() {
   const t = useTranslations('accounts');
   const tRoles = useTranslations('roles');
+  const locale = useLocale();
   const session = useSession();
   const actorRole = session.role as Role;
   const roleOptions = creatableRoles(actorRole);
@@ -43,10 +47,14 @@ export function AccountsScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [specialties, setSpecialties] = useState<Specialty[]>([]);
+  const [specialtyEditId, setSpecialtyEditId] = useState<string | null>(null);
+  const [specialtyDraft, setSpecialtyDraft] = useState('');
 
   const loadAccounts = useCallback(async () => {
     try {
       setAccounts(await apiFetch<Account[]>('/admin/accounts'));
+      setSpecialties(await apiFetch<Specialty[]>('/admin/specialties'));
       setLoadError(null);
     } catch {
       setLoadError(t('errors.load'));
@@ -56,6 +64,23 @@ export function AccountsScreen() {
   useEffect(() => {
     void loadAccounts();
   }, [loadAccounts]);
+
+  async function onSaveSpecialty(account: Account) {
+    setNotice(null);
+    setBusy(account.id);
+    try {
+      await apiFetch(`/admin/doctors/${account.id}/specialty`, {
+        method: 'PUT',
+        body: { specialtyId: specialtyDraft === '' ? null : specialtyDraft },
+      });
+      setSpecialtyEditId(null);
+      await loadAccounts();
+    } catch (err) {
+      setLoadError(explain(err));
+    } finally {
+      setBusy(null);
+    }
+  }
 
   function explain(err: unknown): string {
     if (err instanceof ApiError) {
@@ -196,6 +221,7 @@ export function AccountsScreen() {
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.name')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.email')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.role')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.specialty')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.status')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.actions')}</th>
               </tr>
@@ -203,20 +229,76 @@ export function AccountsScreen() {
             <tbody>
               {accounts.map((account) => {
                 const isSelf = account.id === session.subjectId;
+                const isDoctor = account.role === 'doctor';
+                const editingSpecialty = specialtyEditId === account.id;
+                const currentSpecialty = account.doctor?.specialty ?? null;
                 return (
                   <tr key={account.id} className="border-b last:border-0">
                     <td className="px-4 py-3">{account.fullName}</td>
                     <td className="px-4 py-3" dir="ltr">{account.email}</td>
                     <td className="px-4 py-3">{tRoles(account.role)}</td>
+                    <td className="px-4 py-3">
+                      {!isDoctor && <span className="text-muted-foreground">—</span>}
+                      {isDoctor && editingSpecialty && (
+                        <select
+                          value={specialtyDraft}
+                          onChange={(e) => setSpecialtyDraft(e.target.value)}
+                          aria-label={t('table.specialty')}
+                          className="rounded-md border border-input bg-background px-2 py-1"
+                        >
+                          <option value="">{t('noSpecialty')}</option>
+                          {specialties.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {locale === 'ar' ? s.nameAr : s.nameEn}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      {isDoctor && !editingSpecialty && (
+                        <span>
+                          {currentSpecialty
+                            ? locale === 'ar'
+                              ? currentSpecialty.nameAr
+                              : currentSpecialty.nameEn
+                            : t('noSpecialty')}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-3">{account.isActive ? t('status.active') : t('status.disabled')}</td>
                     <td className="flex flex-wrap gap-2 px-4 py-3">
-                      <Button variant="outline" size="sm" disabled={busy === account.id} onClick={() => onResetPassword(account)}>
-                        {t('actions.resetPassword')}
-                      </Button>
-                      {!isSelf && (
-                        <Button variant="outline" size="sm" disabled={busy === account.id} onClick={() => onToggle(account)}>
-                          {account.isActive ? t('actions.disable') : t('actions.enable')}
+                      {isDoctor && editingSpecialty && (
+                        <>
+                          <Button size="sm" disabled={busy === account.id} onClick={() => onSaveSpecialty(account)}>
+                            {t('actions.save')}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setSpecialtyEditId(null)}>
+                            {t('actions.cancel')}
+                          </Button>
+                        </>
+                      )}
+                      {isDoctor && !editingSpecialty && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setSpecialtyDraft(currentSpecialty?.id ?? '');
+                            setSpecialtyEditId(account.id);
+                          }}
+                        >
+                          {t('actions.specialty')}
                         </Button>
+                      )}
+                      {!editingSpecialty && (
+                        <>
+                          <Button variant="outline" size="sm" disabled={busy === account.id} onClick={() => onResetPassword(account)}>
+                            {t('actions.resetPassword')}
+                          </Button>
+                          {!isSelf && (
+                            <Button variant="outline" size="sm" disabled={busy === account.id} onClick={() => onToggle(account)}>
+                              {account.isActive ? t('actions.disable') : t('actions.enable')}
+                            </Button>
+                          )}
+                        </>
                       )}
                     </td>
                   </tr>

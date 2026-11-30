@@ -30,7 +30,8 @@
     "prescriptions": "Prescriptions",
     "bookings": "Bookings",
     "testResults": "Test results",
-    "offers": "Offers"
+    "offers": "Offers",
+    "profile": "My profile"
   },
   "soon": "Coming soon",
   "roles": {
@@ -72,7 +73,8 @@
       "email": "Email",
       "role": "Role",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "specialty": "Specialty"
     },
     "status": {
       "active": "Active",
@@ -81,7 +83,10 @@
     "actions": {
       "disable": "Disable",
       "enable": "Enable",
-      "resetPassword": "Reset password"
+      "resetPassword": "Reset password",
+      "specialty": "Set specialty",
+      "save": "Save",
+      "cancel": "Cancel"
     },
     "empty": "No accounts yet.",
     "loading": "Loading accounts…",
@@ -96,7 +101,8 @@
       "forbidden": "You are not allowed to do that.",
       "notFound": "That account no longer exists.",
       "network": "Something went wrong. Please try again."
-    }
+    },
+    "noSpecialty": "Not set yet"
   },
   "specialties": {
     "title": "Specialties",
@@ -163,6 +169,28 @@
       "inUse": "Patients have this type. Move them to another type first.",
       "notFound": "That patient type no longer exists.",
       "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again."
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Your price and slot length. Set them before patients can book.",
+    "pricingTitle": "Price and slots",
+    "fields": {
+      "fullName": "Name",
+      "specialty": "Specialty",
+      "price": "Visit price",
+      "slotMinutes": "Slot length (minutes)"
+    },
+    "slotHint": "Between 5 and 120 minutes.",
+    "noSpecialty": "Not set yet",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Your profile is saved.",
+    "loading": "Loading…",
+    "errors": {
+      "load": "Could not load your profile.",
+      "invalid": "Check the price (above zero, at most two decimals) and the slot length (5 to 120 minutes).",
       "network": "Something went wrong. Please try again."
     }
   }
