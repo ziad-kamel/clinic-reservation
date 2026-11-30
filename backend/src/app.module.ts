@@ -5,7 +5,9 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { HealthModule } from './health/health.module';
+import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SpecialtiesModule } from './specialties/specialties.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     AuditModule,
     AccountsModule,
+    SpecialtiesModule,
+    PatientTypesModule,
   ],
 })
 export class AppModule {}
