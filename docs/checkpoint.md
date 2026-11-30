@@ -22,15 +22,14 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `GET /health`: 200 when the database is up, 503 when it is down.
 - Dev Supabase project (Ireland, eu-west-1): both migrations applied, seed data present, RLS on, security advisor clean (info only).
 
-### Phase 0, card 0.3: Authentication and roles. Done in code (PR open, see below)
+### Phase 0, card 0.3: Authentication and roles. Done (PR #5 merged, Trello complete)
 - argon2id password hashing. `password_hash` on users and patients.
 - `refresh_tokens` table (hashed, rotated on every use, RLS on). Reuse of a revoked token ends every session of that subject.
 - Endpoints: `POST /auth/staff/login`, `POST /auth/patients/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`. Tokens go in HTTP-only cookies.
 - Global `JwtAuthGuard` (closed by default, `@Public()` opens a route) and `RolesGuard` (`@Roles(...)`). `@CurrentUser()` gives the subject with its clinicId.
-- Seed sets the super-admin password from `SEED_SUPERADMIN_PASSWORD`. Rerun the seed with it to set the password on the dev project.
-- Tested locally: wrong password 401, login 200, /auth/me 200 with cookie and 401 without, refresh rotates, reuse ends all sessions. 28 unit tests pass.
+- Seed sets the super-admin password from `SEED_SUPERADMIN_PASSWORD`. Seed fix in PR #6 (clear failure messages, generates the client first).
 - Decisions D-129 to D-133.
-- Not yet run on the dev Supabase project.
+- Dev Supabase project verified: 3 migrations applied, super-admin present with a password hash, RLS on all 7 tables, security advisor shows only the expected "RLS enabled, no policies" info notes.
 
-### Next step
-- Ziad reviews the card 0.3 PR and runs `db:seed` with `SEED_SUPERADMIN_PASSWORD` on the dev project. Then card 0.4 (audit log) starts after his go-ahead.
+### Next step: card 0.4 Audit log module (waiting for ziad's go-ahead)
+- Append-only `audit_log` table with a DB trigger that rejects UPDATE and DELETE, `AuditService.record(actor, action, table, recordId)`, a helper for logging views of clinical records, unit tests. Remember RLS on the new table.
