@@ -4,10 +4,15 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, UserRole } from '../src/generated/prisma/client';
+import { hashPassword } from '../src/auth/password';
 
 const clinicName = process.env.SEED_CLINIC_NAME ?? 'Clinic (development)';
 const superAdminEmail = process.env.SEED_SUPERADMIN_EMAIL ?? 'superadmin@clinic.local';
 const superAdminName = process.env.SEED_SUPERADMIN_NAME ?? 'Super Admin';
+
+// Set SEED_SUPERADMIN_PASSWORD (at least 12 characters) to give the super-admin a password.
+// Without it the account is created but cannot sign in. Rerunning with a password sets it.
+const superAdminPassword = process.env.SEED_SUPERADMIN_PASSWORD;
 
 // Discounts are 0 until super-admin sets them in card 1.2.
 const patientTypes = [
@@ -35,16 +40,25 @@ async function main(): Promise<void> {
       (await prisma.clinic.findFirst({ where: { name: clinicName } })) ??
       (await prisma.clinic.create({ data: { name: clinicName } }));
 
+    if (superAdminPassword !== undefined && superAdminPassword.length < 12) {
+      throw new Error('SEED_SUPERADMIN_PASSWORD must be at least 12 characters');
+    }
+    const passwordHash = superAdminPassword ? await hashPassword(superAdminPassword) : undefined;
+
     await prisma.user.upsert({
       where: { clinicId_email: { clinicId: clinic.id, email: superAdminEmail } },
-      update: {},
+      update: passwordHash ? { passwordHash } : {},
       create: {
         clinicId: clinic.id,
         email: superAdminEmail,
         fullName: superAdminName,
         role: UserRole.super_admin,
+        passwordHash,
       },
     });
+    if (!passwordHash) {
+      console.warn('SEED_SUPERADMIN_PASSWORD is not set: the super-admin cannot sign in yet.');
+    }
 
     for (const type of patientTypes) {
       await prisma.patientType.upsert({

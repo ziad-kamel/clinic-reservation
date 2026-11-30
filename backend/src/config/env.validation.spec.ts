@@ -2,6 +2,7 @@ import { validateEnv } from './env.validation';
 
 const valid = {
   DATABASE_URL: 'postgresql://postgres:secret@localhost:5433/clinic',
+  JWT_ACCESS_SECRET: 'x'.repeat(40),
   PATIENT_APP_URL: 'http://localhost:3000',
   DASHBOARD_APP_URL: 'http://localhost:3001',
 };
@@ -19,6 +20,10 @@ describe('validateEnv', () => {
 
   it('rejects a missing database URL', () => {
     expect(() => validateEnv({ ...valid, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
+  });
+
+  it('rejects a short access token secret', () => {
+    expect(() => validateEnv({ ...valid, JWT_ACCESS_SECRET: 'short' })).toThrow(/JWT_ACCESS_SECRET/);
   });
 
   it('rejects a missing frontend URL', () => {

@@ -77,9 +77,8 @@ SUPABASE_SECRET_KEY="sb_secret_..."
 STORAGE_BUCKET_TEST_RESULTS="test-results"
 STORAGE_BUCKET_OFFER_IMAGES="offer-images"
 
-# Auth (generate each with: openssl rand -base64 48)
+# Auth (generate with: openssl rand -base64 48)
 JWT_ACCESS_SECRET="..."
-JWT_REFRESH_SECRET="..."
 
 # App
 CLINIC_TIMEZONE="Africa/Cairo"

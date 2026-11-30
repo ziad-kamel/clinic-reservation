@@ -149,3 +149,13 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-128 | 30 Nov 2026 | The development Supabase project stays in Ireland (eu-west-1). It holds test data only. The production project will be in Frankfurt (eu-central-1) per D-97, and the PDPL check applies before real data goes there | ziad |
+
+## Authentication (card 0.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-129 | 30 Nov 2026 | Login names the clinic in the request body (`clinicId`) for now. Emails and phones are unique within a clinic, so this stays correct when more clinics are added. Revisit when the patient site and dashboard choose a clinic from their own URL or config | Claude |
+| D-130 | 30 Nov 2026 | Refresh tokens are random opaque strings. Only their SHA-256 hash is stored, and each use revokes the old token and issues a new one. Presenting an already-revoked token ends every session of that user or patient. `JWT_REFRESH_SECRET` is not needed and is removed | Claude |
+| D-131 | 30 Nov 2026 | Access token: JWT, 15 minutes, in an HTTP-only cookie at path `/`. Refresh token: HTTP-only cookie at path `/auth`, 30 days. Both are SameSite=Lax and Secure in production. A Bearer header is also accepted for API clients | Claude |
+| D-132 | 30 Nov 2026 | Every route needs a valid access token unless marked `@Public()`. Routes marked `@Roles(...)` accept only staff with a listed role. Staff accounts are checked at refresh time, so a disabled account loses access within 15 minutes | Claude |
+| D-133 | 30 Nov 2026 | Passwords are hashed with argon2id. The seeded super-admin password comes from `SEED_SUPERADMIN_PASSWORD` (at least 12 characters) | Claude |
