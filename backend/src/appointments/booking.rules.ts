@@ -1,0 +1,46 @@
+import { BadRequestException } from '@nestjs/common';
+
+/** The clinic-local calendar date (YYYY-MM-DD) of an instant. */
+export function clinicDateOf(instant: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
+}
+
+/**
+ * Builds the wa.me link that hands the patient to WhatsApp with the booking filled in (FR-P5).
+ * The clinic's number is optional until the WhatsApp Business account exists (D-159). Without it the link opens WhatsApp's own chooser.
+ */
+export function whatsappHandoffUrl(options: {
+  clinicNumber?: string;
+  message: string;
+}): string {
+  const digits = (options.clinicNumber ?? '').replace(/\D/g, '');
+  return `https://wa.me/${digits}?text=${encodeURIComponent(options.message)}`;
+}
+
+export type HandoffLocale = 'ar' | 'en';
+
+/** The message the patient sends. It carries name, doctor, date, time and price only, not the complaint (D-159). */
+export function handoffMessage(locale: HandoffLocale, parts: {
+  patient: string;
+  doctor: string;
+  date: string;
+  time: string;
+  price: number;
+}): string {
+  const price = parts.price.toFixed(2);
+  if (locale === 'ar') {
+    return `مرحبًا، حجزت موعدًا.\nالمريض: ${parts.patient}\nالطبيب: ${parts.doctor}\nالتاريخ: ${parts.date}\nالوقت: ${parts.time}\nالسعر: ${price}`;
+  }
+  return `Hello, I have booked an appointment.\nPatient: ${parts.patient}\nDoctor: ${parts.doctor}\nDate: ${parts.date}\nTime: ${parts.time}\nPrice: ${price}`;
+}
+
+export function assertLocale(value: string | undefined): HandoffLocale {
+  if (value === undefined || value === 'ar' || value === 'en') return value ?? 'ar';
+  throw new BadRequestException('Locale must be ar or en.');
+}
+
+/** A Prisma or Postgres exclusion violation (SQLSTATE 23P01): the slot was taken between the check and the insert. */
+export function isExclusionViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; meta?: { code?: unknown }; message?: unknown };
+  return e?.code === '23P01' || e?.meta?.code === '23P01' || String(e?.message ?? '').includes('appointments_no_overlap');
+}

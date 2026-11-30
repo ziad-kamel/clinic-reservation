@@ -103,6 +103,27 @@
       "config": "This site is not set up yet. The clinic ID is missing."
     }
   },
+  "booking": {
+    "title": "Book this visit",
+    "when": "Your visit: {when}",
+    "complaint": "What brings you in?",
+    "complaintHint": "Describe your complaint in a few words. Your doctor sees it.",
+    "priceTitle": "Price",
+    "doctorPrice": "Doctor's price",
+    "typeDiscount": "Your discount ({percent}%)",
+    "finalPrice": "You pay",
+    "confirm": "Confirm and continue on WhatsApp",
+    "confirming": "Booking…",
+    "afterNote": "Your booking is saved as pending. Send the WhatsApp message to confirm it with the clinic.",
+    "signInNeeded": "Please sign in to book a visit.",
+    "signIn": "Sign in",
+    "errors": {
+      "taken": "That time is no longer free. Please choose another time.",
+      "notBookable": "This doctor is not taking bookings yet.",
+      "invalid": "Check the complaint (2 to 1000 characters).",
+      "network": "We could not reach the server. Please try again."
+    }
+  },
   "languages": {
     "ar": "العربية",
     "en": "English"

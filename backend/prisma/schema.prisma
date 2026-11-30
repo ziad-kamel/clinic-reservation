@@ -47,6 +47,7 @@ model Clinic {
   doctorSchedules        DoctorSchedule[]
   doctorTimeOff          DoctorTimeOff[]
   medicalHistoryVersions MedicalHistoryVersion[]
+  appointments           Appointment[]
 
   @@map("clinics")
 }
@@ -115,6 +116,7 @@ model Patient {
   clinic         Clinic                  @relation(fields: [clinicId], references: [id])
   patientType    PatientType             @relation(fields: [patientTypeId], references: [id])
   medicalHistory MedicalHistoryVersion[]
+  appointments   Appointment[]
 
   @@unique([clinicId, phone])
   @@map("patients")
@@ -165,11 +167,12 @@ model Doctor {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic    Clinic           @relation(fields: [clinicId], references: [id])
-  user      User             @relation(fields: [userId], references: [id])
-  specialty Specialty?       @relation(fields: [specialtyId], references: [id])
-  schedules DoctorSchedule[]
-  timeOff   DoctorTimeOff[]
+  clinic       Clinic           @relation(fields: [clinicId], references: [id])
+  user         User             @relation(fields: [userId], references: [id])
+  specialty    Specialty?       @relation(fields: [specialtyId], references: [id])
+  schedules    DoctorSchedule[]
+  timeOff      DoctorTimeOff[]
+  appointments Appointment[]
 
   @@index([clinicId])
   @@map("doctors")
@@ -232,4 +235,31 @@ model MedicalHistoryVersion {
   @@unique([patientId, version])
   @@index([clinicId, patientId])
   @@map("medical_history_versions")
+}
+
+/// A booking (FR-P4, FR-P5, FR-P7, card 2.4, D-157). The price fields are snapshots taken when the booking is made.
+/// A database exclusion constraint (migration 20261201040000_appointments) stops two live bookings overlapping for one doctor.
+model Appointment {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId             String   @map("clinic_id") @db.Uuid
+  patientId            String   @map("patient_id") @db.Uuid
+  doctorId             String   @map("doctor_id") @db.Uuid
+  startsAt             DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime @map("ends_at") @db.Timestamptz(3)
+  status               String   @default("pending")
+  complaint            String
+  priceSnapshot        Decimal  @map("price_snapshot") @db.Decimal(10, 2)
+  typeDiscountPercent  Decimal  @default(0) @map("type_discount_percent") @db.Decimal(5, 2)
+  offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
+  finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+
+  @@index([clinicId, startsAt])
+  @@index([patientId, startsAt])
+  @@map("appointments")
 }

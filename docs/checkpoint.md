@@ -113,10 +113,18 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: lint, typecheck, 131 backend unit tests (patient-only rule, version numbering, first save, audit on read and save, concurrent save refused, 2000-character limit), `npm run build -w @clinic/patient`.
 - Not yet verified: a live save and reload (ziad's Phase 2 manual test covers it). The local database and the backend `.env` are not running in this session. Dev Supabase needs `npm run db:deploy -w @clinic/backend` to apply migration `20261201030000_medical_history`.
 
-### Phase 2, card 2.3: Doctor list and availability. Done in code (PR open, see below)
+### Phase 2, card 2.3: Doctor list and availability. Done (PR #20 merged, Trello complete)
 - Public endpoints: `GET /doctors` (optional specialty filter), `GET /doctors/:id/availability?date=` and `GET /doctors/:id/bookable-dates?month=`. The clinic is named in the query, as on the patient site (D-156).
 - Slot rules in `backend/src/doctors/browse/availability.rules.ts`: weekly window split by slot length, minus time off, minus past slots, minus bookings (none until card 2.4). Clinic timezone throughout (D-155).
 - Patient site: "Our doctors" at `/doctors` (specialty filter), and each doctor at `/doctors/[id]` with a month calendar that allows only days with free times, and the free times for the chosen day. Booking follows in card 2.4.
 - Verified: lint, typecheck, backend unit tests (slot splitting in Cairo time, fit inside window, time off, past slots, bookings, no slot length, other weekdays, midnight window, month and leap-year days), `npm run build -w @clinic/patient`.
 - Not yet verified: the three endpoints against a database (none is running in this session), and a browser test of the calendar. Ziad's Phase 2 manual test covers them.
+
+### Phase 2, card 2.4: Booking with price snapshot and WhatsApp handoff. Done in code (PR open, see below)
+- `appointments` table (migration `20261201040000_appointments`, RLS on). Guards: status and price checks, and the no-overlap exclusion constraint for live bookings (D-157). Needs the `btree_gist` extension on dev Supabase.
+- `GET /appointments/price-preview?doctorId=` and `POST /appointments` (patients only). Booking re-checks the slot under a doctor row lock, stores the snapshot prices, and returns the WhatsApp handoff link (D-157 to D-159).
+- Shared pricing function in `backend/src/appointments/pricing.ts`, used by both the preview and the booking (D-158).
+- Patient site: free times on the doctor page are now buttons. Picking one opens the booking panel, with the price breakdown, a complaint field, and confirm, which goes to WhatsApp.
+- Verified: lint, typecheck, 159 backend unit tests (pricing and rounding, outside working hours refused, already-booked slot refused, race at the database refused, lock taken, snapshot values, WhatsApp link, patient-only, doctor not bookable), `npm run build -w @clinic/patient`.
+- Not yet verified: a live booking against a database, and the exclusion constraint itself. Ziad's Phase 2 manual test covers both.
 
