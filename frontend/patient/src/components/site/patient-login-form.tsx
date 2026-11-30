@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { Link, useRouter } from '@/i18n/navigation';
+import { notifySessionChanged } from './use-patient-session';
 
 export function PatientLoginForm() {
   const t = useTranslations('login');
@@ -25,6 +26,7 @@ export function PatientLoginForm() {
     setBusy(true);
     try {
       await apiFetch('/auth/patients/login', { method: 'POST', body: { clinicId: CLINIC_ID, phone, password } });
+      notifySessionChanged();
       router.replace('/');
     } catch (err) {
       const unauthorized = err instanceof ApiError && err.status === 401;

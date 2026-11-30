@@ -11,7 +11,9 @@
     "doctors": "الأطباء",
     "appointments": "مواعيدي",
     "medicalHistory": "تاريخي الطبي",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "accountLabel": "الحساب المسجل",
+    "patientType": "مريض"
   },
   "footer": {
     "tagline": "حجوزات العيادة وجدولة المواعيد",

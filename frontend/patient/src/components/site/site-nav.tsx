@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { Link, useRouter } from '@/i18n/navigation';
-import { usePatientSession } from './use-patient-session';
+import { notifySessionChanged, usePatientSession } from './use-patient-session';
 
 // Header links: a signed-in patient sees their pages and can sign out; a visitor sees Sign in (card 2.6 fix).
 export function SiteNav() {
@@ -16,6 +16,7 @@ export function SiteNav() {
     try {
       await apiFetch('/auth/logout', { method: 'POST' });
     } finally {
+      notifySessionChanged();
       router.replace('/');
       router.refresh();
     }
@@ -29,8 +30,12 @@ export function SiteNav() {
       <Link href="/doctors" className="hover:underline">
         {t('doctors')}
       </Link>
-      {session === 'patient' && (
+      {session.status === 'patient' && (
         <>
+          <span className="flex items-center gap-2 border-s ps-4" aria-label={t('accountLabel')}>
+            <span className="font-medium">{session.name}</span>
+            <span className="text-muted-foreground">{t('patientType')}</span>
+          </span>
           <Link href="/appointments" className="hover:underline">
             {t('appointments')}
           </Link>
@@ -42,7 +47,7 @@ export function SiteNav() {
           </Button>
         </>
       )}
-      {session === 'guest' && (
+      {session.status === 'guest' && (
         <Link href="/login" className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:opacity-90">
           {t('signIn')}
         </Link>

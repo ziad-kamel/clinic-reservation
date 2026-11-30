@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { ACCESS_TOKEN_TTL_SECONDS, REFRESH_TOKEN_TTL_MS } from './auth.constants';
-import type { AccessTokenPayload, SubjectType } from './auth.types';
+import type { AccessTokenPayload, AuthUser, SubjectType } from './auth.types';
 import { normalizeEgyptianMobile } from './phone';
 import { hashPassword, verifyPassword } from './password';
 import { generateRefreshToken, hashRefreshToken } from './tokens';
@@ -190,6 +190,22 @@ export class AuthService {
       where: { tokenHash: hashRefreshToken(refreshToken), revokedAt: null },
       data: { revokedAt: new Date() },
     });
+  }
+
+  /** Display name of the signed-in subject, shown in the patient header. Scoped to the subject's clinic. */
+  async displayName(user: AuthUser): Promise<string> {
+    if (user.subjectType === 'patient') {
+      const patient = await this.prisma.patient.findFirst({
+        where: { id: user.subjectId, clinicId: user.clinicId },
+        select: { fullName: true },
+      });
+      return patient?.fullName ?? '';
+    }
+    const staff = await this.prisma.user.findFirst({
+      where: { id: user.subjectId, clinicId: user.clinicId },
+      select: { fullName: true },
+    });
+    return staff?.fullName ?? '';
   }
 
   private async issueSession(subject: SubjectRef): Promise<Session> {

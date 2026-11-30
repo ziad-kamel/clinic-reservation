@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { Link, useRouter } from '@/i18n/navigation';
+import { notifySessionChanged } from './use-patient-session';
 
 // Public sign-up for patients (card 2.1). A new patient gets the "normal" type and is signed in straight away.
 export function PatientRegisterForm() {
@@ -30,6 +31,7 @@ export function PatientRegisterForm() {
         method: 'POST',
         body: { clinicId: CLINIC_ID, fullName: fullName.trim(), phone, password, consentWhatsapp: consent },
       });
+      notifySessionChanged();
       router.replace('/');
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError(t('errors.duplicate'));
