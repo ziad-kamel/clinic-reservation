@@ -31,6 +31,27 @@
       "config": "This site is not set up yet. The clinic ID is missing."
     }
   },
+  "register": {
+    "title": "Create your account",
+    "subtitle": "Sign up once, then book your visits online.",
+    "fullName": "Full name",
+    "phone": "Mobile number",
+    "phoneHint": "An Egyptian mobile number, for example 01001234567.",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "consent": "Send me WhatsApp messages about my visits (booking confirmations and reminders).",
+    "submit": "Create account",
+    "submitting": "Creating your account…",
+    "fromLogin": "New here? Create an account",
+    "toLogin": "Already have an account? Sign in",
+    "errors": {
+      "duplicate": "An account with this mobile number already exists. Sign in instead.",
+      "phone": "Enter a valid Egyptian mobile number.",
+      "invalid": "Check your name (at least 2 characters) and password (at least 8 characters).",
+      "network": "We could not reach the server. Please try again.",
+      "config": "This site is not set up yet. The clinic ID is missing."
+    }
+  },
   "languages": {
     "ar": "العربية",
     "en": "English"

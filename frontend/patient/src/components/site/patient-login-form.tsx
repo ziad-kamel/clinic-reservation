@@ -4,10 +4,11 @@ import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 
 export function PatientLoginForm() {
   const t = useTranslations('login');
+  const tRegister = useTranslations('register');
   const router = useRouter();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -72,6 +73,10 @@ export function PatientLoginForm() {
       <Button type="submit" disabled={busy}>
         {busy ? t('submitting') : t('submit')}
       </Button>
+
+      <Link href="/register" className="text-center text-sm text-primary underline-offset-4 hover:underline">
+        {tRegister('fromLogin')}
+      </Link>
     </form>
   );
 }
