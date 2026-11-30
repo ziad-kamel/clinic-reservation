@@ -47,6 +47,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Smoke test run against the local database: wrong passwords refused in Arabic, staff login, RTL/LTR switch, per-role menu, sign-out, refresh on a bad access token, and redirect to login with no refresh cookie.
 - Decisions D-135 to D-138. Shared API client and i18n code is duplicated per app (D-137).
 
-### Next step: card 0.6 Manual test: Phase 0 (waiting for ziad)
-- Ziad runs both apps on his machine, sets `NEXT_PUBLIC_CLINIC_ID` in each `.env.local`, and checks the card 0.6 list in `docs/plan.md`.
-- Phase 1 (clinic setup) starts after ziad confirms card 0.6.
+### Phase 0 complete: Foundation. Card 0.6 manual test passed (Trello complete)
+- Ziad ran the apps on his machine: `npm install` and `npm run dev` start all three apps, Swagger opens at `localhost:4000/api/docs`, Prisma migrate and seed run against the Supabase dev project, the security advisor shows no RLS warnings, the super-admin logs in and a wrong password is refused, and Arabic flips the layout to RTL.
+- Cards 0.1 to 0.6 are merged, with decisions D-124 to D-138 recorded.
+- Open PRs at this point: PR #12 (generated Next.js `AGENTS.md` files). Assigned to ziad.
+
+### Next step: Phase 1, clinic setup (waiting for ziad's approval)
+- Phase 1 starts only after ziad approves it. Plan: `docs/plan.md`, section "Phase 1: Clinic setup".
