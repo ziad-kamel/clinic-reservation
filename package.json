@@ -1,0 +1,32 @@
+{
+  "name": "clinic-reservation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clinic reservation and management system: NestJS API and two Next.js apps",
+  "workspaces": [
+    "backend",
+    "frontend/patient",
+    "frontend/dashboard"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,patient,dashboard -c blue,green,magenta \"npm run start:dev -w @clinic/backend\" \"npm run dev -w @clinic/patient\" \"npm run dev -w @clinic/dashboard\"",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.0.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

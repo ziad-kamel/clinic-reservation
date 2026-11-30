@@ -134,3 +134,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-121 | 30 Nov 2026 | Work feature by feature, one pull request per feature; ziad tests manually after each phase | ziad |
 | D-122 | 30 Nov 2026 | Progress tracked on the Trello board "Clinic Reservation System": one list per phase, one card per feature with description and checklist | ziad |
 | D-123 | 30 Nov 2026 | Every decision, business and technical, goes into this file | ziad |
+
+## Phase 0 scaffolding
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-124 | 30 Nov 2026 | Backend uses NestJS 11 (CommonJS). NestJS 12 ships ES modules only, which does not fit the CommonJS Jest setup. Revisit when the toolchain supports it | Claude |
+| D-125 | 30 Nov 2026 | Backend unit tests use Jest with ts-jest, as in the plan. The Nest CLI template's default Vitest setup is not used | Claude |
+| D-126 | 30 Nov 2026 | shadcn/ui: components.json and `src/components/ui` committed in each app. The Button was written to shadcn's layout because the component registry was unreachable from the build environment; later components can be added with `npx shadcn add` | Claude |
+| D-127 | 30 Nov 2026 | Frontends use Next.js 16 (App Router) and Tailwind CSS 4 through the PostCSS plugin. Experimental Next.js template options are removed. One shared ESLint config at the root; Prettier uses single quotes | Claude |

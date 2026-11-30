@@ -45,15 +45,15 @@ clinic-reservation/
 
 ### 0.1 Monorepo scaffolding
 **Description:** Create the npm workspaces repo with the NestJS backend and the two Next.js apps, shared lint and formatting, and a README with run instructions. No features yet.
-- [ ] Root package.json with npm workspaces (backend, frontend/patient, frontend/dashboard)
-- [ ] NestJS app in /backend (TypeScript strict, config module, global validation pipe with class-validator)
-- [ ] Swagger at /api/docs
-- [ ] Next.js App Router apps in /frontend/patient and /frontend/dashboard (TypeScript)
-- [ ] Tailwind CSS and shadcn/ui in both apps
-- [ ] ESLint and Prettier shared config; Jest set up in backend
-- [ ] .env.example in each app; .env files git-ignored
-- [ ] Root scripts: dev (all three), build, test, lint
-- [ ] README: prerequisites, setup, how to run
+- [x] Root package.json with npm workspaces (backend, frontend/patient, frontend/dashboard)
+- [x] NestJS app in /backend (TypeScript strict, config module, global validation pipe with class-validator)
+- [x] Swagger at /api/docs
+- [x] Next.js App Router apps in /frontend/patient and /frontend/dashboard (TypeScript)
+- [x] Tailwind CSS and shadcn/ui in both apps
+- [x] ESLint and Prettier shared config; Jest set up in backend
+- [x] .env.example in each app; .env files git-ignored
+- [x] Root scripts: dev (all three), build, test, lint
+- [x] README: prerequisites, setup, how to run
 
 ### 0.2 Database connection and base schema
 **Description:** Connect Prisma to Supabase and create the base tables every feature needs. Turn on RLS for all tables.
