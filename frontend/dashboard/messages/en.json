@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "title": "Clinic Reservation: staff",
+    "description": "Staff dashboard for the clinic reservation system"
+  },
+  "nav": {
+    "menu": "Menu",
+    "signOut": "Sign out",
+    "language": "Language"
+  },
+  "shell": {
+    "loading": "Loading…",
+    "networkError": "We could not reach the server. Please reload the page.",
+    "retry": "Try again",
+    "patientOnly": "This dashboard is for staff accounts only.",
+    "forbidden": "This page is not available for your role."
+  },
+  "home": {
+    "welcome": "Welcome",
+    "role": "Signed in as {role}.",
+    "menuTitle": "Your menu",
+    "menuHint": "Items marked as coming soon will be built in later phases."
+  },
+  "menu": {
+    "accounts": "Accounts",
+    "specialties": "Specialties",
+    "patientTypes": "Patient types",
+    "reports": "Reports",
+    "schedule": "My schedule",
+    "prescriptions": "Prescriptions",
+    "bookings": "Bookings",
+    "testResults": "Test results",
+    "offers": "Offers"
+  },
+  "soon": "Coming soon",
+  "roles": {
+    "super_admin": "Super admin",
+    "manager": "Manager",
+    "doctor": "Doctor",
+    "staff": "Staff",
+    "marketer": "Marketer"
+  },
+  "login": {
+    "title": "Staff sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errors": {
+      "invalid": "The email or password is incorrect.",
+      "network": "We could not reach the server. Please try again.",
+      "config": "This dashboard is not set up yet. The clinic ID is missing."
+    }
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Clinic Reservation",
+    "description": "Book and manage your clinic visits"
+  },
+  "nav": {
+    "home": "Home",
+    "signIn": "Sign in",
+    "language": "Language",
+    "menu": "Menu"
+  },
+  "footer": {
+    "tagline": "Clinic reservations and scheduling",
+    "rights": "All rights reserved."
+  },
+  "home": {
+    "title": "Welcome",
+    "subtitle": "Book your visit online. More features arrive in later updates.",
+    "signIn": "Sign in to your account"
+  },
+  "login": {
+    "title": "Patient sign in",
+    "phone": "Phone number",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "success": "You are signed in.",
+    "errors": {
+      "invalid": "The phone number or password is incorrect.",
+      "network": "We could not reach the server. Please try again.",
+      "config": "This site is not set up yet. The clinic ID is missing."
+    }
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  }
+}

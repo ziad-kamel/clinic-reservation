@@ -1,0 +1,45 @@
+// Staff roles and the dashboard menu. The backend enforces the same rules with @Roles() (D-132).
+// The frontend only hides and redirects, so a user can never see a page the backend would refuse.
+
+export const ROLES = ['super_admin', 'manager', 'doctor', 'staff', 'marketer'] as const;
+export type Role = (typeof ROLES)[number];
+
+export type MenuKey =
+  | 'accounts'
+  | 'specialties'
+  | 'patientTypes'
+  | 'reports'
+  | 'schedule'
+  | 'prescriptions'
+  | 'bookings'
+  | 'testResults'
+  | 'offers';
+
+export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[] };
+
+// Each href is the route the screen will use. Until its card is built, the item shows as "coming soon".
+export const MENU: readonly MenuItem[] = [
+  { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'] },
+  { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'] },
+  { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'] },
+  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'] },
+  { key: 'schedule', href: '/schedule', roles: ['doctor'] },
+  { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },
+  { key: 'bookings', href: '/bookings', roles: ['doctor', 'staff'] },
+  { key: 'testResults', href: '/test-results', roles: ['staff'] },
+  { key: 'offers', href: '/offers', roles: ['super_admin', 'marketer'] },
+];
+
+export function menuFor(role: Role): MenuItem[] {
+  return MENU.filter((item) => item.roles.includes(role));
+}
+
+// The home page is open to every staff role. Any other path needs a menu item that allows the role.
+// Unknown paths are refused, so they redirect home.
+export function canAccess(role: Role, pathname: string): boolean {
+  if (pathname === '/' || pathname === '') {
+    return true;
+  }
+  const item = MENU.find((m) => pathname === m.href || pathname.startsWith(`${m.href}/`));
+  return item ? item.roles.includes(role) : false;
+}
