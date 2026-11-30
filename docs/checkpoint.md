@@ -137,7 +137,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Not yet verified: a live list and cancel against a database. Ziad's Phase 2 manual test covers them.
 
 
-### Phase 2, card 2.6: Patient manual test fixes. Done (PR #23 and PR #24 merged, Trello to be closed by ziad's review)
+### Phase 2, card 2.6: Patient manual test fixes. Done (PR #23 and PR #24 merged, Trello complete)
 - PR #23: patient navigation after sign-in and registration. Header nav for a signed-in patient (Doctors, My appointments, My medical history, Sign out), and home page cards.
 - PR #24: the header re-reads the session on every page change and after sign-in, registration and sign-out, so Sign in no longer stays after login. The header shows the patient's name and "Patient" (مريض in Arabic). `GET /auth/me` now also returns `displayName`. PR #24 came from `claude/patient-header-session` by mistake (not the project branch), and was left as it was rather than force-pushed.
 - Ziad's card 2.6 manual test passed on everything except the two header items, fixed in PR #24.
@@ -148,6 +148,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Cards 2.1 to 2.5 merged (PRs #19 to #22 and the earlier Phase 2 PRs), each with its checkpoint. Card 2.6 is the manual test of the whole patient flow, and its two header fixes are in PRs #23 and #24.
 - Still open for the dev database: `btree_gist` on the dev Supabase, and `npm run db:deploy -w @clinic/backend` to apply the migrations for cards 2.2 and 2.4.
 
-### Security fix: search_path on the medical history trigger. Done (PR opened, see below)
+### Security fix: search_path on the medical history trigger. Done (PR #25 merged, applied on dev)
 - Supabase security advisor warning on `public.medical_history_reject_change` (mutable search_path, from card 2.2). Migration `20261201050000_medical_history_fix_search_path` pins it to `''`. The function body only raises an exception, so no table names need qualifying.
-- Ziad approved the PR. Not yet applied on dev: run `npm run db:deploy -w @clinic/backend` after the merge.
+- Ziad approved the PR and ran `npm run db:deploy -w @clinic/backend` on dev. Security advisor re-checked: the search_path warning is gone; only the 13 info-level "RLS enabled, no policies" notices remain, expected because the backend enforces access.
+
+## Current state (30 Nov 2026, end of session)
+- Done: Phases 0 and 1; Phase 2 (cards 2.1 to 2.6), with card 2.6 ticked on Trello; the search_path fix (PR #25) applied on dev.
+- Open for dev: nothing blocking. Earlier steps were run by ziad (btree_gist enabled, migrations deployed).
+- Open for the repo: none. All PRs for this work are merged; the working branch matches main.
+- Next step: wait for ziad's go-ahead to start Phase 3 (see docs/plan.md). Work one card per PR, assign ziad, tick Trello, and log each card here.
