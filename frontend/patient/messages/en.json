@@ -7,7 +7,11 @@
     "home": "Home",
     "signIn": "Sign in",
     "language": "Language",
-    "menu": "Menu"
+    "menu": "Menu",
+    "doctors": "Doctors",
+    "appointments": "My appointments",
+    "medicalHistory": "My medical history",
+    "signOut": "Sign out"
   },
   "footer": {
     "tagline": "Clinic reservations and scheduling",
@@ -16,7 +20,15 @@
   "home": {
     "title": "Welcome",
     "subtitle": "Book your visit online. More features arrive in later updates.",
-    "signIn": "Sign in to your account"
+    "signIn": "Sign in to your account",
+    "browseDoctors": "Browse doctors",
+    "browseDoctorsHint": "See each doctor's free days and times.",
+    "appointmentsCard": "My appointments",
+    "appointmentsHint": "Your upcoming and past visits, and cancellations.",
+    "historyCard": "My medical history",
+    "historyHint": "Allergies, conditions, medicines and surgeries.",
+    "welcomeBack": "Welcome back.",
+    "register": "Create an account"
   },
   "login": {
     "title": "Patient sign in",
@@ -95,7 +107,15 @@
     "bookingSoon": "Booking is coming in the next update.",
     "prev": "Previous month",
     "next": "Next month",
-    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "weekdays": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
     "errors": {
       "load": "We could not load the doctors. Please try again.",
       "notFound": "This doctor is not available.",
