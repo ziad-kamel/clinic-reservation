@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
+import type { Doctor } from './doctors-list';
+
+type Slot = { startsAt: string; endsAt: string };
+
+// The doctor page: a month calendar where only working days with free times can be picked,
+// then the free times for the chosen day. Booking itself is card 2.4.
+export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
+  const t = useTranslations('doctors');
+  const locale = useLocale();
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [dates, setDates] = useState<string[] | null>(null);
+  const [timeZone, setTimeZone] = useState('Africa/Cairo');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDates(null);
+    apiFetch<{ dates: string[]; timeZone: string }>(`/doctors/${doctor.id}/bookable-dates?clinicId=${CLINIC_ID}&month=${month}`)
+      .then((r) => {
+        setDates(r.dates);
+        setTimeZone(r.timeZone);
+      })
+      .catch((err) => setError(err instanceof ApiError && err.status === 404 ? t('errors.notFound') : t('errors.load')));
+  }, [doctor.id, month, t]);
+
+  useEffect(() => {
+    if (!selected) return;
+    setSlots(null);
+    apiFetch<{ slots: Slot[] }>(`/doctors/${doctor.id}/availability?clinicId=${CLINIC_ID}&date=${selected}`)
+      .then((r) => setSlots(r.slots))
+      .catch(() => setError(t('errors.load')));
+  }, [selected, doctor.id, t]);
+
+  if (error) {
+    return <p role="alert" className="text-destructive">{error}</p>;
+  }
+
+  const [y, m] = month.split('-').map(Number);
+  const daysCount = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const leading = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone });
+  const dayFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
+
+  function shiftMonth(delta: number) {
+    const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+    setMonth(d.toISOString().slice(0, 7));
+    setSelected(null);
+    setSlots(null);
+  }
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="outline" size="sm" onClick={() => shiftMonth(-1)} aria-label={t('prev')}>
+          ‹
+        </Button>
+        <h2 className="font-medium">{monthLabel}</h2>
+        <Button variant="outline" size="sm" onClick={() => shiftMonth(1)} aria-label={t('next')}>
+          ›
+        </Button>
+      </div>
+
+      {!dates ? (
+        <p className="text-muted-foreground">{t('loading')}</p>
+      ) : (
+        <>
+          <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+            {(t.raw('weekdays') as string[]).map((w) => (
+              <span key={w}>{w}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({ length: leading }).map((_, i) => (
+              <span key={`pad-${i}`} />
+            ))}
+            {Array.from({ length: daysCount }).map((_, i) => {
+              const date = `${month}-${String(i + 1).padStart(2, '0')}`;
+              const open = dates.includes(date);
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  disabled={!open}
+                  onClick={() => setSelected(date)}
+                  aria-pressed={selected === date}
+                  className={`rounded-md border px-2 py-2 text-sm ${open ? 'bg-card hover:border-primary' : 'text-muted-foreground opacity-40'} ${selected === date ? 'border-primary font-semibold' : ''}`}
+                >
+                  {i + 1}
+                </button>
+              );
+            })}
+          </div>
+          {dates.length === 0 && <p className="text-muted-foreground">{t('noDates')}</p>}
+        </>
+      )}
+
+      {selected && (
+        <div className="flex flex-col gap-3 rounded-lg border bg-card p-5">
+          <h3 className="font-medium">{t('freeSlots', { date: dayFmt.format(new Date(`${selected}T00:00:00Z`)) })}</h3>
+          {!slots ? (
+            <p className="text-muted-foreground">{t('loading')}</p>
+          ) : slots.length === 0 ? (
+            <p className="text-muted-foreground">{t('noSlots')}</p>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {slots.map((s) => (
+                <li key={s.startsAt} className="rounded-md border px-3 py-1 text-sm" dir="ltr">
+                  {timeFmt.format(new Date(s.startsAt))}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-xs text-muted-foreground">{t('bookingSoon')}</p>
+        </div>
+      )}
+    </section>
+  );
+}

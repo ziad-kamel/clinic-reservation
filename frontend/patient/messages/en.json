@@ -77,6 +77,32 @@
       "network": "We could not reach the server. Please try again."
     }
   },
+  "doctors": {
+    "title": "Our doctors",
+    "subtitle": "Choose a doctor, then pick a free day and time.",
+    "all": "All specialties",
+    "filter": "Specialty",
+    "price": "Visit price",
+    "slot": "{minutes} minutes per visit",
+    "notBookable": "Not taking bookings yet",
+    "empty": "No doctors are listed yet.",
+    "loading": "Loading…",
+    "back": "All doctors",
+    "pickDate": "Pick a day",
+    "noDates": "No free days this month.",
+    "freeSlots": "Free times on {date}",
+    "noSlots": "No free times on this day.",
+    "bookingSoon": "Booking is coming in the next update.",
+    "prev": "Previous month",
+    "next": "Next month",
+    "weekdays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "errors": {
+      "load": "We could not load the doctors. Please try again.",
+      "notFound": "This doctor is not available.",
+      "network": "We could not reach the server. Please try again.",
+      "config": "This site is not set up yet. The clinic ID is missing."
+    }
+  },
   "languages": {
     "ar": "العربية",
     "en": "English"

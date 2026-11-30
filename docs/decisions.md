@@ -221,3 +221,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-154 | 30 Nov 2026 | A patient's medical history is stored as versions in `medical_history_versions`: five text sections (allergies, chronic conditions, current medicines, past surgeries, other notes), up to 2000 characters each. Each save adds the next version number. The table refuses UPDATE, DELETE and TRUNCATE by trigger, the same guard as the audit log, so no earlier version can be changed or removed (FR-P6). Only patients use `/me/medical-history`. Reading the latest version and saving a new one are both written to the audit log | Claude |
 
+## Phase 2: patient booking (card 2.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-155 | 30 Nov 2026 | A day's free slots come from the doctor's weekly schedule, cut into slots of the doctor's slot length (each slot must fit inside its window). Time off removes the slots it overlaps, and slots that have already started are removed. Existing bookings also remove their slots, but bookings only exist from card 2.4, so card 2.3 passes none. Days are worked out in clinic time (D-147). A doctor with no price or slot length has no bookable slots (D-146) | Claude |
+| D-156 | 30 Nov 2026 | Browsing the doctor list, free times and bookable dates is public, like the clinic's own site, so the clinic is named in the query (`clinicId`). Only doctors whose account is active are listed. The specialty filter's choices come from the doctors who are listed, so there is no separate endpoint. The rating order is added in Phase 5 | Claude |
+
