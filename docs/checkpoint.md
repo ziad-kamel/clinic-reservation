@@ -98,11 +98,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 
 ## Phase 2: patient booking
 
-### Phase 2, card 2.1: Patient registration and login. Done in code (PR open, see below)
+### Phase 2, card 2.1: Patient registration and login. Done (PR #18 merged, Trello complete)
 - `POST /auth/patients/register` (public): full name, Egyptian mobile, password of at least 8 characters, WhatsApp consent. Creates the patient with the clinic's "normal" type and signs them in (D-151 to D-153).
 - Phone normalisation in `backend/src/auth/phone.ts` is shared by registration and login. Login accepts any spelling of the number.
 - Duplicate phone in a clinic is refused with 409, including the race between two sign-ups.
 - Patient site: `/register` in ar and en, with a link from the sign-in page.
 - Verified: lint, typecheck, 123 backend unit tests (phone formats, duplicate refused, race refused, invalid phone refused, DTO rules), `npm run build -w @clinic/patient`.
-- Not yet verified: a live register and sign-in against the local database, and a browser test.
+- Not yet verified: a live register and sign-in against the local database, and a browser test (ziad's Phase 2 manual test covers them).
 
