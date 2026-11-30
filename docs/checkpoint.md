@@ -31,11 +31,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Decisions D-129 to D-133.
 - Dev Supabase project verified: 3 migrations applied, super-admin present with a password hash, RLS on all 7 tables, security advisor shows only the expected "RLS enabled, no policies" info notes.
 
-### Phase 0, card 0.4: Audit log module. Done in code (PR open, see below)
+### Phase 0, card 0.4: Audit log module. Done (PR #8 merged, Trello complete)
 - `audit_log` table, append-only: a trigger refuses UPDATE, DELETE and TRUNCATE. RLS on. No `updated_at` (decision D-134).
 - `AuditService.record(actor, action, table, recordId)` and `recordView` for views of clinical records. Global module.
-- Tested locally: the trigger refuses update and delete. 34 unit tests pass.
-- Dev Supabase project: not yet migrated (runs with `db:deploy` when ziad does it).
+- Tested locally: the trigger refuses update, delete and truncate. 34 unit tests pass.
+- Dev Supabase project: `audit_log` table present, RLS on, triggers confirmed, 0 rows.
+- Security advisor WARN `function_search_path_mutable` on `audit_log_reject_change`. Fixed by migration `20261201000000_audit_log_fix_search_path` (`search_path = ''`). Applied locally and tested. **Not yet applied to the dev Supabase project**: ziad runs `npm run db:deploy -w @clinic/backend`, then the advisor WARN should be gone.
 
 ### Next step: card 0.5 Frontend shells, i18n and RTL (waiting for ziad's go-ahead)
 - Next-intl with ar and en, RTL, API client with refresh on 401, patient header and footer, login pages, dashboard menu per role.
