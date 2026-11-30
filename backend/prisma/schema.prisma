@@ -39,13 +39,14 @@ model Clinic {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  users           User[]
-  patients        Patient[]
-  patientTypes    PatientType[]
-  specialties     Specialty[]
-  doctors         Doctor[]
-  doctorSchedules DoctorSchedule[]
-  doctorTimeOff   DoctorTimeOff[]
+  users                  User[]
+  patients               Patient[]
+  patientTypes           PatientType[]
+  specialties            Specialty[]
+  doctors                Doctor[]
+  doctorSchedules        DoctorSchedule[]
+  doctorTimeOff          DoctorTimeOff[]
+  medicalHistoryVersions MedicalHistoryVersion[]
 
   @@map("clinics")
 }
@@ -111,8 +112,9 @@ model Patient {
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic      Clinic      @relation(fields: [clinicId], references: [id])
-  patientType PatientType @relation(fields: [patientTypeId], references: [id])
+  clinic         Clinic                  @relation(fields: [clinicId], references: [id])
+  patientType    PatientType             @relation(fields: [patientTypeId], references: [id])
+  medicalHistory MedicalHistoryVersion[]
 
   @@unique([clinicId, phone])
   @@map("patients")
@@ -209,4 +211,25 @@ model DoctorTimeOff {
 
   @@index([doctorId, startsAt])
   @@map("doctor_time_off")
+}
+
+/// Patient medical history, one row per saved version. Rows are never updated or deleted (FR-P6, D-154).
+model MedicalHistoryVersion {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId           String   @map("clinic_id") @db.Uuid
+  patientId          String   @map("patient_id") @db.Uuid
+  version            Int
+  allergies          String   @default("")
+  chronicConditions  String   @default("") @map("chronic_conditions")
+  currentMedications String   @default("") @map("current_medications")
+  pastSurgeries      String   @default("") @map("past_surgeries")
+  notes              String   @default("")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@unique([patientId, version])
+  @@index([clinicId, patientId])
+  @@map("medical_history_versions")
 }

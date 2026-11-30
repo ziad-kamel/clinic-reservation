@@ -215,3 +215,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-152 | 30 Nov 2026 | A patient who signs up chooses a password of 8 to 200 characters. This is shorter than the 12-character temporary password for staff, because a patient can reset it by WhatsApp link later (FR-P2) | Claude |
 | D-153 | 30 Nov 2026 | Registration gives the patient the clinic's default type ("normal") and signs them in straight away. The WhatsApp consent checkbox is optional and stored as given. A phone number can be registered once per clinic, and a race between two sign-ups is also refused as a conflict | Claude |
 
+## Phase 2: patient booking (card 2.2)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-154 | 30 Nov 2026 | A patient's medical history is stored as versions in `medical_history_versions`: five text sections (allergies, chronic conditions, current medicines, past surgeries, other notes), up to 2000 characters each. Each save adds the next version number. The table refuses UPDATE, DELETE and TRUNCATE by trigger, the same guard as the audit log, so no earlier version can be changed or removed (FR-P6). Only patients use `/me/medical-history`. Reading the latest version and saving a new one are both written to the audit log | Claude |
+
