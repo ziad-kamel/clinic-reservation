@@ -57,13 +57,13 @@ clinic-reservation/
 
 ### 0.2 Database connection and base schema
 **Description:** Connect Prisma to Supabase and create the base tables every feature needs. Turn on RLS for all tables.
-- [ ] Prisma with DATABASE_URL (pooled) and DIRECT_URL (session) per supabase-setup.md
-- [ ] Models: clinics, users (roles incl. marketer), patients, patient_types, specialties
-- [ ] UUID ids, created_at/updated_at, clinic_id on every business table
-- [ ] Raw SQL migration: CREATE EXTENSION btree_gist; ENABLE ROW LEVEL SECURITY on all tables
-- [ ] Seed script: one clinic, super-admin user, five patient types, sample specialties
-- [ ] Prisma service module in NestJS
-- [ ] Health endpoint GET /health checks DB
+- [x] Prisma with DATABASE_URL (pooled) and DIRECT_URL (session) per supabase-setup.md
+- [x] Models: clinics, users (roles incl. marketer), patients, patient_types, specialties
+- [x] UUID ids, created_at/updated_at, clinic_id on every business table
+- [x] Raw SQL migration: CREATE EXTENSION btree_gist; ENABLE ROW LEVEL SECURITY on all tables
+- [x] Seed script: one clinic, super-admin user, five patient types, sample specialties
+- [x] Prisma service module in NestJS
+- [x] Health endpoint GET /health checks DB
 
 ### 0.3 Authentication and roles
 **Description:** Login for clinic users and patients with JWT access tokens and rotating refresh tokens in HTTP-only cookies. Role and clinic guards used by every later endpoint.

@@ -1,9 +1,18 @@
 import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
-import { IsInt, IsString, IsUrl, Max, Min, validateSync } from 'class-validator';
+import { IsInt, IsNotEmpty, IsString, IsUrl, Max, Min, validateSync } from 'class-validator';
 
 /** Environment variables the app needs to start. Validated once at boot. */
 export class EnvironmentVariables {
+  /** Pooled connection (Supabase transaction pooler, port 6543). Used while the app runs. */
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL!: string;
+
+  /** Direct or session connection (port 5432). Used only by the Prisma CLI (migrate, seed). */
+  @IsString()
+  DIRECT_URL: string = '';
+
   @IsInt()
   @Min(1)
   @Max(65535)
