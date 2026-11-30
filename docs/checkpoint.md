@@ -72,10 +72,18 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: `/specialties` and `/patient-types`, with create, inline edit and two-step delete. Built menu items link to them.
 - Verified: lint, 63 backend unit tests (including discount and code validation), API run against the local database (create, update, delete, duplicates, discount limit, audit row), browser test (create, rename, delete, discount edit).
 
-### Phase 1, card 1.3: Doctor profile. Done in code (PR open, see below)
+### Phase 1, card 1.3: Doctor profile. Done (PR #15 merged, Trello complete)
 - `GET` and `PUT /doctor/profile` (doctor role only): the doctor sets visit price (above zero, two decimals) and slot length (5 to 120 minutes) (D-146).
 - `PUT /admin/doctors/:userId/specialty` (super-admin and manager): sets or clears the doctor's specialty.
 - The `doctors` table comes from card 1.1 (migration `20261201010000_doctors`, RLS on).
 - Account list shows each doctor's specialty, with a "Set specialty" control.
 - Dashboard: "My profile" for doctors, with price and slot length. Built menu items link to it.
 - Verified: lint, 79 backend unit tests (including price and slot validation), API run against the local database (get, set, out-of-range refused, specialty set by super-admin, refused for doctor and manager on the doctor route), browser test (super-admin sets specialty, doctor saves price and slot, values persist after reload).
+
+### Phase 1, card 1.4: Doctor schedule and time off. Done in code (PR open, see below)
+- Tables `doctor_schedules` and `doctor_time_off` (migration `20261201020000_doctor_schedule`, RLS on, CHECK constraints on weekday, minute window and time-off range). Applied to the local database. Dev Supabase needs `npm run db:deploy -w @clinic/backend` before ziad tests it.
+- Endpoints (doctor role only): `GET` and `PUT /doctor/schedule` (weekly windows, replaced atomically), `GET`, `POST` and `DELETE /doctor/time-off/:id` (D-147 to D-150).
+- Clinic-local time helper in `backend/src/doctors/timezone.ts` (Intl-based, no new dependency).
+- Dashboard: "My schedule" (live for doctors) with the weekly hours editor and the days-off list (add whole day or part day, remove).
+- Verified: lint, typecheck, 101 backend unit tests (timezone conversion including Cairo winter time, overlap and end-after-start rules, time-off range resolution, DTO bounds), `npm run build -w @clinic/dashboard`.
+- Not yet verified: a live API run and a browser test. Both need the backend running with a seeded doctor on the local database, and the backend `.env` is not set up in this session. Ziad's manual test (card 1.5) covers them.
