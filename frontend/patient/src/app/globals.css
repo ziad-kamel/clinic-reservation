@@ -78,5 +78,7 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Arabic-friendly system fonts. A web font can be added before go-live (D-135). */
+    font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Sans', Arial, sans-serif;
   }
 }

@@ -38,5 +38,15 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dev Supabase project: `audit_log` table present, RLS on, triggers confirmed, 0 rows.
 - Security advisor WARN `function_search_path_mutable` on `audit_log_reject_change`. Fixed by migration `20261201000000_audit_log_fix_search_path` (`search_path = ''`). Applied locally and tested. **Not yet applied to the dev Supabase project**: ziad runs `npm run db:deploy -w @clinic/backend`, then the advisor WARN should be gone.
 
-### Next step: card 0.5 Frontend shells, i18n and RTL (waiting for ziad's go-ahead)
-- Next-intl with ar and en, RTL, API client with refresh on 401, patient header and footer, login pages, dashboard menu per role.
+### Phase 0, card 0.5: Frontend shells, i18n and RTL. Done (PR open, see below)
+- next-intl in both apps. Locales `ar` (default) and `en`. Arabic sets `dir="rtl"`. Language switcher keeps the same page (D-135).
+- Locale in the URL: `/ar/...` and `/en/...`. Next 16 request proxy (`src/proxy.ts`) chooses the locale.
+- API client (`src/lib/api.ts` in each app): sends cookies, refreshes once on 401, then retries (D-131). Concurrent 401s share one refresh.
+- Patient site: header, footer, login page (`/ar/login`). Uses `NEXT_PUBLIC_CLINIC_ID` (D-138).
+- Dashboard: staff login (`/ar/login`). Shell checks `/auth/me`; signed out goes to login. Role menu filtered from `src/lib/roles.ts` (D-136). Route guard covers every path under the shell. Menu items are "coming soon" until their cards are built.
+- Smoke test run against the local database: wrong passwords refused in Arabic, staff login, RTL/LTR switch, per-role menu, sign-out, refresh on a bad access token, and redirect to login with no refresh cookie.
+- Decisions D-135 to D-138. Shared API client and i18n code is duplicated per app (D-137).
+
+### Next step: card 0.6 Manual test: Phase 0 (waiting for ziad)
+- Ziad runs both apps on his machine, sets `NEXT_PUBLIC_CLINIC_ID` in each `.env.local`, and checks the card 0.6 list in `docs/plan.md`.
+- Phase 1 (clinic setup) starts after ziad confirms card 0.6.

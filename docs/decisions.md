@@ -165,3 +165,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-134 | 30 Nov 2026 | The audit log is append-only, enforced by a database trigger that refuses UPDATE, DELETE and TRUNCATE, even for the backend's role. Its table has `created_at` only, with no `updated_at`, because rows never change. Views of clinical records are logged by calling `AuditService.recordView` in the service that returns the record. A global interceptor is deferred until the first clinical endpoints exist (Phase 2 onward) | Claude |
+
+## Frontend shells, i18n and RTL (card 0.5)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-135 | 30 Nov 2026 | The default locale is Arabic (`ar`), with English second. Each app keeps the locale in the URL (`/ar/...`, `/en/...`) and sets `dir="rtl"` for Arabic. The language switcher keeps the same page. next-intl also reads the browser language, so an English-language browser opens `/en`. Arabic uses system fonts (Segoe UI, Tahoma, Noto Sans Arabic), and a web font can be added before go-live | Claude |
+| D-136 | 30 Nov 2026 | Role checks in the frontend (menu and route guard) are for usability only. The backend `@Roles()` guard enforces access. The menu table in `frontend/dashboard/src/lib/roles.ts` must match the backend rules whenever a role's access changes | Claude |
+| D-137 | 30 Nov 2026 | Each frontend keeps its own small API client and i18n setup, with no shared package yet. Move them into a shared package when a third copy is needed | Claude |
+| D-138 | 30 Nov 2026 | The clinic ID comes from `NEXT_PUBLIC_CLINIC_ID` for now, because login needs it and the system serves one clinic. It is not a secret. Per-clinic URLs come when multiple clinics are sold | Claude |
