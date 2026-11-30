@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { SiteNav } from './site-nav';
 
 export async function SiteHeader() {
-  const t = await getTranslations('nav');
   const meta = await getTranslations('meta');
 
   return (
@@ -12,15 +12,10 @@ export async function SiteHeader() {
         <Link href="/" className="text-lg font-semibold">
           {meta('title')}
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/" className="hover:underline">
-            {t('home')}
-          </Link>
-          <Link href="/login" className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:opacity-90">
-            {t('signIn')}
-          </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <SiteNav />
           <LanguageSwitcher />
-        </nav>
+        </div>
       </div>
     </header>
   );
