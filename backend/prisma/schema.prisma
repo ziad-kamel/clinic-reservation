@@ -4,11 +4,11 @@
 // (see prisma/migrations/*_rls_and_extensions). Add RLS for any new table.
 
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "cjs"
   generatedFileExtension = "ts"
-  importFileExtension = ""
+  importFileExtension    = ""
 }
 
 datasource db {
@@ -43,6 +43,7 @@ model Clinic {
   patients     Patient[]
   patientTypes PatientType[]
   specialties  Specialty[]
+  doctors      Doctor[]
 
   @@map("clinics")
 }
@@ -58,7 +59,8 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic Clinic @relation(fields: [clinicId], references: [id])
+  clinic Clinic  @relation(fields: [clinicId], references: [id])
+  doctor Doctor?
 
   @@unique([clinicId, email])
   @@map("users")
@@ -72,7 +74,8 @@ model Specialty {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic Clinic @relation(fields: [clinicId], references: [id])
+  clinic  Clinic   @relation(fields: [clinicId], references: [id])
+  doctors Doctor[]
 
   @@unique([clinicId, nameEn])
   @@map("specialties")
@@ -133,16 +136,35 @@ model RefreshToken {
 /// trigger rejects UPDATE, DELETE and TRUNCATE (see the audit_log migration).
 /// No updated_at: rows never change.
 model AuditLog {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId    String      @map("clinic_id") @db.Uuid
-  actorType   SubjectType @map("actor_type")
-  actorId     String      @map("actor_id") @db.Uuid
-  action      String
-  tableName   String      @map("table_name")
-  recordId    String?     @map("record_id") @db.Uuid
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String      @map("clinic_id") @db.Uuid
+  actorType SubjectType @map("actor_type")
+  actorId   String      @map("actor_id") @db.Uuid
+  action    String
+  tableName String      @map("table_name")
+  recordId  String?     @map("record_id") @db.Uuid
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([clinicId, createdAt])
   @@index([actorType, actorId])
   @@map("audit_log")
+}
+
+/// A doctor's profile. Every doctor user has one. Price, slot length and specialty are set in card 1.3.
+model Doctor {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  specialtyId String?  @map("specialty_id") @db.Uuid
+  price       Decimal? @db.Decimal(10, 2)
+  slotMinutes Int?     @map("slot_minutes")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id])
+  user      User       @relation(fields: [userId], references: [id])
+  specialty Specialty? @relation(fields: [specialtyId], references: [id])
+
+  @@index([clinicId])
+  @@map("doctors")
 }

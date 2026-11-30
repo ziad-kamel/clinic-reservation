@@ -55,5 +55,47 @@
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "accounts": {
+    "title": "Accounts",
+    "subtitle": "Create and manage staff accounts for this clinic.",
+    "newTitle": "New account",
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email",
+      "role": "Role"
+    },
+    "create": "Create account",
+    "creating": "Creating…",
+    "table": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "actions": {
+      "disable": "Disable",
+      "enable": "Enable",
+      "resetPassword": "Reset password"
+    },
+    "empty": "No accounts yet.",
+    "loading": "Loading accounts…",
+    "issued": {
+      "created": "Account created for {name}.",
+      "reset": "New temporary password for {name}.",
+      "onceOnly": "Give this password to the account holder. It is shown only once."
+    },
+    "errors": {
+      "load": "Could not load accounts.",
+      "duplicate": "An account with this email already exists.",
+      "forbidden": "You are not allowed to do that.",
+      "notFound": "That account no longer exists.",
+      "network": "Something went wrong. Please try again."
+    }
   }
 }

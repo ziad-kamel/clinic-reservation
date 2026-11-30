@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/language-switcher';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { canAccess, menuFor, type Role } from '@/lib/roles';
 
@@ -117,12 +117,22 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
         <aside className="flex w-64 shrink-0 flex-col gap-4 border-e bg-card p-4">
           <p className="text-lg font-semibold">{t('meta.title')}</p>
           <nav aria-label={t('nav.menu')} className="flex flex-col gap-1 text-sm">
-            {menuFor(staffRole).map((item) => (
-              <div key={item.key} className="flex items-center justify-between rounded-md px-3 py-2 text-muted-foreground">
-                <span>{t(`menu.${item.key}`)}</span>
-                <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t('soon')}</span>
-              </div>
-            ))}
+            {menuFor(staffRole).map((item) =>
+              item.live ? (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  className="rounded-md px-3 py-2 hover:bg-muted"
+                >
+                  {t(`menu.${item.key}`)}
+                </Link>
+              ) : (
+                <div key={item.key} className="flex items-center justify-between rounded-md px-3 py-2 text-muted-foreground">
+                  <span>{t(`menu.${item.key}`)}</span>
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t('soon')}</span>
+                </div>
+              ),
+            )}
           </nav>
         </aside>
 

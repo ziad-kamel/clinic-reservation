@@ -34,7 +34,7 @@ export class AuthService {
   /** Staff login by email within a clinic. Disabled accounts cannot log in. */
   async loginStaff(input: { clinicId: string; email: string; password: string }) {
     const user = await this.prisma.user.findUnique({
-      where: { clinicId_email: { clinicId: input.clinicId, email: input.email } },
+      where: { clinicId_email: { clinicId: input.clinicId, email: input.email.trim().toLowerCase() } },
     });
     if (
       !user ||
@@ -172,6 +172,11 @@ export class AuthService {
       throw new UnauthorizedException(SESSION_ENDED);
     }
     return { clinicId, subjectType, subjectId };
+  }
+
+  /** Ends every session of one subject at once. Used when an account is disabled or its password is reset. */
+  async endSessions(subjectType: SubjectType, subjectId: string): Promise<void> {
+    await this.revokeAllForSubject(subjectType, subjectId, new Date());
   }
 
   private async revokeAllForSubject(subjectType: SubjectType, subjectId: string, now: Date): Promise<void> {

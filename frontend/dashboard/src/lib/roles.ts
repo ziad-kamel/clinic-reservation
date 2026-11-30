@@ -15,11 +15,12 @@ export type MenuKey =
   | 'testResults'
   | 'offers';
 
-export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[] };
+// live: the screen is built, so the menu links to it. Other items show as coming soon.
+export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
 
-// Each href is the route the screen will use. Until its card is built, the item shows as "coming soon".
+// Each href is the route the screen will use. Items without live: true show as "coming soon".
 export const MENU: readonly MenuItem[] = [
-  { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'] },
+  { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'] },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'] },
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'] },
