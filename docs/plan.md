@@ -76,10 +76,10 @@ clinic-reservation/
 
 ### 0.4 Audit log module
 **Description:** Append-only audit log used by every clinical feature from Phase 2 on.
-- [ ] audit_log table and AuditService.record(actor, action, table, recordId)
-- [ ] DB trigger rejects UPDATE and DELETE on audit_log
-- [ ] Interceptor or helper to log views of clinical records
-- [ ] Unit tests for AuditService
+- [x] audit_log table and AuditService.record(actor, action, table, recordId)
+- [x] DB trigger rejects UPDATE and DELETE on audit_log
+- [x] Interceptor or helper to log views of clinical records
+- [x] Unit tests for AuditService
 
 ### 0.5 Frontend shells, i18n and RTL
 **Description:** Both apps get layout, Arabic/English switching with RTL, an API client, and login pages. The dashboard shows a menu per role.
