@@ -327,6 +327,58 @@
       "busy": "Setting…"
     }
   },
+  "prescriptions": {
+    "title": "Prescription for {name}",
+    "back": "Back to the day list",
+    "loading": "Loading…",
+    "complaint": "Complaint",
+    "notYet": "A prescription can be written once the visit is confirmed.",
+    "lockedNote": "This prescription is locked. It could be changed until {until}.",
+    "editableNote": "You can change this prescription until {until}. After that it is locked.",
+    "line": "Line {number}",
+    "kind": {
+      "structured": "Medicine",
+      "free_text": "Free text"
+    },
+    "toggle": {
+      "toFreeText": "Change to free text",
+      "toMedicine": "Change to medicine"
+    },
+    "move": {
+      "up": "Move up",
+      "down": "Move down"
+    },
+    "remove": "Remove line",
+    "fields": {
+      "medicine": "Medicine",
+      "dosage": "Dose",
+      "frequency": "How often",
+      "duration": "For how long",
+      "text": "Text"
+    },
+    "add": {
+      "medicine": "Add medicine",
+      "text": "Add free text"
+    },
+    "save": {
+      "create": "Save prescription",
+      "update": "Save changes"
+    },
+    "saving": "Saving…",
+    "saved": "Prescription saved.",
+    "errors": {
+      "empty": "Add at least one line.",
+      "locked": "This prescription is locked. It could be changed only within 24 hours of being written.",
+      "conflict": "This visit already has a prescription. Reload the page.",
+      "invalid": "Check the lines: each medicine needs a name, and free text needs text.",
+      "notFound": "That visit could not be found.",
+      "network": "Something went wrong. Please try again."
+    },
+    "backToRecord": "Back to the patient record",
+    "listTitle": "Prescriptions",
+    "listEmpty": "No prescriptions yet.",
+    "change": "Change"
+  },
   "doctor": {
     "day": {
       "title": "Today's patients",

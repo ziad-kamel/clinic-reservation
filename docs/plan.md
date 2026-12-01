@@ -247,11 +247,11 @@ clinic-reservation/
 
 ### 4.2 Prescriptions with 24-hour lock
 **Description:** Doctor writes a prescription per visit; each line is structured or free text. Author can edit for 24 hours, then it locks. Never deleted. (FR-D4, FR-D7, BR-10, BR-11)
-- [ ] prescriptions and prescription_items tables
-- [ ] Create and update endpoints; author and 24-hour checks
-- [ ] DB trigger: reject UPDATE after 24h and every DELETE
-- [ ] Dashboard prescription editor with per-line toggle, reorder lines
-- [ ] Unit tests: edit at 23h ok, at 25h refused, other doctor refused
+- [x] prescriptions and prescription_items tables
+- [x] Create and update endpoints; author and 24-hour checks
+- [x] DB trigger: reject UPDATE after 24h and every DELETE
+- [x] Dashboard prescription editor with per-line toggle, reorder lines
+- [x] Unit tests: edit at 23h ok, at 25h refused, other doctor refused
 
 ### 4.3 Prescription PDF
 **Description:** Printable prescription with clinic name, doctor and specialty, patient, date and medicines. Works in Arabic. (FR-D5)
