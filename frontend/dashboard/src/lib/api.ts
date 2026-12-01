@@ -12,7 +12,10 @@ export class ApiError extends Error {
   /** The message the API sent in its error body, when it sent one (for example a rule the form broke). */
   readonly serverMessage?: string;
 
-  constructor(readonly status: number, serverMessage?: string) {
+  constructor(
+    readonly status: number,
+    serverMessage?: string,
+  ) {
     super(`Request failed with status ${status}`);
     this.name = 'ApiError';
     this.serverMessage = serverMessage;
@@ -38,7 +41,11 @@ const NO_REFRESH = ['/auth/patients/login', '/auth/staff/login', '/auth/refresh'
 let refreshing: Promise<boolean> | null = null;
 
 function refreshSession(): Promise<boolean> {
-  refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include', headers: SESSION_HEADERS })
+  refreshing ??= fetch(`${API_URL}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: SESSION_HEADERS,
+  })
     .then((res) => res.ok)
     .catch(() => false)
     .finally(() => {
@@ -76,9 +83,18 @@ export async function apiFetch<T>(
 }
 
 // Sends a multipart form (for example a file upload). Same session and refresh rules as apiFetch.
-export async function apiUpload<T>(path: string, form: FormData, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
+export async function apiUpload<T>(
+  path: string,
+  form: FormData,
+  method: 'POST' | 'PUT' = 'POST',
+): Promise<T> {
   const send = () =>
-    fetch(`${API_URL}${path}`, { method, credentials: 'include', headers: SESSION_HEADERS, body: form });
+    fetch(`${API_URL}${path}`, {
+      method,
+      credentials: 'include',
+      headers: SESSION_HEADERS,
+      body: form,
+    });
 
   let res = await send();
   if (res.status === 401 && (await refreshSession())) {
@@ -92,7 +108,8 @@ export async function apiUpload<T>(path: string, form: FormData, method: 'POST' 
 
 // Fetches a file (for example a PDF) with the same session and refresh rules, and returns it as a Blob.
 export async function apiBlob(path: string): Promise<Blob> {
-  const send = () => fetch(`${API_URL}${path}`, { credentials: 'include', headers: SESSION_HEADERS });
+  const send = () =>
+    fetch(`${API_URL}${path}`, { credentials: 'include', headers: SESSION_HEADERS });
 
   let res = await send();
   if (res.status === 401 && (await refreshSession())) {
@@ -102,4 +119,26 @@ export async function apiBlob(path: string): Promise<Blob> {
     throw new ApiError(res.status);
   }
   return res.blob();
+}
+
+// Downloads a file the API sends as an attachment (card 7.4). Same session and refresh rules as apiFetch.
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  const send = () =>
+    fetch(`${API_URL}${path}`, { credentials: 'include', headers: SESSION_HEADERS });
+  let res = await send();
+  if (res.status === 401 && (await refreshSession())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status, await serverMessageOf(res));
+  }
+  const named = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '');
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = named?.[1] ?? fallbackName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }

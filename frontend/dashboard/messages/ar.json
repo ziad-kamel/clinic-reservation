@@ -544,6 +544,13 @@
         "offer": "العرض",
         "offerDiscount": "خصم العرض"
       }
+    },
+    "export": {
+      "title": "تصدير",
+      "pdf": "PDF",
+      "excel": "Excel",
+      "working": "جارٍ التحضير…",
+      "error": "تعذر إنشاء الملف. حاول مرة أخرى."
     }
   }
 }

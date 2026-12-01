@@ -312,3 +312,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: "Offers report" page at `/reports/offers` with a date range, and a tab on every reports page.
 - Verified: backend typecheck, lint, full jest suite (329 tests; 2 new for the offers report). Dashboard typecheck, lint and `next build`.
 - Not yet checked in a browser or against Supabase; card 7.5 covers the numbers.
+
+### Phase 7, card 7.4: PDF and Excel export. Done (PR open for review, stacked on card 7.3)
+- New dependency `exceljs` 4.4.0 (pinned exact, D-200). `PdfModule` gives one shared Chromium to prescriptions and reports.
+- `GET /manager/reports/:type/export?format=pdf|xlsx&lang=` for daily, monthly and offers. The PDF and the Excel file are drawn from the same table as the screen (D-200). Export buttons are on each financial report page.
+- Verified: backend typecheck, lint, full jest suite (new specs for the document, escaping and Excel readback). A real PDF was rendered with the local Chromium in Arabic, right-to-left, and checked by eye. Dashboard typecheck, lint and `next build`.
+- Not yet checked in the browser against Supabase; card 7.5 covers the numbers. Production needs `PUPPETEER_EXECUTABLE_PATH` or the bundled Chromium, as prescriptions already do.
