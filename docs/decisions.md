@@ -353,3 +353,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-194 | 1 Dec 2026 | The patient-type discount also applies to lab tests and medicines, not only to doctor appointments. This answers the open question in D-193 (item 5). The same stacking rule applies: price x (1 - type%) x (1 - offer%), rounded per step (D-158, BR-14). Before the first lab or medicine price is built, the price helper takes a generic base price, and the booking or sale stores the type discount and the offer discount as snapshots on its own table | ziad |
+
+## Phase 7: manager dashboard and reports
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-195 | 1 Dec 2026 | Manager reports are computed in TypeScript from the snapshots stored on completed appointments (`backend/src/reports`), not in SQL views or functions as SRS 7.9 first says. This needs no migration to deploy, and the screen and the exports can read the same result (7.4). A date range is a clinic-local day range (the clinic timezone, Africa/Cairo) converted to UTC, inclusive, at most 366 days | Claude |
+| D-196 | 1 Dec 2026 | The dashboard counts completed visits only (FR-M1, BR-9). Visits are the completed appointments in the range. Patients are the distinct patients among those visits. A visit becomes a count once staff or the doctor marks it completed | Claude |
+| D-197 | 1 Dec 2026 | Patient-type statistics use the patient's current type, because an appointment stores only the type discount percent, not the type. Share is the type's visits over all visits in the range, rounded to two decimals. Known limit: if a patient changes type, their past visits move to the new type | Claude |
+| D-198 | 1 Dec 2026 | The top doctor per specialty uses all-time ratings (BR-8, the `doctor_rating_stats` view), not the chosen range, because a rating is not tied to a visit date in the report. A doctor with no ratings is not shown, and a specialty with none rated shows "no rated doctor yet". Super-admin and manager can open the reports, as the menu already lists (D-136) | Claude |

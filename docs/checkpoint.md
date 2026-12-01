@@ -291,3 +291,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 ### Phase 6 follow-ups (1 Dec 2026)
 - "Add offer" failed with "That offer no longer exists." Fixed by PR #46 (the dashboard now shows the API's own message, and a 404 on save has its own text). Ziad restarted the API on main and confirmed that "Add offer" now works. The earlier 404 came from the API build he was running, not from the create path.
 - Ziad confirmed the patient-type discount applies to lab tests and medicines too (D-194). The future target-type work in D-193 must include it.
+
+## Phase 7: manager dashboard and reports
+
+### Phase 7, card 7.1: Manager dashboard statistics. Done (PR open for review, Trello complete)
+- No migration. Backend module `reports`: `GET /manager/dashboard?from=&to=` (super-admin and manager, D-198). Visits, distinct patients, visits by patient type with share, and the top rated doctor per specialty. Rules in D-195 to D-198 and `report-window.ts` and `dashboard-stats.ts`.
+- Dashboard: "Reports" screen at `/reports` with from and to date pickers (default: first day of this month to today), stat cards, a bar per patient type, and a top doctor per specialty. Menu item is live for super-admin and manager.
+- Verified: backend typecheck, lint, full jest suite (319 tests; 13 new for the range rules and the figures). Dashboard typecheck, lint and `next build`.
+- Not yet checked in a browser or against Supabase; the manual test in card 7.5 covers the numbers.
+- Next: card 7.2 (financial daily and monthly reports) is stacked on this branch, so merge this PR first.
