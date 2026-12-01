@@ -51,6 +51,7 @@ model Clinic {
   testResults            TestResult[]
   prescriptions          Prescription[]
   ratings                Rating[]
+  offers                 Offer[]
 
   @@map("clinics")
 }
@@ -354,4 +355,29 @@ model Rating {
 
   @@index([clinicId, patientId])
   @@map("ratings")
+}
+
+/// A promotional offer made by the marketer (card 6.1, FR-O1). Clinic-wide, with Arabic and English text and one image
+/// in the public offer-images bucket. Active when now is in [starts_at, ends_at) and removed_at is null (FR-O3, D-186).
+/// Rows are soft deleted (removed_at), never deleted, so the offers report keeps them (FR-O5, D-189).
+model Offer {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId        String    @map("clinic_id") @db.Uuid
+  titleAr         String    @map("title_ar")
+  titleEn         String    @map("title_en")
+  descriptionAr   String    @map("description_ar")
+  descriptionEn   String    @map("description_en")
+  imagePath       String    @map("image_path")
+  discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
+  startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt          DateTime  @map("ends_at") @db.Timestamptz(3)
+  removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, startsAt])
+  @@map("offers")
 }

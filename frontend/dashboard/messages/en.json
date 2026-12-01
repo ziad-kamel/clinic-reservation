@@ -430,5 +430,54 @@
       },
       "prescriptionsLink": "All prescriptions"
     }
+  },
+  "offers": {
+    "title": "Offers",
+    "subtitle": "Promotions shown on the public offers page. Each one takes a percentage off every booking.",
+    "newTitle": "New offer",
+    "editTitle": "Edit offer",
+    "editHint": "This offer has not started yet, so you can still change it.",
+    "fields": {
+      "titleEn": "Title (English)",
+      "titleAr": "Title (Arabic)",
+      "descriptionEn": "Description (English)",
+      "descriptionAr": "Description (Arabic)",
+      "discount": "Discount (%)",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "image": "Image",
+      "imageReplace": "Replace the image (optional)"
+    },
+    "imageHint": "JPEG, PNG or WebP, 2 MB at most.",
+    "imagePreview": "Offer image preview",
+    "create": "Add offer",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "end": "End now",
+    "confirmEnd": "Confirm end",
+    "remove": "Remove",
+    "confirmRemove": "Confirm remove",
+    "window": "{from} to {to}",
+    "status": {
+      "active": "Active now",
+      "upcoming": "Upcoming",
+      "ended": "Ended",
+      "removed": "Removed"
+    },
+    "empty": "No offers yet.",
+    "loading": "Loading offers…",
+    "errors": {
+      "load": "Could not load offers.",
+      "invalid": "Check the form: titles, descriptions, a discount from 1 to 90 percent, and an end after the start.",
+      "conflict": "This offer can no longer be changed that way. It may have started or been removed.",
+      "notFound": "That offer no longer exists.",
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again.",
+      "imageRequired": "Choose an image for the offer.",
+      "imageType": "Only JPEG, PNG and WebP images can be used.",
+      "imageSize": "The image is larger than 2 MB."
+    }
   }
 }
