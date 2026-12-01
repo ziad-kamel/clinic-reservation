@@ -204,3 +204,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: backend typecheck, lint, 224 unit tests passing (includes the new doctor workspace specs), `next build` for the dashboard. Not yet verified against a live database.
 - Prescriptions tab and prescription data come in card 4.2.
 
+### Phase 4, card 4.3: Prescription PDF, plus editor and record links. Done (PR open for review, Trello complete)
+- Puppeteer 25.17.0 added to the backend. Its Chromium is downloaded by `npm install`, so **ziad to run `npm install` after merging.** No migration in this card, so no `db:deploy`.
+- `GET /prescriptions/:id/pdf?locale=ar|en` (doctor with access, or the owning patient) and `GET /me/prescriptions` (patient). Rules in D-178 and D-179.
+- Dashboard: "Print prescription" in the editor. Day list and record page now link to the editor and to the patient's prescriptions (D-177 links).
+- Patient site: "My prescriptions" at `/prescriptions` with a PDF download per prescription; link in the header.
+- Verified: backend typecheck, lint and 245 unit tests. Template checked by rendering an Arabic and an English sample with headless Chromium (output looked right). Dashboard and patient `next build` and lint.
+- Not yet verified: a live print through the API with a real Supabase database and the Chromium that `npm install` downloads.
+

@@ -103,12 +103,20 @@ export function DoctorDayScreen() {
                   {t('day.complaint')}: {item.complaint}
                 </span>
               </div>
-              <Link
-                href={`/today/${item.patient.id}`}
-                className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
-              >
-                {t('day.open')}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href={`/today/${item.patient.id}`}
+                  className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+                >
+                  {t('day.open')}
+                </Link>
+                <Link
+                  href={`/today/visits/${item.id}`}
+                  className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+                >
+                  {t('day.prescription')}
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  Inject,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -7,6 +8,8 @@ import {
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { PDF_RENDERER, type PdfRenderer } from '../pdf/pdf-renderer';
+import { renderPrescriptionHtml, type PdfLocale } from './prescription-pdf.template';
 import {
   assertEditable,
   canPrescribe,
@@ -48,6 +51,7 @@ export class PrescriptionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Inject(PDF_RENDERER) private readonly renderer: PdfRenderer,
   ) {}
 
   /** The visit with its prescription, for the editor. Null prescription when none is written yet. */
@@ -194,6 +198,109 @@ export class PrescriptionsService {
       await this.audit.recordView(actor, 'prescriptions', row.id);
     }
     return { items: rows.map((row) => toPrescriptionView(row, doctorId, now)) };
+  }
+
+  /**
+   * The printable prescription (card 4.3, FR-D5). A doctor with a visit with the patient, or the patient
+   * themselves, can print it. Anyone else gets not found. Every print is audited.
+   */
+  async pdf(actor: AuthUser, id: string, locale: PdfLocale): Promise<Buffer> {
+    const row = await this.prisma.prescription.findFirst({
+      where: { id, clinicId: actor.clinicId },
+      select: {
+        id: true,
+        createdAt: true,
+        patientId: true,
+        doctor: {
+          select: {
+            user: { select: { fullName: true } },
+            specialty: { select: { nameAr: true, nameEn: true } },
+          },
+        },
+        patient: { select: { fullName: true } },
+        items: { select: ITEM_SELECT, orderBy: { position: 'asc' } },
+      },
+    });
+    if (!row) {
+      throw new NotFoundException('Prescription not found.');
+    }
+    if (actor.subjectType === 'patient') {
+      if (row.patientId !== actor.subjectId) {
+        throw new NotFoundException('Prescription not found.');
+      }
+    } else {
+      const doctorId = await this.doctorIdFor(actor);
+      const visits = await this.prisma.appointment.count({
+        where: { clinicId: actor.clinicId, doctorId, patientId: row.patientId, ...LIVE_VISIT },
+      });
+      if (visits === 0) {
+        throw new NotFoundException('Prescription not found.');
+      }
+    }
+
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: actor.clinicId },
+      select: { name: true, timezone: true },
+    });
+    if (!clinic) {
+      throw new NotFoundException('Clinic not found.');
+    }
+    const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+      dateStyle: 'medium',
+      timeZone: clinic.timezone,
+    }).format(row.createdAt);
+    const specialty = row.doctor.specialty;
+    const html = renderPrescriptionHtml({
+      locale,
+      clinicName: clinic.name,
+      doctorName: row.doctor.user.fullName,
+      doctorSpecialty: specialty ? (locale === 'ar' ? specialty.nameAr : specialty.nameEn) : null,
+      patientName: row.patient.fullName,
+      date,
+      lines: row.items.map((item) => ({ ...item, kind: item.kind as 'structured' | 'free_text' })),
+    });
+    const bytes = await this.renderer.render(html);
+    await this.audit.recordView(actor, 'prescriptions', row.id);
+    return bytes;
+  }
+
+  /** The signed-in patient's own prescriptions, newest first (card 4.3, FR-P8). */
+  async forMe(actor: AuthUser) {
+    if (actor.subjectType !== 'patient') {
+      throw new ForbiddenException('Only patients have their own prescriptions here.');
+    }
+    const rows = await this.prisma.prescription.findMany({
+      where: { clinicId: actor.clinicId, patientId: actor.subjectId },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      select: {
+        id: true,
+        createdAt: true,
+        doctor: {
+          select: {
+            user: { select: { fullName: true } },
+            specialty: { select: { nameAr: true, nameEn: true } },
+          },
+        },
+        items: { select: ITEM_SELECT, orderBy: { position: 'asc' } },
+      },
+    });
+    for (const row of rows) {
+      await this.audit.recordView(actor, 'prescriptions', row.id);
+    }
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        writtenAt: row.createdAt.toISOString(),
+        doctor: {
+          name: row.doctor.user.fullName,
+          specialty: row.doctor.specialty
+            ? { nameAr: row.doctor.specialty.nameAr, nameEn: row.doctor.specialty.nameEn }
+            : null,
+        },
+        items: row.items.map((item) => ({ ...item, kind: item.kind })),
+      })),
+    };
   }
 
   private async doctorIdFor(actor: AuthUser): Promise<string> {

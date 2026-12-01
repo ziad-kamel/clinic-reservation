@@ -66,11 +66,13 @@ function build(
     record: jest.fn().mockResolvedValue(undefined),
     recordView: jest.fn().mockResolvedValue(undefined),
   };
+  const renderer = { render: jest.fn().mockResolvedValue(Buffer.from('%PDF-1.4 test')) };
   const service = new PrescriptionsService(
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
+    renderer,
   );
-  return { service, prisma, audit };
+  return { service, prisma, audit, renderer };
 }
 
 describe('writing a prescription (card 4.2)', () => {
