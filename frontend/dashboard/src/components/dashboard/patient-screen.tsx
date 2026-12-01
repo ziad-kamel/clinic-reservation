@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import type { PatientSummary } from '@/components/dashboard/patients-screen';
+import { TestResultsSection } from '@/components/dashboard/test-results-section';
 
 type PatientType = {
   id: string;
@@ -177,6 +178,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
           </Button>
         </div>
       </section>
+      <TestResultsSection patientId={patient.id} />
     </section>
   );
 }

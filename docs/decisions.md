@@ -257,6 +257,14 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-163 | 1 Dec 2026 | Search finds a patient by name (case-insensitive) or by phone. A phone search uses the last digits of the number, so 01…, +201…, 201… and 00201… all find the same patient. Phone search needs at least 4 digits, and anything with letters is treated as a name. The desk sees identity, phone, consent and patient type only (FR-S5). Results are limited to 50 | Claude |
 | D-164 | 1 Dec 2026 | Changing a patient's type reprices only the open bookings (pending and confirmed): the type discount is recalculated from the doctor's price snapshot, and any offer already snapshotted on the booking stays (D-17, D-158). Completed, cancelled and missed bookings keep their prices. The change and the repricing run in one transaction, and the change is audited once against the patient | Claude |
 
+## Phase 3: staff desk (card 3.4)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-167 | 1 Dec 2026 | Test results are PDF, JPEG or PNG files up to 10 MB. The type is taken from the file's first bytes, so a renamed or mislabelled file is refused. The table also checks the type and size (migration `20261201060000_test_results`, RLS on). Rows are not deleted by the app | Claude |
+| D-168 | 1 Dec 2026 | Files go to the private `test-results` bucket with the server-side secret key, under `clinic/patient/random-id.ext`, so the stored name reveals no patient details. If the row cannot be written, the stored file is removed again. Opening a result creates a signed link valid for 300 seconds and writes a `view` audit entry. Staff only (FR-S1) | Claude |
+| D-169 | 1 Dec 2026 | `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are optional at startup, so the backend still boots without them. Any test-result call without them returns 503 with a plain message. `STORAGE_BUCKET_TEST_RESULTS` defaults to `test-results`. The bucket itself is created by ziad, as in `docs/supabase-setup.md` | Claude |
+| D-170 | 1 Dec 2026 | A test result can be linked to one of the patient's visits. The visit list for the picker shows date, doctor and status only, never the complaint. Staff see a patient's test-result list, file names, dates and links, and no medical history | Claude |
 ## Phase 3: staff desk (card 3.3)
 
 | ID | Date | Decision | Decided by |

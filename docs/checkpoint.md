@@ -165,15 +165,17 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard "Bookings": day board grouped by doctor, and a pending list with quick confirm.
 - Verified: typecheck, lint, backend unit tests, `npm run build -w @clinic/dashboard`. Not yet verified against a live database (ziad's Phase 3 manual test covers it).
 
-### Phase 3, card 3.2: Patient search and patient type assignment. Done in the branch, pending review
+### Phase 3, card 3.2: Patient search and patient type assignment. Done (merged in PR #27, Trello complete)
 - `GET /staff/patients?q=`, `GET /staff/patients/:id`, `GET /staff/patient-types`, `PUT /staff/patients/:id/type` (D-163, D-164). Changing the type reprices open bookings only.
 - Dashboard: "Patients" (search) and the patient page, with the type selector.
 - Verified: typecheck, lint, 195 backend unit tests, dashboard build. Not yet verified against a live database.
 
-### Phase 3, card 3.2: merged in PR #27 (Trello complete)
-- Card 3.2 code landed on main inside PR #27, which also carried card 3.1. Trello is ticked and complete.
-
-### Phase 3, card 3.3: Temporary password for patients. In review (own branch and PR)
+### Phase 3, card 3.4: Test results upload. In review (PR #29, merged with main)
+- Migration `20261201060000_test_results` (table `test_results`, RLS on, type and size checks). **ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- `POST /staff/test-results` (multipart: patientId, optional appointmentId, file), `GET /staff/patients/:id/test-results`, `GET /staff/test-results/:id/signed-url` (300 seconds, audited), `GET /staff/patients/:id/appointments` (for the visit picker). Staff only (D-167 to D-170).
+- Dashboard: upload form and results list on the patient page.
+- Verified: typecheck, lint, 212 backend unit tests, `nest build`, `npm run build -w @clinic/dashboard`. Not yet verified against Supabase Storage. Needs the `test-results` bucket and the two Supabase variables in `backend/.env`.
+### Phase 3, card 3.3: Temporary password for patients. Done (PR #28 merged, Trello complete)
 - `POST /staff/patients/:id/temporary-password` (staff only): 12-character password, hash stored, patient sessions ended, audit entry (D-166).
 - Dashboard: "Temporary password" on the patient page, showing the password once.
 - Verified: typecheck, lint, 198 backend unit tests, `npm run build -w @clinic/dashboard`. Not yet verified against a live database; ziad's Phase 3 manual test covers the patient login.

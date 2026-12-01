@@ -47,6 +47,20 @@ export class EnvironmentVariables {
 
   @IsString()
   CLINIC_TIMEZONE: string = 'Africa/Cairo';
+
+  /** Supabase project URL, for Storage (card 3.4). Optional until test results are used. */
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  SUPABASE_URL?: string;
+
+  /** Server-side secret key for Storage. Never sent to a browser (D-96). */
+  @IsOptional()
+  @IsString()
+  SUPABASE_SECRET_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  STORAGE_BUCKET_TEST_RESULTS: string = 'test-results';
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {
