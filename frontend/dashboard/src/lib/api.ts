@@ -1,9 +1,12 @@
 // Small API client shared by the screens of this app.
 // The backend sets its session cookies (HTTP-only). Every request sends them with credentials,
 // and a 401 triggers one refresh, then one retry (D-131).
+// Each request also names its session type, so this app's cookies stay apart from the other app's (D-181).
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 export const CLINIC_ID = process.env.NEXT_PUBLIC_CLINIC_ID ?? '';
+
+const SESSION_HEADERS = { 'X-Session-Type': 'staff' };
 
 export class ApiError extends Error {
   constructor(readonly status: number) {
@@ -19,7 +22,7 @@ const NO_REFRESH = ['/auth/patients/login', '/auth/staff/login', '/auth/refresh'
 let refreshing: Promise<boolean> | null = null;
 
 function refreshSession(): Promise<boolean> {
-  refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include' })
+  refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: 'POST', credentials: 'include', headers: SESSION_HEADERS })
     .then((res) => res.ok)
     .catch(() => false)
     .finally(() => {
@@ -36,7 +39,10 @@ export async function apiFetch<T>(
     fetch(`${API_URL}${path}`, {
       method: init.method ?? 'GET',
       credentials: 'include',
-      headers: init.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...SESSION_HEADERS,
+        ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
 
@@ -56,7 +62,7 @@ export async function apiFetch<T>(
 // Sends a multipart form (for example a file upload). Same session and refresh rules as apiFetch.
 export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
   const send = () =>
-    fetch(`${API_URL}${path}`, { method: 'POST', credentials: 'include', body: form });
+    fetch(`${API_URL}${path}`, { method: 'POST', credentials: 'include', headers: SESSION_HEADERS, body: form });
 
   let res = await send();
   if (res.status === 401 && (await refreshSession())) {
@@ -70,7 +76,7 @@ export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
 
 // Fetches a file (for example a PDF) with the same session and refresh rules, and returns it as a Blob.
 export async function apiBlob(path: string): Promise<Blob> {
-  const send = () => fetch(`${API_URL}${path}`, { credentials: 'include' });
+  const send = () => fetch(`${API_URL}${path}`, { credentials: 'include', headers: SESSION_HEADERS });
 
   let res = await send();
   if (res.status === 401 && (await refreshSession())) {

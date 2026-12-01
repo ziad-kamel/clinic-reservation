@@ -1,5 +1,25 @@
-export const ACCESS_TOKEN_COOKIE = 'access_token';
-export const REFRESH_TOKEN_COOKIE = 'refresh_token';
+import type { IncomingHttpHeaders } from 'http';
+import type { SubjectType } from './auth.types';
+
+/**
+ * The frontend says which session it uses on every request. Cookies are scoped to the host and ignore
+ * the port, so the patient app and the staff dashboard cannot share cookie names (D-181).
+ */
+export const SESSION_TYPE_HEADER = 'x-session-type';
+
+export function accessCookieName(subjectType: SubjectType): string {
+  return `${subjectType}_access_token`;
+}
+
+export function refreshCookieName(subjectType: SubjectType): string {
+  return `${subjectType}_refresh_token`;
+}
+
+/** The session type from the X-Session-Type header, or undefined when it is missing or unknown. */
+export function sessionTypeOf(headers: IncomingHttpHeaders): SubjectType | undefined {
+  const value = headers[SESSION_TYPE_HEADER];
+  return value === 'patient' || value === 'staff' ? value : undefined;
+}
 
 /** The refresh cookie is sent only to the auth routes. */
 export const REFRESH_COOKIE_PATH = '/auth';

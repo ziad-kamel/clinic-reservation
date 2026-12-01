@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { ACCESS_TOKEN_COOKIE, IS_PUBLIC_KEY } from '../auth.constants';
+import { IS_PUBLIC_KEY, accessCookieName, sessionTypeOf } from '../auth.constants';
 import type { AccessTokenPayload, AuthRequest } from '../auth.types';
 
 /**
@@ -49,7 +49,9 @@ export class JwtAuthGuard implements CanActivate {
   }
 
   private extractToken(request: AuthRequest): string | undefined {
-    const fromCookie = request.cookies?.[ACCESS_TOKEN_COOKIE];
+    // Only the cookie of the session type the caller names is read (D-181).
+    const type = sessionTypeOf(request.headers);
+    const fromCookie = type ? request.cookies?.[accessCookieName(type)] : undefined;
     if (fromCookie) {
       return fromCookie;
     }
