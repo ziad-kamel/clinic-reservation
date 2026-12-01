@@ -28,7 +28,10 @@ function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<T> {
   const send = () =>
     fetch(`${API_URL}${path}`, {
       method: init.method ?? 'GET',
@@ -48,4 +51,18 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     return undefined as T;
   }
   return (await res.json()) as T;
+}
+
+// Fetches a file (for example a PDF) with the same session and refresh rules, and returns it as a Blob.
+export async function apiBlob(path: string): Promise<Blob> {
+  const send = () => fetch(`${API_URL}${path}`, { credentials: 'include' });
+
+  let res = await send();
+  if (res.status === 401 && !NO_REFRESH.includes(path) && (await refreshSession())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status);
+  }
+  return res.blob();
 }

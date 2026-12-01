@@ -143,6 +143,12 @@ export function DoctorDayScreen() {
                 >
                   {t('day.open')}
                 </Link>
+                <Link
+                  href={`/today/visits/${item.id}`}
+                  className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
+                >
+                  {t('day.prescription')}
+                </Link>
               </div>
             </li>
           ))}

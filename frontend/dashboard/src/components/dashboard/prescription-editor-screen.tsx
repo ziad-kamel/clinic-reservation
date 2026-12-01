@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiBlob, apiFetch, ApiError } from '@/lib/api';
 
 type LineKind = 'structured' | 'free_text';
 
@@ -187,6 +187,31 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  // Opens the printable prescription. The tab opens now, while the click is still a user action.
+  async function onPrint(id: string) {
+    setSaveError(null);
+    const win = window.open('', '_blank');
+    if (win) win.opener = null;
+    try {
+      const blob = await apiBlob(
+        `/prescriptions/${id}/pdf?locale=${locale === 'ar' ? 'ar' : 'en'}`,
+      );
+      const url = URL.createObjectURL(blob);
+      if (win) {
+        win.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      win?.close();
+      setSaveError(
+        err instanceof ApiError && err.status === 503
+          ? t('errors.printUnavailable')
+          : t('errors.print'),
+      );
     }
   }
 
@@ -377,6 +402,17 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
             {t('completeVisit')}
           </Button>
         )}
+        {prescription && (
+          <Button variant="outline" onClick={() => onPrint(prescription.id)}>
+            {t('print')}
+          </Button>
+        )}
+        <Link
+          href={`/today/${appointment.patient.id}/prescriptions`}
+          className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
+        >
+          {t('allPrescriptions')}
+        </Link>
       </div>
     </section>
   );

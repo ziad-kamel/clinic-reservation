@@ -13,7 +13,8 @@
     "medicalHistory": "My medical history",
     "signOut": "Sign out",
     "accountLabel": "Signed-in account",
-    "patientType": "Patient"
+    "patientType": "Patient",
+    "prescriptions": "My prescriptions"
   },
   "footer": {
     "tagline": "Clinic reservations and scheduling",
@@ -179,5 +180,18 @@
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "myPrescriptions": {
+    "title": "My prescriptions",
+    "subtitle": "Prescriptions from your visits. Download any of them as a PDF.",
+    "empty": "You have no prescriptions yet.",
+    "download": "Download PDF",
+    "downloading": "Preparing…",
+    "errors": {
+      "signIn": "Sign in to see your prescriptions.",
+      "network": "Something went wrong. Please try again.",
+      "download": "The PDF could not be downloaded. Try again.",
+      "printUnavailable": "PDF printing is not available right now."
+    }
   }
 }

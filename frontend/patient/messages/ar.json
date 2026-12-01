@@ -13,7 +13,8 @@
     "medicalHistory": "تاريخي الطبي",
     "signOut": "تسجيل الخروج",
     "accountLabel": "الحساب المسجل",
-    "patientType": "مريض"
+    "patientType": "مريض",
+    "prescriptions": "وصفاتي الطبية"
   },
   "footer": {
     "tagline": "حجوزات العيادة وجدولة المواعيد",
@@ -179,5 +180,18 @@
   "languages": {
     "ar": "العربية",
     "en": "English"
+  },
+  "myPrescriptions": {
+    "title": "وصفاتي الطبية",
+    "subtitle": "الوصفات من زياراتك. يمكنك تنزيل أي منها كملف PDF.",
+    "empty": "لا توجد لديك وصفات بعد.",
+    "download": "تنزيل PDF",
+    "downloading": "جارٍ التجهيز…",
+    "errors": {
+      "signIn": "سجّل الدخول لعرض وصفاتك.",
+      "network": "حدث خطأ ما. حاول مرة أخرى.",
+      "download": "تعذر تنزيل الملف. حاول مرة أخرى.",
+      "printUnavailable": "طباعة الملفات غير متاحة الآن."
+    }
   }
 }

@@ -42,13 +42,19 @@ export function SiteNav() {
           <Link href="/medical-history" className="hover:underline">
             {t('medicalHistory')}
           </Link>
+          <Link href="/prescriptions" className="hover:underline">
+            {t('prescriptions')}
+          </Link>
           <Button variant="outline" size="sm" onClick={signOut}>
             {t('signOut')}
           </Button>
         </>
       )}
       {session.status === 'guest' && (
-        <Link href="/login" className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:opacity-90">
+        <Link
+          href="/login"
+          className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground hover:opacity-90"
+        >
           {t('signIn')}
         </Link>
       )}

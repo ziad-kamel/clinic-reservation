@@ -294,4 +294,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-180 | 1 Dec 2026 | A doctor marks one of their own confirmed visits completed (`POST /doctor/appointments/:id/complete`). The visit must have started (the same timing as a no-show mark) and must still be confirmed; the update is conditional on that, so two clicks cannot both win. Completion does not lock the prescription: the author's 24-hour window (D-175) is separate. The day list and the editor show the button only when the server says the visit can be completed | Claude |
+## Phase 4: doctor workspace (card 4.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-178 | 1 Dec 2026 | Prescriptions print as A4 PDFs made by headless Chromium through Puppeteer 25.17.0 (pinned, at least two weeks old). One browser is started on first use and reused. `PUPPETEER_EXECUTABLE_PATH` points at an existing Chrome, and `PDF_NO_SANDBOX=true` is for servers that cannot run Chromium's sandbox. The HTML template escapes every value and sets Arabic to right-to-left with the Cairo font | Claude |
+| D-179 | 1 Dec 2026 | `GET /prescriptions/:id/pdf` is open to the owning patient and to a doctor with a visit with that patient. Anyone else gets not found. Every print is audited. The patient's own list is `GET /me/prescriptions` (no clinical data beyond the prescription itself: date, doctor, specialty and lines). Printing defaults to Arabic and takes `?locale=en` | Claude |
 

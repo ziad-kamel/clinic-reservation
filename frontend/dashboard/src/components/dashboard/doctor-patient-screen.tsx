@@ -117,6 +117,12 @@ export function DoctorPatientScreen({ patientId }: Readonly<{ patientId: string 
           {t('record.back')}
         </Link>
         <h1 className="text-2xl font-semibold">{record.patient.fullName}</h1>
+        <Link
+          href={`/today/${record.patient.id}/prescriptions`}
+          className="w-fit text-sm text-primary underline"
+        >
+          {t('record.prescriptionsLink')}
+        </Link>
       </div>
 
       <div
