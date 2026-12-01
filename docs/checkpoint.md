@@ -189,3 +189,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dev database: `npm run db:deploy` reported no pending migrations, so `20261201060000_test_results` is applied.
 - Next: Phase 4 (doctor workspace), from docs/plan.md. It starts when ziad says "go".
 
+## Phase 4: doctor workspace
+
+### Phase 4, card 4.1: Today's patients and patient record. Done (PR open, Trello to be ticked on merge)
+- `GET /doctor/appointments?date=` (doctor only, defaults to today in clinic time), `GET /doctor/patients/:id` (history, this doctor's visits with complaints), `GET /doctor/patients/:id/test-results`, `GET /doctor/test-results/:id/signed-url`. Access rule and audit in D-171 to D-174.
+- Backend module `doctor-workspace` (rules, service, controller, specs). `StaffModule` now exports `TestResultsService`.
+- Dashboard: "Today's patients" (day list with date picker) at `/today`, and the patient record at `/today/[patientId]` with tabs for history, visits and test results. Menu item for doctors only.
+- Verified: backend typecheck, lint, 224 unit tests passing (includes the new doctor workspace specs), `next build` for the dashboard. Not yet verified against a live database.
+- Prescriptions tab and prescription data come in card 4.2.
+

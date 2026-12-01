@@ -10,6 +10,7 @@ export type MenuKey =
   | 'patientTypes'
   | 'reports'
   | 'schedule'
+  | 'today'
   | 'prescriptions'
   | 'bookings'
   | 'patients'
@@ -25,6 +26,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'] },
+  { key: 'today', href: '/today', roles: ['doctor'], live: true },
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
   { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },

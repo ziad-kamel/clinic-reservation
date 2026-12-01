@@ -271,3 +271,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-165 | 1 Dec 2026 | Each Phase 3 card gets its own branch from `main` and its own pull request, as the plan says (ziad's choice on 1 Dec 2026). Cards are not stacked. Card 3.2 landed on main inside PR #27, which also carried card 3.1, so the later cards start from main as it stands | ziad |
 | D-166 | 1 Dec 2026 | `POST /staff/patients/:id/temporary-password` (staff only) sets a 12-character temporary password. The password is shown once in the response and stored only as an argon2 hash. The patient's sessions end at once (`endSessions`), and one audit entry is written. The patient signs in with it on the patient site, as with any password. The patient is not forced to change it yet; that waits for the WhatsApp reset in Phase 8 | Claude |
+
+## Phase 4: doctor workspace (card 4.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-171 | 1 Dec 2026 | A doctor sees a patient's record only when the patient has a visit with that doctor that is not cancelled (pending, confirmed, completed or no-show). Any other patient, or a test result of one, is answered as not found, so the response does not reveal that the patient exists | Claude |
+| D-172 | 1 Dec 2026 | `GET /doctor/appointments` lists the signed-in doctor's visits for one clinic-local day, defaulting to today. Cancelled visits are left out. The day list carries time, status, complaint and patient name, and never the price or phone (FR-D2). The screen's date picker covers upcoming days | Claude |
+| D-173 | 1 Dec 2026 | Every record view is audited: the patient (`patients`) and the latest history version (`medical_history_versions`). Opening a test result uses the existing staff signed link, which is also audited (300 seconds). Prescriptions join the record in card 4.2 | Claude |
+| D-174 | 1 Dec 2026 | Test results for the doctor reuse the desk's `TestResultsService` and file store. `StaffModule` exports that service, and the doctor module checks access before calling it | Claude |
