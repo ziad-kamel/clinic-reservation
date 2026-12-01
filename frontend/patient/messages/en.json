@@ -195,5 +195,14 @@
       "download": "The PDF could not be downloaded. Try again.",
       "printUnavailable": "PDF printing is not available right now."
     }
+  },
+  "rating": {
+    "title": "Rate your visit",
+    "question": "How was your visit with {doctor} on {when}?",
+    "starsLabel": "{count} stars",
+    "submit": "Submit rating",
+    "submitting": "Submitting…",
+    "later": "Later",
+    "error": "Your rating could not be saved. Please try again."
   }
 }

@@ -50,6 +50,7 @@ model Clinic {
   appointments           Appointment[]
   testResults            TestResult[]
   prescriptions          Prescription[]
+  ratings                Rating[]
 
   @@map("clinics")
 }
@@ -121,6 +122,7 @@ model Patient {
   appointments   Appointment[]
   testResults    TestResult[]
   prescriptions  Prescription[]
+  ratings        Rating[]
 
   @@unique([clinicId, phone])
   @@map("patients")
@@ -265,6 +267,7 @@ model Appointment {
   doctor       Doctor        @relation(fields: [doctorId], references: [id])
   testResults  TestResult[]
   prescription Prescription?
+  rating       Rating?
 
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
@@ -333,4 +336,22 @@ model PrescriptionItem {
 
   @@index([prescriptionId, position])
   @@map("prescription_items")
+}
+
+/// A patient's star rating of one completed visit (card 5.1, FR-P11, FR-P12, BR-7). One per visit and never changed
+/// or deleted (a database trigger enforces this). Doctors never see these rows (FR-D9).
+model Rating {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId      String   @map("clinic_id") @db.Uuid
+  patientId     String   @map("patient_id") @db.Uuid
+  appointmentId String   @unique @map("appointment_id") @db.Uuid
+  stars         Int
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  patient     Patient     @relation(fields: [patientId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId, patientId])
+  @@map("ratings")
 }
