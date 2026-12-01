@@ -258,6 +258,7 @@ model Appointment {
   complaint            String
   priceSnapshot        Decimal  @map("price_snapshot") @db.Decimal(10, 2)
   typeDiscountPercent  Decimal  @default(0) @map("type_discount_percent") @db.Decimal(5, 2)
+  offerId              String?  @map("offer_id") @db.Uuid
   offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
   finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -269,6 +270,7 @@ model Appointment {
   testResults  TestResult[]
   prescription Prescription?
   rating       Rating?
+  offer        Offer?       @relation(fields: [offerId], references: [id])
 
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
@@ -376,7 +378,8 @@ model Offer {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic Clinic @relation(fields: [clinicId], references: [id])
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  appointments Appointment[]
 
   @@index([clinicId, startsAt])
   @@map("offers")

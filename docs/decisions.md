@@ -327,3 +327,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-191 | 1 Dec 2026 | `GET /offers/active?clinicId=` is public, like the doctor list (D-155). It returns offers with `starts_at <= now < ends_at` and not removed, biggest discount first (then the one ending first). It returns only public fields (text, image URL, discount, end time), never the storage path or the creator. Ended and removed offers drop out on the next request, so no job is needed (FR-O4). The patient site has an Offers page at `/offers` with a "Book now" button to `/doctors`, and an Offers link in the header for everyone | Claude |
+
+## Phase 6: offers at booking (card 6.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-192 | 1 Dec 2026 | At booking, the offers running at that moment are read inside the booking transaction, under the doctor lock. The biggest percentage applies (BR-15), and on a tie the one that ends first (D-68). The price is `price x (1 - type%) x (1 - offer%)`, rounded per step (D-158). The booking stores `offer_id` (new nullable column, FK to `offers`), `offer_discount_percent` and `final_price`. Removing or ending the offer later does not change the booking (FR-O7). The price preview shows the same offer, and the WhatsApp message names it in the patient's language. Only the offer's own text and percentage are shown; the complaint stays out of the message (D-159) | Claude |

@@ -150,7 +150,8 @@
       "notBookable": "This doctor is not taking bookings yet.",
       "invalid": "Check the complaint (2 to 1000 characters).",
       "network": "We could not reach the server. Please try again."
-    }
+    },
+    "offerDiscount": "Offer: {title} ({percent}%)"
   },
   "myAppointments": {
     "title": "My appointments",

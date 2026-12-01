@@ -8,6 +8,7 @@ import {
   isPercent,
   offerImagePath,
   offerStatus,
+  pickBiggestOffer,
   type OfferInput,
 } from './offer.rules';
 
@@ -149,5 +150,25 @@ describe('checkOfferImage', () => {
 describe('offerImagePath', () => {
   it('puts the image under the clinic and the offer id', () => {
     expect(offerImagePath('c1', 'o1', 'webp')).toBe('c1/o1.webp');
+  });
+});
+
+describe('pickBiggestOffer (BR-15)', () => {
+  const offer = (id: string, discountPercent: number, endHours: number) => ({
+    id,
+    discountPercent,
+    endsAt: hours(endHours),
+  });
+
+  it('picks the biggest percentage, so 25 beats 10', () => {
+    expect(pickBiggestOffer([offer('a', 10, 5), offer('b', 25, 3)])?.id).toBe('b');
+  });
+
+  it('on a tie, picks the offer that ends first', () => {
+    expect(pickBiggestOffer([offer('late', 20, 9), offer('early', 20, 2)])?.id).toBe('early');
+  });
+
+  it('returns null when no offer is given', () => {
+    expect(pickBiggestOffer([])).toBeNull();
   });
 });

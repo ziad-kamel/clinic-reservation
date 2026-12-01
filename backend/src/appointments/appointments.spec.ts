@@ -19,9 +19,17 @@ const staff: AuthUser = { subjectType: 'staff', subjectId: '66666666-6666-4666-8
 
 const request = { doctorId: DOCTOR, startsAt: '2026-12-10T07:00:00.000Z', complaint: '  Headache for three days  ', locale: 'en' as const };
 
-function build(opts: { price?: number | null; busy?: unknown[]; createError?: unknown } = {}) {
+type OfferRow = { id: string; titleAr: string; titleEn: string; discountPercent: { toString(): string }; endsAt: Date };
+
+function build(opts: { price?: number | null; busy?: unknown[]; createError?: unknown; offers?: OfferRow[] } = {}) {
+  // Offers the query returns: the service asks only for active ones, so the stub returns what the test passes in.
+  const offerFindMany = jest.fn().mockImplementation(async (args: { orderBy: unknown }) => {
+    void args;
+    return opts.offers ?? [];
+  });
   const tx = {
     $queryRaw: jest.fn().mockResolvedValue([]),
+    offer: { findMany: offerFindMany },
     doctorSchedule: { findMany: jest.fn().mockResolvedValue([{ weekday: WD, startMinute: 540, endMinute: 660 }]) },
     doctorTimeOff: { findMany: jest.fn().mockResolvedValue([]) },
     appointment: {
@@ -43,12 +51,13 @@ function build(opts: { price?: number | null; busy?: unknown[]; createError?: un
       }),
     },
     patient: { findFirst: jest.fn().mockResolvedValue({ fullName: 'Sara Ali', patientType: { discountPercent: 10 } }) },
+    offer: { findMany: offerFindMany },
     clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
   const config = { get: jest.fn().mockReturnValue('+20 100 123 4567') };
   const service = new AppointmentsService(prisma as unknown as PrismaService, audit as unknown as AuditService, config as never);
-  return { service, prisma, tx, audit };
+  return { service, prisma, tx, audit, offerFindMany };
 }
 
 beforeEach(() => {
@@ -182,5 +191,53 @@ describe('booking (card 2.4)', () => {
     const { service, tx } = build({ price: null });
     await expect(service.create(patient, request)).rejects.toBeInstanceOf(ConflictException);
     expect(tx.appointment.create).not.toHaveBeenCalled();
+  });
+});
+
+const CAIRO_NOON_OFFERS: OfferRow[] = [
+  { id: 'offer-10', titleAr: 'عشرة', titleEn: 'Ten', discountPercent: { toString: () => '10' }, endsAt: new Date('2026-12-20T00:00:00Z') },
+  { id: 'offer-25', titleAr: 'خمسة وعشرون', titleEn: 'Twenty-five', discountPercent: { toString: () => '25' }, endsAt: new Date('2026-12-15T00:00:00Z') },
+];
+
+describe('offers at booking (card 6.3, FR-O6, BR-14 to BR-16)', () => {
+  it('asks only for offers running at the booking time, not removed', async () => {
+    const { service, offerFindMany } = build();
+    await service.create(patient, request);
+    expect(offerFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ removedAt: null, startsAt: { lte: new Date('2026-11-30T12:00:00Z') }, endsAt: { gt: new Date('2026-11-30T12:00:00Z') } }),
+      }),
+    );
+  });
+
+  it('applies the biggest offer, stacked after the type discount, and snapshots it on the booking', async () => {
+    const { service, tx } = build({ offers: CAIRO_NOON_OFFERS });
+    const result = await service.create(patient, request);
+    const data = tx.appointment.create.mock.calls[0][0].data;
+    // 500 x 0.90 = 450, then x 0.75 = 337.50
+    expect(data).toMatchObject({ offerId: 'offer-25', offerDiscountPercent: 25, finalPrice: 337.5 });
+    expect(result.appointment).toMatchObject({ offerDiscountPercent: 25, finalPrice: 337.5, offer: { id: 'offer-25', discountPercent: 25 } });
+  });
+
+  it('writes the offer into the WhatsApp message', async () => {
+    const { service } = build({ offers: CAIRO_NOON_OFFERS });
+    const result = await service.create(patient, request);
+    expect(new URL(result.whatsappUrl).searchParams.get('text')).toContain('Offer: Twenty-five (25%)');
+  });
+
+  it('stores no offer when none is running', async () => {
+    const { service, tx } = build({ offers: [] });
+    const result = await service.create(patient, request);
+    expect(tx.appointment.create.mock.calls[0][0].data).toMatchObject({ offerId: null, offerDiscountPercent: null, finalPrice: 450 });
+    expect(result.appointment.offer).toBeNull();
+  });
+
+  it('the price preview shows the offer that would apply', async () => {
+    const { service } = build({ offers: CAIRO_NOON_OFFERS });
+    expect(await service.pricePreview(patient, DOCTOR)).toMatchObject({
+      finalPrice: 337.5,
+      offerDiscountPercent: 25,
+      offer: { id: 'offer-25', titleEn: 'Twenty-five', discountPercent: 25 },
+    });
   });
 });

@@ -120,3 +120,22 @@ export function checkOfferImage(bytes: Uint8Array): ImageCheck {
 export function offerImagePath(clinicId: string, offerId: string, extension: string): string {
   return `${clinicId}/${offerId}.${extension}`;
 }
+
+/**
+ * The offer a booking takes (BR-15): the biggest percentage wins, and when two are equal the one that ends first
+ * is credited (the price is the same either way; this only decides which offer the reports count, D-68).
+ * The caller passes only offers that are active at the moment of booking (BR-16).
+ */
+export function pickBiggestOffer<T extends { discountPercent: number; endsAt: Date }>(offers: readonly T[]): T | null {
+  let best: T | null = null;
+  for (const offer of offers) {
+    if (
+      best === null ||
+      offer.discountPercent > best.discountPercent ||
+      (offer.discountPercent === best.discountPercent && offer.endsAt < best.endsAt)
+    ) {
+      best = offer;
+    }
+  }
+  return best;
+}
