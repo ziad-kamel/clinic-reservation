@@ -544,6 +544,13 @@
         "offer": "Offer",
         "offerDiscount": "Offer discount"
       }
+    },
+    "export": {
+      "title": "Export",
+      "pdf": "PDF",
+      "excel": "Excel",
+      "working": "Preparing…",
+      "error": "The file could not be made. Try again."
     }
   }
 }

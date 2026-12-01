@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiDownload, apiFetch, ApiError } from '@/lib/api';
 
 // Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
 type Money = {
@@ -128,6 +128,7 @@ export function DailyReportScreen() {
           />
         </label>
       </form>
+      <ExportButtons type="daily" query={`date=${date}`} />
       <StatusLine error={error} loading={loading && !data} />
       {data ? (
         <div
@@ -209,6 +210,7 @@ export function MonthlyReportScreen() {
           />
         </label>
       </form>
+      <ExportButtons type="monthly" query={`month=${month}`} />
       <StatusLine error={error} loading={loading && !data} />
       {data ? (
         <div
@@ -385,6 +387,7 @@ export function OffersReportScreen() {
           />
         </label>
       </form>
+      <ExportButtons type="offers" query={`from=${range.from}&to=${range.to}`} />
       <StatusLine error={error} loading={loading && !data} />
       {data ? (
         <div className="overflow-x-auto rounded-lg border bg-card" aria-busy={loading}>
@@ -419,5 +422,60 @@ export function OffersReportScreen() {
         </div>
       ) : null}
     </section>
+  );
+}
+
+// PDF and Excel exports of the report on screen (card 7.4, FR-M6). The file uses the same query as the screen.
+export function ExportButtons({
+  type,
+  query,
+}: {
+  type: 'daily' | 'monthly' | 'offers';
+  query: string;
+}) {
+  const t = useTranslations('reports.export');
+  const locale = useLocale();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function download(format: 'pdf' | 'xlsx') {
+    setBusy(format);
+    setError(null);
+    try {
+      await apiDownload(
+        `/manager/reports/${type}/export?format=${format}&lang=${locale}&${query}`,
+        `${type}-report.${format}`,
+      );
+    } catch {
+      setError(t('error'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => download('pdf')}
+        disabled={busy !== null}
+        className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-60"
+      >
+        {busy === 'pdf' ? t('working') : t('pdf')}
+      </button>
+      <button
+        type="button"
+        onClick={() => download('xlsx')}
+        disabled={busy !== null}
+        className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-60"
+      >
+        {busy === 'xlsx' ? t('working') : t('excel')}
+      </button>
+      {error ? (
+        <span role="alert" className="text-sm text-destructive">
+          {error}
+        </span>
+      ) : null}
+    </div>
   );
 }
