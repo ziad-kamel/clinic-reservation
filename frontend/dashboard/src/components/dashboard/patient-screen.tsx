@@ -25,6 +25,8 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [issuedPassword, setIssuedPassword] = useState<string | null>(null);
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -63,6 +65,26 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onTemporaryPassword() {
+    setNotice(null);
+    setPasswordBusy(true);
+    try {
+      const res = await apiFetch<{ temporaryPassword: string }>(
+        `/staff/patients/${id}/temporary-password`,
+        {
+          method: 'POST',
+        },
+      );
+      setIssuedPassword(res.temporaryPassword);
+    } catch (err) {
+      setLoadError(
+        err instanceof ApiError && err.status === 403 ? t('errors.forbidden') : t('errors.network'),
+      );
+    } finally {
+      setPasswordBusy(false);
     }
   }
 
@@ -124,6 +146,34 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
           </label>
           <Button onClick={onSaveType} disabled={busy || selectedType === patient.patientType.id}>
             {busy ? t('type.saving') : t('type.save')}
+          </Button>
+        </div>
+      </section>
+      <section
+        aria-labelledby="password-title"
+        className="flex flex-col gap-4 rounded-lg border bg-card p-6"
+      >
+        <h2 id="password-title" className="text-lg font-medium">
+          {t('password.title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('password.hint')}</p>
+        {issuedPassword && (
+          <div
+            role="status"
+            className="flex flex-col gap-2 rounded-md border border-primary/40 p-4 text-sm"
+          >
+            <p className="font-medium">{t('password.issued')}</p>
+            <p>
+              <code dir="ltr" className="rounded bg-muted px-2 py-1 font-mono text-base">
+                {issuedPassword}
+              </code>
+            </p>
+            <p className="text-muted-foreground">{t('password.onceOnly')}</p>
+          </div>
+        )}
+        <div>
+          <Button variant="outline" onClick={onTemporaryPassword} disabled={passwordBusy}>
+            {passwordBusy ? t('password.busy') : t('password.button')}
           </Button>
         </div>
       </section>

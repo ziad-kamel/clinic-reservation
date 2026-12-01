@@ -256,3 +256,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-163 | 1 Dec 2026 | Search finds a patient by name (case-insensitive) or by phone. A phone search uses the last digits of the number, so 01…, +201…, 201… and 00201… all find the same patient. Phone search needs at least 4 digits, and anything with letters is treated as a name. The desk sees identity, phone, consent and patient type only (FR-S5). Results are limited to 50 | Claude |
 | D-164 | 1 Dec 2026 | Changing a patient's type reprices only the open bookings (pending and confirmed): the type discount is recalculated from the doctor's price snapshot, and any offer already snapshotted on the booking stays (D-17, D-158). Completed, cancelled and missed bookings keep their prices. The change and the repricing run in one transaction, and the change is audited once against the patient | Claude |
+
+## Phase 3: staff desk (card 3.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-165 | 1 Dec 2026 | Each Phase 3 card gets its own branch from `main` and its own pull request, as the plan says (ziad's choice on 1 Dec 2026). Cards are not stacked. Card 3.2 landed on main inside PR #27, which also carried card 3.1, so the later cards start from main as it stands | ziad |
+| D-166 | 1 Dec 2026 | `POST /staff/patients/:id/temporary-password` (staff only) sets a 12-character temporary password. The password is shown once in the response and stored only as an argon2 hash. The patient's sessions end at once (`endSessions`), and one audit entry is written. The patient signs in with it on the patient site, as with any password. The patient is not forced to change it yet; that waits for the WhatsApp reset in Phase 8 | Claude |
