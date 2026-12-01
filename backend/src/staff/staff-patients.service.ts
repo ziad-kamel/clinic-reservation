@@ -53,6 +53,30 @@ export class StaffPatientsService {
     return toPatientView(row);
   }
 
+  /** The patient's recent visits, for linking a test result to a visit. No complaint is returned (FR-S5). */
+  async appointments(actor: AuthUser, patientId: string) {
+    await this.findOne(actor, patientId);
+    const rows = await this.prisma.appointment.findMany({
+      where: { clinicId: actor.clinicId, patientId },
+      orderBy: { startsAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        startsAt: true,
+        status: true,
+        doctor: { select: { user: { select: { fullName: true } } } },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        startsAt: row.startsAt.toISOString(),
+        status: row.status,
+        doctorName: row.doctor.user.fullName,
+      })),
+    };
+  }
+
   /** Every patient type of the clinic, for the desk's type selector. */
   async patientTypes(actor: AuthUser) {
     const rows = await this.prisma.patientType.findMany({

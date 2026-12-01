@@ -48,6 +48,7 @@ model Clinic {
   doctorTimeOff          DoctorTimeOff[]
   medicalHistoryVersions MedicalHistoryVersion[]
   appointments           Appointment[]
+  testResults            TestResult[]
 
   @@map("clinics")
 }
@@ -117,6 +118,7 @@ model Patient {
   patientType    PatientType             @relation(fields: [patientTypeId], references: [id])
   medicalHistory MedicalHistoryVersion[]
   appointments   Appointment[]
+  testResults    TestResult[]
 
   @@unique([clinicId, phone])
   @@map("patients")
@@ -258,8 +260,32 @@ model Appointment {
   clinic  Clinic  @relation(fields: [clinicId], references: [id])
   patient Patient @relation(fields: [patientId], references: [id])
   doctor  Doctor  @relation(fields: [doctorId], references: [id])
+  testResults TestResult[]
 
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
   @@map("appointments")
+}
+
+/// A test result file uploaded by staff (card 3.4, FR-S1). The file lives in the private test-results bucket
+/// and is opened only through short-lived signed URLs. Rows are never deleted by the app.
+model TestResult {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId         String   @map("clinic_id") @db.Uuid
+  patientId        String   @map("patient_id") @db.Uuid
+  appointmentId    String?  @map("appointment_id") @db.Uuid
+  uploadedByUserId String   @map("uploaded_by_user_id") @db.Uuid
+  storagePath      String   @unique @map("storage_path")
+  fileName         String   @map("file_name")
+  mimeType         String   @map("mime_type")
+  sizeBytes        Int      @map("size_bytes")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId, patientId])
+  @@map("test_results")
 }

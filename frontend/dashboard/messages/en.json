@@ -274,7 +274,32 @@
       "searching": "Searching…"
     },
     "results": {
-      "empty": "No patients match that search."
+      "title": "Test results",
+      "errors": {
+        "load": "Could not load test results.",
+        "invalid": "Only PDF, JPEG and PNG files up to 10 MB can be uploaded.",
+        "tooLarge": "The file is larger than 10 MB.",
+        "forbidden": "You are not allowed to do that.",
+        "notFound": "That item could not be found.",
+        "storage": "File storage is unavailable right now. Try again later.",
+        "network": "Something went wrong. Please try again.",
+        "noFile": "Choose a file first."
+      },
+      "uploaded": "Test result uploaded.",
+      "upload": {
+        "title": "Upload a test result",
+        "file": "File",
+        "hint": "PDF, JPEG or PNG, 10 MB at most",
+        "visit": "Visit (optional)",
+        "noVisit": "Not linked to a visit",
+        "submit": "Upload",
+        "uploading": "Uploading…"
+      },
+      "list": {
+        "title": "Uploaded results",
+        "empty": "No test results yet.",
+        "open": "Open"
+      }
     },
     "type": {
       "title": "Patient type",

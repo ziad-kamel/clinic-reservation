@@ -23,6 +23,11 @@ export class StaffPatientsController {
     return this.patients.findOne(actor, id);
   }
 
+  @Get('patients/:id/appointments')
+  appointments(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.patients.appointments(actor, id);
+  }
+
   @Get('patient-types')
   patientTypes(@CurrentUser() actor: AuthUser) {
     return this.patients.patientTypes(actor);

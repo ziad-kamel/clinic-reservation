@@ -28,7 +28,10 @@ function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<T> {
   const send = () =>
     fetch(`${API_URL}${path}`, {
       method: init.method ?? 'GET',
@@ -46,6 +49,21 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   }
   if (res.status === 204) {
     return undefined as T;
+  }
+  return (await res.json()) as T;
+}
+
+// Sends a multipart form (for example a file upload). Same session and refresh rules as apiFetch.
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  const send = () =>
+    fetch(`${API_URL}${path}`, { method: 'POST', credentials: 'include', body: form });
+
+  let res = await send();
+  if (res.status === 401 && (await refreshSession())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status);
   }
   return (await res.json()) as T;
 }

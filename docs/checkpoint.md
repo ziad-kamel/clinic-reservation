@@ -169,3 +169,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `GET /staff/patients?q=`, `GET /staff/patients/:id`, `GET /staff/patient-types`, `PUT /staff/patients/:id/type` (D-163, D-164). Changing the type reprices open bookings only.
 - Dashboard: "Patients" (search) and the patient page, with the type selector.
 - Verified: typecheck, lint, 195 backend unit tests, dashboard build. Not yet verified against a live database.
+
+### Phase 3, card 3.4: Test results upload. In review (own branch and PR)
+- Migration `20261201060000_test_results` (table `test_results`, RLS on, type and size checks). **ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- `POST /staff/test-results` (multipart: patientId, optional appointmentId, file), `GET /staff/patients/:id/test-results`, `GET /staff/test-results/:id/signed-url` (300 seconds, audited), `GET /staff/patients/:id/appointments` (for the visit picker). Staff only (D-167 to D-170).
+- Dashboard: upload form and results list on the patient page.
+- Verified: typecheck, lint, 212 backend unit tests, `nest build`, `npm run build -w @clinic/dashboard`. Not yet verified against Supabase Storage. Needs the `test-results` bucket and the two Supabase variables in `backend/.env`.
