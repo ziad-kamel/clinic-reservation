@@ -1,4 +1,13 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -16,6 +25,12 @@ export class DoctorWorkspaceController {
   @Get('appointments')
   appointments(@CurrentUser() actor: AuthUser, @Query() query: DoctorDayQueryDto) {
     return this.workspace.appointments(actor, query.date);
+  }
+
+  @Post('appointments/:id/complete')
+  @HttpCode(HttpStatus.OK)
+  complete(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.workspace.completeVisit(actor, id);
   }
 
   @Get('patients/:id')

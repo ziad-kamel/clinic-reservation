@@ -33,3 +33,17 @@ export function patientCancelBlock(status: string, startsAt: Date, now: Date): s
 export function cancelDeadline(startsAt: Date): Date {
   return new Date(startsAt.getTime() - PATIENT_CANCEL_LEAD_MS);
 }
+
+/**
+ * Null when the doctor may mark the visit completed now (card 4.4, D-180). Only a confirmed visit,
+ * and only once it has started. Otherwise the reason, in the words the doctor sees.
+ */
+export function completeVisitBlock(status: string, startsAt: Date, now: Date): string | null {
+  if (!canTransition(status as AppointmentStatus, 'completed')) {
+    return 'Only a confirmed visit can be completed.';
+  }
+  if (now.getTime() < startsAt.getTime()) {
+    return 'A visit can be completed once it has started.';
+  }
+  return null;
+}

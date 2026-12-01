@@ -372,12 +372,14 @@
       "conflict": "This visit already has a prescription. Reload the page.",
       "invalid": "Check the lines: each medicine needs a name, and free text needs text.",
       "notFound": "That visit could not be found.",
-      "network": "Something went wrong. Please try again."
+      "network": "Something went wrong. Please try again.",
+      "completeConflict": "This visit cannot be completed now. Reload the page."
     },
     "backToRecord": "Back to the patient record",
     "listTitle": "Prescriptions",
     "listEmpty": "No prescriptions yet.",
-    "change": "Change"
+    "change": "Change",
+    "completeVisit": "Complete visit"
   },
   "doctor": {
     "day": {
@@ -386,11 +388,13 @@
       "date": "Day",
       "empty": "No visits on this day.",
       "open": "Open record",
-      "complaint": "Complaint"
+      "complaint": "Complaint",
+      "complete": "Complete visit"
     },
     "errors": {
       "forbidden": "You are not allowed to do that.",
-      "network": "Something went wrong. Please try again."
+      "network": "Something went wrong. Please try again.",
+      "completeConflict": "This visit cannot be completed now. Reload the page."
     },
     "record": {
       "loading": "Loading…",

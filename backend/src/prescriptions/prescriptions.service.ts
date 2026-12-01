@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { completeVisitBlock } from '../appointments/appointment-status';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
@@ -79,6 +80,7 @@ export class PrescriptionsService {
         patient: { id: visit.patient.id, name: visit.patient.fullName },
       },
       canPrescribe: canPrescribe(visit.status),
+      canComplete: completeVisitBlock(visit.status, visit.startsAt, now) === null,
       prescription: visit.prescription
         ? toPrescriptionView(visit.prescription, doctorId, now)
         : null,

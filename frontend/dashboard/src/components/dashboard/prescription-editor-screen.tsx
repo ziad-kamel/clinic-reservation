@@ -37,6 +37,7 @@ type VisitResponse = {
     patient: { id: string; name: string };
   };
   canPrescribe: boolean;
+  canComplete: boolean;
   prescription: Prescription | null;
 };
 
@@ -166,6 +167,24 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
       await load();
     } catch (err) {
       setSaveError(explain(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Marks the visit completed (card 4.4). The page reloads so the status shows the new state.
+  async function completeVisit() {
+    setSaveError(null);
+    setBusy(true);
+    try {
+      await apiFetch(`/doctor/appointments/${appointmentId}/complete`, { method: 'POST' });
+      await load();
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiError && err.status === 409
+          ? t('errors.completeConflict')
+          : t('errors.network'),
+      );
     } finally {
       setBusy(false);
     }
@@ -347,13 +366,18 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
       )}
       {saved && <p className="text-sm text-muted-foreground">{t('saved')}</p>}
 
-      {!readOnly && (
-        <div>
+      <div className="flex flex-wrap gap-2">
+        {!readOnly && (
           <Button disabled={busy} onClick={save}>
             {busy ? t('saving') : prescription ? t('save.update') : t('save.create')}
           </Button>
-        </div>
-      )}
+        )}
+        {data.canComplete && (
+          <Button variant="outline" disabled={busy} onClick={completeVisit}>
+            {t('completeVisit')}
+          </Button>
+        )}
+      </div>
     </section>
   );
 }
