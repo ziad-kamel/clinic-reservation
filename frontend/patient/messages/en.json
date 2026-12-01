@@ -124,7 +124,9 @@
       "notFound": "This doctor is not available.",
       "network": "We could not reach the server. Please try again.",
       "config": "This site is not set up yet. The clinic ID is missing."
-    }
+    },
+    "ratingLabel": "{average} out of 5 ({count} ratings)",
+    "noRatings": "No ratings yet"
   },
   "booking": {
     "title": "Book this visit",
