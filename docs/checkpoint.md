@@ -170,7 +170,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: "Patients" (search) and the patient page, with the type selector.
 - Verified: typecheck, lint, 195 backend unit tests, dashboard build. Not yet verified against a live database.
 
-### Phase 3, card 3.4: Test results upload. In review (PR #29, merged with main)
+### Phase 3, card 3.4: Test results upload. Done (PR #29 merged, Trello complete)
 - Migration `20261201060000_test_results` (table `test_results`, RLS on, type and size checks). **ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
 - `POST /staff/test-results` (multipart: patientId, optional appointmentId, file), `GET /staff/patients/:id/test-results`, `GET /staff/test-results/:id/signed-url` (300 seconds, audited), `GET /staff/patients/:id/appointments` (for the visit picker). Staff only (D-167 to D-170).
 - Dashboard: upload form and results list on the patient page.
@@ -179,3 +179,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `POST /staff/patients/:id/temporary-password` (staff only): 12-character password, hash stored, patient sessions ended, audit entry (D-166).
 - Dashboard: "Temporary password" on the patient page, showing the password once.
 - Verified: typecheck, lint, 198 backend unit tests, `npm run build -w @clinic/dashboard`. Not yet verified against a live database; ziad's Phase 3 manual test covers the patient login.
+
+### Phase 3, card 3.5: Manual test: Phase 3. Done (ziad passed it on 1 Dec 2026, Trello complete)
+- ziad ran the Phase 3 test on his machine: the desk board and status changes, patient search and type change, temporary password login, test result upload and open, and the no-complaint check. He reported "everything ran as expected".
+- Supporting fix: PR #30 comments out the empty Supabase lines in `backend/.env.example`. An empty `SUPABASE_URL` fails startup validation (D-169).
+
+## Phase 3 complete (cards 3.1 to 3.5)
+- Merged: PR #27 (cards 3.1 and 3.2), PR #28 (card 3.3), PR #29 (card 3.4), PR #30 (env example fix).
+- Dev database: `npm run db:deploy` reported no pending migrations, so `20261201060000_test_results` is applied.
+- Next: Phase 4 (doctor workspace), from docs/plan.md. It starts when ziad says "go".
+
