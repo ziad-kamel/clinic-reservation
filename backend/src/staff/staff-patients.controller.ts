@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -35,5 +46,11 @@ export class StaffPatientsController {
     @Body() dto: SetPatientTypeDto,
   ) {
     return this.patients.setType(actor, id, dto.patientTypeId);
+  }
+
+  @Post('patients/:id/temporary-password')
+  @HttpCode(HttpStatus.OK)
+  temporaryPassword(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.patients.temporaryPassword(actor, id);
   }
 }
