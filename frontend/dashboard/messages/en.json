@@ -29,9 +29,9 @@
     "schedule": "My schedule",
     "prescriptions": "Prescriptions",
     "bookings": "Bookings",
-    "testResults": "Test results",
     "offers": "Offers",
-    "profile": "My profile"
+    "profile": "My profile",
+    "patients": "Patients"
   },
   "soon": "Coming soon",
   "roles": {
@@ -255,6 +255,34 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "noShow": "No-show"
+    }
+  },
+  "patients": {
+    "title": "Patients",
+    "subtitle": "Find a patient by name or phone, and set their patient type.",
+    "loading": "Loading…",
+    "errors": {
+      "tooShort": "Type at least 2 characters.",
+      "notFound": "That patient could not be found.",
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again."
+    },
+    "search": {
+      "label": "Name or phone",
+      "placeholder": "e.g. Ahmed or 01012345678",
+      "submit": "Search",
+      "searching": "Searching…"
+    },
+    "results": {
+      "empty": "No patients match that search."
+    },
+    "type": {
+      "title": "Patient type",
+      "hint": "Open bookings (pending and confirmed) are repriced at the new discount. Finished visits keep their price.",
+      "label": "Type",
+      "save": "Save type",
+      "saving": "Saving…",
+      "saved": "Patient type saved. {count} open bookings repriced."
     }
   }
 }

@@ -1,0 +1,149 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service';
+import type { AuthUser } from '../auth/auth.types';
+import { PrismaService } from '../prisma/prisma.service';
+import { parsePatientSearch } from './patient-search.rules';
+import { recalculateForNewType, OPEN_STATUSES } from './patient-type-recalc.rules';
+
+const PATIENT_SELECT = {
+  id: true,
+  fullName: true,
+  phone: true,
+  consentWhatsapp: true,
+  createdAt: true,
+  patientType: {
+    select: { id: true, code: true, nameAr: true, nameEn: true, discountPercent: true },
+  },
+} as const;
+
+/**
+ * Patient search and patient types for the desk (card 3.2, FR-S6, D-17).
+ * The desk sees identity and type only: never medical history or complaints (FR-S5).
+ */
+@Injectable()
+export class StaffPatientsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async search(actor: AuthUser, q: string) {
+    const { phoneDigits, name } = parsePatientSearch(q);
+    const or = [
+      ...(phoneDigits ? [{ phone: { contains: phoneDigits } }] : []),
+      { fullName: { contains: name, mode: 'insensitive' as const } },
+    ];
+    const rows = await this.prisma.patient.findMany({
+      where: { clinicId: actor.clinicId, OR: or },
+      orderBy: { fullName: 'asc' },
+      take: 50,
+      select: PATIENT_SELECT,
+    });
+    return { items: rows.map(toPatientView) };
+  }
+
+  async findOne(actor: AuthUser, id: string) {
+    const row = await this.prisma.patient.findFirst({
+      where: { id, clinicId: actor.clinicId },
+      select: PATIENT_SELECT,
+    });
+    if (!row) {
+      throw new NotFoundException('Patient not found.');
+    }
+    return toPatientView(row);
+  }
+
+  /** Every patient type of the clinic, for the desk's type selector. */
+  async patientTypes(actor: AuthUser) {
+    const rows = await this.prisma.patientType.findMany({
+      where: { clinicId: actor.clinicId },
+      orderBy: { code: 'asc' },
+      select: { id: true, code: true, nameAr: true, nameEn: true, discountPercent: true },
+    });
+    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent) }));
+  }
+
+  /**
+   * Sets the patient's type and reprices their open bookings (pending and confirmed) at the new discount.
+   * Bookings that are finished or cancelled keep their prices (D-17).
+   */
+  async setType(actor: AuthUser, patientId: string, patientTypeId: string) {
+    const type = await this.prisma.patientType.findFirst({
+      where: { id: patientTypeId, clinicId: actor.clinicId },
+      select: { id: true, discountPercent: true },
+    });
+    if (!type) {
+      throw new NotFoundException('Patient type not found.');
+    }
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const patient = await tx.patient.findFirst({
+        where: { id: patientId, clinicId: actor.clinicId },
+        select: { id: true },
+      });
+      if (!patient) {
+        throw new NotFoundException('Patient not found.');
+      }
+      await tx.patient.update({ where: { id: patientId }, data: { patientTypeId: type.id } });
+
+      const open = await tx.appointment.findMany({
+        where: { clinicId: actor.clinicId, patientId, status: { in: [...OPEN_STATUSES] } },
+        select: { id: true, status: true, priceSnapshot: true, offerDiscountPercent: true },
+      });
+      let repriced = 0;
+      for (const booking of open) {
+        const next = recalculateForNewType(
+          {
+            status: booking.status,
+            priceSnapshot: Number(booking.priceSnapshot),
+            offerDiscountPercent:
+              booking.offerDiscountPercent === null ? null : Number(booking.offerDiscountPercent),
+          },
+          Number(type.discountPercent),
+        );
+        if (!next) continue;
+        await tx.appointment.update({
+          where: { id: booking.id },
+          data: { typeDiscountPercent: next.typeDiscountPercent, finalPrice: next.finalPrice },
+        });
+        repriced += 1;
+      }
+      return { repriced };
+    });
+
+    await this.audit.record(actor, 'update', 'patients', patientId);
+    return { patient: await this.findOne(actor, patientId), repricedAppointments: result.repriced };
+  }
+}
+
+type PatientRow = {
+  id: string;
+  fullName: string;
+  phone: string;
+  consentWhatsapp: boolean;
+  createdAt: Date;
+  patientType: {
+    id: string;
+    code: string;
+    nameAr: string;
+    nameEn: string;
+    discountPercent: unknown;
+  };
+};
+
+export function toPatientView(row: PatientRow) {
+  return {
+    id: row.id,
+    fullName: row.fullName,
+    phone: row.phone,
+    consentWhatsapp: row.consentWhatsapp,
+    createdAt: row.createdAt.toISOString(),
+    patientType: {
+      id: row.patientType.id,
+      code: row.patientType.code,
+      nameAr: row.patientType.nameAr,
+      nameEn: row.patientType.nameEn,
+      discountPercent: Number(row.patientType.discountPercent),
+    },
+  };
+}
