@@ -333,3 +333,17 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-192 | 1 Dec 2026 | At booking, the offers running at that moment are read inside the booking transaction, under the doctor lock. The biggest percentage applies (BR-15), and on a tie the one that ends first (D-68). The price is `price x (1 - type%) x (1 - offer%)`, rounded per step (D-158). The booking stores `offer_id` (new nullable column, FK to `offers`), `offer_discount_percent` and `final_price`. Removing or ending the offer later does not change the booking (FR-O7). The price preview shows the same offer, and the WhatsApp message names it in the patient's language. Only the offer's own text and percentage are shown; the complaint stays out of the message (D-159) | Claude |
+
+## Phase 6: offers, future target types
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-193 | 1 Dec 2026 | Offers will later cover more than doctor appointments: lab blood tests (own discounts) and medicines the clinic sells. All of them show on the patient Offers page. Not built now. The plan that keeps the current model unchanged: add a `target_type` column to `offers` (`appointment`, `lab_test`, `medicine`), default `appointment`, as an additive migration. Each target keeps its own offer reference and discount snapshot on its own table, not a shared polymorphic `offer_id`. The booking pick (D-192) filters on `target_type`, so an appointment never takes a lab or medicine offer. The public list returns `targetType` so the page can group or label them. Until the first non-appointment offer exists, nothing changes in the code | Claude |
+
+**Blockers and flags in the current design (to fix before the first non-appointment offer, not before):**
+1. `activeOffers` and `pickBiggestOffer` (D-192) take every active offer in the clinic. Once a lab or medicine offer exists, a booking could take it. The `target_type` filter must land in the same PR as the first non-appointment offer. This is the one real blocker.
+2. `appointments.offer_id` is a foreign key to `offers`. That is right for appointments. Lab and medicine rows need their own columns and foreign keys. Do not reuse `offer_id` polymorphically, because it cannot be enforced.
+3. `priceBreakdown` takes `doctorPrice`. The maths is generic, so renaming the input to a base price is a small change, not a rewrite.
+4. The offers report (FR-M7) counts appointments only. It will need grouping by target type.
+5. Whether the patient-type discount applies to lab tests and medicines is not decided. Ask ziad before building those.
+6. FR-O2 ("clinic-wide") means all doctors for appointment offers. It needs wording once other target types exist.
