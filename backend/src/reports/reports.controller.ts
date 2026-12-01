@@ -28,4 +28,9 @@ export class ReportsController {
   monthly(@CurrentUser() actor: AuthUser, @Query() query: MonthlyReportDto) {
     return this.reports.monthly(actor.clinicId, query.month);
   }
+
+  @Get('reports/offers')
+  offers(@CurrentUser() actor: AuthUser, @Query() query: ReportRangeDto) {
+    return this.reports.offers(actor.clinicId, query);
+  }
 }

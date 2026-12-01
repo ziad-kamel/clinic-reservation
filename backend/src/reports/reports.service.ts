@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { buildDashboardFigures, type DoctorForStats } from './dashboard-stats';
 import { sumMoney, visitMoney, type MoneyLine } from './financial-report';
+import { offerUsage } from './offers-report';
 import { dateInZone, datesBetween, rangeWindow, todayIn, type ReportWindow } from './report-window';
 
 type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
@@ -22,6 +23,7 @@ const completedVisitSelect = {
     },
   },
   doctor: { select: { user: { select: { fullName: true } } } },
+  offerId: true,
   offer: { select: { titleAr: true, titleEn: true } },
 } as const;
 
@@ -131,6 +133,28 @@ export class ReportsService {
       to: window.to,
       totals: sumMoney(allLines),
       days,
+    };
+  }
+
+  /** Offers report (FR-M7): per offer, the completed visits that used it and the offer discount given. */
+  async offers(clinicId: string, range: { from?: string; to?: string }) {
+    const timeZone = await this.clinicTimeZone(clinicId);
+    const today = todayIn(timeZone);
+    const window = rangeWindow(range.from ?? today, range.to ?? today, timeZone);
+    const visits = await this.completedVisits(clinicId, window);
+    const used = visits.filter((v) => v.offer !== null && v.offerId !== null);
+    return {
+      timeZone,
+      from: window.from,
+      to: window.to,
+      offers: offerUsage(
+        used.map((v) => ({
+          offerId: v.offerId as string,
+          offerTitleAr: v.offer?.titleAr ?? '',
+          offerTitleEn: v.offer?.titleEn ?? '',
+          ...snapshotOf(v),
+        })),
+      ),
     };
   }
 
