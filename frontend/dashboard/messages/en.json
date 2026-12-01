@@ -477,7 +477,8 @@
       "network": "Something went wrong. Please try again.",
       "imageRequired": "Choose an image for the offer.",
       "imageType": "Only JPEG, PNG and WebP images can be used.",
-      "imageSize": "The image is larger than 2 MB."
+      "imageSize": "The image is larger than 2 MB.",
+      "saveMissing": "The request did not reach the offers service. Check that the API is running the latest version, then try again."
     }
   }
 }

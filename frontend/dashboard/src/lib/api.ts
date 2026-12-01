@@ -9,10 +9,26 @@ export const CLINIC_ID = process.env.NEXT_PUBLIC_CLINIC_ID ?? '';
 const SESSION_HEADERS = { 'X-Session-Type': 'staff' };
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  /** The message the API sent in its error body, when it sent one (for example a rule the form broke). */
+  readonly serverMessage?: string;
+
+  constructor(readonly status: number, serverMessage?: string) {
     super(`Request failed with status ${status}`);
     this.name = 'ApiError';
+    this.serverMessage = serverMessage;
   }
+}
+
+// Reads the message from a Nest error body: { message: string } or { message: string[] }. Never throws.
+async function serverMessageOf(res: Response): Promise<string | undefined> {
+  try {
+    const body = (await res.json()) as { message?: unknown };
+    if (typeof body.message === 'string') return body.message;
+    if (Array.isArray(body.message)) return body.message.join(' ');
+  } catch {
+    // No JSON body: the status alone is what we have.
+  }
+  return undefined;
 }
 
 // These routes must not trigger a refresh: a 401 there means "wrong credentials" or "no session".
@@ -51,7 +67,7 @@ export async function apiFetch<T>(
     res = await send();
   }
   if (!res.ok) {
-    throw new ApiError(res.status);
+    throw new ApiError(res.status, await serverMessageOf(res));
   }
   if (res.status === 204) {
     return undefined as T;
@@ -69,7 +85,7 @@ export async function apiUpload<T>(path: string, form: FormData, method: 'POST' 
     res = await send();
   }
   if (!res.ok) {
-    throw new ApiError(res.status);
+    throw new ApiError(res.status, await serverMessageOf(res));
   }
   return (await res.json()) as T;
 }
