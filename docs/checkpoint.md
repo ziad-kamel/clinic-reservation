@@ -322,3 +322,16 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 ### Phase 7 fix: PDF export becomes a print view (D-201)
 - The PDF button opens the report in a new window and starts the print dialog, so the user chooses Save as PDF. The HTML comes from `GET /manager/reports/:type/export?format=html`, the same HTML the server PDF uses. The server PDF stays in the API but the button does not call it. Excel is unchanged.
 - Verified: backend typecheck, lint, full jest suite, with a spec that the print HTML is escaped and carries the same figures as the PDF. Dashboard typecheck, lint and `next build`. Not yet checked in a browser; ziad checks it in the manual test.
+
+### Phase 7, card 7.5: Manual test. Passed (ziad, 1 Dec 2026, 11:58 PM Cairo)
+- Ziad reported all steps pass: dashboard counts, a day's net equals the sum of its completed final prices, the offer discount shows separately from the type discount, and the exports match the screen in Arabic and English.
+- Note: the PDF export was changed during testing. The PDF button now opens the print view and ziad saves as PDF (D-201). Excel is unchanged.
+- Trello: card 7.5 complete.
+
+## Phase 7 complete
+
+- Merged: PR #49 (7.1 dashboard), #50 (7.2 daily and monthly), #51 (7.3 offers report), #52 (7.4 exports), #53 (PDF failure logging), #54 (PDF print view, D-201).
+- Decisions: D-195 to D-201.
+- No database migrations in Phase 7. Dependency added: exceljs 4.4.0 (exact). After pulling, run `npm install` at the repo root.
+- Known limit: the server PDF (`format=pdf`) needs Chromium on the server. Ziad's machine could not produce it; the button uses the print view instead.
+- Next: Phase 8 (WhatsApp Cloud API), starts once the clinic has a Meta Business account (plan 8.1, ziad).
