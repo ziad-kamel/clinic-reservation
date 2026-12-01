@@ -1,0 +1,81 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, CLINIC_ID } from '@/lib/api';
+import { Link } from '@/i18n/navigation';
+
+type ActiveOffer = {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  imageUrl: string | null;
+  discountPercent: number;
+  endsAt: string;
+};
+
+// Offers running now, biggest discount first. The list is fetched on each visit, so an offer that has ended
+// is gone without any action (FR-O4).
+export function ActiveOffers() {
+  const t = useTranslations('offers');
+  const locale = useLocale();
+  const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!CLINIC_ID) {
+      setError(t('errors.config'));
+      return;
+    }
+    apiFetch<ActiveOffer[]>(`/offers/active?clinicId=${CLINIC_ID}`)
+      .then(setOffers)
+      .catch(() => setError(t('errors.load')));
+  }, [t]);
+
+  if (error) {
+    return <p role="alert" className="text-destructive">{error}</p>;
+  }
+  if (!offers) {
+    return <p className="text-muted-foreground">{t('loading')}</p>;
+  }
+
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
+      </div>
+
+      {offers.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
+
+      <ul className="grid gap-6 sm:grid-cols-2">
+        {offers.map((offer) => (
+          <li key={offer.id} className="flex flex-col overflow-hidden rounded-lg border bg-card">
+            {offer.imageUrl && (
+              // The image comes from the public bucket, so a plain img tag is enough.
+              <img src={offer.imageUrl} alt="" className="h-48 w-full object-cover" />
+            )}
+            <div className="flex flex-1 flex-col gap-3 p-5">
+              <p className="text-3xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
+              <h2 className="text-lg font-medium">
+                {locale === 'ar' ? offer.titleAr : offer.titleEn}
+              </h2>
+              <p className="text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
+              <p className="text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</p>
+              <div className="mt-auto">
+                <Button asChild>
+                  <Link href="/doctors">{t('bookNow')}</Link>
+                </Button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

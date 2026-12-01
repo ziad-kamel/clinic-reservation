@@ -30,6 +30,9 @@ export function SiteNav() {
       <Link href="/doctors" className="hover:underline">
         {t('doctors')}
       </Link>
+      <Link href="/offers" className="hover:underline">
+        {t('offers')}
+      </Link>
       {session.status === 'patient' && (
         <>
           <span className="flex items-center gap-2 border-s ps-4" aria-label={t('accountLabel')}>

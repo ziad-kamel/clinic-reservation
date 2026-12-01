@@ -4,13 +4,14 @@ import { createClient } from '@supabase/supabase-js';
 import { AuthModule } from '../auth/auth.module';
 import { AuditModule } from '../audit/audit.module';
 import { OffersController } from './offers.controller';
+import { PublicOffersController } from './public-offers.controller';
 import { OFFER_IMAGE_STORE, SupabaseOfferImageStore } from './offer-image-store';
 import { OffersService } from './offers.service';
 
-/** Marketer offers (card 6.1). The public offers page is added in card 6.2. */
+/** Offers: the marketer's management (card 6.1) and the public list of active offers (card 6.2). */
 @Module({
   imports: [AuthModule, AuditModule],
-  controllers: [OffersController],
+  controllers: [OffersController, PublicOffersController],
   providers: [
     OffersService,
     {

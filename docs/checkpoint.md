@@ -256,3 +256,8 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: "Offers" screen at `/offers` (sections for active, upcoming, ended, removed; form with image preview; edit only before start; end and remove with confirm). Menu item is now for the marketer only.
 - Verified: backend typecheck, lint, offer rules and service specs (22 tests in `src/offers`). Dashboard typecheck and lint. Migrations applied in order to a scratch Postgres 16 and the discount and window constraints checked.
 - Not yet verified against Supabase or in a browser. Card 6.4 covers it.
+
+### Phase 6, card 6.2: Public offers page. Done (PR open for review, Trello complete)
+- Backend: `GET /offers/active?clinicId=` (public, D-191). Patient site: `/offers` page with the active offers in the visitor's language, "Book now" to the doctor list, and an Offers link in the header. Translations in en and ar.
+- Verified: backend typecheck, lint and the offers specs (24 passing, includes 2 new listActive specs). Patient app typecheck, lint and `next build`.
+- Not yet verified against Supabase or in a browser; card 6.4 covers it. This branch is stacked on card 6.1 (PR #42), so merge #42 first.

@@ -14,7 +14,8 @@
     "signOut": "Sign out",
     "accountLabel": "Signed-in account",
     "patientType": "Patient",
-    "prescriptions": "My prescriptions"
+    "prescriptions": "My prescriptions",
+    "offers": "Offers"
   },
   "footer": {
     "tagline": "Clinic reservations and scheduling",
@@ -206,5 +207,18 @@
     "submitting": "Submitting…",
     "later": "Later",
     "error": "Your rating could not be saved. Please try again."
+  },
+  "offers": {
+    "title": "Offers",
+    "subtitle": "Offers running right now. Each one takes a percentage off your visit.",
+    "empty": "There are no offers right now. Check back soon.",
+    "loading": "Loading offers…",
+    "percentOff": "{percent}% off",
+    "endsAt": "Ends {when}",
+    "bookNow": "Book now",
+    "errors": {
+      "load": "Could not load offers. Please try again.",
+      "config": "The clinic is not set up for the site yet."
+    }
   }
 }

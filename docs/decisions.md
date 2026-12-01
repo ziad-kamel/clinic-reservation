@@ -321,3 +321,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-188 | 1 Dec 2026 | An offer can be edited only before its start, and never once removed (FR-O5). The update is conditional on `starts_at > now`, so an offer that starts during the save is refused. Ending early sets `ends_at` to now and works only on a running offer. A new image on edit replaces the old file after the save succeeds | Claude |
 | D-189 | 1 Dec 2026 | Removing an offer is a soft delete (`removed_at`) and works on any offer not already removed. It hides the offer at once. The row stays for the offers report (FR-M7). Audited as a delete. Bookings keep their snapshot (FR-O7) | Claude |
 | D-190 | 1 Dec 2026 | The discount is 1 to 90 percent with at most two decimals (`DECIMAL(5,2)`, checked in the code and in the table). Images go to the public `offer-images` bucket at `<clinic>/<offer>.<ext>`, and the app builds the public URL from `SUPABASE_URL`. `STORAGE_BUCKET_OFFER_IMAGES` overrides the bucket name | Claude |
+
+## Phase 6: public offers page (card 6.2)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-191 | 1 Dec 2026 | `GET /offers/active?clinicId=` is public, like the doctor list (D-155). It returns offers with `starts_at <= now < ends_at` and not removed, biggest discount first (then the one ending first). It returns only public fields (text, image URL, discount, end time), never the storage path or the creator. Ended and removed offers drop out on the next request, so no job is needed (FR-O4). The patient site has an Offers page at `/offers` with a "Book now" button to `/doctors`, and an Offers link in the header for everyone | Claude |

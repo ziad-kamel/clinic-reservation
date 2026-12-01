@@ -80,6 +80,31 @@ export class OffersService {
       .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
   }
 
+  /**
+   * The offers patients see now: starts_at <= now < ends_at and not removed (FR-O3). Ended and removed offers
+   * drop out by themselves, since the time is checked on every request (FR-O4). Biggest discount first.
+   */
+  async listActive(clinicId: string, now = new Date()) {
+    const rows = await this.prisma.offer.findMany({
+      where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
+      select: OFFER_SELECT,
+      orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+    });
+    return rows.map((row) => {
+      const dto = this.toDto(row, now);
+      return {
+        id: dto.id,
+        titleAr: dto.titleAr,
+        titleEn: dto.titleEn,
+        descriptionAr: dto.descriptionAr,
+        descriptionEn: dto.descriptionEn,
+        imageUrl: dto.imageUrl,
+        discountPercent: dto.discountPercent,
+        endsAt: dto.endsAt,
+      };
+    });
+  }
+
   async create(actor: AuthUser, fields: OfferFieldsDto, image: UploadedOfferImage | undefined, now = new Date()) {
     const input = this.parseFields(fields);
     const check = checkOfferInput(input, now);
