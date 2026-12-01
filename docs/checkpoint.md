@@ -287,3 +287,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Step 4, removing the offer takes it off the page at once, and the earlier booking keeps its discount: pass.
 - Step 5, the marketer cannot open any screen except Offers: pass.
 - Phase 6 is complete. Ziad to merge this PR.
+
+### Phase 6 follow-ups (1 Dec 2026)
+- "Add offer" failed with "That offer no longer exists." Fixed by PR #46 (the dashboard now shows the API's own message, and a 404 on save has its own text). Ziad restarted the API on main and confirmed that "Add offer" now works. The earlier 404 came from the API build he was running, not from the create path.
+- Ziad confirmed the patient-type discount applies to lab tests and medicines too (D-194). The future target-type work in D-193 must include it.
