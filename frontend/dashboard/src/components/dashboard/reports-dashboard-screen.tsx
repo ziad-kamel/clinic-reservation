@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
+import { ReportsTabs } from './reports-financial-screen';
 
 // Manager dashboard (card 7.1, FR-M1 to FR-M3). Figures count completed visits only (BR-9).
 type PatientTypeStat = {
@@ -84,6 +85,7 @@ export function ReportsDashboardScreen() {
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
+      <ReportsTabs active="statistics" />
 
       <form
         className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"

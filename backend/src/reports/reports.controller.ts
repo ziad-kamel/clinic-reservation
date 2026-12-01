@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
+import { DailyReportDto, MonthlyReportDto } from './dto/financial-range.dto';
 import { ReportRangeDto } from './dto/report-range.dto';
 import { ReportsService } from './reports.service';
 
@@ -16,5 +17,15 @@ export class ReportsController {
   @Get('dashboard')
   dashboard(@CurrentUser() actor: AuthUser, @Query() query: ReportRangeDto) {
     return this.reports.dashboard(actor.clinicId, query);
+  }
+
+  @Get('reports/daily')
+  daily(@CurrentUser() actor: AuthUser, @Query() query: DailyReportDto) {
+    return this.reports.daily(actor.clinicId, query.date);
+  }
+
+  @Get('reports/monthly')
+  monthly(@CurrentUser() actor: AuthUser, @Query() query: MonthlyReportDto) {
+    return this.reports.monthly(actor.clinicId, query.month);
   }
 }

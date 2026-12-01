@@ -1,0 +1,330 @@
+'use client';
+
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { apiFetch, ApiError } from '@/lib/api';
+
+// Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
+type Money = {
+  visits: number;
+  gross: number;
+  typeDiscount: number;
+  offerDiscount: number;
+  net: number;
+};
+type DailyVisit = {
+  id: string;
+  startsAt: string;
+  patientName: string;
+  doctorName: string;
+  offerTitleEn: string | null;
+  offerTitleAr: string | null;
+  gross: number;
+  typeDiscount: number;
+  offerDiscount: number;
+  net: number;
+};
+type DailyData = { timeZone: string; date: string; totals: Money; visits: DailyVisit[] };
+type MonthlyDay = Money & { date: string };
+type MonthlyData = { timeZone: string; month: string; totals: Money; days: MonthlyDay[] };
+
+// The reports tabs shared by the statistics page and both financial pages.
+export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' }) {
+  const t = useTranslations('reports.tabs');
+  const tabs = [
+    { key: 'statistics', href: '/reports' },
+    { key: 'daily', href: '/reports/daily' },
+    { key: 'monthly', href: '/reports/monthly' },
+  ] as const;
+  return (
+    <nav aria-label={t('label')} className="flex flex-wrap gap-2">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.key}
+          href={tab.href}
+          aria-current={active === tab.key ? 'page' : undefined}
+          className={
+            active === tab.key
+              ? 'rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground'
+              : 'rounded-md border px-3 py-1.5 text-sm hover:bg-muted'
+          }
+        >
+          {t(tab.key)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+// Shared fetch with the same error wording on every financial page.
+function useReport<T>(path: string | null) {
+  const t = useTranslations('reports');
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!path) return;
+    let cancelled = false;
+    setLoading(true);
+    apiFetch<T>(path)
+      .then((result) => {
+        if (!cancelled) {
+          setData(result);
+          setError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(
+            err instanceof ApiError && err.status === 400 ? t('errors.input') : t('errors.load'),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path, t]);
+
+  return { data, error, loading };
+}
+
+function localDate(value: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+}
+
+function localMonth(value: Date): string {
+  return localDate(value).slice(0, 7);
+}
+
+export function DailyReportScreen() {
+  const t = useTranslations('reports');
+  const locale = useLocale();
+  const [date, setDate] = useState(() => localDate(new Date()));
+  const { data, error, loading } = useReport<DailyData>(`/manager/reports/daily?date=${date}`);
+  const money = useMoneyFormat(locale);
+
+  return (
+    <section className="flex flex-col gap-6">
+      <Header title={t('daily.title')} subtitle={t('daily.subtitle')} active="daily" />
+      <form
+        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          {t('daily.date')}
+          <input
+            type="date"
+            dir="ltr"
+            value={date}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2"
+          />
+        </label>
+      </form>
+      <StatusLine error={error} loading={loading && !data} />
+      {data ? (
+        <div
+          className={loading ? 'flex flex-col gap-6 opacity-60' : 'flex flex-col gap-6'}
+          aria-busy={loading}
+        >
+          <MoneySummary totals={data.totals} money={money} />
+          <div className="overflow-x-auto rounded-lg border bg-card">
+            {data.visits.length === 0 ? (
+              <p className="p-6 text-sm text-muted-foreground">{t('daily.empty')}</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50 text-start">
+                  <tr>
+                    <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
+                    <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
+                    <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
+                    <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
+                    <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
+                    <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
+                    <th className="p-3 text-end font-medium">{t('columns.net')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.visits.map((visit) => (
+                    <tr key={visit.id} className="border-t">
+                      <td className="p-3 tabular-nums">
+                        {formatTime(visit.startsAt, data.timeZone, locale)}
+                      </td>
+                      <td className="p-3">{visit.patientName}</td>
+                      <td className="p-3">{visit.doctorName}</td>
+                      <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
+                      <td className="p-3 text-end tabular-nums">{money(visit.typeDiscount)}</td>
+                      <td className="p-3 text-end tabular-nums">
+                        {money(visit.offerDiscount)}
+                        {visit.offerTitleEn || visit.offerTitleAr ? (
+                          <span className="block text-xs text-muted-foreground">
+                            {locale === 'ar' ? visit.offerTitleAr : visit.offerTitleEn}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="p-3 text-end font-medium tabular-nums">{money(visit.net)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+export function MonthlyReportScreen() {
+  const t = useTranslations('reports');
+  const locale = useLocale();
+  const [month, setMonth] = useState(() => localMonth(new Date()));
+  const { data, error, loading } = useReport<MonthlyData>(
+    `/manager/reports/monthly?month=${month}`,
+  );
+  const money = useMoneyFormat(locale);
+
+  return (
+    <section className="flex flex-col gap-6">
+      <Header title={t('monthly.title')} subtitle={t('monthly.subtitle')} active="monthly" />
+      <form
+        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          {t('monthly.month')}
+          <input
+            type="month"
+            dir="ltr"
+            value={month}
+            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2"
+          />
+        </label>
+      </form>
+      <StatusLine error={error} loading={loading && !data} />
+      {data ? (
+        <div
+          className={loading ? 'flex flex-col gap-6 opacity-60' : 'flex flex-col gap-6'}
+          aria-busy={loading}
+        >
+          <MoneySummary totals={data.totals} money={money} />
+          <div className="overflow-x-auto rounded-lg border bg-card">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  <th className="p-3 text-start font-medium">{t('monthly.columns.day')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.net')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.days.map((day) => (
+                  <tr key={day.date} className="border-t">
+                    <td className="p-3 tabular-nums">{formatDay(day.date, locale)}</td>
+                    <td className="p-3 text-end tabular-nums">{day.visits}</td>
+                    <td className="p-3 text-end tabular-nums">{money(day.gross)}</td>
+                    <td className="p-3 text-end tabular-nums">{money(day.typeDiscount)}</td>
+                    <td className="p-3 text-end tabular-nums">{money(day.offerDiscount)}</td>
+                    <td className="p-3 text-end font-medium tabular-nums">{money(day.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function Header({
+  title,
+  subtitle,
+  active,
+}: {
+  title: string;
+  subtitle: string;
+  active: 'daily' | 'monthly';
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="text-2xl font-semibold">{title}</h1>
+        <p className="text-muted-foreground">{subtitle}</p>
+      </div>
+      <ReportsTabs active={active} />
+    </div>
+  );
+}
+
+function StatusLine({ error, loading }: { error: string | null; loading: boolean }) {
+  const t = useTranslations('reports');
+  if (error) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {error}
+      </p>
+    );
+  }
+  return loading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null;
+}
+
+function MoneySummary({ totals, money }: { totals: Money; money: (value: number) => string }) {
+  const t = useTranslations('reports');
+  const items: { label: string; value: ReactNode }[] = [
+    { label: t('columns.visits'), value: totals.visits },
+    { label: t('columns.gross'), value: money(totals.gross) },
+    { label: t('columns.typeDiscount'), value: money(totals.typeDiscount) },
+    { label: t('columns.offerDiscount'), value: money(totals.offerDiscount) },
+    { label: t('columns.net'), value: money(totals.net) },
+  ];
+  return (
+    <div className="grid gap-4 sm:grid-cols-5">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-lg border bg-card p-4">
+          <p className="text-xs text-muted-foreground">{item.label}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function useMoneyFormat(locale: string) {
+  const t = useTranslations('reports');
+  const formatter = useMemo(
+    () =>
+      new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [locale],
+  );
+  return (value: number) => `${formatter.format(value)} ${t('currency')}`;
+}
+
+function formatTime(iso: string, timeZone: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
+}
+
+function formatDay(date: string, locale: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}

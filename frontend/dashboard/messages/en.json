@@ -484,7 +484,8 @@
     "loading": "Loading…",
     "errors": {
       "load": "The figures could not be loaded. Try again.",
-      "range": "That date range is not valid. The range can cover at most 366 days."
+      "range": "That date range is not valid. The range can cover at most 366 days.",
+      "input": "That date is not valid."
     },
     "stats": {
       "visits": "Visits",
@@ -500,6 +501,39 @@
       "hint": "By average stars over all ratings. Doctors with no ratings are not listed.",
       "none": "No rated doctor yet",
       "rating": "{stars} stars from {count, plural, one {1 rating} other {# ratings}}"
+    },
+    "tabs": {
+      "label": "Report pages",
+      "statistics": "Statistics",
+      "daily": "Daily report",
+      "monthly": "Monthly report"
+    },
+    "currency": "EGP",
+    "columns": {
+      "visits": "Visits",
+      "gross": "Gross",
+      "typeDiscount": "Type discount",
+      "offerDiscount": "Offer discount",
+      "net": "Net"
+    },
+    "daily": {
+      "title": "Daily report",
+      "subtitle": "Completed visits on the chosen day, with the money for each one.",
+      "date": "Day",
+      "empty": "No completed visits on this day.",
+      "columns": {
+        "time": "Time",
+        "patient": "Patient",
+        "doctor": "Doctor"
+      }
+    },
+    "monthly": {
+      "title": "Monthly report",
+      "subtitle": "Completed visits for each day of the chosen month, with the month's totals.",
+      "month": "Month",
+      "columns": {
+        "day": "Day"
+      }
     }
   }
 }
