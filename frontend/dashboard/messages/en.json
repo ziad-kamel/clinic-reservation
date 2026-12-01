@@ -506,7 +506,8 @@
       "label": "Report pages",
       "statistics": "Statistics",
       "daily": "Daily report",
-      "monthly": "Monthly report"
+      "monthly": "Monthly report",
+      "offers": "Offers report"
     },
     "currency": "EGP",
     "columns": {
@@ -533,6 +534,15 @@
       "month": "Month",
       "columns": {
         "day": "Day"
+      }
+    },
+    "offers": {
+      "title": "Offers report",
+      "subtitle": "For each offer: completed visits that used it, and the discount it gave in the chosen range.",
+      "empty": "No completed visit used an offer in this range.",
+      "columns": {
+        "offer": "Offer",
+        "offerDiscount": "Offer discount"
       }
     }
   }

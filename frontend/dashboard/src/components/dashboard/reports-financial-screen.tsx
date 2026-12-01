@@ -30,12 +30,13 @@ type MonthlyDay = Money & { date: string };
 type MonthlyData = { timeZone: string; month: string; totals: Money; days: MonthlyDay[] };
 
 // The reports tabs shared by the statistics page and both financial pages.
-export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' }) {
+export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' | 'offers' }) {
   const t = useTranslations('reports.tabs');
   const tabs = [
     { key: 'statistics', href: '/reports' },
     { key: 'daily', href: '/reports/daily' },
     { key: 'monthly', href: '/reports/monthly' },
+    { key: 'offers', href: '/reports/offers' },
   ] as const;
   return (
     <nav aria-label={t('label')} className="flex flex-wrap gap-2">
@@ -254,7 +255,7 @@ function Header({
 }: {
   title: string;
   subtitle: string;
-  active: 'daily' | 'monthly';
+  active: 'daily' | 'monthly' | 'offers';
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -327,4 +328,96 @@ function formatDay(date: string, locale: string): string {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+// Offers report (card 7.3, FR-M7): per offer, the completed visits that used it and the discount given.
+type OfferRow = {
+  offerId: string;
+  titleAr: string;
+  titleEn: string;
+  visits: number;
+  gross: number;
+  typeDiscount: number;
+  offerDiscount: number;
+  net: number;
+};
+type OffersData = { timeZone: string; from: string; to: string; offers: OfferRow[] };
+
+export function OffersReportScreen() {
+  const t = useTranslations('reports');
+  const locale = useLocale();
+  const money = useMoneyFormat(locale);
+  const [range, setRange] = useState(() => {
+    const now = new Date();
+    return { from: localDate(new Date(now.getFullYear(), now.getMonth(), 1)), to: localDate(now) };
+  });
+  const { data, error, loading } = useReport<OffersData>(
+    `/manager/reports/offers?from=${range.from}&to=${range.to}`,
+  );
+
+  return (
+    <section className="flex flex-col gap-6">
+      <Header title={t('offers.title')} subtitle={t('offers.subtitle')} active="offers" />
+      <form
+        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          {t('range.from')}
+          <input
+            type="date"
+            dir="ltr"
+            value={range.from}
+            max={range.to}
+            onChange={(e) => e.target.value && setRange((r) => ({ ...r, from: e.target.value }))}
+            className="rounded-md border border-input bg-background px-3 py-2"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t('range.to')}
+          <input
+            type="date"
+            dir="ltr"
+            value={range.to}
+            min={range.from}
+            onChange={(e) => e.target.value && setRange((r) => ({ ...r, to: e.target.value }))}
+            className="rounded-md border border-input bg-background px-3 py-2"
+          />
+        </label>
+      </form>
+      <StatusLine error={error} loading={loading && !data} />
+      {data ? (
+        <div className="overflow-x-auto rounded-lg border bg-card" aria-busy={loading}>
+          {data.offers.length === 0 ? (
+            <p className="p-6 text-sm text-muted-foreground">{t('offers.empty')}</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50">
+                <tr>
+                  <th className="p-3 text-start font-medium">{t('offers.columns.offer')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
+                  <th className="p-3 text-end font-medium">{t('offers.columns.offerDiscount')}</th>
+                  <th className="p-3 text-end font-medium">{t('columns.net')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.offers.map((offer) => (
+                  <tr key={offer.offerId} className="border-t">
+                    <td className="p-3">{locale === 'ar' ? offer.titleAr : offer.titleEn}</td>
+                    <td className="p-3 text-end tabular-nums">{offer.visits}</td>
+                    <td className="p-3 text-end tabular-nums">{money(offer.gross)}</td>
+                    <td className="p-3 text-end font-medium tabular-nums">
+                      {money(offer.offerDiscount)}
+                    </td>
+                    <td className="p-3 text-end tabular-nums">{money(offer.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
 }

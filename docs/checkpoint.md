@@ -306,3 +306,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: "Daily report" and "Monthly report" pages with a day picker and a month picker, and tabs on every reports page.
 - Verified: backend typecheck, lint, full jest suite (327 tests; new specs for the SRS worked example, rounding and cent totals, and the date helpers). Dashboard typecheck, lint and `next build`.
 - Not yet checked in a browser or against Supabase; card 7.5 covers the numbers.
+
+### Phase 7, card 7.3: Offers report. Done (PR open for review, stacked on card 7.2)
+- No migration. `GET /manager/reports/offers?from=&to=`: per offer, the completed visits that used it, gross, type discount, offer discount and net. Offers with no visits in the range are left out. Removed offers still show (D-189). Rule in `offers-report.ts` (FR-M7).
+- Dashboard: "Offers report" page at `/reports/offers` with a date range, and a tab on every reports page.
+- Verified: backend typecheck, lint, full jest suite (329 tests; 2 new for the offers report). Dashboard typecheck, lint and `next build`.
+- Not yet checked in a browser or against Supabase; card 7.5 covers the numbers.
