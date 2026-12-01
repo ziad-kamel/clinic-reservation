@@ -288,3 +288,11 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-172 | 1 Dec 2026 | `GET /doctor/appointments` lists the signed-in doctor's visits for one clinic-local day, defaulting to today. Cancelled visits are left out. The day list carries time, status, complaint and patient name, and never the price or phone (FR-D2). The screen's date picker covers upcoming days | Claude |
 | D-173 | 1 Dec 2026 | Every record view is audited: the patient (`patients`) and the latest history version (`medical_history_versions`). Opening a test result uses the existing staff signed link, which is also audited (300 seconds). Prescriptions join the record in card 4.2 | Claude |
 | D-174 | 1 Dec 2026 | Test results for the doctor reuse the desk's `TestResultsService` and file store. `StaffModule` exports that service, and the doctor module checks access before calling it | Claude |
+
+## Phase 4: doctor workspace (card 4.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-178 | 1 Dec 2026 | Prescriptions print as A4 PDFs made by headless Chromium through Puppeteer 25.17.0 (pinned, at least two weeks old). One browser is started on first use and reused. `PUPPETEER_EXECUTABLE_PATH` points at an existing Chrome, and `PDF_NO_SANDBOX=true` is for servers that cannot run Chromium's sandbox. The HTML template escapes every value and sets Arabic to right-to-left with the Cairo font | Claude |
+| D-179 | 1 Dec 2026 | `GET /prescriptions/:id/pdf` is open to the owning patient and to a doctor with a visit with that patient. Anyone else gets not found. Every print is audited. The patient's own list is `GET /me/prescriptions` (no clinical data beyond the prescription itself: date, doctor, specialty and lines). Printing defaults to Arabic and takes `?locale=en` | Claude |
+

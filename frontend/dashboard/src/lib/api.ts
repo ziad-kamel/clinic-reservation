@@ -67,3 +67,17 @@ export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
   }
   return (await res.json()) as T;
 }
+
+// Fetches a file (for example a PDF) with the same session and refresh rules, and returns it as a Blob.
+export async function apiBlob(path: string): Promise<Blob> {
+  const send = () => fetch(`${API_URL}${path}`, { credentials: 'include' });
+
+  let res = await send();
+  if (res.status === 401 && (await refreshSession())) {
+    res = await send();
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status);
+  }
+  return res.blob();
+}

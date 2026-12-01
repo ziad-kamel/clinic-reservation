@@ -255,10 +255,10 @@ clinic-reservation/
 
 ### 4.3 Prescription PDF
 **Description:** Printable prescription with clinic name, doctor and specialty, patient, date and medicines. Works in Arabic. (FR-D5)
-- [ ] HTML template and Puppeteer rendering service (reused for reports)
-- [ ] GET /prescriptions/:id/pdf for the doctor and the owning patient
-- [ ] Print button in dashboard; download in patient site "My prescriptions"
-- [ ] GET /me/prescriptions
+- [x] HTML template and Puppeteer rendering service (reused for reports)
+- [x] GET /prescriptions/:id/pdf for the doctor and the owning patient
+- [x] Print button in dashboard; download in patient site "My prescriptions"
+- [x] GET /me/prescriptions
 
 ### 4.4 Complete the visit
 **Description:** Doctor marks a Confirmed appointment Completed, which finalises the visit record. (FR-D6)
