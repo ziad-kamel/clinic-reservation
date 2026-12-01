@@ -217,3 +217,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: backend typecheck, lint and 245 unit tests. Template checked by rendering an Arabic and an English sample with headless Chromium (output looked right). Dashboard and patient `next build` and lint.
 - Not yet verified: a live print through the API with a real Supabase database and the Chromium that `npm install` downloads.
 
+
+## Phase 4 complete (cards 4.1 to 4.5)
+
+- Merged: PR #32 (card 4.1, day list and patient record), PR #33 (card 4.2, prescriptions with the 24-hour lock), PR #34 (card 4.3, prescription PDF and patient copy, plus the day-list and record links), PR #35 (card 4.4, complete the visit).
+- Migration `20261201070000_prescriptions` applied on dev by ziad. Puppeteer's Chromium installed by `npm install`.
+- Card 4.5, manual test: ziad passed all five steps on 1 Dec 2026 (Trello complete). He also reported a booking failure and a dimmed confirm button on the patient booking page as a new patient. He reported it fixed, without a code change on main.
+- Next: Phase 5 (ratings), from docs/plan.md. It starts when ziad says "go".
