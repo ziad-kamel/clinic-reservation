@@ -279,3 +279,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
   4. Remove the offer: it leaves `/offers` at once, and it moves to the removed section. The earlier booking keeps its discount and final price.
   5. As the marketer, try the other screens (bookings, patients, accounts). Nothing but Offers should open.
 - Status: waiting for ziad's result on card 6.4.
+
+### Phase 6, card 6.4: Manual test. Passed (ziad, 1 Dec 2026, 11:10 PM Cairo)
+- Step 1, an offer starting in a few minutes appears on time: pass.
+- Step 2, two overlapping offers, the booking gets the bigger one: pass.
+- Step 3, price breakdown shows both discounts and the right final price: pass.
+- Step 4, removing the offer takes it off the page at once, and the earlier booking keeps its discount: pass.
+- Step 5, the marketer cannot open any screen except Offers: pass.
+- Phase 6 is complete. Ziad to merge this PR.
