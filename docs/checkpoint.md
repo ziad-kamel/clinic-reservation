@@ -300,3 +300,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: backend typecheck, lint, full jest suite (319 tests; 13 new for the range rules and the figures). Dashboard typecheck, lint and `next build`.
 - Not yet checked in a browser or against Supabase; the manual test in card 7.5 covers the numbers.
 - Next: card 7.2 (financial daily and monthly reports) is stacked on this branch, so merge this PR first.
+
+### Phase 7, card 7.2: Financial, daily and monthly reports. Done (PR open for review, stacked on card 7.1)
+- No migration. `GET /manager/reports/daily?date=` (every completed visit of the day, with its money and the day's totals) and `GET /manager/reports/monthly?month=` (one row per day of the month and the month's totals). Money is worked with the booking price function (D-199, `financial-report.ts`).
+- Dashboard: "Daily report" and "Monthly report" pages with a day picker and a month picker, and tabs on every reports page.
+- Verified: backend typecheck, lint, full jest suite (327 tests; new specs for the SRS worked example, rounding and cent totals, and the date helpers). Dashboard typecheck, lint and `next build`.
+- Not yet checked in a browser or against Supabase; card 7.5 covers the numbers.

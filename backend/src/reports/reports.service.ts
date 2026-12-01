@@ -1,11 +1,31 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildDashboardFigures, type DoctorForStats } from './dashboard-stats';
-import { rangeWindow, todayIn } from './report-window';
+import { sumMoney, visitMoney, type MoneyLine } from './financial-report';
+import { dateInZone, datesBetween, rangeWindow, todayIn, type ReportWindow } from './report-window';
 
 type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
 
-/** Manager reports (card 7.1 onwards). Every figure counts completed visits only (BR-9). */
+/** Completed visits in a window, with the snapshots and names the reports need (BR-9). */
+const completedVisitSelect = {
+  id: true,
+  startsAt: true,
+  patientId: true,
+  priceSnapshot: true,
+  typeDiscountPercent: true,
+  offerDiscountPercent: true,
+  finalPrice: true,
+  patient: {
+    select: {
+      fullName: true,
+      patientType: { select: { id: true, nameAr: true, nameEn: true } },
+    },
+  },
+  doctor: { select: { user: { select: { fullName: true } } } },
+  offer: { select: { titleAr: true, titleEn: true } },
+} as const;
+
+/** Manager reports (cards 7.1 and 7.2). Every figure counts completed visits only (BR-9). */
 @Injectable()
 export class ReportsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -66,6 +86,66 @@ export class ReportsService {
     return { timeZone, from: window.from, to: window.to, days: window.days, ...figures };
   }
 
+  /** Detailed daily report (FR-M5): every completed visit on the day, with its money and the day's totals. */
+  async daily(clinicId: string, date?: string) {
+    const timeZone = await this.clinicTimeZone(clinicId);
+    const day = date ?? todayIn(timeZone);
+    const window = rangeWindow(day, day, timeZone);
+    const visits = await this.completedVisits(clinicId, window);
+
+    const lines = visits.map((visit) => ({
+      id: visit.id,
+      startsAt: visit.startsAt.toISOString(),
+      patientName: visit.patient.fullName,
+      doctorName: visit.doctor.user.fullName,
+      offerTitleEn: visit.offer?.titleEn ?? null,
+      offerTitleAr: visit.offer?.titleAr ?? null,
+      ...visitMoney(snapshotOf(visit)),
+    }));
+    return { timeZone, date: day, totals: sumMoney(lines), visits: lines };
+  }
+
+  /** Detailed monthly report (FR-M5): one row per day of the month, plus the month's totals. */
+  async monthly(clinicId: string, month?: string) {
+    const timeZone = await this.clinicTimeZone(clinicId);
+    const chosen = month ?? todayIn(timeZone).slice(0, 7);
+    const window = monthWindow(chosen, timeZone);
+    const visits = await this.completedVisits(clinicId, window);
+
+    const byDay = new Map<string, MoneyLine[]>();
+    for (const visit of visits) {
+      const day = dateInZone(visit.startsAt, timeZone);
+      const bucket = byDay.get(day) ?? [];
+      bucket.push(visitMoney(snapshotOf(visit)));
+      byDay.set(day, bucket);
+    }
+    const days = datesBetween(window.from, window.to).map((date) => ({
+      date,
+      ...sumMoney(byDay.get(date) ?? []),
+    }));
+    const allLines = [...byDay.values()].flat();
+    return {
+      timeZone,
+      month: chosen,
+      from: window.from,
+      to: window.to,
+      totals: sumMoney(allLines),
+      days,
+    };
+  }
+
+  private async completedVisits(clinicId: string, window: ReportWindow) {
+    return this.prisma.appointment.findMany({
+      where: {
+        clinicId,
+        status: 'completed',
+        startsAt: { gte: window.startsAt, lt: window.endsBefore },
+      },
+      select: completedVisitSelect,
+      orderBy: { startsAt: 'asc' },
+    });
+  }
+
   private async clinicTimeZone(clinicId: string): Promise<string> {
     const clinic = await this.prisma.clinic.findUnique({
       where: { id: clinicId },
@@ -76,4 +156,27 @@ export class ReportsService {
     }
     return clinic.timezone;
   }
+}
+
+/** The window of a calendar month (YYYY-MM) in clinic time. */
+export function monthWindow(month: string, timeZone: string): ReportWindow {
+  const [year, monthNumber] = month.split('-').map(Number);
+  if (!year || !monthNumber) {
+    throw new BadRequestException('month must be YYYY-MM.');
+  }
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const last = `${month}-${String(lastDay).padStart(2, '0')}`;
+  return rangeWindow(`${month}-01`, last, timeZone);
+}
+
+function snapshotOf(visit: {
+  priceSnapshot: { toString(): string } | number;
+  typeDiscountPercent: { toString(): string } | number;
+  offerDiscountPercent: { toString(): string } | number | null;
+}) {
+  return {
+    priceSnapshot: Number(visit.priceSnapshot),
+    typeDiscountPercent: Number(visit.typeDiscountPercent),
+    offerDiscountPercent: Number(visit.offerDiscountPercent ?? 0),
+  };
 }

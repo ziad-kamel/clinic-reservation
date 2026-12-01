@@ -52,3 +52,17 @@ function splitDate(value: string): [number, number, number] {
 export function todayIn(timeZone: string, now: Date = new Date()): string {
   return now.toLocaleDateString('en-CA', { timeZone });
 }
+
+/** The clinic-local date (YYYY-MM-DD) of an instant. */
+export function dateInZone(instant: Date, timeZone: string): string {
+  return instant.toLocaleDateString('en-CA', { timeZone });
+}
+
+/** Every YYYY-MM-DD date from `from` to `to`, both inclusive. */
+export function datesBetween(from: string, to: string): string[] {
+  const dates: string[] = [];
+  for (let date = from; date <= to; date = nextDateString(date)) {
+    dates.push(date);
+  }
+  return dates;
+}
