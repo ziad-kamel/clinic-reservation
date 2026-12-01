@@ -240,10 +240,10 @@ clinic-reservation/
 
 ### 4.1 Today's patients and patient record
 **Description:** The doctor sees today's and upcoming bookings, and for a patient: history, complaint, tests, and all past prescriptions in the clinic. (FR-D2, FR-D3)
-- [ ] GET /doctor/appointments?date=; GET /doctor/patients/:id
-- [ ] Access rule: only patients with an appointment with this doctor
-- [ ] Audit entries for every record view
-- [ ] Dashboard: day list, patient record page with tabs
+- [x] GET /doctor/appointments?date=; GET /doctor/patients/:id
+- [x] Access rule: only patients with an appointment with this doctor
+- [x] Audit entries for every record view
+- [x] Dashboard: day list, patient record page with tabs
 
 ### 4.2 Prescriptions with 24-hour lock
 **Description:** Doctor writes a prescription per visit; each line is structured or free text. Author can edit for 24 hours, then it locks. Never deleted. (FR-D4, FR-D7, BR-10, BR-11)
