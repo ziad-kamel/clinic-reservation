@@ -27,6 +27,7 @@ function build(current: Record<string, unknown>) {
     offer: {
       findFirst: jest.fn().mockResolvedValue(current),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      findMany: jest.fn().mockResolvedValue([]),
     },
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
@@ -86,5 +87,36 @@ describe('OffersService', () => {
 
     const second = build(row({ removedAt: hours(-1) }));
     await expect(second.service.remove(actor, 'o1', NOW)).rejects.toBeInstanceOf(ConflictException);
+  });
+});
+
+describe('OffersService.listActive', () => {
+  it('asks only for offers running now that are not removed, biggest discount first', async () => {
+    const { service, prisma } = build(row());
+    prisma.offer.findMany = jest.fn().mockResolvedValue([]);
+    await service.listActive('c1', NOW);
+    expect(prisma.offer.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { clinicId: 'c1', removedAt: null, startsAt: { lte: NOW }, endsAt: { gt: NOW } },
+        orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+      }),
+    );
+  });
+
+  it('returns only public fields, without the storage path or the creator', async () => {
+    const { service, prisma } = build(row());
+    prisma.offer.findMany = jest.fn().mockResolvedValue([row({ startsAt: hours(-1), endsAt: hours(3) })]);
+    const [offer] = await service.listActive('c1', NOW);
+    expect(offer).toEqual({
+      id: 'o1',
+      titleAr: 'عرض',
+      titleEn: 'Offer',
+      descriptionAr: 'وصف',
+      descriptionEn: 'Desc',
+      imageUrl: 'https://example.test/o1.jpg',
+      discountPercent: 20,
+      endsAt: hours(3).toISOString(),
+    });
+    expect(offer).not.toHaveProperty('imagePath');
   });
 });
