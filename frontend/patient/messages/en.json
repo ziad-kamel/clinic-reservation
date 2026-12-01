@@ -139,6 +139,8 @@
     "confirming": "Booking…",
     "afterNote": "Your booking is saved as pending. Send the WhatsApp message to confirm it with the clinic.",
     "signInNeeded": "Please sign in to book a visit.",
+    "signInWrongAccount": "This browser is signed in to a different kind of account. Sign out, then sign in as a patient to book a visit.",
+    "pricePending": "The price will show here once it has loaded. You can book after that.",
     "signIn": "Sign in",
     "errors": {
       "taken": "That time is no longer free. Please choose another time.",
