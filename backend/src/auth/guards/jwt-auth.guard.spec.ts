@@ -2,7 +2,13 @@ import { UnauthorizedException } from '@nestjs/common';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthRequest } from '../auth.types';
 
-function setup(options: { isPublic?: boolean; cookie?: string; bearer?: string; verifyResult?: unknown }) {
+function setup(options: {
+  isPublic?: boolean;
+  cookies?: Record<string, string>;
+  sessionType?: string;
+  bearer?: string;
+  verifyResult?: unknown;
+}) {
   const reflector = { getAllAndOverride: jest.fn().mockReturnValue(options.isPublic ?? false) };
   const jwt = {
     verifyAsync: options.verifyResult instanceof Error
@@ -10,10 +16,10 @@ function setup(options: { isPublic?: boolean; cookie?: string; bearer?: string; 
       : jest.fn().mockResolvedValue(options.verifyResult),
   };
   const config = { getOrThrow: jest.fn().mockReturnValue('x'.repeat(40)) };
-  const request = {
-    cookies: options.cookie ? { access_token: options.cookie } : {},
-    headers: options.bearer ? { authorization: `Bearer ${options.bearer}` } : {},
-  } as unknown as AuthRequest;
+  const headers: Record<string, string> = {};
+  if (options.sessionType) headers['x-session-type'] = options.sessionType;
+  if (options.bearer) headers.authorization = `Bearer ${options.bearer}`;
+  const request = { cookies: options.cookies ?? {}, headers } as unknown as AuthRequest;
   const context = {
     getHandler: () => undefined,
     getClass: () => undefined,
@@ -30,21 +36,27 @@ describe('JwtAuthGuard', () => {
   });
 
   it('refuses a request with no token', async () => {
-    const { guard, context } = setup({});
+    const { guard, context } = setup({ sessionType: 'staff' });
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
   it('refuses an invalid or expired token', async () => {
-    const { guard, context } = setup({ cookie: 'bad', verifyResult: new Error('expired') });
+    const { guard, context } = setup({
+      sessionType: 'staff',
+      cookies: { staff_access_token: 'bad' },
+      verifyResult: new Error('expired'),
+    });
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
-  it('attaches the subject from a valid cookie token', async () => {
-    const { guard, context, request } = setup({
-      cookie: 'good',
+  it('attaches the subject from the cookie of the session type named in the header', async () => {
+    const { guard, context, request, jwt } = setup({
+      sessionType: 'staff',
+      cookies: { staff_access_token: 'good' },
       verifyResult: { sub: 'user-1', clinicId: 'clinic-1', subjectType: 'staff', role: 'manager' },
     });
     await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(jwt.verifyAsync).toHaveBeenCalledWith('good', expect.any(Object));
     expect(request.user).toEqual({
       subjectType: 'staff',
       subjectId: 'user-1',
@@ -53,8 +65,28 @@ describe('JwtAuthGuard', () => {
     });
   });
 
+  it('ignores the other session type cookie, so signing in elsewhere does not sign this app out', async () => {
+    const { guard, context, jwt } = setup({
+      sessionType: 'patient',
+      cookies: { staff_access_token: 'staff-token' },
+      verifyResult: { sub: 'user-1', clinicId: 'clinic-1', subjectType: 'staff' },
+    });
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(jwt.verifyAsync).not.toHaveBeenCalled();
+  });
+
+  it('ignores cookies when the request names no session type', async () => {
+    const { guard, context, jwt } = setup({
+      cookies: { patient_access_token: 'p', staff_access_token: 's' },
+      verifyResult: { sub: 'p-1', clinicId: 'c-1', subjectType: 'patient' },
+    });
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(jwt.verifyAsync).not.toHaveBeenCalled();
+  });
+
   it('accepts a Bearer header when there is no cookie', async () => {
     const { guard, context, jwt } = setup({
+      sessionType: 'patient',
       bearer: 'header-token',
       verifyResult: { sub: 'p-1', clinicId: 'c-1', subjectType: 'patient' },
     });

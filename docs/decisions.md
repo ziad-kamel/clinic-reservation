@@ -294,6 +294,7 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | ID | Date | Decision | Decided by |
 |---|---|---|---|
 | D-180 | 1 Dec 2026 | A doctor marks one of their own confirmed visits completed (`POST /doctor/appointments/:id/complete`). The visit must have started (the same timing as a no-show mark) and must still be confirmed; the update is conditional on that, so two clicks cannot both win. Completion does not lock the prescription: the author's 24-hour window (D-175) is separate. The day list and the editor show the button only when the server says the visit can be completed | Claude |
+| D-181 | 1 Dec 2026 | Patient and staff sessions use separate cookies: `patient_access_token` / `patient_refresh_token` and `staff_access_token` / `staff_refresh_token`. Cookies are scoped to the host and ignore the port, so the old shared `access_token` / `refresh_token` made each sign-in log the other app out. Each frontend sends `X-Session-Type: patient` or `staff` on every request. The guard reads only the cookie of that type, and refresh and logout act on it too. A request with no or an unknown session type gets no cookie session. Users signed in before this change must sign in again once after deploy. | Claude |
 ## Phase 4: doctor workspace (card 4.3)
 
 | ID | Date | Decision | Decided by |
