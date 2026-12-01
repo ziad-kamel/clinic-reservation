@@ -25,7 +25,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
-  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'] },
+  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true },
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
   { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },

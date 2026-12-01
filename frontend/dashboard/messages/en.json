@@ -177,15 +177,7 @@
     "title": "My schedule",
     "subtitle": "Your weekly working hours and your days off. Times are in clinic time.",
     "weeklyTitle": "Weekly hours",
-    "days": [
-      "Sunday",
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday"
-    ],
+    "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     "from": "From",
     "to": "To",
     "addWindow": "Add hours",
@@ -479,6 +471,35 @@
       "imageType": "Only JPEG, PNG and WebP images can be used.",
       "imageSize": "The image is larger than 2 MB.",
       "saveMissing": "The request did not reach the offers service. Check that the API is running the latest version, then try again."
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Completed visits in the chosen range. Figures use the price and discounts stored on each visit.",
+    "range": {
+      "from": "From",
+      "to": "To",
+      "days": "{count, plural, one {1 day} other {# days}}"
+    },
+    "loading": "Loading…",
+    "errors": {
+      "load": "The figures could not be loaded. Try again.",
+      "range": "That date range is not valid. The range can cover at most 366 days."
+    },
+    "stats": {
+      "visits": "Visits",
+      "patients": "Patients"
+    },
+    "byType": {
+      "title": "Visits by patient type",
+      "empty": "No completed visits in this range.",
+      "visits": "{count, plural, one {1 visit} other {# visits}}"
+    },
+    "topDoctors": {
+      "title": "Top rated doctor per specialty",
+      "hint": "By average stars over all ratings. Doctors with no ratings are not listed.",
+      "none": "No rated doctor yet",
+      "rating": "{stars} stars from {count, plural, one {1 rating} other {# ratings}}"
     }
   }
 }
