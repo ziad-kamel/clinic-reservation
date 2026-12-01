@@ -4,8 +4,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Query for GET /manager/reports/:type/export. The same dates as the screen; lang picks the labels. */
 export class ExportReportDto {
-  @IsIn(['pdf', 'xlsx'], { message: 'format must be pdf or xlsx.' })
-  format!: 'pdf' | 'xlsx';
+  @IsIn(['pdf', 'xlsx', 'html'], { message: 'format must be pdf, xlsx or html.' })
+  format!: 'pdf' | 'xlsx' | 'html';
 
   @IsOptional()
   @IsIn(['ar', 'en'])

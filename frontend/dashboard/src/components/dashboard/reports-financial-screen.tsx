@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { apiDownload, apiFetch, ApiError } from '@/lib/api';
+import { apiDownload, apiFetch, apiPrint, ApiError } from '@/lib/api';
 
 // Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
 type Money = {
@@ -438,14 +438,19 @@ export function ExportButtons({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // PDF opens the print view, where the user chooses Save as PDF. Excel downloads the file (card 7.4, D-201).
   async function download(format: 'pdf' | 'xlsx') {
     setBusy(format);
     setError(null);
     try {
-      await apiDownload(
-        `/manager/reports/${type}/export?format=${format}&lang=${locale}&${query}`,
-        `${type}-report.${format}`,
-      );
+      if (format === 'pdf') {
+        await apiPrint(`/manager/reports/${type}/export?format=html&lang=${locale}&${query}`);
+      } else {
+        await apiDownload(
+          `/manager/reports/${type}/export?format=xlsx&lang=${locale}&${query}`,
+          `${type}-report.xlsx`,
+        );
+      }
     } catch (err: unknown) {
       // The API's own message says why (for example, PDF printing is not set up on the server).
       setError(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('error'));
