@@ -13,6 +13,8 @@ export type Doctor = {
   price: number | null;
   slotMinutes: number | null;
   bookable: boolean;
+  averageStars: number | null;
+  ratingCount: number;
 };
 
 // Doctors of the clinic, with a specialty filter (card 2.3, D-155).
@@ -79,6 +81,11 @@ export function DoctorsList() {
                 {d.fullName}
               </Link>
               {d.specialty && <span className="text-sm text-muted-foreground">{name(d.specialty)}</span>}
+              <span className="text-sm">
+                {d.ratingCount > 0 && d.averageStars !== null
+                  ? t('ratingLabel', { average: d.averageStars.toFixed(1), count: d.ratingCount })
+                  : t('noRatings')}
+              </span>
               {d.bookable ? (
                 <span className="text-sm">
                   {t('price')}: {d.price} · {t('slot', { minutes: d.slotMinutes ?? 0 })}

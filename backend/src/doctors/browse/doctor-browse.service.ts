@@ -2,6 +2,9 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../../prisma/prisma.service';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../timezone';
 import { daysInMonth, slotsForDay, type Range } from './availability.rules';
+import { compareByRating } from './doctor-ranking';
+
+type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
 
 /** Public browsing of doctors and their free slots (card 2.3). Booking is card 2.4. */
 @Injectable()
@@ -10,25 +13,37 @@ export class DoctorBrowseService {
 
   /** Active doctors in the clinic, by name. bookable is true once the doctor has set a price and slot length (D-146). */
   async listDoctors(clinicId: string, specialtyId?: string) {
-    const rows = await this.prisma.doctor.findMany({
-      where: { clinicId, user: { isActive: true }, ...(specialtyId ? { specialtyId } : {}) },
-      orderBy: { user: { fullName: 'asc' } },
-      select: {
-        id: true,
-        price: true,
-        slotMinutes: true,
-        specialty: { select: { id: true, nameAr: true, nameEn: true } },
-        user: { select: { fullName: true } },
-      },
+    const [rows, stats] = await Promise.all([
+      this.prisma.doctor.findMany({
+        where: { clinicId, user: { isActive: true }, ...(specialtyId ? { specialtyId } : {}) },
+        orderBy: { user: { fullName: 'asc' } },
+        select: {
+          id: true,
+          price: true,
+          slotMinutes: true,
+          specialty: { select: { id: true, nameAr: true, nameEn: true } },
+          user: { select: { fullName: true } },
+        },
+      }),
+      this.prisma.$queryRaw<RatingStatRow[]>`
+        SELECT doctor_id, avg_stars, rating_count FROM doctor_rating_stats WHERE clinic_id = ${clinicId}::uuid`,
+    ]);
+    const byDoctor = new Map(stats.map((s) => [s.doctor_id, s]));
+    const listed = rows.map((row) => {
+      const stat = byDoctor.get(row.id);
+      return {
+        id: row.id,
+        fullName: row.user.fullName,
+        specialty: row.specialty,
+        price: row.price === null ? null : Number(row.price),
+        slotMinutes: row.slotMinutes,
+        bookable: row.price !== null && row.slotMinutes !== null,
+        averageStars: stat ? Number(stat.avg_stars) : null,
+        ratingCount: stat ? stat.rating_count : 0,
+      };
     });
-    return rows.map((row) => ({
-      id: row.id,
-      fullName: row.user.fullName,
-      specialty: row.specialty,
-      price: row.price === null ? null : Number(row.price),
-      slotMinutes: row.slotMinutes,
-      bookable: row.price !== null && row.slotMinutes !== null,
-    }));
+    // Highest rated first (card 5.2, BR-8).
+    return listed.sort(compareByRating);
   }
 
   /** Free slots for one day, in UTC instants. The screen shows them in the clinic's timezone. */
@@ -44,7 +59,10 @@ export class DoctorBrowseService {
     return {
       date,
       timeZone: ctx.timeZone,
-      slots: slots.map((s) => ({ startsAt: s.startsAt.toISOString(), endsAt: s.endsAt.toISOString() })),
+      slots: slots.map((s) => ({
+        startsAt: s.startsAt.toISOString(),
+        endsAt: s.endsAt.toISOString(),
+      })),
     };
   }
 
@@ -70,11 +88,19 @@ export class DoctorBrowseService {
     if (!doctor) {
       throw new NotFoundException('Doctor not found.');
     }
-    const clinic = await this.prisma.clinic.findUnique({ where: { id: clinicId }, select: { timezone: true } });
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: clinicId },
+      select: { timezone: true },
+    });
     if (!clinic) {
       throw new NotFoundException('Clinic not found.');
     }
-    return { doctorId: doctor.id, clinicId, slotMinutes: doctor.slotMinutes, timeZone: clinic.timezone };
+    return {
+      doctorId: doctor.id,
+      clinicId,
+      slotMinutes: doctor.slotMinutes,
+      timeZone: clinic.timezone,
+    };
   }
 
   /** Loads the schedule and time off once for a span of days, then works out each day. */
@@ -91,7 +117,12 @@ export class DoctorBrowseService {
         select: { weekday: true, startMinute: true, endMinute: true },
       }),
       this.prisma.doctorTimeOff.findMany({
-        where: { doctorId: ctx.doctorId, clinicId: ctx.clinicId, startsAt: { lt: rangeEnd }, endsAt: { gt: rangeStart } },
+        where: {
+          doctorId: ctx.doctorId,
+          clinicId: ctx.clinicId,
+          startsAt: { lt: rangeEnd },
+          endsAt: { gt: rangeStart },
+        },
         select: { startsAt: true, endsAt: true },
       }),
     ]);

@@ -233,3 +233,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Patient site: rating popup mounted in the site layout, shown on each sign-in (D-184). Arabic and English text.
 - Verified: backend typecheck, lint, 269 unit tests (includes 15 new rating specs). Patient app typecheck, lint, `next build`. Migration applied in order to a scratch Postgres 16 and the triggers and constraints checked: valid rating saved; duplicate, non-completed visit, other patient, out-of-range stars, UPDATE and DELETE all refused.
 - Not yet verified against Supabase or in a browser. The manual test in card 5.3 covers the popup.
+
+### Phase 5, card 5.2: Doctor ranking. Done (PR open for review, Trello complete)
+- Migration `20261201090000_doctor_rating_stats`: view `doctor_rating_stats` (average stars and count per doctor). **ziad to run `npm run db:deploy -w @clinic/backend` on dev, after the card 5.1 migration.**
+- `GET /doctors` now returns `averageStars` and `ratingCount` and sorts by rating (D-185, pure sort helper in `doctor-ranking.ts`).
+- Patient site doctor list shows the average and count, or "no ratings yet".
+- Verified: backend typecheck, lint and 54 doctor tests (5 new ranking specs). Patient app typecheck, lint, `next build`. View checked on scratch Postgres 16 (average 4.00, count 1).
+- Not yet verified against Supabase; card 5.3 covers it.
