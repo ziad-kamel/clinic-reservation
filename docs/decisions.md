@@ -271,3 +271,12 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-165 | 1 Dec 2026 | Each Phase 3 card gets its own branch from `main` and its own pull request, as the plan says (ziad's choice on 1 Dec 2026). Cards are not stacked. Card 3.2 landed on main inside PR #27, which also carried card 3.1, so the later cards start from main as it stands | ziad |
 | D-166 | 1 Dec 2026 | `POST /staff/patients/:id/temporary-password` (staff only) sets a 12-character temporary password. The password is shown once in the response and stored only as an argon2 hash. The patient's sessions end at once (`endSessions`), and one audit entry is written. The patient signs in with it on the patient site, as with any password. The patient is not forced to change it yet; that waits for the WhatsApp reset in Phase 8 | Claude |
+
+## Phase 4: doctor workspace (card 4.2)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-175 | 1 Dec 2026 | The 24-hour lock runs from the moment the prescription was written. The database enforces it (migration `20261201070000_prescriptions`): a prescription row cannot be updated or deleted after 24 hours and is never deleted; its lines can be added, changed or removed only inside that window. Lines are replaced as a set on an edit, so their DELETE is allowed inside the window only. The app checks the same rule first, so the user sees a plain message | Claude |
+| D-176 | 1 Dec 2026 | One prescription per visit. A doctor can write one only for their own confirmed or completed visit (not pending, cancelled or no-show), and only the author can change it. Any doctor with a visit with the patient can read the patient's prescriptions. Each line is a structured medicine (name, dose, how often, how long) or free text, never both; a prescription has 1 to 30 lines | Claude |
+| D-177 | 1 Dec 2026 | Card 4.2 is built from `main` as a separate module (`backend/src/prescriptions`) and new dashboard pages, so it does not depend on card 4.1 (PR #32, not yet merged). The links from the day list and the record page to the editor and to the prescriptions list are added once PR #32 is merged | Claude |
+

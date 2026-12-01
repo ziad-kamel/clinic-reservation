@@ -189,3 +189,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dev database: `npm run db:deploy` reported no pending migrations, so `20261201060000_test_results` is applied.
 - Next: Phase 4 (doctor workspace), from docs/plan.md. It starts when ziad says "go".
 
+### Phase 4, card 4.2: Prescriptions with 24-hour lock. Done (PR open for review, Trello complete)
+- Migration `20261201070000_prescriptions`: tables `prescriptions` (one per visit) and `prescription_items`, RLS on, and the lock triggers (D-175). **ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- Backend module `prescriptions`: `GET /doctor/appointments/:id/prescription`, `POST /doctor/appointments/:id/prescription`, `PUT /doctor/prescriptions/:id`, `GET /doctor/patients/:id/prescriptions`. Rules in D-176.
+- Dashboard: editor at `/today/visits/[appointmentId]` (per-line kind toggle, reorder, add, remove) and the list at `/today/[patientId]/prescriptions`.
+- Verified: backend typecheck, lint, 229 unit tests (window at 23h ok, 25h refused, other doctor refused, pending visit refused, one per visit). Dashboard typecheck, lint, `next build`. Migration applied in order to a scratch Postgres 16, and the triggers checked: line CHECK, edits inside the window allowed, prescription DELETE refused, old-row UPDATE and old-line INSERT refused.
+- Not yet linked from the day list and record page (D-177). Those links come after PR #32 merges. Print is card 4.3.
+

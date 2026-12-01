@@ -49,6 +49,7 @@ model Clinic {
   medicalHistoryVersions MedicalHistoryVersion[]
   appointments           Appointment[]
   testResults            TestResult[]
+  prescriptions          Prescription[]
 
   @@map("clinics")
 }
@@ -119,6 +120,7 @@ model Patient {
   medicalHistory MedicalHistoryVersion[]
   appointments   Appointment[]
   testResults    TestResult[]
+  prescriptions  Prescription[]
 
   @@unique([clinicId, phone])
   @@map("patients")
@@ -169,12 +171,13 @@ model Doctor {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic       Clinic           @relation(fields: [clinicId], references: [id])
-  user         User             @relation(fields: [userId], references: [id])
-  specialty    Specialty?       @relation(fields: [specialtyId], references: [id])
-  schedules    DoctorSchedule[]
-  timeOff      DoctorTimeOff[]
-  appointments Appointment[]
+  clinic        Clinic           @relation(fields: [clinicId], references: [id])
+  user          User             @relation(fields: [userId], references: [id])
+  specialty     Specialty?       @relation(fields: [specialtyId], references: [id])
+  schedules     DoctorSchedule[]
+  timeOff       DoctorTimeOff[]
+  appointments  Appointment[]
+  prescriptions Prescription[]
 
   @@index([clinicId])
   @@map("doctors")
@@ -257,10 +260,11 @@ model Appointment {
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic  Clinic  @relation(fields: [clinicId], references: [id])
-  patient Patient @relation(fields: [patientId], references: [id])
-  doctor  Doctor  @relation(fields: [doctorId], references: [id])
-  testResults TestResult[]
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  testResults  TestResult[]
+  prescription Prescription?
 
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
@@ -288,4 +292,45 @@ model TestResult {
 
   @@index([clinicId, patientId])
   @@map("test_results")
+}
+
+/// A prescription written by a doctor for one visit (card 4.2, FR-D4). One per visit. The author may change it
+/// for 24 hours after it is written; after that it is locked (D-175). Never deleted.
+model Prescription {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId      String   @map("clinic_id") @db.Uuid
+  appointmentId String   @unique @map("appointment_id") @db.Uuid
+  patientId     String   @map("patient_id") @db.Uuid
+  doctorId      String   @map("doctor_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic      Clinic             @relation(fields: [clinicId], references: [id])
+  appointment Appointment        @relation(fields: [appointmentId], references: [id])
+  patient     Patient            @relation(fields: [patientId], references: [id])
+  doctor      Doctor             @relation(fields: [doctorId], references: [id])
+  items       PrescriptionItem[]
+
+  @@index([clinicId, patientId])
+  @@map("prescriptions")
+}
+
+/// One line of a prescription, in order. kind = structured (medicine, dosage, frequency, duration) or free_text.
+model PrescriptionItem {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId       String   @map("clinic_id") @db.Uuid
+  prescriptionId String   @map("prescription_id") @db.Uuid
+  position       Int
+  kind           String
+  medicine       String?
+  dosage         String?
+  frequency      String?
+  duration       String?
+  freeText       String?  @map("free_text")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id])
+
+  @@index([prescriptionId, position])
+  @@map("prescription_items")
 }
