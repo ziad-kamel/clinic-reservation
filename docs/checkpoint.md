@@ -224,3 +224,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Migration `20261201070000_prescriptions` applied on dev by ziad. Puppeteer's Chromium installed by `npm install`.
 - Card 4.5, manual test: ziad passed all five steps on 1 Dec 2026 (Trello complete). He also reported a booking failure and a dimmed confirm button on the patient booking page as a new patient. He reported it fixed, without a code change on main. The cause was the shared session cookie clash, fixed in PR #37 (D-181). A 403 from the booking endpoints, which only accept patient sessions, showed as "We could not reach the server". PR for this card adds a clear 403 message and an explanation for the disabled Confirm button (D-182).
 - Next: Phase 5 (ratings), from docs/plan.md. It starts when ziad says "go".
+
+## Phase 5: ratings
+
+### Phase 5, card 5.1: Rating popup and rating API. Done (PR open for review, Trello complete)
+- Migration `20261201080000_ratings`: table `ratings` with unique `appointment_id`, stars check 1 to 5, database triggers that allow a rating only for the patient's completed visit and refuse any UPDATE or DELETE, RLS on. **ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- Backend module `ratings`: `GET /me/pending-ratings` (completed, unrated visits, oldest first) and `POST /ratings` (patient only). Rules in D-183.
+- Patient site: rating popup mounted in the site layout, shown on each sign-in (D-184). Arabic and English text.
+- Verified: backend typecheck, lint, 269 unit tests (includes 15 new rating specs). Patient app typecheck, lint, `next build`. Migration applied in order to a scratch Postgres 16 and the triggers and constraints checked: valid rating saved; duplicate, non-completed visit, other patient, out-of-range stars, UPDATE and DELETE all refused.
+- Not yet verified against Supabase or in a browser. The manual test in card 5.3 covers the popup.

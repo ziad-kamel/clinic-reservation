@@ -11,6 +11,7 @@ import { validateEnv } from './config/env.validation';
 import { HealthModule } from './health/health.module';
 import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
+import { RatingsModule } from './ratings/ratings.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SpecialtiesModule } from './specialties/specialties.module';
 import { StaffModule } from './staff/staff.module';
@@ -36,6 +37,7 @@ import { StaffModule } from './staff/staff.module';
     StaffModule,
     PrescriptionsModule,
     DoctorWorkspaceModule,
+    RatingsModule,
   ],
 })
 export class AppModule {}

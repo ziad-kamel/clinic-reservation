@@ -303,3 +303,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-178 | 1 Dec 2026 | Prescriptions print as A4 PDFs made by headless Chromium through Puppeteer 25.17.0 (pinned, at least two weeks old). One browser is started on first use and reused. `PUPPETEER_EXECUTABLE_PATH` points at an existing Chrome, and `PDF_NO_SANDBOX=true` is for servers that cannot run Chromium's sandbox. The HTML template escapes every value and sets Arabic to right-to-left with the Cairo font | Claude |
 | D-179 | 1 Dec 2026 | `GET /prescriptions/:id/pdf` is open to the owning patient and to a doctor with a visit with that patient. Anyone else gets not found. Every print is audited. The patient's own list is `GET /me/prescriptions` (no clinical data beyond the prescription itself: date, doctor, specialty and lines). Printing defaults to Arabic and takes `?locale=en` | Claude |
 
+
+## Phase 5: ratings (card 5.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-183 | 1 Dec 2026 | A rating is one row per completed visit (`ratings`, unique on `appointment_id`), 1 to 5 stars. Only the patient who attended the visit can rate it, and only a completed visit (checked in the API and by a database trigger). Ratings are never updated or deleted (a trigger refuses both). Every rating is audited. No doctor route returns ratings (FR-D9) | Claude |
+| D-184 | 1 Dec 2026 | The rating popup opens when the patient session starts (page load or sign-in), not on every page change. "Later" hides it until the next sign-in or page load, so nothing is stored in the browser. Unrated visits are asked oldest first, one at a time. A 409 (already rated, for example from another tab) moves on without an error | Claude |
