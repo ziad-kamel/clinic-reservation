@@ -125,11 +125,15 @@ export function OffersScreen() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function explain(err: unknown): string {
+  // The server's own message is shown when it has one, so the marketer sees the real reason (for example that
+  // the image could not be stored). A 404 on save means the request never reached the offers routes, which is
+  // not the same as the offer being gone, so it gets its own text.
+  function explain(err: unknown, context: 'save' | 'action'): string {
     if (err instanceof ApiError) {
+      if (err.serverMessage) return err.serverMessage;
       if (err.status === 400) return t('errors.invalid');
       if (err.status === 409) return t('errors.conflict');
-      if (err.status === 404) return t('errors.notFound');
+      if (err.status === 404) return context === 'save' ? t('errors.saveMissing') : t('errors.notFound');
       if (err.status === 403) return t('errors.forbidden');
     }
     return t('errors.network');
@@ -181,7 +185,7 @@ export function OffersScreen() {
       resetForm();
       await load();
     } catch (err) {
-      setFormError(explain(err));
+      setFormError(explain(err, 'save'));
     } finally {
       setBusy(null);
     }
@@ -200,7 +204,7 @@ export function OffersScreen() {
       if (editing?.id === id) resetForm();
       await load();
     } catch (err) {
-      setLoadError(explain(err));
+      setLoadError(explain(err, 'action'));
     } finally {
       setBusy(null);
     }
