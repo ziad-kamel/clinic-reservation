@@ -280,3 +280,11 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-176 | 1 Dec 2026 | One prescription per visit. A doctor can write one only for their own confirmed or completed visit (not pending, cancelled or no-show), and only the author can change it. Any doctor with a visit with the patient can read the patient's prescriptions. Each line is a structured medicine (name, dose, how often, how long) or free text, never both; a prescription has 1 to 30 lines | Claude |
 | D-177 | 1 Dec 2026 | Card 4.2 is built from `main` as a separate module (`backend/src/prescriptions`) and new dashboard pages, so it does not depend on card 4.1 (PR #32, not yet merged). The links from the day list and the record page to the editor and to the prescriptions list are added once PR #32 is merged | Claude |
 
+## Phase 4: doctor workspace (card 4.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-171 | 1 Dec 2026 | A doctor sees a patient's record only when the patient has a visit with that doctor that is not cancelled (pending, confirmed, completed or no-show). Any other patient, or a test result of one, is answered as not found, so the response does not reveal that the patient exists | Claude |
+| D-172 | 1 Dec 2026 | `GET /doctor/appointments` lists the signed-in doctor's visits for one clinic-local day, defaulting to today. Cancelled visits are left out. The day list carries time, status, complaint and patient name, and never the price or phone (FR-D2). The screen's date picker covers upcoming days | Claude |
+| D-173 | 1 Dec 2026 | Every record view is audited: the patient (`patients`) and the latest history version (`medical_history_versions`). Opening a test result uses the existing staff signed link, which is also audited (300 seconds). Prescriptions join the record in card 4.2 | Claude |
+| D-174 | 1 Dec 2026 | Test results for the doctor reuse the desk's `TestResultsService` and file store. `StaffModule` exports that service, and the doctor module checks access before calling it | Claude |

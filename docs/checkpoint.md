@@ -195,4 +195,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard: editor at `/today/visits/[appointmentId]` (per-line kind toggle, reorder, add, remove) and the list at `/today/[patientId]/prescriptions`.
 - Verified: backend typecheck, lint, 229 unit tests (window at 23h ok, 25h refused, other doctor refused, pending visit refused, one per visit). Dashboard typecheck, lint, `next build`. Migration applied in order to a scratch Postgres 16, and the triggers checked: line CHECK, edits inside the window allowed, prescription DELETE refused, old-row UPDATE and old-line INSERT refused.
 - Not yet linked from the day list and record page (D-177). Those links come after PR #32 merges. Print is card 4.3.
+## Phase 4: doctor workspace
+
+### Phase 4, card 4.1: Today's patients and patient record. Done (PR #32 merged, Trello complete)
+- `GET /doctor/appointments?date=` (doctor only, defaults to today in clinic time), `GET /doctor/patients/:id` (history, this doctor's visits with complaints), `GET /doctor/patients/:id/test-results`, `GET /doctor/test-results/:id/signed-url`. Access rule and audit in D-171 to D-174.
+- Backend module `doctor-workspace` (rules, service, controller, specs). `StaffModule` now exports `TestResultsService`.
+- Dashboard: "Today's patients" (day list with date picker) at `/today`, and the patient record at `/today/[patientId]` with tabs for history, visits and test results. Menu item for doctors only.
+- Verified: backend typecheck, lint, 224 unit tests passing (includes the new doctor workspace specs), `next build` for the dashboard. Not yet verified against a live database.
+- Prescriptions tab and prescription data come in card 4.2.
 

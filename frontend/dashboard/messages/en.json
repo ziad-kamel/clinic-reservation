@@ -31,7 +31,8 @@
     "bookings": "Bookings",
     "offers": "Offers",
     "profile": "My profile",
-    "patients": "Patients"
+    "patients": "Patients",
+    "today": "Today's patients"
   },
   "soon": "Coming soon",
   "roles": {
@@ -377,5 +378,47 @@
     "listTitle": "Prescriptions",
     "listEmpty": "No prescriptions yet.",
     "change": "Change"
+  },
+  "doctor": {
+    "day": {
+      "title": "Today's patients",
+      "subtitle": "Your visits for the chosen day. Open a patient to see their record.",
+      "date": "Day",
+      "empty": "No visits on this day.",
+      "open": "Open record",
+      "complaint": "Complaint"
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again."
+    },
+    "record": {
+      "loading": "Loading…",
+      "back": "Back to the day list",
+      "tabsLabel": "Patient record",
+      "tabs": {
+        "history": "Medical history",
+        "visits": "Visits and complaints",
+        "tests": "Test results"
+      },
+      "history": {
+        "empty": "No medical history saved yet.",
+        "version": "Version {version}, saved {date}",
+        "none": "None recorded",
+        "allergies": "Allergies",
+        "chronicConditions": "Chronic conditions",
+        "currentMedications": "Current medications",
+        "pastSurgeries": "Past surgeries",
+        "notes": "Notes"
+      },
+      "visits": {
+        "empty": "No visits with you yet.",
+        "complaint": "Complaint"
+      },
+      "tests": {
+        "empty": "No test results yet.",
+        "open": "Open"
+      }
+    }
   }
 }

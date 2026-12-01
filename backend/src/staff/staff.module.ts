@@ -14,6 +14,7 @@ import { SupabaseTestResultStore, TEST_RESULT_STORE } from './test-results/test-
 @Module({
   imports: [AuthModule],
   controllers: [StaffAppointmentsController, StaffPatientsController, TestResultsController],
+  exports: [TestResultsService],
   providers: [
     StaffAppointmentsService,
     StaffPatientsService,

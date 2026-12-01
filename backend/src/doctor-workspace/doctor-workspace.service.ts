@@ -1,0 +1,179 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { AuditService } from '../audit/audit.service';
+import type { AuthUser } from '../auth/auth.types';
+import { PrismaService } from '../prisma/prisma.service';
+import { isValidDateString, nextDateString, zonedTimeToUtc } from '../doctors/timezone';
+import { TestResultsService } from '../staff/test-results/test-results.service';
+import {
+  doctorDayWhere,
+  toDayItem,
+  toHistoryView,
+  toVisitView,
+  visitAccessWhere,
+} from './doctor-workspace.rules';
+
+const DAY_SELECT = {
+  id: true,
+  startsAt: true,
+  endsAt: true,
+  status: true,
+  complaint: true,
+  patient: { select: { id: true, fullName: true } },
+} as const;
+
+const VISIT_SELECT = {
+  id: true,
+  startsAt: true,
+  status: true,
+  complaint: true,
+} as const;
+
+const HISTORY_SELECT = {
+  id: true,
+  version: true,
+  createdAt: true,
+  allergies: true,
+  chronicConditions: true,
+  currentMedications: true,
+  pastSurgeries: true,
+  notes: true,
+} as const;
+
+/**
+ * The doctor's workspace (card 4.1): the day's visits and a patient's record.
+ * Every record view is audited (NFR-3). A patient the doctor has no visit with is reported as not found.
+ */
+@Injectable()
+export class DoctorWorkspaceService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    private readonly testResults: TestResultsService,
+  ) {}
+
+  /** The day's visits for the signed-in doctor. Defaults to today in clinic time. */
+  async appointments(actor: AuthUser, date?: string, now = new Date()) {
+    if (date !== undefined && !isValidDateString(date)) {
+      throw new BadRequestException('Date must be a real calendar day, as YYYY-MM-DD.');
+    }
+    const doctorId = await this.doctorIdFor(actor);
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const day = date ?? localDate(now, timeZone);
+    const range = {
+      gte: zonedTimeToUtc(day, 0, timeZone),
+      lt: zonedTimeToUtc(nextDateString(day), 0, timeZone),
+    };
+
+    const rows = await this.prisma.appointment.findMany({
+      where: doctorDayWhere(actor.clinicId, doctorId, range),
+      orderBy: { startsAt: 'asc' },
+      take: 300,
+      select: DAY_SELECT,
+    });
+    return { timeZone, date: day, items: rows.map(toDayItem) };
+  }
+
+  /** One patient's record for this doctor: identity, latest history, and this doctor's visits with complaints. */
+  async patient(actor: AuthUser, patientId: string) {
+    const doctorId = await this.doctorIdFor(actor);
+    await this.requireAccess(actor, doctorId, patientId);
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+
+    const patient = await this.prisma.patient.findFirst({
+      where: { id: patientId, clinicId: actor.clinicId },
+      select: { id: true, fullName: true },
+    });
+    if (!patient) {
+      throw new NotFoundException('Patient not found.');
+    }
+    const history = await this.prisma.medicalHistoryVersion.findFirst({
+      where: { clinicId: actor.clinicId, patientId },
+      orderBy: { version: 'desc' },
+      select: HISTORY_SELECT,
+    });
+    const visits = await this.prisma.appointment.findMany({
+      where: visitAccessWhere(actor.clinicId, doctorId, patientId),
+      orderBy: { startsAt: 'desc' },
+      take: 50,
+      select: VISIT_SELECT,
+    });
+
+    await this.audit.recordView(actor, 'patients', patient.id);
+    if (history) {
+      await this.audit.recordView(actor, 'medical_history_versions', history.id);
+    }
+    return {
+      timeZone,
+      patient: { id: patient.id, fullName: patient.fullName },
+      medicalHistory: toHistoryView(history),
+      visits: visits.map(toVisitView),
+    };
+  }
+
+  /** Test results of a patient this doctor has a visit with. Same view and file rules as the desk. */
+  async patientTestResults(actor: AuthUser, patientId: string) {
+    const doctorId = await this.doctorIdFor(actor);
+    await this.requireAccess(actor, doctorId, patientId);
+    return this.testResults.listForPatient(actor, patientId);
+  }
+
+  /** A short-lived link to one test result, only for a patient this doctor has a visit with. */
+  async testResultSignedUrl(actor: AuthUser, resultId: string) {
+    const doctorId = await this.doctorIdFor(actor);
+    const row = await this.prisma.testResult.findFirst({
+      where: { id: resultId, clinicId: actor.clinicId },
+      select: { patientId: true },
+    });
+    if (!row) {
+      throw new NotFoundException('Test result not found.');
+    }
+    await this.requireAccess(actor, doctorId, row.patientId);
+    return this.testResults.signedUrl(actor, resultId);
+  }
+
+  private async doctorIdFor(actor: AuthUser): Promise<string> {
+    const doctor = await this.prisma.doctor.findFirst({
+      where: { userId: actor.subjectId, clinicId: actor.clinicId },
+      select: { id: true },
+    });
+    if (!doctor) {
+      throw new ForbiddenException('This account has no doctor profile.');
+    }
+    return doctor.id;
+  }
+
+  private async requireAccess(actor: AuthUser, doctorId: string, patientId: string): Promise<void> {
+    const visits = await this.prisma.appointment.count({
+      where: visitAccessWhere(actor.clinicId, doctorId, patientId),
+    });
+    if (visits === 0) {
+      throw new NotFoundException('Patient not found.');
+    }
+  }
+
+  private async clinicTimeZone(clinicId: string): Promise<string> {
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: clinicId },
+      select: { timezone: true },
+    });
+    if (!clinic) {
+      throw new NotFoundException('Clinic not found.');
+    }
+    return clinic.timezone;
+  }
+}
+
+/** Today's clinic-local date as YYYY-MM-DD. */
+export function localDate(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}

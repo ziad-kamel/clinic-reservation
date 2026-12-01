@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AccountsModule } from './accounts/accounts.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { DoctorsModule } from './doctors/doctors.module';
+import { DoctorWorkspaceModule } from './doctor-workspace/doctor-workspace.module';
 import { MedicalHistoryModule } from './medical-history/medical-history.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
@@ -34,6 +35,7 @@ import { StaffModule } from './staff/staff.module';
     AppointmentsModule,
     StaffModule,
     PrescriptionsModule,
+    DoctorWorkspaceModule,
   ],
 })
 export class AppModule {}
