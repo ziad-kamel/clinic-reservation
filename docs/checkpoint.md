@@ -240,3 +240,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Patient site doctor list shows the average and count, or "no ratings yet".
 - Verified: backend typecheck, lint and 54 doctor tests (5 new ranking specs). Patient app typecheck, lint, `next build`. View checked on scratch Postgres 16 (average 4.00, count 1).
 - Not yet verified against Supabase; card 5.3 covers it.
+
+## Phase 5 complete (cards 5.1 to 5.3)
+
+- Merged: PR #39 (card 5.1, rating popup and rating API), PR #40 (card 5.2, doctor ranking).
+- Migrations `20261201080000_ratings` and `20261201090000_doctor_rating_stats` need `npm run db:deploy` on dev. Ziad to confirm that ran.
+- Card 5.3, manual test: all six steps reported as passed by ziad on 1 Dec 2026, relayed through the project coordinator. Trello complete.
+- Next: Phase 6 (offers and marketer), from docs/plan.md. It starts when ziad says "go".
