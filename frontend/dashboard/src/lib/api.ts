@@ -60,9 +60,9 @@ export async function apiFetch<T>(
 }
 
 // Sends a multipart form (for example a file upload). Same session and refresh rules as apiFetch.
-export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+export async function apiUpload<T>(path: string, form: FormData, method: 'POST' | 'PUT' = 'POST'): Promise<T> {
   const send = () =>
-    fetch(`${API_URL}${path}`, { method: 'POST', credentials: 'include', headers: SESSION_HEADERS, body: form });
+    fetch(`${API_URL}${path}`, { method, credentials: 'include', headers: SESSION_HEADERS, body: form });
 
   let res = await send();
   if (res.status === 401 && (await refreshSession())) {

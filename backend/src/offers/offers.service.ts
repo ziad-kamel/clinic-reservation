@@ -1,0 +1,241 @@
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { AuditService } from '../audit/audit.service';
+import type { AuthUser } from '../auth/auth.types';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  canEditOffer,
+  canEndOffer,
+  canRemoveOffer,
+  checkOfferImage,
+  checkOfferInput,
+  offerImagePath,
+  offerStatus,
+  type OfferInput,
+  type OfferStatus,
+} from './offer.rules';
+import { OFFER_IMAGE_STORE, type OfferImageStore } from './offer-image-store';
+import type { OfferFieldsDto } from './dto/offer.dto';
+
+export interface UploadedOfferImage {
+  buffer: Buffer;
+  mimetype: string;
+}
+
+const OFFER_SELECT = {
+  id: true,
+  titleAr: true,
+  titleEn: true,
+  descriptionAr: true,
+  descriptionEn: true,
+  imagePath: true,
+  discountPercent: true,
+  startsAt: true,
+  endsAt: true,
+  removedAt: true,
+} as const;
+
+type OfferRow = {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  imagePath: string;
+  discountPercent: { toString(): string };
+  startsAt: Date;
+  endsAt: Date;
+  removedAt: Date | null;
+};
+
+const STATUS_ORDER: Record<OfferStatus, number> = { active: 0, upcoming: 1, ended: 2, removed: 3 };
+
+/**
+ * The marketer's offers (card 6.1, FR-O1, FR-O5, FR-O8). Every change is a conditional update, so an offer that
+ * starts or is removed at the same moment cannot be edited by mistake. Every change is audited.
+ */
+@Injectable()
+export class OffersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+    @Inject(OFFER_IMAGE_STORE) private readonly images: OfferImageStore,
+  ) {}
+
+  /** Every offer of the clinic, grouped by state: active first, then upcoming, ended and removed. */
+  async list(actor: AuthUser, now = new Date()) {
+    const rows = await this.prisma.offer.findMany({
+      where: { clinicId: actor.clinicId },
+      select: OFFER_SELECT,
+      orderBy: { startsAt: 'desc' },
+    });
+    return rows
+      .map((row) => this.toDto(row, now))
+      .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
+  }
+
+  async create(actor: AuthUser, fields: OfferFieldsDto, image: UploadedOfferImage | undefined, now = new Date()) {
+    const input = this.parseFields(fields);
+    const check = checkOfferInput(input, now);
+    if (!check.ok) throw new BadRequestException(check.reason);
+    if (!image) throw new BadRequestException('Choose an image for the offer.');
+    const imageCheck = checkOfferImage(image.buffer);
+    if (!imageCheck.ok) throw new BadRequestException(imageCheck.reason);
+
+    const id = randomUUID();
+    const imagePath = offerImagePath(actor.clinicId, id, imageCheck.extension);
+    await this.images.upload(imagePath, image.buffer, image.mimetype);
+
+    let row: OfferRow;
+    try {
+      row = await this.prisma.offer.create({
+        data: {
+          id,
+          clinicId: actor.clinicId,
+          titleAr: input.titleAr.trim(),
+          titleEn: input.titleEn.trim(),
+          descriptionAr: input.descriptionAr.trim(),
+          descriptionEn: input.descriptionEn.trim(),
+          imagePath,
+          discountPercent: input.discountPercent,
+          startsAt: input.startsAt,
+          endsAt: input.endsAt,
+          createdByUserId: actor.subjectId,
+        },
+        select: OFFER_SELECT,
+      });
+    } catch (err) {
+      await this.images.remove(imagePath).catch(() => undefined);
+      throw err;
+    }
+    await this.audit.record(actor, 'create', 'offers', row.id);
+    return this.toDto(row, now);
+  }
+
+  /** Edits an offer before it starts (FR-O5). A new image replaces the old one. */
+  async update(
+    actor: AuthUser,
+    id: string,
+    fields: OfferFieldsDto,
+    image: UploadedOfferImage | undefined,
+    now = new Date(),
+  ) {
+    const current = await this.loadOffer(actor, id);
+    if (!canEditOffer(current, now)) {
+      throw new ConflictException('This offer has started, so it can no longer be edited. You can end it or remove it.');
+    }
+    const input = this.parseFields(fields);
+    const check = checkOfferInput(input, now);
+    if (!check.ok) throw new BadRequestException(check.reason);
+
+    let imagePath: string | undefined;
+    if (image) {
+      const imageCheck = checkOfferImage(image.buffer);
+      if (!imageCheck.ok) throw new BadRequestException(imageCheck.reason);
+      imagePath = offerImagePath(actor.clinicId, id, imageCheck.extension);
+      await this.images.upload(imagePath, image.buffer, image.mimetype);
+    }
+
+    const result = await this.prisma.offer.updateMany({
+      where: { id, clinicId: actor.clinicId, removedAt: null, startsAt: { gt: now } },
+      data: {
+        titleAr: input.titleAr.trim(),
+        titleEn: input.titleEn.trim(),
+        descriptionAr: input.descriptionAr.trim(),
+        descriptionEn: input.descriptionEn.trim(),
+        discountPercent: input.discountPercent,
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        ...(imagePath ? { imagePath } : {}),
+      },
+    });
+    if (result.count === 0) {
+      if (imagePath) await this.images.remove(imagePath).catch(() => undefined);
+      throw new ConflictException('This offer has started, so it can no longer be edited. You can end it or remove it.');
+    }
+    if (imagePath && imagePath !== current.imagePath) {
+      await this.images.remove(current.imagePath).catch(() => undefined);
+    }
+    await this.audit.record(actor, 'update', 'offers', id);
+    return this.toDto(await this.loadOffer(actor, id), now);
+  }
+
+  /** Ends a running offer now (FR-O5). Bookings made during it keep their snapshot. */
+  async end(actor: AuthUser, id: string, now = new Date()) {
+    const current = await this.loadOffer(actor, id);
+    if (!canEndOffer(current, now)) {
+      throw new ConflictException('Only an offer that is running now can be ended.');
+    }
+    const result = await this.prisma.offer.updateMany({
+      where: { id, clinicId: actor.clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
+      data: { endsAt: now },
+    });
+    if (result.count === 0) {
+      throw new ConflictException('Only an offer that is running now can be ended.');
+    }
+    await this.audit.record(actor, 'update', 'offers', id);
+    return this.toDto(await this.loadOffer(actor, id), now);
+  }
+
+  /** Removes an offer: it disappears at once, and its record stays for reports (FR-O5, D-189). */
+  async remove(actor: AuthUser, id: string, now = new Date()) {
+    const current = await this.loadOffer(actor, id);
+    if (!canRemoveOffer(current)) {
+      throw new ConflictException('This offer is already removed.');
+    }
+    const result = await this.prisma.offer.updateMany({
+      where: { id, clinicId: actor.clinicId, removedAt: null },
+      data: { removedAt: now },
+    });
+    if (result.count === 0) {
+      throw new ConflictException('This offer is already removed.');
+    }
+    await this.audit.record(actor, 'delete', 'offers', id);
+    return this.toDto(await this.loadOffer(actor, id), now);
+  }
+
+  private parseFields(fields: OfferFieldsDto): OfferInput {
+    const discountPercent = Number(fields.discountPercent);
+    return {
+      titleAr: fields.titleAr,
+      titleEn: fields.titleEn,
+      descriptionAr: fields.descriptionAr,
+      descriptionEn: fields.descriptionEn,
+      discountPercent: Number.isFinite(discountPercent) && fields.discountPercent.trim() !== '' ? discountPercent : Number.NaN,
+      startsAt: new Date(fields.startsAt),
+      endsAt: new Date(fields.endsAt),
+    };
+  }
+
+  private async loadOffer(actor: AuthUser, id: string): Promise<OfferRow> {
+    const row = await this.prisma.offer.findFirst({
+      where: { id, clinicId: actor.clinicId },
+      select: OFFER_SELECT,
+    });
+    if (!row) throw new NotFoundException('Offer not found.');
+    return row;
+  }
+
+  private toDto(row: OfferRow, now: Date) {
+    return {
+      id: row.id,
+      titleAr: row.titleAr,
+      titleEn: row.titleEn,
+      descriptionAr: row.descriptionAr,
+      descriptionEn: row.descriptionEn,
+      imagePath: row.imagePath,
+      imageUrl: this.images.publicUrl(row.imagePath),
+      discountPercent: Number(row.discountPercent.toString()),
+      startsAt: row.startsAt.toISOString(),
+      endsAt: row.endsAt.toISOString(),
+      removedAt: row.removedAt ? row.removedAt.toISOString() : null,
+      status: offerStatus(row, now),
+    };
+  }
+}

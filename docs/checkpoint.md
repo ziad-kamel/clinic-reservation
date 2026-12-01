@@ -247,3 +247,12 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Migrations `20261201080000_ratings` and `20261201090000_doctor_rating_stats` need `npm run db:deploy` on dev. Ziad to confirm that ran.
 - Card 5.3, manual test: all six steps reported as passed by ziad on 1 Dec 2026, relayed through the project coordinator. Trello complete.
 - Next: Phase 6 (offers and marketer), from docs/plan.md. It starts when ziad says "go".
+
+## Phase 6: offers and marketer
+
+### Phase 6, card 6.1: Offers management for the marketer. Done (PR open for review, Trello complete)
+- Migration `20261201100000_offers`: table `offers` (Arabic and English title and description, image path, discount 1 to 90, start, end, removed_at, created by), check constraints on the discount and the window, RLS on. **ziad to run `npm run db:deploy -w @clinic/backend` on dev.** Image bucket `offer-images` (public, 2 MB) is the one set up in Supabase earlier.
+- Backend module `offers`: `GET`, `POST`, `PUT /:id`, `POST /:id/end`, `DELETE /:id` under `/marketer/offers`, marketer role only. Rules in D-186 to D-190 and `offer.rules.ts`.
+- Dashboard: "Offers" screen at `/offers` (sections for active, upcoming, ended, removed; form with image preview; edit only before start; end and remove with confirm). Menu item is now for the marketer only.
+- Verified: backend typecheck, lint, offer rules and service specs (22 tests in `src/offers`). Dashboard typecheck and lint. Migrations applied in order to a scratch Postgres 16 and the discount and window constraints checked.
+- Not yet verified against Supabase or in a browser. Card 6.4 covers it.

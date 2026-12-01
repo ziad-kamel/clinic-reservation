@@ -31,7 +31,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
-  { key: 'offers', href: '/offers', roles: ['super_admin', 'marketer'] },
+  { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
 ];
 
