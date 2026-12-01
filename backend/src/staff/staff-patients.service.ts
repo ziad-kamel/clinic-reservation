@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
+import { generateTemporaryPassword } from '../accounts/temporary-password';
+import { AuthService } from '../auth/auth.service';
 import type { AuthUser } from '../auth/auth.types';
+import { hashPassword } from '../auth/password';
 import { PrismaService } from '../prisma/prisma.service';
 import { parsePatientSearch } from './patient-search.rules';
 import { recalculateForNewType, OPEN_STATUSES } from './patient-type-recalc.rules';
@@ -25,6 +28,7 @@ export class StaffPatientsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly auth: AuthService,
   ) {}
 
   async search(actor: AuthUser, q: string) {
@@ -85,6 +89,28 @@ export class StaffPatientsService {
       select: { id: true, code: true, nameAr: true, nameEn: true, discountPercent: true },
     });
     return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent) }));
+  }
+
+  /**
+   * Sets a temporary password for a patient who cannot use WhatsApp reset yet (card 3.3, FR-S7).
+   * The password is returned once and stored only as a hash. The patient's sessions end now.
+   */
+  async temporaryPassword(actor: AuthUser, patientId: string) {
+    const patient = await this.prisma.patient.findFirst({
+      where: { id: patientId, clinicId: actor.clinicId },
+      select: { id: true },
+    });
+    if (!patient) {
+      throw new NotFoundException('Patient not found.');
+    }
+    const temporaryPassword = generateTemporaryPassword();
+    await this.prisma.patient.update({
+      where: { id: patientId },
+      data: { passwordHash: await hashPassword(temporaryPassword) },
+    });
+    await this.auth.endSessions('patient', patientId);
+    await this.audit.record(actor, 'update', 'patients', patientId);
+    return { patientId, temporaryPassword };
   }
 
   /**

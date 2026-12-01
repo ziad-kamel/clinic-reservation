@@ -265,3 +265,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-168 | 1 Dec 2026 | Files go to the private `test-results` bucket with the server-side secret key, under `clinic/patient/random-id.ext`, so the stored name reveals no patient details. If the row cannot be written, the stored file is removed again. Opening a result creates a signed link valid for 300 seconds and writes a `view` audit entry. Staff only (FR-S1) | Claude |
 | D-169 | 1 Dec 2026 | `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are optional at startup, so the backend still boots without them. Any test-result call without them returns 503 with a plain message. `STORAGE_BUCKET_TEST_RESULTS` defaults to `test-results`. The bucket itself is created by ziad, as in `docs/supabase-setup.md` | Claude |
 | D-170 | 1 Dec 2026 | A test result can be linked to one of the patient's visits. The visit list for the picker shows date, doctor and status only, never the complaint. Staff see a patient's test-result list, file names, dates and links, and no medical history | Claude |
+## Phase 3: staff desk (card 3.3)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-165 | 1 Dec 2026 | Each Phase 3 card gets its own branch from `main` and its own pull request, as the plan says (ziad's choice on 1 Dec 2026). Cards are not stacked. Card 3.2 landed on main inside PR #27, which also carried card 3.1, so the later cards start from main as it stands | ziad |
+| D-166 | 1 Dec 2026 | `POST /staff/patients/:id/temporary-password` (staff only) sets a 12-character temporary password. The password is shown once in the response and stored only as an argon2 hash. The patient's sessions end at once (`endSessions`), and one audit entry is written. The patient signs in with it on the patient site, as with any password. The patient is not forced to change it yet; that waits for the WhatsApp reset in Phase 8 | Claude |

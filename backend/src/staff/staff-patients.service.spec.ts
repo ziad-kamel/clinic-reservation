@@ -1,6 +1,8 @@
 import type { AuthUser } from '../auth/auth.types';
 import type { AuditService } from '../audit/audit.service';
+import type { AuthService } from '../auth/auth.service';
 import type { PrismaService } from '../prisma/prisma.service';
+import { verifyPassword } from '../auth/password';
 import { StaffPatientsService } from './staff-patients.service';
 
 const CLINIC = '11111111-1111-4111-8111-111111111111';
@@ -33,6 +35,7 @@ function build(openBookings: Array<Record<string, unknown>>) {
         .mockResolvedValue({ id: TYPE, discountPercent: { toString: () => '10' } }),
     },
     patient: {
+      update: jest.fn().mockResolvedValue({}),
       findFirst: jest.fn().mockResolvedValue({
         id: PATIENT,
         fullName: 'Test',
@@ -51,11 +54,13 @@ function build(openBookings: Array<Record<string, unknown>>) {
     $transaction: jest.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
+  const auth = { endSessions: jest.fn().mockResolvedValue(undefined) };
   const service = new StaffPatientsService(
     prisma as unknown as PrismaService,
     audit as unknown as AuditService,
+    auth as unknown as AuthService,
   );
-  return { service, tx, txAppointment, audit };
+  return { service, prisma, tx, txAppointment, audit, auth };
 }
 
 describe('changing a patient type (card 3.2)', () => {
@@ -107,5 +112,32 @@ describe('changing a patient type (card 3.2)', () => {
     const { service, audit } = build([]);
     await service.setType(actor, PATIENT, TYPE);
     expect(audit.record).toHaveBeenCalledWith(actor, 'update', 'patients', PATIENT);
+  });
+});
+
+describe('temporary password for a patient (card 3.3, FR-S7)', () => {
+  it('returns a 12-character password and stores only its hash', async () => {
+    const { service, prisma } = build([]);
+    const result = await service.temporaryPassword(actor, PATIENT);
+    expect(result.temporaryPassword).toHaveLength(12);
+    const data = prisma.patient.update.mock.calls[0][0].data;
+    expect(data.passwordHash).toMatch(/^\$argon2/);
+    expect(data.passwordHash).not.toContain(result.temporaryPassword);
+    await expect(verifyPassword(data.passwordHash, result.temporaryPassword)).resolves.toBe(true);
+  });
+
+  it('ends the patient sessions and writes one audit entry', async () => {
+    const { service, auth, audit } = build([]);
+    await service.temporaryPassword(actor, PATIENT);
+    expect(auth.endSessions).toHaveBeenCalledWith('patient', PATIENT);
+    expect(audit.record).toHaveBeenCalledWith(actor, 'update', 'patients', PATIENT);
+  });
+
+  it('refuses a patient from another clinic without changing anything', async () => {
+    const { service, prisma, auth } = build([]);
+    prisma.patient.findFirst.mockResolvedValueOnce(null);
+    await expect(service.temporaryPassword(actor, PATIENT)).rejects.toThrow('Patient not found.');
+    expect(prisma.patient.update).not.toHaveBeenCalled();
+    expect(auth.endSessions).not.toHaveBeenCalled();
   });
 });

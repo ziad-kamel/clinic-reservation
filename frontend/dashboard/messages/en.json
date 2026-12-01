@@ -308,6 +308,14 @@
       "save": "Save type",
       "saving": "Saving…",
       "saved": "Patient type saved. {count} open bookings repriced."
+    },
+    "password": {
+      "title": "Temporary password",
+      "hint": "For a patient who cannot use WhatsApp reset yet. The password is shown once, and the patient's signed-in sessions end.",
+      "issued": "Temporary password for this patient:",
+      "onceOnly": "Write it down now. It will not be shown again.",
+      "button": "Set temporary password",
+      "busy": "Setting…"
     }
   }
 }
