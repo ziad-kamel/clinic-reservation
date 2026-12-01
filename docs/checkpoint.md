@@ -267,3 +267,15 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Booking applies the biggest active offer inside the transaction (D-192), stores the snapshot, shows the offer in the price preview and in the WhatsApp message. The patient booking panel shows an "Offer" line in the price breakdown.
 - Verified: backend typecheck, lint, full jest suite (306 tests; new specs cover the query window, the biggest-offer pick, the snapshot, the message, and the preview). Patient app typecheck, lint, `next build`. Migration applied on the scratch Postgres 16.
 - Not yet verified against Supabase or in a browser; card 6.4 covers it. This branch is stacked on card 6.2 (PR #43), which is stacked on card 6.1 (PR #42): merge them in that order.
+
+## Phase 6 cards merged (6.1 to 6.3)
+
+- Merged: PR #42 (card 6.1, marketer offers), PR #43 (card 6.2, public offers page), PR #44 (card 6.3, offers at booking). All merged by ziad on 1 Dec 2026.
+- Migrations `20261201100000_offers` and `20261201110000_appointment_offer` need `npm run db:deploy` on dev. Ziad to confirm that ran.
+- Card 6.4, manual test (for ziad, as the marketer unless noted):
+  1. Create an offer that starts in a few minutes, with an image and Arabic and English text. It appears in the marketer list as upcoming, and on `/offers` on the patient site once it starts.
+  2. Create a second offer that overlaps it with a bigger percentage. A new booking gets the bigger one, and the price preview names it.
+  3. Price breakdown: doctor price, patient-type discount and offer discount are shown, and the final price is right (for example 500 EGP, 10% type, 20% offer = 360 EGP).
+  4. Remove the offer: it leaves `/offers` at once, and it moves to the removed section. The earlier booking keeps its discount and final price.
+  5. As the marketer, try the other screens (bookings, patients, accounts). Nothing but Offers should open.
+- Status: waiting for ziad's result on card 6.4.
