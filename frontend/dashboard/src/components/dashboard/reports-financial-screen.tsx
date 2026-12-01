@@ -446,8 +446,9 @@ export function ExportButtons({
         `/manager/reports/${type}/export?format=${format}&lang=${locale}&${query}`,
         `${type}-report.${format}`,
       );
-    } catch {
-      setError(t('error'));
+    } catch (err: unknown) {
+      // The API's own message says why (for example, PDF printing is not set up on the server).
+      setError(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('error'));
     } finally {
       setBusy(null);
     }

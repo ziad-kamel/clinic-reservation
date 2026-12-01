@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 /** Turns an HTML document into a PDF (card 4.3). Reused by later reports. */
@@ -41,13 +41,22 @@ interface PuppeteerModule {
  */
 @Injectable()
 export class PuppeteerPdfRenderer implements PdfRenderer, OnModuleDestroy {
+  private readonly logger = new Logger(PuppeteerPdfRenderer.name);
   private browser: RenderBrowser | null = null;
 
   constructor(private readonly config: ConfigService) {}
 
   async render(html: string): Promise<Buffer> {
     const browser = await this.launch();
-    const page = await browser.newPage();
+    let page: RenderPage;
+    try {
+      page = await browser.newPage();
+    } catch (error) {
+      this.logger.error(`Could not open a PDF page: ${describeError(error)}`);
+      throw new ServiceUnavailableException(
+        'PDF printing is not available on this server right now.',
+      );
+    }
     try {
       await page.setContent(html, { waitUntil: 'load', timeout: 30_000 });
       await page.evaluate('document.fonts.ready');
@@ -57,8 +66,11 @@ export class PuppeteerPdfRenderer implements PdfRenderer, OnModuleDestroy {
         margin: { top: '14mm', right: '14mm', bottom: '14mm', left: '14mm' },
       });
       return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error(`PDF rendering failed: ${describeError(error)}`);
+      throw new ServiceUnavailableException('PDF printing failed on this server. Try again.');
     } finally {
-      await page.close();
+      await page.close().catch(() => undefined);
     }
   }
 
@@ -80,8 +92,18 @@ export class PuppeteerPdfRenderer implements PdfRenderer, OnModuleDestroy {
         args: noSandbox ? ['--no-sandbox', '--disable-setuid-sandbox'] : [],
       });
       return this.browser;
-    } catch {
-      throw new ServiceUnavailableException('PDF printing is not available on this server right now.');
+    } catch (error) {
+      // The user sees the short message; the log keeps the real cause (missing Chromium, sandbox, path).
+      this.logger.error(`Could not start Chromium for PDF printing: ${describeError(error)}`);
+      throw new ServiceUnavailableException(
+        'PDF printing is not available on this server right now.',
+      );
     }
   }
+}
+
+/** A short, single-line description of an error for the server log. */
+export function describeError(error: unknown): string {
+  const text = error instanceof Error ? error.message : String(error);
+  return text.replace(/\s+/g, ' ').slice(0, 500);
 }
