@@ -1,0 +1,132 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, ApiError } from '@/lib/api';
+import type { PatientSummary } from '@/components/dashboard/patients-screen';
+
+type PatientType = {
+  id: string;
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  discountPercent: number;
+};
+
+type PatientDetail = PatientSummary & { consentWhatsapp: boolean; createdAt: string };
+
+export function PatientScreen({ id }: Readonly<{ id: string }>) {
+  const t = useTranslations('patients');
+  const locale = useLocale();
+  const [patient, setPatient] = useState<PatientDetail | null>(null);
+  const [types, setTypes] = useState<PatientType[]>([]);
+  const [selectedType, setSelectedType] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const [detail, typeList] = await Promise.all([
+        apiFetch<PatientDetail>(`/staff/patients/${id}`),
+        apiFetch<PatientType[]>('/staff/patient-types'),
+      ]);
+      setPatient(detail);
+      setTypes(typeList);
+      setSelectedType(detail.patientType.id);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(
+        err instanceof ApiError && err.status === 404 ? t('errors.notFound') : t('errors.network'),
+      );
+    }
+  }, [id, t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function onSaveType() {
+    setNotice(null);
+    setBusy(true);
+    try {
+      const res = await apiFetch<{ repricedAppointments: number }>(`/staff/patients/${id}/type`, {
+        method: 'PUT',
+        body: { patientTypeId: selectedType },
+      });
+      setNotice(t('type.saved', { count: res.repricedAppointments }));
+      await load();
+    } catch (err) {
+      setLoadError(
+        err instanceof ApiError && err.status === 403 ? t('errors.forbidden') : t('errors.network'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loadError && !patient) {
+    return (
+      <p role="alert" className="text-sm text-destructive">
+        {loadError}
+      </p>
+    );
+  }
+  if (!patient) {
+    return <p className="text-muted-foreground">{t('loading')}</p>;
+  }
+
+  const typeName = (type: PatientType) => (locale === 'ar' ? type.nameAr : type.nameEn);
+
+  return (
+    <section className="flex flex-col gap-8">
+      <div>
+        <h1 className="text-2xl font-semibold">{patient.fullName}</h1>
+        <p className="text-muted-foreground" dir="ltr">
+          {patient.phone}
+        </p>
+      </div>
+
+      {notice && (
+        <p role="status" className="rounded-md border border-primary/40 bg-card p-3 text-sm">
+          {notice}
+        </p>
+      )}
+      {loadError && (
+        <p role="alert" className="text-sm text-destructive">
+          {loadError}
+        </p>
+      )}
+
+      <section
+        aria-labelledby="type-title"
+        className="flex flex-col gap-4 rounded-lg border bg-card p-6"
+      >
+        <h2 id="type-title" className="text-lg font-medium">
+          {t('type.title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('type.hint')}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-sm">
+            {t('type.label')}
+            <select
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="rounded-md border border-input bg-background px-3 py-2"
+            >
+              {types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {typeName(type)} ({type.discountPercent}%)
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button onClick={onSaveType} disabled={busy || selectedType === patient.patientType.id}>
+            {busy ? t('type.saving') : t('type.save')}
+          </Button>
+        </div>
+      </section>
+    </section>
+  );
+}

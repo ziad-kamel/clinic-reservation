@@ -11,6 +11,7 @@ import { HealthModule } from './health/health.module';
 import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SpecialtiesModule } from './specialties/specialties.module';
+import { StaffModule } from './staff/staff.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { SpecialtiesModule } from './specialties/specialties.module';
     DoctorsModule,
     MedicalHistoryModule,
     AppointmentsModule,
+    StaffModule,
   ],
 })
 export class AppModule {}

@@ -157,3 +157,15 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Open for dev: nothing blocking. Earlier steps were run by ziad (btree_gist enabled, migrations deployed).
 - Open for the repo: none. All PRs for this work are merged; the working branch matches main.
 - Next step: wait for ziad's go-ahead to start Phase 3 (see docs/plan.md). Work one card per PR, assign ziad, tick Trello, and log each card here.
+
+## Phase 3: staff desk
+
+### Phase 3, card 3.1: Daily appointments board and status changes. Done (PR #27, Trello complete)
+- `GET /staff/appointments?date=&status=` (staff only) and confirm, cancel and no-show endpoints (D-161, D-162). Confirm only before the visit starts, no-show only after it has started and only for confirmed visits.
+- Dashboard "Bookings": day board grouped by doctor, and a pending list with quick confirm.
+- Verified: typecheck, lint, backend unit tests, `npm run build -w @clinic/dashboard`. Not yet verified against a live database (ziad's Phase 3 manual test covers it).
+
+### Phase 3, card 3.2: Patient search and patient type assignment. Done in the branch, pending review
+- `GET /staff/patients?q=`, `GET /staff/patients/:id`, `GET /staff/patient-types`, `PUT /staff/patients/:id/type` (D-163, D-164). Changing the type reprices open bookings only.
+- Dashboard: "Patients" (search) and the patient page, with the type selector.
+- Verified: typecheck, lint, 195 backend unit tests, dashboard build. Not yet verified against a live database.
