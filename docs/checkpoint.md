@@ -222,5 +222,5 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 
 - Merged: PR #32 (card 4.1, day list and patient record), PR #33 (card 4.2, prescriptions with the 24-hour lock), PR #34 (card 4.3, prescription PDF and patient copy, plus the day-list and record links), PR #35 (card 4.4, complete the visit).
 - Migration `20261201070000_prescriptions` applied on dev by ziad. Puppeteer's Chromium installed by `npm install`.
-- Card 4.5, manual test: ziad passed all five steps on 1 Dec 2026 (Trello complete). He also reported a booking failure and a dimmed confirm button on the patient booking page as a new patient. He reported it fixed, without a code change on main.
+- Card 4.5, manual test: ziad passed all five steps on 1 Dec 2026 (Trello complete). He also reported a booking failure and a dimmed confirm button on the patient booking page as a new patient. He reported it fixed, without a code change on main. The cause was the shared session cookie clash, fixed in PR #37 (D-181). A 403 from the booking endpoints, which only accept patient sessions, showed as "We could not reach the server". PR for this card adds a clear 403 message and an explanation for the disabled Confirm button (D-182).
 - Next: Phase 5 (ratings), from docs/plan.md. It starts when ziad says "go".

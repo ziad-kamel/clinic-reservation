@@ -26,7 +26,7 @@ export function BookingPanel({
   const t = useTranslations('booking');
   const locale = useLocale() === 'ar' ? 'ar' : 'en';
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [needsSignIn, setNeedsSignIn] = useState<'signIn' | 'wrongAccount' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +34,8 @@ export function BookingPanel({
     apiFetch<Preview>(`/appointments/price-preview?doctorId=${doctorId}`)
       .then(setPreview)
       .catch((err) => {
-        if (err instanceof ApiError && err.status === 401) setNeedsSignIn(true);
+        if (err instanceof ApiError && err.status === 401) setNeedsSignIn('signIn');
+        else if (err instanceof ApiError && err.status === 403) setNeedsSignIn('wrongAccount');
         else if (err instanceof ApiError && err.status === 409) setError(t('errors.notBookable'));
         else setError(t('errors.network'));
       });
@@ -53,7 +54,8 @@ export function BookingPanel({
       // Hand over to WhatsApp with the booking filled in.
       window.location.assign(result.whatsappUrl);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) setNeedsSignIn(true);
+      if (err instanceof ApiError && err.status === 401) setNeedsSignIn('signIn');
+      else if (err instanceof ApiError && err.status === 403) setNeedsSignIn('wrongAccount');
       else if (err instanceof ApiError && err.status === 409) setError(t('errors.taken'));
       else if (err instanceof ApiError && err.status === 400) setError(t('errors.invalid'));
       else setError(t('errors.network'));
@@ -64,7 +66,7 @@ export function BookingPanel({
   if (needsSignIn) {
     return (
       <div className="flex flex-col gap-3">
-        <p>{t('signInNeeded')}</p>
+        <p>{t(needsSignIn === 'wrongAccount' ? 'signInWrongAccount' : 'signInNeeded')}</p>
         <Link href="/login" className="text-primary underline-offset-4 hover:underline">
           {t('signIn')}
         </Link>
@@ -107,6 +109,7 @@ export function BookingPanel({
       <Button type="submit" disabled={busy || !preview} className="w-fit">
         {busy ? t('confirming') : t('confirm')}
       </Button>
+      {!preview && !error && <p className="text-xs text-muted-foreground">{t('pricePending')}</p>}
       <p className="text-xs text-muted-foreground">{t('afterNote')}</p>
 
       {error && (
