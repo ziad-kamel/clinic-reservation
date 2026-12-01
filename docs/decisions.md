@@ -242,3 +242,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-160 | 30 Nov 2026 | Appointment statuses follow one state machine (`appointment-status.ts`). A pending or confirmed visit can be cancelled by the patient up to 2 hours before it starts (BR-5); the deadline is inclusive at exactly 2 hours. Completed, cancelled and missed visits cannot be cancelled. The cancel itself is a conditional update, so a change made at the same moment is refused. The list shows upcoming and past visits in clinic time, and says when cancelling closes | Claude |
 
+
+## Phase 3: staff desk (card 3.1)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-161 | 1 Dec 2026 | Staff act on bookings with the same state machine as the patient side, plus two desk rules. A pending visit can be confirmed only before its start time. A no-show can be marked only on a confirmed visit, and only after its start time. Staff can cancel a pending or confirmed visit at any time, and the 2-hour patient rule does not apply to staff. A pending visit whose time has passed can only be cancelled | Claude |
+| D-162 | 1 Dec 2026 | The desk's booking list (`GET /staff/appointments`) returns time, status, doctor, patient name and phone, and the final price, and never the complaint or any clinical data (FR-S5). Each row says which actions are allowed now, so the screen only offers those. Each action is a conditional update, so a change made at the same moment is refused. The list is limited to 500 rows | Claude |

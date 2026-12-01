@@ -224,5 +224,37 @@
       "invalid": "Check the price (above zero, at most two decimals) and the slot length (5 to 120 minutes).",
       "network": "Something went wrong. Please try again."
     }
+  },
+  "bookings": {
+    "title": "Bookings",
+    "subtitle": "The day's visits by doctor, and the visits waiting for confirmation.",
+    "errors": {
+      "load": "Could not load bookings.",
+      "conflict": "This booking cannot be changed that way now. Reload the page.",
+      "forbidden": "You are not allowed to do that.",
+      "notFound": "That booking no longer exists.",
+      "network": "Something went wrong. Please try again."
+    },
+    "pending": {
+      "title": "Pending confirmation",
+      "empty": "No bookings are waiting for confirmation."
+    },
+    "day": {
+      "title": "Day board",
+      "date": "Day",
+      "empty": "No visits on this day."
+    },
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "noShow": "No-show"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "noShow": "No-show"
+    }
   }
 }
