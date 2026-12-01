@@ -347,3 +347,9 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 4. The offers report (FR-M7) counts appointments only. It will need grouping by target type.
 5. Whether the patient-type discount applies to lab tests and medicines is not decided. Ask ziad before building those.
 6. FR-O2 ("clinic-wide") means all doctors for appointment offers. It needs wording once other target types exist.
+
+## Phase 6: patient-type discount on other target types (decision update to D-193)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-194 | 1 Dec 2026 | The patient-type discount also applies to lab tests and medicines, not only to doctor appointments. This answers the open question in D-193 (item 5). The same stacking rule applies: price x (1 - type%) x (1 - offer%), rounded per step (D-158, BR-14). Before the first lab or medicine price is built, the price helper takes a generic base price, and the booking or sale stores the type discount and the offer discount as snapshots on its own table | ziad |
