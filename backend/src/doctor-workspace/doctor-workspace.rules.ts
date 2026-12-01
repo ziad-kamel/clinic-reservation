@@ -1,3 +1,5 @@
+import { completeVisitBlock } from '../appointments/appointment-status';
+
 /**
  * Rules for the doctor workspace (card 4.1, FR-D2, FR-D3).
  * A doctor sees a patient only when the patient has a booking with that doctor that was not cancelled.
@@ -37,13 +39,14 @@ export type DayRow = {
 };
 
 /** One visit on the doctor's day list. Price and phone are not part of the doctor's view. */
-export function toDayItem(row: DayRow) {
+export function toDayItem(row: DayRow, now: Date) {
   return {
     id: row.id,
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
     status: row.status,
     complaint: row.complaint,
+    canComplete: completeVisitBlock(row.status, row.startsAt, now) === null,
     patient: { id: row.patient.id, name: row.patient.fullName },
   };
 }

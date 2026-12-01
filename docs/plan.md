@@ -262,9 +262,9 @@ clinic-reservation/
 
 ### 4.4 Complete the visit
 **Description:** Doctor marks a Confirmed appointment Completed, which finalises the visit record. (FR-D6)
-- [ ] POST /doctor/appointments/:id/complete using the state machine
-- [ ] Dashboard complete button on the visit
-- [ ] Unit tests
+- [x] POST /doctor/appointments/:id/complete using the state machine
+- [x] Dashboard complete button on the visit
+- [x] Unit tests
 
 ### 4.5 Manual test: Phase 4
 **Description:** ziad runs a consultation as a doctor.

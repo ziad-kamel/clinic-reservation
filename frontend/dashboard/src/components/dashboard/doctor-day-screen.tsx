@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 
 // Shape returned by GET /doctor/appointments. Price and phone are never sent to the doctor.
@@ -12,6 +13,7 @@ type DayItem = {
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'no_show';
   complaint: string;
+  canComplete: boolean;
   patient: { id: string; name: string };
 };
 
@@ -32,6 +34,8 @@ export function DoctorDayScreen() {
   const [date, setDate] = useState<string>(todayString);
   const [day, setDay] = useState<DayResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -48,6 +52,24 @@ export function DoctorDayScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Marks a started, confirmed visit completed (card 4.4). The list reloads so the row shows the new status.
+  async function complete(id: string) {
+    setCompleteError(null);
+    setBusy(id);
+    try {
+      await apiFetch(`/doctor/appointments/${id}/complete`, { method: 'POST' });
+      await load();
+    } catch (err) {
+      setCompleteError(
+        err instanceof ApiError && err.status === 409
+          ? t('errors.completeConflict')
+          : t('errors.network'),
+      );
+    } finally {
+      setBusy(null);
+    }
+  }
 
   const timeFormat = useMemo(
     () => (zone: string) =>
@@ -83,6 +105,12 @@ export function DoctorDayScreen() {
         </p>
       )}
 
+      {completeError && (
+        <p role="alert" className="text-sm text-destructive">
+          {completeError}
+        </p>
+      )}
+
       {day && day.items.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
 
       {day && day.items.length > 0 && (
@@ -104,6 +132,11 @@ export function DoctorDayScreen() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
+                {item.canComplete && (
+                  <Button size="sm" disabled={busy === item.id} onClick={() => complete(item.id)}>
+                    {t('day.complete')}
+                  </Button>
+                )}
                 <Link
                   href={`/today/${item.patient.id}`}
                   className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"

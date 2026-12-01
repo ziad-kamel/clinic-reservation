@@ -373,6 +373,7 @@
       "invalid": "Check the lines: each medicine needs a name, and free text needs text.",
       "notFound": "That visit could not be found.",
       "network": "Something went wrong. Please try again.",
+      "completeConflict": "This visit cannot be completed now. Reload the page.",
       "print": "The prescription could not be opened. Try again.",
       "printUnavailable": "Printing is not available on this server right now."
     },
@@ -380,6 +381,7 @@
     "listTitle": "Prescriptions",
     "listEmpty": "No prescriptions yet.",
     "change": "Change",
+    "completeVisit": "Complete visit",
     "print": "Print prescription",
     "allPrescriptions": "All prescriptions"
   },
@@ -391,11 +393,13 @@
       "empty": "No visits on this day.",
       "open": "Open record",
       "complaint": "Complaint",
+      "complete": "Complete visit",
       "prescription": "Prescription"
     },
     "errors": {
       "forbidden": "You are not allowed to do that.",
-      "network": "Something went wrong. Please try again."
+      "network": "Something went wrong. Please try again.",
+      "completeConflict": "This visit cannot be completed now. Reload the page."
     },
     "record": {
       "loading": "Loading…",

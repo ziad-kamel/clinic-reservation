@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -8,8 +9,10 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../doctors/timezone';
+import { completeVisitBlock } from '../appointments/appointment-status';
 import { TestResultsService } from '../staff/test-results/test-results.service';
 import {
+  HIDDEN_FOR_DOCTOR_STATUSES,
   doctorDayWhere,
   toDayItem,
   toHistoryView,
@@ -75,7 +78,40 @@ export class DoctorWorkspaceService {
       take: 300,
       select: DAY_SELECT,
     });
-    return { timeZone, date: day, items: rows.map(toDayItem) };
+    return { timeZone, date: day, items: rows.map((row) => toDayItem(row, now)) };
+  }
+
+  /**
+   * Marks one of the doctor's visits completed (card 4.4, FR-D6). Only a confirmed visit that has started.
+   * The update succeeds only while the visit is still confirmed, so two clicks cannot both win.
+   */
+  async completeVisit(actor: AuthUser, appointmentId: string, now = new Date()) {
+    const doctorId = await this.doctorIdFor(actor);
+    const visit = await this.prisma.appointment.findFirst({
+      where: {
+        id: appointmentId,
+        clinicId: actor.clinicId,
+        doctorId,
+        status: { notIn: [...HIDDEN_FOR_DOCTOR_STATUSES] },
+      },
+      select: { id: true, status: true, startsAt: true },
+    });
+    if (!visit) {
+      throw new NotFoundException('Visit not found.');
+    }
+    const block = completeVisitBlock(visit.status, visit.startsAt, now);
+    if (block) {
+      throw new ConflictException(block);
+    }
+    const changed = await this.prisma.appointment.updateMany({
+      where: { id: visit.id, clinicId: actor.clinicId, status: 'confirmed' },
+      data: { status: 'completed' },
+    });
+    if (changed.count === 0) {
+      throw new ConflictException('This visit was already changed. Reload the page.');
+    }
+    await this.audit.record(actor, 'update', 'appointments', visit.id);
+    return { id: visit.id, status: 'completed' as const };
   }
 
   /** One patient's record for this doctor: identity, latest history, and this doctor's visits with complaints. */

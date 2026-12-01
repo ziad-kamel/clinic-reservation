@@ -204,6 +204,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Verified: backend typecheck, lint, 224 unit tests passing (includes the new doctor workspace specs), `next build` for the dashboard. Not yet verified against a live database.
 - Prescriptions tab and prescription data come in card 4.2.
 
+### Phase 4, card 4.4: Complete the visit. Done (PR open for review, Trello complete)
+- `POST /doctor/appointments/:id/complete` (doctor only, D-180): confirmed visit, already started, the doctor's own visit. Uses `completeVisitBlock` in `appointments/appointment-status.ts`. Conditional update, audited.
+- Day list and the prescription editor show "Complete visit" only when the server says it can be completed (`canComplete`).
+- Verified: backend typecheck, lint and 14 doctor workspace tests (completion cases included) passing. Dashboard typecheck, lint, `next build`. No migration in this card.
+- Not yet verified against the live database; ziad's Phase 4 manual test covers it.
 ### Phase 4, card 4.3: Prescription PDF, plus editor and record links. Done (PR open for review, Trello complete)
 - Puppeteer 25.17.0 added to the backend. Its Chromium is downloaded by `npm install`, so **ziad to run `npm install` after merging.** No migration in this card, so no `db:deploy`.
 - `GET /prescriptions/:id/pdf?locale=ar|en` (doctor with access, or the owning patient) and `GET /me/prescriptions` (patient). Rules in D-178 and D-179.
