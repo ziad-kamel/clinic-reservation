@@ -26,12 +26,19 @@ export function handoffMessage(locale: HandoffLocale, parts: {
   date: string;
   time: string;
   price: number;
+  /** The offer the booking took, in the message's language (card 6.3). Omitted when none applied. */
+  offer?: { title: string; percent: number };
 }): string {
   const price = parts.price.toFixed(2);
+  const offerLine = parts.offer
+    ? locale === 'ar'
+      ? `\nالعرض: ${parts.offer.title} (${parts.offer.percent}%)`
+      : `\nOffer: ${parts.offer.title} (${parts.offer.percent}%)`
+    : '';
   if (locale === 'ar') {
-    return `مرحبًا، حجزت موعدًا.\nالمريض: ${parts.patient}\nالطبيب: ${parts.doctor}\nالتاريخ: ${parts.date}\nالوقت: ${parts.time}\nالسعر: ${price}`;
+    return `مرحبًا، حجزت موعدًا.\nالمريض: ${parts.patient}\nالطبيب: ${parts.doctor}\nالتاريخ: ${parts.date}\nالوقت: ${parts.time}${offerLine}\nالسعر: ${price}`;
   }
-  return `Hello, I have booked an appointment.\nPatient: ${parts.patient}\nDoctor: ${parts.doctor}\nDate: ${parts.date}\nTime: ${parts.time}\nPrice: ${price}`;
+  return `Hello, I have booked an appointment.\nPatient: ${parts.patient}\nDoctor: ${parts.doctor}\nDate: ${parts.date}\nTime: ${parts.time}${offerLine}\nPrice: ${price}`;
 }
 
 export function assertLocale(value: string | undefined): HandoffLocale {

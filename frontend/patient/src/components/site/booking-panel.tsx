@@ -10,7 +10,10 @@ type Preview = {
   doctorPrice: number;
   typeDiscountPercent: number;
   typeDiscountAmount: number;
+  offerDiscountPercent: number;
+  offerDiscountAmount: number;
   finalPrice: number;
+  offer: { titleAr: string; titleEn: string; discountPercent: number } | null;
 };
 
 // Books one free time (card 2.4). The booking is saved as pending, then the patient continues on WhatsApp (FR-P4, FR-P5).
@@ -93,6 +96,14 @@ export function BookingPanel({
             <>
               <dt className="text-muted-foreground">{t('typeDiscount', { percent: preview.typeDiscountPercent })}</dt>
               <dd>-{preview.typeDiscountAmount.toFixed(2)}</dd>
+            </>
+          )}
+          {preview.offer && (
+            <>
+              <dt className="text-muted-foreground">
+                {t('offerDiscount', { title: locale === 'ar' ? preview.offer.titleAr : preview.offer.titleEn, percent: preview.offerDiscountPercent })}
+              </dt>
+              <dd>-{preview.offerDiscountAmount.toFixed(2)}</dd>
             </>
           )}
           <dt className="font-medium">{t('finalPrice')}</dt>

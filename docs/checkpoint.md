@@ -261,3 +261,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Backend: `GET /offers/active?clinicId=` (public, D-191). Patient site: `/offers` page with the active offers in the visitor's language, "Book now" to the doctor list, and an Offers link in the header. Translations in en and ar.
 - Verified: backend typecheck, lint and the offers specs (24 passing, includes 2 new listActive specs). Patient app typecheck, lint and `next build`.
 - Not yet verified against Supabase or in a browser; card 6.4 covers it. This branch is stacked on card 6.1 (PR #42), so merge #42 first.
+
+### Phase 6, card 6.3: Apply offers at booking. Done (PR open for review, Trello complete)
+- Migration `20261201110000_appointment_offer`: `appointments.offer_id` (nullable, FK to `offers`). **ziad to run `npm run db:deploy -w @clinic/backend` on dev, after the card 6.1 migration.**
+- Booking applies the biggest active offer inside the transaction (D-192), stores the snapshot, shows the offer in the price preview and in the WhatsApp message. The patient booking panel shows an "Offer" line in the price breakdown.
+- Verified: backend typecheck, lint, full jest suite (306 tests; new specs cover the query window, the biggest-offer pick, the snapshot, the message, and the preview). Patient app typecheck, lint, `next build`. Migration applied on the scratch Postgres 16.
+- Not yet verified against Supabase or in a browser; card 6.4 covers it. This branch is stacked on card 6.2 (PR #43), which is stacked on card 6.1 (PR #42): merge them in that order.

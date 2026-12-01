@@ -8,6 +8,7 @@ import { weekdayOf } from '../doctors/browse/availability.rules';
 import { zonedTimeToUtc, nextDateString } from '../doctors/timezone';
 import { clinicDateOf, handoffMessage, isExclusionViolation, assertLocale, whatsappHandoffUrl } from './booking.rules';
 import { priceBreakdown } from './pricing';
+import { pickBiggestOffer } from '../offers/offer.rules';
 import type { CreateAppointmentDto } from './dto/appointment.dto';
 
 const NOT_BOOKABLE = 'This doctor is not taking bookings yet.';
@@ -19,7 +20,17 @@ function requirePatient(actor: AuthUser): void {
   }
 }
 
-/** Patient booking (card 2.4): price preview, booking with a snapshot price, and the WhatsApp handoff (D-157 to D-159). */
+/** An offer that is running at the moment of booking (BR-16), as the booking needs it. */
+interface ActiveOffer {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  discountPercent: number;
+  endsAt: Date;
+}
+
+/** Patient booking (card 2.4): price preview, booking with a snapshot price, and the WhatsApp handoff (D-157 to D-159).
+ *  Card 6.3 adds the offer: the biggest active offer applies, stacked after the type discount (D-192). */
 @Injectable()
 export class AppointmentsService {
   constructor(
@@ -28,16 +39,18 @@ export class AppointmentsService {
     private readonly config: ConfigService,
   ) {}
 
-  /** What the patient will pay, with their patient-type discount. Offers join in Phase 6. */
+  /** What the patient will pay, with their patient-type discount and the offer that would apply (FR-P14). */
   async pricePreview(actor: AuthUser, doctorId: string) {
     requirePatient(actor);
     const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId);
     const patient = await this.loadPatient(actor);
+    const offer = pickBiggestOffer(await this.activeOffers(this.prisma, actor.clinicId, new Date()));
     const price = priceBreakdown({
       doctorPrice: Number(doctor.price),
       typeDiscountPercent: Number(patient.patientType.discountPercent),
+      offerDiscountPercent: offer?.discountPercent ?? 0,
     });
-    return { doctorId, ...price };
+    return { doctorId, ...price, offer: offer ? offerSummary(offer) : null };
   }
 
   async create(actor: AuthUser, dto: CreateAppointmentDto) {
@@ -50,6 +63,9 @@ export class AppointmentsService {
     const date = clinicDateOf(startsAt, timeZone);
     const complaint = dto.complaint.trim();
 
+    // The offer is chosen at the moment of booking (BR-16). It is read inside the transaction, under the doctor lock.
+    const bookedAt = new Date();
+    let offer = null as ActiveOffer | null;
     let row: { id: string; startsAt: Date; endsAt: Date; status: string; finalPrice: unknown; priceSnapshot: unknown };
     try {
       row = await this.prisma.$transaction(async (tx) => {
@@ -96,9 +112,11 @@ export class AppointmentsService {
           throw new ConflictException(NO_LONGER_FREE);
         }
 
+        offer = pickBiggestOffer(await this.activeOffers(tx, actor.clinicId, bookedAt));
         const price = priceBreakdown({
           doctorPrice: Number(doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
+          offerDiscountPercent: offer?.discountPercent ?? 0,
         });
         return tx.appointment.create({
           data: {
@@ -111,7 +129,8 @@ export class AppointmentsService {
             complaint,
             priceSnapshot: price.doctorPrice,
             typeDiscountPercent: price.typeDiscountPercent,
-            offerDiscountPercent: null,
+            offerId: offer?.id ?? null,
+            offerDiscountPercent: offer ? offer.discountPercent : null,
             finalPrice: price.finalPrice,
           },
           select: { id: true, startsAt: true, endsAt: true, status: true, finalPrice: true, priceSnapshot: true },
@@ -132,6 +151,7 @@ export class AppointmentsService {
       date: clinicDateOf(row.startsAt, timeZone),
       time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(row.startsAt),
       price: Number(row.finalPrice),
+      offer: offer ? { title: locale === 'ar' ? offer.titleAr : offer.titleEn, percent: offer.discountPercent } : undefined,
     });
     return {
       appointment: {
@@ -140,7 +160,9 @@ export class AppointmentsService {
         endsAt: row.endsAt.toISOString(),
         status: row.status,
         priceSnapshot: Number(row.priceSnapshot),
+        offerDiscountPercent: offer ? offer.discountPercent : null,
         finalPrice: Number(row.finalPrice),
+        offer: offer ? offerSummary(offer) : null,
       },
       whatsappUrl: whatsappHandoffUrl({ clinicNumber: this.config.get<string>('CLINIC_WHATSAPP_NUMBER'), message }),
     };
@@ -176,6 +198,19 @@ export class AppointmentsService {
     return patient;
   }
 
+  /**
+   * Offers running at `now`: starts_at <= now < ends_at and not removed (FR-O3). Biggest discount first, so the
+   * first row is the one that applies (BR-15). `db` is the database or a transaction.
+   */
+  private async activeOffers(db: Pick<PrismaService, 'offer'>, clinicId: string, now: Date): Promise<ActiveOffer[]> {
+    const rows = await db.offer.findMany({
+      where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
+      select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
+      orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+    });
+    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent.toString()) }));
+  }
+
   private async clinicTimeZone(clinicId: string): Promise<string> {
     const clinic = await this.prisma.clinic.findUnique({ where: { id: clinicId }, select: { timezone: true } });
     if (!clinic) {
@@ -183,4 +218,9 @@ export class AppointmentsService {
     }
     return clinic.timezone;
   }
+}
+
+/** The offer as a patient sees it (price preview, booking). */
+function offerSummary(offer: ActiveOffer) {
+  return { id: offer.id, titleAr: offer.titleAr, titleEn: offer.titleEn, discountPercent: offer.discountPercent };
 }
