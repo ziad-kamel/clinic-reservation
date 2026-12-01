@@ -23,8 +23,13 @@ export class ReportsExportController {
   ) {
     const file = await this.exports.export(actor.clinicId, { ...query, type });
     res.setHeader('Content-Type', file.contentType);
-    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
     res.setHeader('Cache-Control', 'no-store');
+    if (query.format === 'html') {
+      // The print view is opened by the dashboard, not saved, so it is sent inline.
+      res.end(file.body);
+      return;
+    }
+    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
     return new StreamableFile(file.body);
   }
 }

@@ -318,3 +318,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `GET /manager/reports/:type/export?format=pdf|xlsx&lang=` for daily, monthly and offers. The PDF and the Excel file are drawn from the same table as the screen (D-200). Export buttons are on each financial report page.
 - Verified: backend typecheck, lint, full jest suite (new specs for the document, escaping and Excel readback). A real PDF was rendered with the local Chromium in Arabic, right-to-left, and checked by eye. Dashboard typecheck, lint and `next build`.
 - Not yet checked in the browser against Supabase; card 7.5 covers the numbers. Production needs `PUPPETEER_EXECUTABLE_PATH` or the bundled Chromium, as prescriptions already do.
+
+### Phase 7 fix: PDF export becomes a print view (D-201)
+- The PDF button opens the report in a new window and starts the print dialog, so the user chooses Save as PDF. The HTML comes from `GET /manager/reports/:type/export?format=html`, the same HTML the server PDF uses. The server PDF stays in the API but the button does not call it. Excel is unchanged.
+- Verified: backend typecheck, lint, full jest suite, with a spec that the print HTML is escaped and carries the same figures as the PDF. Dashboard typecheck, lint and `next build`. Not yet checked in a browser; ziad checks it in the manual test.

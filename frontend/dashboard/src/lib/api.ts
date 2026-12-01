@@ -142,3 +142,33 @@ export async function apiDownload(path: string, fallbackName: string): Promise<v
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+// Opens a report's print view in a new window and starts the print dialog, so the user can save it as PDF (D-201).
+// The window opens at once, inside the click, so the browser does not block it as a pop-up.
+export async function apiPrint(path: string): Promise<void> {
+  const win = window.open('', '_blank');
+  const send = () =>
+    fetch(`${API_URL}${path}`, { credentials: 'include', headers: SESSION_HEADERS });
+  try {
+    let res = await send();
+    if (res.status === 401 && (await refreshSession())) {
+      res = await send();
+    }
+    if (!res.ok) {
+      throw new ApiError(res.status, await serverMessageOf(res));
+    }
+    const html = await res.text();
+    if (!win) {
+      throw new Error('The print window was blocked.');
+    }
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    await win.document.fonts?.ready.catch(() => undefined);
+    win.focus();
+    win.print();
+  } catch (error) {
+    win?.close();
+    throw error;
+  }
+}

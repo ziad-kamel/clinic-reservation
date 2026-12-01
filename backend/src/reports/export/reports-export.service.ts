@@ -18,7 +18,7 @@ export type ReportType = 'daily' | 'monthly' | 'offers';
 
 export interface ExportRequest {
   type: string;
-  format: 'pdf' | 'xlsx';
+  format: 'pdf' | 'xlsx' | 'html';
   lang?: Lang;
   date?: string;
   month?: string;
@@ -46,6 +46,14 @@ export class ReportsExportService {
   async export(clinicId: string, request: ExportRequest): Promise<ExportFile> {
     const lang: Lang = request.lang ?? 'en';
     const doc = await this.document(clinicId, request, lang);
+    if (request.format === 'html') {
+      // The print view: the same HTML the PDF is made from, opened in the browser's print dialog (D-201).
+      return {
+        body: Buffer.from(reportHtml(doc), 'utf8'),
+        contentType: 'text/html; charset=utf-8',
+        filename: `${doc.filename}.html`,
+      };
+    }
     if (request.format === 'xlsx') {
       return {
         body: await reportXlsx(doc),
