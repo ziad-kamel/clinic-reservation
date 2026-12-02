@@ -30,6 +30,17 @@ export function reportHtml(doc: ReportDocument): string {
   const foot = doc.totals
     .map((c, i) => `<td class="${isMoney(i) ? 'num' : ''}">${formatCell(c, isMoney(i))}</td>`)
     .join('');
+  const subFoot = (doc.subtotals ?? [])
+    .map(
+      (sub) =>
+        `<tr><td>${escapeHtml(sub.label)}</td>${sub.cells
+          .map(
+            (c, i) =>
+              `<td class="${isMoney(i + 1) ? 'num' : ''}">${formatCell(c, isMoney(i + 1))}</td>`,
+          )
+          .join('')}</tr>`,
+    )
+    .join('');
   const meta = doc.meta
     .map((m) => `<p><strong>${escapeHtml(m.label)}:</strong> ${escapeHtml(m.value)}</p>`)
     .join('');
@@ -55,7 +66,7 @@ ${meta}
 <table>
   <thead><tr>${head}</tr></thead>
   <tbody>${body}</tbody>
-  <tfoot><tr>${foot}</tr></tfoot>
+  <tfoot><tr>${foot}</tr>${subFoot}</tfoot>
 </table>
 </body>
 </html>`;

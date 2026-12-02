@@ -14,6 +14,7 @@ type Money = {
   net: number;
 };
 type DailyVisit = {
+  kind: 'appointment' | 'consultation';
   id: string;
   startsAt: string;
   patientName: string;
@@ -25,9 +26,10 @@ type DailyVisit = {
   offerDiscount: number;
   net: number;
 };
-type DailyData = { timeZone: string; date: string; totals: Money; visits: DailyVisit[] };
+type ByKind = { appointment: Money; consultation: Money };
+type DailyData = { timeZone: string; date: string; totals: Money; byKind: ByKind; visits: DailyVisit[] };
 type MonthlyDay = Money & { date: string };
-type MonthlyData = { timeZone: string; month: string; totals: Money; days: MonthlyDay[] };
+type MonthlyData = { timeZone: string; month: string; totals: Money; byKind: ByKind; days: MonthlyDay[] };
 
 // The reports tabs shared by the statistics page and both financial pages.
 export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' | 'offers' }) {
@@ -136,6 +138,7 @@ export function DailyReportScreen() {
           aria-busy={loading}
         >
           <MoneySummary totals={data.totals} money={money} />
+          <KindSummary byKind={data.byKind} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
             {data.visits.length === 0 ? (
               <p className="p-6 text-sm text-muted-foreground">{t('daily.empty')}</p>
@@ -144,6 +147,7 @@ export function DailyReportScreen() {
                 <thead className="bg-muted/50 text-start">
                   <tr>
                     <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
+                    <th className="p-3 text-start font-medium">{t('kind.type')}</th>
                     <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
                     <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
                     <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
@@ -158,6 +162,7 @@ export function DailyReportScreen() {
                       <td className="p-3 tabular-nums">
                         {formatTime(visit.startsAt, data.timeZone, locale)}
                       </td>
+                      <td className="p-3">{t(`kind.${visit.kind}`)}</td>
                       <td className="p-3">{visit.patientName}</td>
                       <td className="p-3">{visit.doctorName}</td>
                       <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
@@ -218,6 +223,7 @@ export function MonthlyReportScreen() {
           aria-busy={loading}
         >
           <MoneySummary totals={data.totals} money={money} />
+          <KindSummary byKind={data.byKind} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
@@ -297,6 +303,25 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
         <div key={item.label} className="rounded-lg border bg-card p-4">
           <p className="text-xs text-muted-foreground">{item.label}</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Appointments and consultations on their own lines (D-205). */
+function KindSummary({ byKind, money }: { byKind: ByKind; money: (value: number) => string }) {
+  const t = useTranslations('reports');
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {(['appointment', 'consultation'] as const).map((kind) => (
+        <div key={kind} className="rounded-lg border bg-card p-4">
+          <p className="text-xs text-muted-foreground">
+            {t(`kind.${kind}`)} · {t('columns.visits')}: {byKind[kind].visits}
+          </p>
+          <p className="mt-1 text-lg font-semibold tabular-nums">
+            {t('columns.net')}: {money(byKind[kind].net)}
+          </p>
         </div>
       ))}
     </div>

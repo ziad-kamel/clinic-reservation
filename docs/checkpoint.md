@@ -398,3 +398,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Ziad noticed that the doctor day list and the staff bookings list did not show whether a booking was an appointment or a consultation.
 - The doctor's day list and the staff desk list now include `kind` and `queueNumber`. The doctor and staff screens show the type and the queue number. The complaint line shows only for appointments.
 - Stacked on the card 10.3 branch, so merge PR #64 first. Verified: backend 372 tests passing, typecheck and lint. Dashboard typecheck and lint.
+
+### Phase 10, card 10.4: Reports with consultations. In review (PR open)
+- Daily and monthly reports split totals by kind (`byKind`): appointments and consultations (D-205). Each daily line has a Type column.
+- Exports (PDF print view and Excel) add a Type column in the daily report and two subtotal rows (appointments and consultations) after the totals.
+- Dashboard daily and monthly screens show both kinds, and the daily table has a Type column.
+- Not changed: the offers report still counts all completed visits per offer, consultations included (D-205 allows offers on consultations). A per-kind split there can come later if ziad wants it.
+- Verified: backend 374 tests passing, typecheck, lint. Dashboard typecheck and lint.

@@ -573,6 +573,11 @@
       "excel": "Excel",
       "working": "جارٍ التحضير…",
       "error": "تعذر إنشاء الملف. حاول مرة أخرى."
+    },
+    "kind": {
+      "type": "النوع",
+      "appointment": "موعد",
+      "consultation": "استشارة"
     }
   }
 }

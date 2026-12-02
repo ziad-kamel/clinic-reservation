@@ -71,3 +71,28 @@ describe('sumMoney', () => {
     ).toBe(0);
   });
 });
+
+describe('totals by kind (card 10.4, D-205)', () => {
+  it('splits appointments and consultations, each in whole cents', async () => {
+    const { totalsByKind } = await import('./financial-report');
+    const split = totalsByKind([
+      { kind: 'appointment', gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+      { kind: 'consultation', gross: 200, typeDiscount: 20, offerDiscount: 0, net: 180 },
+      { kind: 'consultation', gross: 0.1, typeDiscount: 0, offerDiscount: 0, net: 0.1 },
+    ]);
+    expect(split.appointment).toEqual({
+      visits: 1,
+      gross: 500,
+      typeDiscount: 50,
+      offerDiscount: 90,
+      net: 360,
+    });
+    expect(split.consultation).toEqual({
+      visits: 2,
+      gross: 200.1,
+      typeDiscount: 20,
+      offerDiscount: 0,
+      net: 180.1,
+    });
+  });
+});
