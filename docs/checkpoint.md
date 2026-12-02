@@ -439,3 +439,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The WhatsApp message time and the report time column (PDF and Excel) use the same format.
 - The receipt (card 10.8) will use the same format when it is built.
 - Verified: backend 381 tests passing (report time expectation updated), backend, dashboard and patient typecheck, eslint on changed files.
+### Phase 10, card 10.7 follow-up: desk booking shows only the doctor's working days. In review (PR open)
+- The date box in the desk booking panel is a month grid. After a doctor is chosen, only the days that doctor works and has free time are clickable. Other days are dimmed (`GET /doctors/:id/bookable-dates`).
+- Free times for the chosen day come from the doctor's availability, so only working times with free slots are offered.
+- Not done: times outside the doctor's hours are not shown dimmed; they are not listed at all. A dimmed list of the full day would need the schedule windows from the API.
