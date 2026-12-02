@@ -36,7 +36,7 @@ clinic-reservation/
 | 5 | Ratings and doctor ranking | 4 |
 | 6 | Offers and the Marketer role | 2 |
 | 7 | Manager dashboard and reports | 4, 5, 6 |
-| 8 | WhatsApp Cloud API: reminders and password reset | Meta account and approved templates |
+| 8 | WhatsApp Cloud API: reminders and password reset. **Deferred** (D-202) | Meta account and approved templates |
 | 9 | Hardening and go-live preparation | All |
 
 ---
@@ -369,7 +369,9 @@ clinic-reservation/
 
 ---
 
-## Phase 8: WhatsApp Cloud API
+## Phase 8: WhatsApp Cloud API (deferred, D-202)
+
+**Deferred.** Not started. Resume when the clinic has a Meta Business account and approved templates.
 
 Starts once the clinic has a Meta Business account, a WhatsApp Business phone number, and approved templates. Until then the backend uses a mock provider that logs messages.
 

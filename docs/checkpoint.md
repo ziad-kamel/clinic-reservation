@@ -335,3 +335,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - No database migrations in Phase 7. Dependency added: exceljs 4.4.0 (exact). After pulling, run `npm install` at the repo root.
 - Known limit: the server PDF (`format=pdf`) needs Chromium on the server. Ziad's machine could not produce it; the button uses the print view instead.
 - Next: Phase 8 (WhatsApp Cloud API), starts once the clinic has a Meta Business account (plan 8.1, ziad).
+
+## Phase 8 deferred (2 Dec 2026)
+
+- Ziad decided to skip Phase 8 (WhatsApp Cloud API) for now, because the Meta Business account is not ready. A regular WhatsApp account cannot send automated reminders. Recorded in D-202. The backend keeps the wa.me handoff only: no automated reminders (FR-N1) and no WhatsApp password reset (FR-P13). `docs/plan.md` marks Phase 8 as deferred; its cards are unchanged.
+- Phase 9 (hardening and go-live) is next. Ziad will say go before it starts.
+- Phase 9 can run without Phase 8, with one exception. Card 9.1's rate limit on the reset endpoints waits for Phase 8.4. The rest of 9.1 (role and clinic audit, login and register rate limits, Helmet, cookie flags, npm audit) does not need Phase 8. Cards 9.2 to 9.4 do not need Phase 8 either. Card 9.5's go-live checklist has no reminder check in the plan, so it does not need Phase 8 either. The plan's Phase 9 row still says "All" and is not changed here.
