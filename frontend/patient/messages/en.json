@@ -252,5 +252,21 @@
       "load": "Could not load offers. Please try again.",
       "config": "The clinic is not set up for the site yet."
     }
+  },
+  "password": {
+    "title": "Change your password",
+    "subtitle": "The clinic set your first password to your phone number. Choose your own password to continue.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "hint": "At least 8 characters.",
+    "submit": "Save password",
+    "saving": "Saving…",
+    "errors": {
+      "mismatch": "The new passwords do not match.",
+      "wrongCurrent": "The current password is not right.",
+      "signIn": "Please sign in again.",
+      "network": "We could not reach the server. Please try again."
+    }
   }
 }

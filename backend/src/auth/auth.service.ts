@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
@@ -137,8 +137,31 @@ export class AuthService {
     });
     return {
       session,
-      patient: { id: patient.id, fullName: patient.fullName, clinicId: patient.clinicId },
+      patient: {
+        id: patient.id,
+        fullName: patient.fullName,
+        clinicId: patient.clinicId,
+        mustChangePassword: patient.mustChangePassword,
+      },
     };
+  }
+
+  /** A patient sets a new password. The old one must be right. Clears the must-change flag (D-212). */
+  async changePatientPassword(actor: AuthUser, currentPassword: string, newPassword: string) {
+    if (actor.subjectType !== 'patient') {
+      throw new ForbiddenException('Only patients can change this password.');
+    }
+    const patient = await this.prisma.patient.findFirst({
+      where: { id: actor.subjectId, clinicId: actor.clinicId },
+    });
+    if (!patient || !patient.passwordHash || !(await verifyPassword(patient.passwordHash, currentPassword))) {
+      throw new UnauthorizedException('The current password is not right.');
+    }
+    await this.prisma.patient.update({
+      where: { id: patient.id },
+      data: { passwordHash: await hashPassword(newPassword), mustChangePassword: false },
+    });
+    return { ok: true };
   }
 
   /**

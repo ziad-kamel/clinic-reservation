@@ -25,9 +25,13 @@ export function PatientLoginForm() {
     }
     setBusy(true);
     try {
-      await apiFetch('/auth/patients/login', { method: 'POST', body: { clinicId: CLINIC_ID, phone, password } });
+      const res = await apiFetch<{ mustChangePassword?: boolean }>('/auth/patients/login', {
+        method: 'POST',
+        body: { clinicId: CLINIC_ID, phone, password },
+      });
       notifySessionChanged();
-      router.replace('/');
+      // The desk set the first password (the phone number): change it before anything else (D-212).
+      router.replace(res.mustChangePassword ? '/account/password' : '/');
     } catch (err) {
       const unauthorized = err instanceof ApiError && err.status === 401;
       setError(unauthorized ? t('errors.invalid') : t('errors.network'));

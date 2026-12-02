@@ -1,0 +1,287 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
+
+type Specialty = { id: string; nameAr: string; nameEn: string };
+type PublicDoctor = {
+  id: string;
+  fullName: string;
+  specialty: Specialty | null;
+  price: number | null;
+  consultationPrice: number | null;
+  bookable: boolean;
+};
+type Found = { id: string; fullName: string; phone: string };
+type Slot = { startsAt: string; endsAt: string };
+type SlotsResponse = { timeZone: string; slots: Slot[] };
+type Booked = { queueNumber: number | null; startsAt: string; kind: string; timeZone: string; patientName: string };
+
+// Front desk booking (card 10.7, D-212, D-205, D-206): pick a specialty, then a side panel finds or adds the
+// patient, picks a doctor, day and time, and books. The desk sees the queue number at once.
+export function DeskBooking() {
+  const t = useTranslations('desk');
+  const locale = useLocale();
+  const [doctors, setDoctors] = useState<PublicDoctor[] | null>(null);
+  const [specialty, setSpecialty] = useState<Specialty | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!CLINIC_ID) {
+      setError(t('errors.config'));
+      return;
+    }
+    apiFetch<PublicDoctor[]>(`/doctors?clinicId=${CLINIC_ID}`)
+      .then(setDoctors)
+      .catch(() => setError(t('errors.load')));
+  }, [t]);
+
+  const specialties = useMemo(() => {
+    const map = new Map<string, Specialty>();
+    for (const d of doctors ?? []) if (d.specialty) map.set(d.specialty.id, d.specialty);
+    return [...map.values()];
+  }, [doctors]);
+
+  const name = (s: Specialty) => (locale === 'ar' ? s.nameAr : s.nameEn);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-lg font-medium">{t('title')}</h2>
+      <p className="text-sm text-muted-foreground">{t('hint')}</p>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        {specialties.map((s) => (
+          <Button key={s.id} variant={specialty?.id === s.id ? 'default' : 'outline'} onClick={() => setSpecialty(s)}>
+            {name(s)}
+          </Button>
+        ))}
+      </div>
+      {specialty && doctors && (
+        <DeskPanel
+          specialty={specialty}
+          doctors={doctors.filter((d) => d.specialty?.id === specialty.id && d.bookable)}
+          onClose={() => setSpecialty(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function DeskPanel({
+  specialty,
+  doctors,
+  onClose,
+}: {
+  specialty: Specialty;
+  doctors: PublicDoctor[];
+  onClose: () => void;
+}) {
+  const t = useTranslations('desk');
+  const [patient, setPatient] = useState<Found | null>(null);
+  const [newPatient, setNewPatient] = useState(false);
+  const [doctorId, setDoctorId] = useState(doctors[0]?.id ?? '');
+  const [date, setDate] = useState('');
+  const [slots, setSlots] = useState<SlotsResponse | null>(null);
+  const [startsAt, setStartsAt] = useState('');
+  const [kind, setKind] = useState<'appointment' | 'consultation'>('appointment');
+  const [complaint, setComplaint] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [booked, setBooked] = useState<Booked | null>(null);
+  const [createdNote, setCreatedNote] = useState(false);
+
+  // Free times for the chosen doctor and day come from the public availability endpoint.
+  useEffect(() => {
+    setSlots(null);
+    setStartsAt('');
+    if (!doctorId || !date || !CLINIC_ID) return;
+    apiFetch<SlotsResponse>(`/doctors/${doctorId}/availability?clinicId=${CLINIC_ID}&date=${date}`)
+      .then(setSlots)
+      .catch(() => setError(t('errors.slots')));
+  }, [doctorId, date, t]);
+
+  if (booked) {
+    return (
+      <Panel title={t('booked.title')} onClose={onClose}>
+        <p>{booked.patientName}</p>
+        <p>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: booked.timeZone }).format(new Date(booked.startsAt))}</p>
+        <p>{t(`kind.${booked.kind}`)}</p>
+        {booked.queueNumber !== null && <p className="text-2xl font-semibold">{t('booked.queue', { number: booked.queueNumber })}</p>}
+        {createdNote && <p className="text-sm text-muted-foreground">{t('booked.newPatientNote')}</p>}
+        <Button onClick={onClose}>{t('booked.done')}</Button>
+      </Panel>
+    );
+  }
+
+  async function findPatient(q: string) {
+    setError(null);
+    try {
+      const res = await apiFetch<{ items: Found[] }>(`/staff/patients?q=${encodeURIComponent(q)}`);
+      setPatient(res.items[0] ?? null);
+      if (!res.items[0]) setError(t('errors.notFound'));
+    } catch {
+      setError(t('errors.network'));
+    }
+  }
+
+  async function addPatient(fullName: string, phone: string) {
+    setError(null);
+    setBusy(true);
+    try {
+      const created = await apiFetch<Found>('/staff/patients', { method: 'POST', body: { fullName, phone } });
+      setPatient(created);
+      setNewPatient(false);
+      setCreatedNote(true);
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 409 ? t('errors.phoneTaken') : t('errors.invalidPhone'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function book() {
+    if (!patient || !startsAt) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const body: Record<string, unknown> = { patientId: patient.id, doctorId, startsAt, kind };
+      if (kind === 'appointment') body.complaint = complaint.trim();
+      const res = await apiFetch<{ appointment: { kind: string; queueNumber: number | null; startsAt: string }; timeZone?: string }>(
+        '/staff/bookings',
+        { method: 'POST', body },
+      );
+      setBooked({
+        queueNumber: res.appointment.queueNumber,
+        startsAt: res.appointment.startsAt,
+        kind: res.appointment.kind,
+        timeZone: slots?.timeZone ?? 'UTC',
+        patientName: patient.fullName,
+      });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) setError(t('errors.taken'));
+      else if (err instanceof ApiError && err.status === 400) setError(t('errors.invalid'));
+      else setError(t('errors.network'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Panel title={`${t('panelTitle')} · ${specialty.nameEn}`} onClose={onClose}>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+      <section className="flex flex-col gap-2">
+        <h3 className="font-medium">{t('patient.title')}</h3>
+        {patient ? (
+          <p className="text-sm">
+            {patient.fullName} · {patient.phone}{' '}
+            <button type="button" className="text-primary underline" onClick={() => setPatient(null)}>{t('patient.change')}</button>
+          </p>
+        ) : newPatient ? (
+          <NewPatientForm busy={busy} onSubmit={addPatient} onCancel={() => setNewPatient(false)} />
+        ) : (
+          <>
+            <SearchPatient onSearch={findPatient} />
+            <button type="button" className="w-fit text-sm text-primary underline" onClick={() => setNewPatient(true)}>
+              {t('patient.new')}
+            </button>
+          </>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h3 className="font-medium">{t('visit.title')}</h3>
+        <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+          {doctors.map((d) => (
+            <option key={d.id} value={d.id}>{d.fullName}</option>
+          ))}
+        </select>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        {slots && (
+          slots.slots.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('visit.noSlots')}</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {slots.slots.map((s) => (
+                <Button key={s.startsAt} size="sm" variant={startsAt === s.startsAt ? 'default' : 'outline'} onClick={() => setStartsAt(s.startsAt)}>
+                  {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: slots.timeZone }).format(new Date(s.startsAt))}
+                </Button>
+              ))}
+            </div>
+          )
+        )}
+        <fieldset className="flex gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="radio" checked={kind === 'appointment'} onChange={() => setKind('appointment')} />
+            {t('kind.appointment')}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" checked={kind === 'consultation'} onChange={() => setKind('consultation')} />
+            {t('kind.consultation')}
+          </label>
+        </fieldset>
+        {kind === 'appointment' && (
+          <textarea value={complaint} onChange={(e) => setComplaint(e.target.value)} rows={2} maxLength={1000} placeholder={t('visit.complaint')} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        )}
+        <Button onClick={book} disabled={busy || !patient || !startsAt || (kind === 'appointment' && complaint.trim().length < 2)}>
+          {busy ? t('visit.booking') : t('visit.book')}
+        </Button>
+      </section>
+    </Panel>
+  );
+}
+
+function SearchPatient({ onSearch }: { onSearch: (q: string) => void }) {
+  const t = useTranslations('desk');
+  const [q, setQ] = useState('');
+  return (
+    <form
+      className="flex gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim().length >= 2) onSearch(q.trim());
+      }}
+    >
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('patient.searchHint')} className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <Button type="submit" size="sm">{t('patient.search')}</Button>
+    </form>
+  );
+}
+
+function NewPatientForm({ busy, onSubmit, onCancel }: { busy: boolean; onSubmit: (name: string, phone: string) => void; onCancel: () => void }) {
+  const t = useTranslations('desk');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(fullName.trim(), phone.trim());
+      }}
+    >
+      <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('patient.name')} required minLength={2} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('patient.phone')} required className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <p className="text-xs text-muted-foreground">{t('patient.passwordNote')}</p>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={busy}>{t('patient.create')}</Button>
+        <Button type="button" size="sm" variant="outline" onClick={onCancel}>{t('patient.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const t = useTranslations('desk');
+  return (
+    <aside role="dialog" aria-label={title} className="fixed inset-y-0 end-0 z-40 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-s bg-background p-5 shadow-lg">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <Button variant="outline" size="sm" onClick={onClose}>{t('close')}</Button>
+      </div>
+      {children}
+    </aside>
+  );
+}

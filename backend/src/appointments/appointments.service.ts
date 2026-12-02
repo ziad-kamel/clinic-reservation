@@ -58,7 +58,7 @@ export class AppointmentsService {
   async pricePreview(actor: AuthUser, doctorId: string, kind: BookingKind = 'appointment') {
     requirePatient(actor);
     const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId, kind);
-    const patient = await this.loadPatient(actor);
+    const patient = await this.loadPatient(actor.clinicId, actor.subjectId);
     const offer = pickBiggestOffer(
       await this.activeOffers(this.prisma, actor.clinicId, new Date()),
     );
@@ -70,12 +70,26 @@ export class AppointmentsService {
     return { doctorId, kind, ...price, offer: offer ? offerSummary(offer) : null };
   }
 
+  /** A patient books a visit for themselves. It starts as pending until the clinic confirms it. */
   async create(actor: AuthUser, dto: CreateAppointmentDto) {
     requirePatient(actor);
+    return this.bookFor(actor, actor.subjectId, dto, 'pending');
+  }
+
+  /**
+   * Books a visit for a patient in the clinic. Used by the patient (status pending) and by the staff desk
+   * (status confirmed, card 10.7). Same price, slot and queue rules in both cases.
+   */
+  async bookFor(
+    actor: AuthUser,
+    patientId: string,
+    dto: CreateAppointmentDto,
+    status: 'pending' | 'confirmed',
+  ) {
     const locale = assertLocale(dto.locale);
     const kind: BookingKind = dto.kind ?? 'appointment';
     const doctor = await this.loadBookableDoctor(actor.clinicId, dto.doctorId, kind);
-    const patient = await this.loadPatient(actor);
+    const patient = await this.loadPatient(actor.clinicId, patientId);
     const timeZone = await this.clinicTimeZone(actor.clinicId);
     const startsAt = new Date(dto.startsAt);
     const date = clinicDateOf(startsAt, timeZone);
@@ -161,11 +175,11 @@ export class AppointmentsService {
         return tx.appointment.create({
           data: {
             clinicId: actor.clinicId,
-            patientId: actor.subjectId,
+            patientId,
             doctorId: doctor.id,
             startsAt: slot.startsAt,
             endsAt: slot.endsAt,
-            status: 'pending',
+            status,
             kind,
             complaint,
             queueDate,
@@ -264,9 +278,9 @@ export class AppointmentsService {
     };
   }
 
-  private async loadPatient(actor: AuthUser) {
+  private async loadPatient(clinicId: string, patientId: string) {
     const patient = await this.prisma.patient.findFirst({
-      where: { id: actor.subjectId, clinicId: actor.clinicId },
+      where: { id: patientId, clinicId },
       select: { fullName: true, patientType: { select: { discountPercent: true } } },
     });
     if (!patient) {
