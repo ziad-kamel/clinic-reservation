@@ -28,6 +28,9 @@ export async function reportXlsx(doc: ReportDocument): Promise<Buffer> {
   }
   const totals = sheet.addRow(doc.totals);
   totals.font = { bold: true };
+  for (const sub of doc.subtotals ?? []) {
+    sheet.addRow([sub.label, ...sub.cells]);
+  }
 
   doc.columns.forEach((_, index) => {
     const column = sheet.getColumn(index + 1);

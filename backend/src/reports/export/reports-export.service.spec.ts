@@ -6,8 +6,13 @@ describe('ReportsExportService print view', () => {
     timeZone: 'Africa/Cairo',
     date: '2026-12-01',
     totals: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+    byKind: {
+      appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+      consultation: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
+    },
     visits: [
       {
+        kind: 'appointment',
         startsAt: '2026-12-01T09:30:00.000Z',
         patientName: '<b>Sara</b>',
         doctorName: 'Dr. Ali',

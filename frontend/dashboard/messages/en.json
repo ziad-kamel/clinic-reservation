@@ -568,6 +568,11 @@
       "excel": "Excel",
       "working": "Preparing…",
       "error": "The file could not be made. Try again."
+    },
+    "kind": {
+      "type": "Type",
+      "appointment": "Appointment",
+      "consultation": "Consultation"
     }
   }
 }
