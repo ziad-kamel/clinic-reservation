@@ -43,9 +43,13 @@ export function slotsForDay(input: DayInput): Slot[] {
     .map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
 }
 
-/** A working slot, and whether it can be booked. Booked, blocked and past slots are listed with free = false. */
+/**
+ * A slot of the day, and whether it can be booked. Booked, blocked and past slots are listed with free = false.
+ * working = false marks a time outside the doctor's working hours (listed only by fullDayGridForDay, never free).
+ */
 export interface GridSlot extends Slot {
   free: boolean;
+  working: boolean;
 }
 
 /**
@@ -67,8 +71,30 @@ export function slotGridForDay(input: DayInput): GridSlot[] {
       const startsAt = zonedTimeToUtc(input.date, start, input.timeZone);
       const endsAt = zonedTimeToUtc(input.date, start + input.slotMinutes, input.timeZone);
       const blocked = overlaps(startsAt, endsAt, input.timeOff) || overlaps(startsAt, endsAt, input.busy);
-      slots.push({ startsAt, endsAt, free: startsAt > input.now && !blocked });
+      slots.push({ startsAt, endsAt, free: startsAt > input.now && !blocked, working: true });
     }
   }
   return slots;
+}
+
+/**
+ * The whole clinic day in slot steps, so the booking screens can show times outside the doctor's hours dimmed.
+ * Working times come from slotGridForDay. Every other time of the day is listed with working = false and free = false.
+ */
+export function fullDayGridForDay(input: DayInput): GridSlot[] {
+  const working = slotGridForDay(input);
+  if (!input.slotMinutes) {
+    return working;
+  }
+  const step = input.slotMinutes;
+  const off: GridSlot[] = [];
+  for (let start = 0; start + step <= 24 * 60; start += step) {
+    const startsAt = zonedTimeToUtc(input.date, start, input.timeZone);
+    const endsAt = zonedTimeToUtc(input.date, start + step, input.timeZone);
+    if (working.some((w) => startsAt < w.endsAt && w.startsAt < endsAt)) {
+      continue;
+    }
+    off.push({ startsAt, endsAt, free: false, working: false });
+  }
+  return [...working, ...off].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }

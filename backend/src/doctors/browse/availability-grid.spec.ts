@@ -1,4 +1,4 @@
-import { slotGridForDay, slotsForDay } from './availability.rules';
+import { fullDayGridForDay, slotGridForDay, slotsForDay } from './availability.rules';
 import { zonedTimeToUtc } from '../timezone';
 
 const TZ = 'Africa/Cairo';
@@ -38,5 +38,32 @@ describe('slotGridForDay', () => {
     const free = slotsForDay({ ...base, busy: [booked] });
     expect(free).toHaveLength(1);
     expect(free[0].startsAt).toEqual(zonedTimeToUtc(DATE, 570, TZ));
+  });
+});
+
+describe('fullDayGridForDay', () => {
+  it('lists the whole day, with only the working times marked as working and free', () => {
+    const grid = fullDayGridForDay({ ...base, busy: [] });
+    // 48 half-hour steps in the day; the two working slots are the 09:00 and 09:30 starts.
+    expect(grid).toHaveLength(48);
+    const working = grid.filter((s) => s.working);
+    expect(working).toHaveLength(2);
+    expect(working.every((s) => s.free)).toBe(true);
+    expect(grid.filter((s) => !s.working).every((s) => !s.free)).toBe(true);
+  });
+
+  it('keeps the list in time order and does not repeat a working time', () => {
+    const grid = fullDayGridForDay({ ...base, busy: [] });
+    const starts = grid.map((s) => s.startsAt.getTime());
+    expect(starts).toEqual([...starts].sort((a, b) => a - b));
+    expect(new Set(starts).size).toBe(starts.length);
+  });
+
+  it('keeps booked working times in the list but not free', () => {
+    const booked = { startsAt: zonedTimeToUtc(DATE, 540, TZ), endsAt: zonedTimeToUtc(DATE, 570, TZ) };
+    const grid = fullDayGridForDay({ ...base, busy: [booked] });
+    const nine = grid.find((s) => s.startsAt.getTime() === booked.startsAt.getTime());
+    expect(nine?.working).toBe(true);
+    expect(nine?.free).toBe(false);
   });
 });

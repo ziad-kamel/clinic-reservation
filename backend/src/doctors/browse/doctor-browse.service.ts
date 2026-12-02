@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { PrismaService } from '../../prisma/prisma.service';
 import { DOCTOR_PHOTO_STORE, type DoctorPhotoStore } from '../doctor-photo-store';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../timezone';
-import { daysInMonth, slotGridForDay, slotsForDay, type Range, type WeeklyWindow } from './availability.rules';
+import { daysInMonth, fullDayGridForDay, slotsForDay, type Range, type WeeklyWindow } from './availability.rules';
 import { compareByRating } from './doctor-ranking';
 
 type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
@@ -65,7 +65,7 @@ export class DoctorBrowseService {
     const { windows, timeOff, busy } = await this.loadRange(ctx, dayStart, dayEnd);
     // Every working slot of the day. Booked, blocked and past slots come back with free = false, so the
     // screens can dim them and keep the free ones active (card 10.7 follow-up).
-    const grid = slotGridForDay({
+    const grid = fullDayGridForDay({
       date,
       timeZone: ctx.timeZone,
       windows,
@@ -81,6 +81,7 @@ export class DoctorBrowseService {
         startsAt: s.startsAt.toISOString(),
         endsAt: s.endsAt.toISOString(),
         free: s.free,
+        working: s.working,
       })),
     };
   }
