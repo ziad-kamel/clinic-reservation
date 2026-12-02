@@ -52,6 +52,7 @@ model Clinic {
   prescriptions          Prescription[]
   ratings                Rating[]
   offers                 Offer[]
+  payments               Payment[]
 
   @@map("clinics")
 }
@@ -114,6 +115,7 @@ model Patient {
   fullName        String   @map("full_name")
   consentWhatsapp Boolean  @default(false) @map("consent_whatsapp")
   passwordHash    String?  @map("password_hash")
+  mustChangePassword Boolean @default(false) @map("must_change_password")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -171,6 +173,8 @@ model Doctor {
   specialtyId String?  @map("specialty_id") @db.Uuid
   price       Decimal? @db.Decimal(10, 2)
   slotMinutes Int?     @map("slot_minutes")
+  consultationPrice Decimal? @map("consultation_price") @db.Decimal(10, 2)
+  photoPath   String?  @map("photo_path")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -261,6 +265,9 @@ model Appointment {
   offerId              String?  @map("offer_id") @db.Uuid
   offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
   finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
+  kind                 String   @default("appointment")
+  queueDate            DateTime? @map("queue_date") @db.Date
+  queueNumber          Int?     @map("queue_number")
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -271,9 +278,11 @@ model Appointment {
   prescription Prescription?
   rating       Rating?
   offer        Offer?       @relation(fields: [offerId], references: [id])
+  payment      Payment?
 
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
+  @@unique([doctorId, queueDate, queueNumber])
   @@map("appointments")
 }
 
@@ -383,4 +392,21 @@ model Offer {
 
   @@index([clinicId, startsAt])
   @@map("offers")
+}
+
+/// One payment per appointment, covering the full final price (D-207). Change is paid minus the final price.
+model Payment {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId         String   @map("clinic_id") @db.Uuid
+  appointmentId    String   @unique @map("appointment_id") @db.Uuid
+  amountPaid       Decimal  @map("amount_paid") @db.Decimal(10, 2)
+  changeGiven      Decimal  @map("change_given") @db.Decimal(10, 2)
+  recordedByUserId String   @map("recorded_by_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@index([clinicId, createdAt])
+  @@map("payments")
 }

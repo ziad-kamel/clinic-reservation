@@ -365,3 +365,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Not covered by automated tests, left for the manual go-live run (card 9.5): the rating popup repeating, prescription print content, the Arabic right-to-left walkthrough on each screen, the offer appearing and disappearing at its start and end times, and the WhatsApp handoff message. Reminders and password reset are in Phase 8 (deferred, D-202).
 - Known issue, not fixed here: on the dashboard at 390 px wide, the page is about 107 px wider than the screen on every page (not only the reports), so it scrolls sideways. The patient app does not show this. Staff use the dashboard on a computer, so it is noted for later.
 - Local setup note: `npm run start:dev` with `tsx` does not convert a string `PORT` in `.env` (the class decorator metadata is not emitted, as far as I can tell). The compiled build (`npm run build`, then `node dist/main.js`) converts it correctly, so the production path is not affected.
+
+### Phase 10, card 10.1: Data model. In review (PR open)
+- Migration `20261202100000_phase10_data_model`: appointments get `kind` (appointment or consultation), `queue_date` and `queue_number` (unique per doctor per day); doctors get `consultation_price` and `photo_path`; patients get `must_change_password`; new table `payments` (one per appointment, RLS on).
+- Queue rule `nextQueueNumber` in `backend/src/appointments/queue.rules.ts` with unit tests.
+- **Ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- Pre-existing drift, not changed here: Prisma's schema differs from three earlier migrations (the offer foreign key on appointments, the `prescription_items` clinic foreign key, and the `test_results` appointment foreign key). `prisma migrate diff` shows them on the original schema too. Check before go-live.
