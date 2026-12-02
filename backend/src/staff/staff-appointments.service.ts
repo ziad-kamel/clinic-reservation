@@ -1,3 +1,4 @@
+import { paymentBlock } from './payment.rules';
 import {
   BadRequestException,
   ConflictException,
@@ -19,6 +20,7 @@ const DESK_SELECT = {
   kind: true,
   queueNumber: true,
   finalPrice: true,
+  payment: { select: { id: true } },
   doctor: { select: { id: true, user: { select: { fullName: true } } } },
   patient: { select: { id: true, fullName: true, phone: true } },
 } as const;
@@ -31,6 +33,7 @@ type DeskRow = {
   kind: string;
   queueNumber: number | null;
   finalPrice: unknown;
+  payment: { id: string } | null;
   doctor: { id: string; user: { fullName: string } };
   patient: { id: string; fullName: string; phone: string };
 };
@@ -123,12 +126,14 @@ export function toDeskItem(row: DeskRow, now: Date) {
     kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
     queueNumber: row.queueNumber,
     finalPrice: Number(row.finalPrice),
+    paid: row.payment !== null,
     doctor: { id: row.doctor.id, name: row.doctor.user.fullName },
     patient: { id: row.patient.id, name: row.patient.fullName, phone: row.patient.phone },
     actions: {
       confirm: allowed('confirm'),
       cancel: allowed('cancel'),
       noShow: allowed('no-show'),
+      pay: paymentBlock(row.status, row.startsAt, now, row.payment !== null) === null,
     },
   };
 }

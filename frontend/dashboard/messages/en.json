@@ -282,7 +282,8 @@
     "actions": {
       "confirm": "Confirm",
       "cancel": "Cancel",
-      "noShow": "No-show"
+      "noShow": "No-show",
+      "pay": "Record payment"
     },
     "kind": {
       "appointment": "Appointment",
@@ -640,6 +641,37 @@
     "calendar": {
       "prev": "Previous month",
       "next": "Next month"
+    }
+  },
+  "payment": {
+    "title": "Record payment",
+    "price": "Price",
+    "remaining": "Still to pay",
+    "change": "Change to give back",
+    "amountPaid": "Amount paid",
+    "fullOnly": "The payment must cover the full price.",
+    "save": "Save and show receipt",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "errors": {
+      "conflict": "This visit is already paid or can no longer be paid.",
+      "short": "The payment must cover the full price.",
+      "network": "Something went wrong. Please try again."
+    },
+    "kind": {
+      "appointment": "Appointment",
+      "consultation": "Consultation"
+    },
+    "receipt": {
+      "title": "Receipt",
+      "queue": "Queue no. {number}",
+      "price": "Price",
+      "typeDiscount": "Patient discount ({percent}%)",
+      "total": "Total",
+      "paid": "Paid",
+      "change": "Change",
+      "print": "Print",
+      "done": "Done"
     }
   }
 }

@@ -8,6 +8,8 @@ import { StaffHomeController } from './staff-home.controller';
 import { StaffHomeService } from './staff-home.service';
 import { StaffBookingController } from './staff-booking.controller';
 import { StaffBookingService } from './staff-booking.service';
+import { StaffPaymentsController } from './staff-payments.controller';
+import { StaffPaymentsService } from './staff-payments.service';
 import { StaffAppointmentsService } from './staff-appointments.service';
 import { StaffPatientsController } from './staff-patients.controller';
 import { StaffPatientsService } from './staff-patients.service';
@@ -18,12 +20,13 @@ import { SupabaseTestResultStore, TEST_RESULT_STORE } from './test-results/test-
 /** Staff desk features (Phase 3). Every route is restricted to the staff role. */
 @Module({
   imports: [AuthModule, AppointmentsModule],
-  controllers: [StaffAppointmentsController, StaffPatientsController, StaffHomeController, StaffBookingController, TestResultsController],
+  controllers: [StaffAppointmentsController, StaffPatientsController, StaffHomeController, StaffBookingController, StaffPaymentsController, TestResultsController],
   exports: [TestResultsService],
   providers: [
     StaffAppointmentsService,
     StaffHomeService,
     StaffBookingService,
+    StaffPaymentsService,
     StaffPatientsService,
     TestResultsService,
     {

@@ -444,6 +444,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Free times for the chosen day come from the doctor's availability, so only working times with free slots are offered.
 - Not done: times outside the doctor's hours are not shown dimmed; they are not listed at all. A dimmed list of the full day would need the schedule windows from the API.
 
+### Phase 10, card 10.8: Payment and receipt. In review (PR open)
+- Staff record one payment per visit: `POST /staff/appointments/:id/payment`. It must cover the full price (D-207). Change is the amount paid minus the price, to the piastre. Allowed only before the visit starts, for a pending or confirmed visit, and once per visit.
+- `GET /staff/appointments/:id/receipt` gives the receipt: clinic, time, queue number, patient, doctor, kind, price, patient discount, total, paid and change.
+- The bookings screen shows "Record payment" only while the visit can still be paid. Saving shows the receipt, with a Print button. The receipt is one narrow layout for thermal and A4.
+- The desk list reports `paid` and `actions.pay`. The staff home money in and money out now come from these payments.
+- Not done: a separate offers-report split and a printed receipt on a fixed thermal printer model; Print uses the browser print dialog.
+- Verified: backend 388 tests passing, including the new payment rules spec. Backend, dashboard typecheck, eslint on changed files.
 ### Phase 10: booked times dimmed on both booking screens. In review (PR open)
 - `GET /doctors/:id/availability` lists every working slot of the day. Each has `free`: booked, blocked (time off) and already-started slots are `free: false`.
 - The patient booking calendar and the front-desk booking both dim the `free: false` times and do not let them be chosen. Free times stay active.
