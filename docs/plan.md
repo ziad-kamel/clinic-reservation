@@ -425,7 +425,7 @@ Starts once the clinic has a Meta Business account, a WhatsApp Business phone nu
 - [ ] Test restore documented
 - [ ] PDPL legal answer recorded in decisions.md (O-13)
 
-### 9.3 Hosting
+### 9.3 Hosting (deferred, D-204: hosting stays local for now)
 **Description:** Deploy the two Next.js apps to Vercel and the NestJS backend to an always-on host. (7.12)
 - [ ] Choose backend host (Railway, Render or Fly.io, EU region) and record it in decisions.md
 - [ ] Production env vars; Puppeteer works on the host

@@ -351,3 +351,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Cookies: HTTP-only, Lax, and Secure in production. **Open for 9.3:** the apps and the API must share a site, or the cookies need `SameSite=None; Secure`. See the review.
 - npm audit: 3 high in Prisma's config package (`effect`), accepted as D-203, so it is not clean yet. Ziad to confirm the acceptance. Also 2 moderate (exceljs's uuid, accepted).
 - Verified: backend typecheck, lint, full jest suite (340 tests, 3 new for the login and register limits).
+
+### Phase 9 decisions (2 Dec 2026, ziad)
+- The npm audit risk in D-203 is accepted. Ziad said "do what is good", and this is the recommendation.
+- Hosting stays local for now (D-204). Card 9.3 is deferred, and the cookie SameSite choice goes with it.
+- Card 9.2 (production Supabase and backups) stays with ziad.
+- Card 9.4 (seed data and performance) waits for ziad's go.
