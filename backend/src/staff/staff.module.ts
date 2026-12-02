@@ -23,6 +23,7 @@ import { SupabaseTestResultStore, TEST_RESULT_STORE } from './test-results/test-
   providers: [
     StaffAppointmentsService,
     StaffHomeService,
+    StaffBookingService,
     StaffPatientsService,
     TestResultsService,
     {
