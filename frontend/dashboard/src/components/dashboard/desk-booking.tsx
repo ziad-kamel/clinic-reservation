@@ -80,6 +80,8 @@ function DeskPanel({
 }) {
   const t = useTranslations('desk');
   const [patient, setPatient] = useState<Found | null>(null);
+  // Every patient the search matched; staff click the right one (several can share a name).
+  const [results, setResults] = useState<Found[] | null>(null);
   const [newPatient, setNewPatient] = useState(false);
   const [doctorId, setDoctorId] = useState(doctors[0]?.id ?? '');
   const [date, setDate] = useState('');
@@ -117,10 +119,11 @@ function DeskPanel({
 
   async function findPatient(q: string) {
     setError(null);
+    setResults(null);
     try {
       const res = await apiFetch<{ items: Found[] }>(`/staff/patients?q=${encodeURIComponent(q)}`);
-      setPatient(res.items[0] ?? null);
-      if (!res.items[0]) setError(t('errors.notFound'));
+      setResults(res.items);
+      if (res.items.length === 0) setError(t('errors.notFound'));
     } catch {
       setError(t('errors.network'));
     }
@@ -177,13 +180,31 @@ function DeskPanel({
         {patient ? (
           <p className="text-sm">
             {patient.fullName} · {patient.phone}{' '}
-            <button type="button" className="text-primary underline" onClick={() => setPatient(null)}>{t('patient.change')}</button>
+            <button type="button" className="text-primary underline" onClick={() => { setPatient(null); setResults(null); }}>{t('patient.change')}</button>
           </p>
         ) : newPatient ? (
           <NewPatientForm busy={busy} onSubmit={addPatient} onCancel={() => setNewPatient(false)} />
         ) : (
           <>
             <SearchPatient onSearch={findPatient} />
+            {results && results.length > 0 && (
+              <ul className="flex flex-col gap-1">
+                {results.map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className="w-full rounded-md border px-3 py-2 text-start text-sm hover:bg-muted"
+                      onClick={() => {
+                        setPatient(r);
+                        setResults(null);
+                      }}
+                    >
+                      <span className="font-medium">{r.fullName}</span> · <span dir="ltr">{r.phone}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <button type="button" className="w-fit text-sm text-primary underline" onClick={() => setNewPatient(true)}>
               {t('patient.new')}
             </button>
