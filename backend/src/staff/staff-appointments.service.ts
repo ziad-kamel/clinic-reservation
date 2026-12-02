@@ -16,6 +16,8 @@ const DESK_SELECT = {
   startsAt: true,
   endsAt: true,
   status: true,
+  kind: true,
+  queueNumber: true,
   finalPrice: true,
   doctor: { select: { id: true, user: { select: { fullName: true } } } },
   patient: { select: { id: true, fullName: true, phone: true } },
@@ -26,6 +28,8 @@ type DeskRow = {
   startsAt: Date;
   endsAt: Date;
   status: string;
+  kind: string;
+  queueNumber: number | null;
   finalPrice: unknown;
   doctor: { id: string; user: { fullName: string } };
   patient: { id: string; fullName: string; phone: string };
@@ -116,6 +120,8 @@ export function toDeskItem(row: DeskRow, now: Date) {
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
     status: row.status,
+    kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
+    queueNumber: row.queueNumber,
     finalPrice: Number(row.finalPrice),
     doctor: { id: row.doctor.id, name: row.doctor.user.fullName },
     patient: { id: row.patient.id, name: row.patient.fullName, phone: row.patient.phone },

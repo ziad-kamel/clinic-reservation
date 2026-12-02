@@ -11,6 +11,8 @@ type DeskItem = {
   startsAt: string;
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+  kind: 'appointment' | 'consultation';
+  queueNumber: number | null;
   finalPrice: number;
   doctor: { id: string; name: string };
   patient: { id: string; name: string; phone: string };
@@ -170,6 +172,9 @@ export function BookingsScreen() {
                     <span dir="ltr">
                       {timeFormat(pending.timeZone).format(new Date(item.startsAt))}
                     </span>
+                    {' · '}
+                    {t(`kind.${item.kind}`)}
+                    {item.queueNumber !== null && <> · {t('queue', { number: item.queueNumber })}</>}
                     {' · '}
                     <span dir="ltr">
                       {new Date(item.startsAt).toLocaleDateString(

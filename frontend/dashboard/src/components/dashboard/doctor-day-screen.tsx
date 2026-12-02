@@ -12,6 +12,8 @@ type DayItem = {
   startsAt: string;
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'no_show';
+  kind: 'appointment' | 'consultation';
+  queueNumber: number | null;
   complaint: string;
   canComplete: boolean;
   patient: { id: string; name: string };
@@ -126,10 +128,20 @@ export function DoctorDayScreen() {
                   <span dir="ltr">{timeFormat(day.timeZone).format(new Date(item.startsAt))}</span>
                   {' · '}
                   {tBookings(`status.${item.status === 'no_show' ? 'noShow' : item.status}`)}
+                  {' · '}
+                  {tBookings(`kind.${item.kind}`)}
+                  {item.queueNumber !== null && (
+                    <>
+                      {' · '}
+                      {tBookings('queue', { number: item.queueNumber })}
+                    </>
+                  )}
                 </span>
-                <span className="text-muted-foreground">
-                  {t('day.complaint')}: {item.complaint}
-                </span>
+                {item.kind === 'appointment' && (
+                  <span className="text-muted-foreground">
+                    {t('day.complaint')}: {item.complaint}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap gap-2">
                 {item.canComplete && (
