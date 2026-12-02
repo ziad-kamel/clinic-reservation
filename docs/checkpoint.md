@@ -456,3 +456,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The patient booking calendar and the front-desk booking both dim the `free: false` times and do not let them be chosen. Free times stay active.
 - Fixed: the availability list did not count existing bookings as busy, so a booked time could still look free. Bookings now block their slot in the list too. The booking itself already refused a taken slot.
 - Verified: backend tests passing (including the new grid spec), backend, dashboard and patient typecheck, eslint on changed files.
+### Phase 10, card 10.10: manual test. Passed (2 Dec 2026)
+- Ziad ran the Phase 10 manual test on his local setup and reported all pass.
+- Phase 10 is complete: cards 10.1 to 10.10 are closed (10.9 closed because queue numbers were already in both apps).
+- The checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
+- Still on hold or deferred, unchanged: 9.2 production Supabase, 9.5 go-live rehearsal (on hold per Ziad), 9.3 hosting (deferred, D-204), Phase 8 WhatsApp Cloud API (deferred, D-202).
+- Open follow-ups noted in earlier entries: block patients who signed in before the password change from other pages; show the doctor's full day dimmed; add clinic address and tax number to the receipt.
