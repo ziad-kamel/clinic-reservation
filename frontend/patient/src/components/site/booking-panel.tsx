@@ -32,17 +32,22 @@ export function BookingPanel({
   const [needsSignIn, setNeedsSignIn] = useState<'signIn' | 'wrongAccount' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // An appointment asks for a complaint; a consultation does not (D-205).
+  const [kind, setKind] = useState<'appointment' | 'consultation'>('appointment');
 
   useEffect(() => {
-    apiFetch<Preview>(`/appointments/price-preview?doctorId=${doctorId}`)
+    setPreview(null);
+    setError(null);
+    apiFetch<Preview>(`/appointments/price-preview?doctorId=${doctorId}&kind=${kind}`)
       .then(setPreview)
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) setNeedsSignIn('signIn');
         else if (err instanceof ApiError && err.status === 403) setNeedsSignIn('wrongAccount');
-        else if (err instanceof ApiError && err.status === 409) setError(t('errors.notBookable'));
+        else if (err instanceof ApiError && err.status === 409)
+          setError(kind === 'consultation' ? t('errors.noConsultation') : t('errors.notBookable'));
         else setError(t('errors.network'));
       });
-  }, [doctorId, t]);
+  }, [doctorId, kind, t]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,14 +57,21 @@ export function BookingPanel({
     try {
       const result = await apiFetch<{ whatsappUrl: string }>('/appointments', {
         method: 'POST',
-        body: { doctorId, startsAt, complaint: String(data.get('complaint') ?? '').trim(), locale },
+        body: {
+          doctorId,
+          startsAt,
+          kind,
+          ...(kind === 'appointment' ? { complaint: String(data.get('complaint') ?? '').trim() } : {}),
+          locale,
+        },
       });
       // Hand over to WhatsApp with the booking filled in.
       window.location.assign(result.whatsappUrl);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setNeedsSignIn('signIn');
       else if (err instanceof ApiError && err.status === 403) setNeedsSignIn('wrongAccount');
-      else if (err instanceof ApiError && err.status === 409) setError(t('errors.taken'));
+      else if (err instanceof ApiError && err.status === 409)
+        setError(kind === 'consultation' ? t('errors.noConsultation') : t('errors.taken'));
       else if (err instanceof ApiError && err.status === 400) setError(t('errors.invalid'));
       else setError(t('errors.network'));
       setBusy(false);
@@ -88,6 +100,19 @@ export function BookingPanel({
       <h3 className="font-medium">{t('title')}</h3>
       <p className="text-sm">{t('when', { when })}</p>
 
+      <fieldset className="flex flex-col gap-2 text-sm">
+        <legend className="mb-1">{t('kind.label')}</legend>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="kind" value="appointment" checked={kind === 'appointment'} onChange={() => setKind('appointment')} />
+          {t('kind.appointment')}
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="kind" value="consultation" checked={kind === 'consultation'} onChange={() => setKind('consultation')} />
+          {t('kind.consultation')}
+        </label>
+        {kind === 'consultation' && <span className="text-xs text-muted-foreground">{t('kind.consultationNote')}</span>}
+      </fieldset>
+
       {preview && (
         <dl className="grid grid-cols-2 gap-1 text-sm">
           <dt className="text-muted-foreground">{t('doctorPrice')}</dt>
@@ -111,11 +136,13 @@ export function BookingPanel({
         </dl>
       )}
 
-      <label className="flex flex-col gap-1 text-sm">
-        {t('complaint')}
-        <textarea name="complaint" required minLength={2} maxLength={1000} rows={3} className="rounded-md border border-input bg-background px-3 py-2" />
-        <span className="text-xs text-muted-foreground">{t('complaintHint')}</span>
-      </label>
+      {kind === 'appointment' && (
+        <label className="flex flex-col gap-1 text-sm">
+          {t('complaint')}
+          <textarea name="complaint" required minLength={2} maxLength={1000} rows={3} className="rounded-md border border-input bg-background px-3 py-2" />
+          <span className="text-xs text-muted-foreground">{t('complaintHint')}</span>
+        </label>
+      )}
 
       <Button type="submit" disabled={busy || !preview} className="w-fit">
         {busy ? t('confirming') : t('confirm')}

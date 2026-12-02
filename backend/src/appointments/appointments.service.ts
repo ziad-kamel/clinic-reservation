@@ -1,4 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
@@ -6,13 +11,23 @@ import { PrismaService } from '../prisma/prisma.service';
 import { slotsForDay } from '../doctors/browse/availability.rules';
 import { weekdayOf } from '../doctors/browse/availability.rules';
 import { zonedTimeToUtc, nextDateString } from '../doctors/timezone';
-import { clinicDateOf, handoffMessage, isExclusionViolation, assertLocale, whatsappHandoffUrl } from './booking.rules';
+import {
+  clinicDateOf,
+  handoffMessage,
+  isExclusionViolation,
+  assertLocale,
+  whatsappHandoffUrl,
+} from './booking.rules';
 import { priceBreakdown } from './pricing';
 import { pickBiggestOffer } from '../offers/offer.rules';
-import type { CreateAppointmentDto } from './dto/appointment.dto';
+import { BadRequestException } from '@nestjs/common';
+import { nextQueueNumber } from './queue.rules';
+import type { BookingKind, CreateAppointmentDto } from './dto/appointment.dto';
 
 const NOT_BOOKABLE = 'This doctor is not taking bookings yet.';
 const NO_LONGER_FREE = 'That time is no longer available. Please choose another.';
+const NO_CONSULTATION = 'This doctor is not offering consultations.';
+const COMPLAINT_NEEDED = 'Please describe the reason for your visit.';
 
 function requirePatient(actor: AuthUser): void {
   if (actor.subjectType !== 'patient') {
@@ -40,33 +55,49 @@ export class AppointmentsService {
   ) {}
 
   /** What the patient will pay, with their patient-type discount and the offer that would apply (FR-P14). */
-  async pricePreview(actor: AuthUser, doctorId: string) {
+  async pricePreview(actor: AuthUser, doctorId: string, kind: BookingKind = 'appointment') {
     requirePatient(actor);
-    const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId);
+    const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId, kind);
     const patient = await this.loadPatient(actor);
-    const offer = pickBiggestOffer(await this.activeOffers(this.prisma, actor.clinicId, new Date()));
+    const offer = pickBiggestOffer(
+      await this.activeOffers(this.prisma, actor.clinicId, new Date()),
+    );
     const price = priceBreakdown({
-      doctorPrice: Number(doctor.price),
+      doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
       typeDiscountPercent: Number(patient.patientType.discountPercent),
       offerDiscountPercent: offer?.discountPercent ?? 0,
     });
-    return { doctorId, ...price, offer: offer ? offerSummary(offer) : null };
+    return { doctorId, kind, ...price, offer: offer ? offerSummary(offer) : null };
   }
 
   async create(actor: AuthUser, dto: CreateAppointmentDto) {
     requirePatient(actor);
     const locale = assertLocale(dto.locale);
-    const doctor = await this.loadBookableDoctor(actor.clinicId, dto.doctorId);
+    const kind: BookingKind = dto.kind ?? 'appointment';
+    const doctor = await this.loadBookableDoctor(actor.clinicId, dto.doctorId, kind);
     const patient = await this.loadPatient(actor);
     const timeZone = await this.clinicTimeZone(actor.clinicId);
     const startsAt = new Date(dto.startsAt);
     const date = clinicDateOf(startsAt, timeZone);
-    const complaint = dto.complaint.trim();
+    // A consultation takes no complaint and no medical history (D-205). An appointment needs one.
+    const complaint = kind === 'consultation' ? '' : (dto.complaint ?? '').trim();
+    if (kind === 'appointment' && complaint.length < 2) {
+      throw new BadRequestException(COMPLAINT_NEEDED);
+    }
 
     // The offer is chosen at the moment of booking (BR-16). It is read inside the transaction, under the doctor lock.
     const bookedAt = new Date();
     let offer = null as ActiveOffer | null;
-    let row: { id: string; startsAt: Date; endsAt: Date; status: string; finalPrice: unknown; priceSnapshot: unknown };
+    let row: {
+      id: string;
+      startsAt: Date;
+      endsAt: Date;
+      status: string;
+      finalPrice: unknown;
+      priceSnapshot: unknown;
+      kind: string;
+      queueNumber: number | null;
+    };
     try {
       row = await this.prisma.$transaction(async (tx) => {
         // Lock the doctor row, so two patients booking the same doctor are served one after the other (D-157).
@@ -114,10 +145,19 @@ export class AppointmentsService {
 
         offer = pickBiggestOffer(await this.activeOffers(tx, actor.clinicId, bookedAt));
         const price = priceBreakdown({
-          doctorPrice: Number(doctor.price),
+          doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
           offerDiscountPercent: offer?.discountPercent ?? 0,
         });
+
+        // Queue number for the visit's day, in booking order (D-206). The doctor lock above makes this safe.
+        const queueDate = new Date(`${date}T00:00:00.000Z`);
+        const taken = await tx.appointment.findMany({
+          where: { doctorId: doctor.id, queueDate },
+          select: { queueNumber: true },
+        });
+        const queueNumber = nextQueueNumber(taken.map((t) => t.queueNumber ?? 0));
+
         return tx.appointment.create({
           data: {
             clinicId: actor.clinicId,
@@ -126,14 +166,26 @@ export class AppointmentsService {
             startsAt: slot.startsAt,
             endsAt: slot.endsAt,
             status: 'pending',
+            kind,
             complaint,
+            queueDate,
+            queueNumber,
             priceSnapshot: price.doctorPrice,
             typeDiscountPercent: price.typeDiscountPercent,
             offerId: offer?.id ?? null,
             offerDiscountPercent: offer ? offer.discountPercent : null,
             finalPrice: price.finalPrice,
           },
-          select: { id: true, startsAt: true, endsAt: true, status: true, finalPrice: true, priceSnapshot: true },
+          select: {
+            id: true,
+            startsAt: true,
+            endsAt: true,
+            status: true,
+            finalPrice: true,
+            priceSnapshot: true,
+            kind: true,
+            queueNumber: true,
+          },
         });
       });
     } catch (err) {
@@ -149,13 +201,21 @@ export class AppointmentsService {
       patient: patient.fullName,
       doctor: doctor.fullName,
       date: clinicDateOf(row.startsAt, timeZone),
-      time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(row.startsAt),
+      time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone,
+      }).format(row.startsAt),
       price: Number(row.finalPrice),
-      offer: offer ? { title: locale === 'ar' ? offer.titleAr : offer.titleEn, percent: offer.discountPercent } : undefined,
+      offer: offer
+        ? { title: locale === 'ar' ? offer.titleAr : offer.titleEn, percent: offer.discountPercent }
+        : undefined,
     });
     return {
       appointment: {
         id: row.id,
+        kind: row.kind,
+        queueNumber: row.queueNumber,
         startsAt: row.startsAt.toISOString(),
         endsAt: row.endsAt.toISOString(),
         status: row.status,
@@ -164,14 +224,27 @@ export class AppointmentsService {
         finalPrice: Number(row.finalPrice),
         offer: offer ? offerSummary(offer) : null,
       },
-      whatsappUrl: whatsappHandoffUrl({ clinicNumber: this.config.get<string>('CLINIC_WHATSAPP_NUMBER'), message }),
+      whatsappUrl: whatsappHandoffUrl({
+        clinicNumber: this.config.get<string>('CLINIC_WHATSAPP_NUMBER'),
+        message,
+      }),
     };
   }
 
-  private async loadBookableDoctor(clinicId: string, doctorId: string) {
+  private async loadBookableDoctor(
+    clinicId: string,
+    doctorId: string,
+    kind: BookingKind = 'appointment',
+  ) {
     const doctor = await this.prisma.doctor.findFirst({
       where: { id: doctorId, clinicId, user: { isActive: true } },
-      select: { id: true, price: true, slotMinutes: true, user: { select: { fullName: true } } },
+      select: {
+        id: true,
+        price: true,
+        consultationPrice: true,
+        slotMinutes: true,
+        user: { select: { fullName: true } },
+      },
     });
     if (!doctor) {
       throw new NotFoundException('Doctor not found.');
@@ -179,9 +252,13 @@ export class AppointmentsService {
     if (doctor.price === null || doctor.slotMinutes === null) {
       throw new ConflictException(NOT_BOOKABLE);
     }
+    if (kind === 'consultation' && doctor.consultationPrice === null) {
+      throw new ConflictException(NO_CONSULTATION);
+    }
     return {
       id: doctor.id,
       price: doctor.price,
+      consultationPrice: doctor.consultationPrice,
       slotMinutes: doctor.slotMinutes,
       fullName: doctor.user.fullName,
     };
@@ -202,7 +279,11 @@ export class AppointmentsService {
    * Offers running at `now`: starts_at <= now < ends_at and not removed (FR-O3). Biggest discount first, so the
    * first row is the one that applies (BR-15). `db` is the database or a transaction.
    */
-  private async activeOffers(db: Pick<PrismaService, 'offer'>, clinicId: string, now: Date): Promise<ActiveOffer[]> {
+  private async activeOffers(
+    db: Pick<PrismaService, 'offer'>,
+    clinicId: string,
+    now: Date,
+  ): Promise<ActiveOffer[]> {
     const rows = await db.offer.findMany({
       where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
       select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
@@ -212,7 +293,10 @@ export class AppointmentsService {
   }
 
   private async clinicTimeZone(clinicId: string): Promise<string> {
-    const clinic = await this.prisma.clinic.findUnique({ where: { id: clinicId }, select: { timezone: true } });
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: clinicId },
+      select: { timezone: true },
+    });
     if (!clinic) {
       throw new NotFoundException('Clinic not found.');
     }
@@ -222,5 +306,10 @@ export class AppointmentsService {
 
 /** The offer as a patient sees it (price preview, booking). */
 function offerSummary(offer: ActiveOffer) {
-  return { id: offer.id, titleAr: offer.titleAr, titleEn: offer.titleEn, discountPercent: offer.discountPercent };
+  return {
+    id: offer.id,
+    titleAr: offer.titleAr,
+    titleEn: offer.titleEn,
+    discountPercent: offer.discountPercent,
+  };
 }

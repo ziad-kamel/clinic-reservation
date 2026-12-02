@@ -13,11 +13,13 @@ export class AppointmentsController {
 
   @Get('price-preview')
   pricePreview(@CurrentUser() actor: AuthUser, @Query() query: PricePreviewQueryDto) {
-    return this.appointments.pricePreview(actor, query.doctorId);
+    return this.appointments.pricePreview(actor, query.doctorId, query.kind ?? 'appointment');
   }
 
   @Post()
-  @ApiConflictResponse({ description: 'The time is no longer free, or the doctor is not taking bookings yet' })
+  @ApiConflictResponse({
+    description: 'The time is no longer free, or the doctor is not taking bookings yet',
+  })
   create(@CurrentUser() actor: AuthUser, @Body() dto: CreateAppointmentDto) {
     return this.appointments.create(actor, dto);
   }
