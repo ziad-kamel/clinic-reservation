@@ -82,6 +82,8 @@ function DeskPanel({
   const [patient, setPatient] = useState<Found | null>(null);
   const [newPatient, setNewPatient] = useState(false);
   const [doctorId, setDoctorId] = useState(doctors[0]?.id ?? '');
+  const [month, setMonth] = useState(todayMonth);
+  const [bookable, setBookable] = useState<string[] | null>(null);
   const [date, setDate] = useState('');
   const [slots, setSlots] = useState<SlotsResponse | null>(null);
   const [startsAt, setStartsAt] = useState('');
@@ -93,6 +95,15 @@ function DeskPanel({
   const [createdNote, setCreatedNote] = useState(false);
 
   // Free times for the chosen doctor and day come from the public availability endpoint.
+  // Days this doctor works and has free time, for the month shown. Other days are dimmed (D-205, 10.7 follow-up).
+  useEffect(() => {
+    setBookable(null);
+    if (!doctorId || !CLINIC_ID) return;
+    apiFetch<{ dates: string[] }>(`/doctors/${doctorId}/bookable-dates?clinicId=${CLINIC_ID}&month=${month}`)
+      .then((r) => setBookable(r.dates))
+      .catch(() => setError(t('errors.slots')));
+  }, [doctorId, month, t]);
+
   useEffect(() => {
     setSlots(null);
     setStartsAt('');
@@ -193,12 +204,22 @@ function DeskPanel({
 
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">{t('visit.title')}</h3>
-        <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
+        <select value={doctorId} onChange={(e) => { setDoctorId(e.target.value); setDate(''); }} className="rounded-md border border-input bg-background px-3 py-2 text-sm">
           {doctors.map((d) => (
             <option key={d.id} value={d.id}>{d.fullName}</option>
           ))}
         </select>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        {bookable === null ? (
+          <p className="text-sm text-muted-foreground">{t('visit.loadingDays')}</p>
+        ) : (
+          <MonthGrid
+            month={month}
+            bookable={bookable}
+            selected={date}
+            onPick={(d) => { setDate(d); setStartsAt(''); }}
+            onMonth={setMonth}
+          />
+        )}
         {slots && (
           slots.slots.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('visit.noSlots')}</p>
@@ -283,5 +304,83 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
       </div>
       {children}
     </aside>
+  );
+}
+
+/** Today's month in the browser's clock, as YYYY-MM. */
+function todayMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function shiftMonth(month: string, by: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + by, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+// A month of days. Only the days the doctor works and has free time are clickable; the rest are dimmed.
+function MonthGrid({
+  month,
+  bookable,
+  selected,
+  onPick,
+  onMonth,
+}: {
+  month: string;
+  bookable: string[];
+  selected: string;
+  onPick: (date: string) => void;
+  onMonth: (month: string) => void;
+}) {
+  const t = useTranslations('desk');
+  const locale = useLocale();
+  const [y, m] = month.split('-').map(Number);
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const offset = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const open = new Set(bookable);
+  const tag = locale === 'ar' ? 'ar-EG' : 'en-GB';
+  const weekday = new Intl.DateTimeFormat(tag, { weekday: 'short', timeZone: 'UTC' });
+  const label = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  const cells: (number | null)[] = [
+    ...Array.from({ length: offset }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between text-sm">
+        <Button type="button" size="sm" variant="outline" aria-label={t('calendar.prev')} onClick={() => onMonth(shiftMonth(month, -1))}>‹</Button>
+        <span className="font-medium">{label}</span>
+        <Button type="button" size="sm" variant="outline" aria-label={t('calendar.next')} onClick={() => onMonth(shiftMonth(month, 1))}>›</Button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs">
+        {Array.from({ length: 7 }, (_, i) => (
+          <span key={i} className="text-muted-foreground">{weekday.format(new Date(Date.UTC(2026, 0, 4 + i)))}</span>
+        ))}
+        {cells.map((day, i) => {
+          if (day === null) return <span key={`blank-${i}`} />;
+          const iso = `${month}-${String(day).padStart(2, '0')}`;
+          const isOpen = open.has(iso);
+          const isSelected = selected === iso;
+          return (
+            <button
+              key={iso}
+              type="button"
+              disabled={!isOpen}
+              aria-pressed={isSelected}
+              onClick={() => onPick(iso)}
+              className={[
+                'rounded-md border py-1.5',
+                isSelected ? 'border-primary bg-primary text-primary-foreground' : isOpen ? 'bg-card hover:border-primary' : 'opacity-40',
+              ].join(' ')}
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+      {bookable.length === 0 && <p className="text-sm text-muted-foreground">{t('visit.noDays')}</p>}
+    </div>
   );
 }

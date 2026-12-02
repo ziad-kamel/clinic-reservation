@@ -633,7 +633,13 @@
       "noSlots": "No free times on this day.",
       "complaint": "Reason for the visit",
       "booking": "Booking…",
-      "book": "Book visit"
+      "book": "Book visit",
+      "loadingDays": "Loading the doctor's days…",
+      "noDays": "This doctor has no free days this month."
+    },
+    "calendar": {
+      "prev": "Previous month",
+      "next": "Next month"
     }
   }
 }
