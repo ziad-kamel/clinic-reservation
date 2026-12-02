@@ -153,7 +153,7 @@ export function ScheduleScreen() {
       return new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: 'medium' }).format(new Date(item.startsAt));
     }
     const day = new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: 'medium' });
-    const time = new Intl.DateTimeFormat(locale, { timeZone: zone, timeStyle: 'short' });
+    const time = new Intl.DateTimeFormat(locale, { timeZone: zone, timeStyle: 'short', hour12: true });
     return `${day.format(new Date(item.startsAt))} · ${time.format(new Date(item.startsAt))} – ${time.format(new Date(item.endsAt))}`;
   }
 

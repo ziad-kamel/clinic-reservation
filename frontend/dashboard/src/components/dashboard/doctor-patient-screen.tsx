@@ -89,7 +89,7 @@ export function DoctorPatientScreen({ patientId }: Readonly<{ patientId: string 
   const dateFormat = (iso: string, zone: string) =>
     new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
       dateStyle: 'medium',
-      timeStyle: 'short',
+      timeStyle: 'short', hour12: true,
       timeZone: zone,
     }).format(new Date(iso));
 

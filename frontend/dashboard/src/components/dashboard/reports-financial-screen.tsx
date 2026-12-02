@@ -344,7 +344,7 @@ function useMoneyFormat(locale: string) {
 function formatTime(iso: string, timeZone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone,
-    hour: '2-digit',
+    hour: '2-digit', hour12: true,
     minute: '2-digit',
   }).format(new Date(iso));
 }

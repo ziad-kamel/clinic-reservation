@@ -43,7 +43,7 @@ export function OfferCarousel() {
   if (!offers || offers.length === 0) return null;
 
   const offer = offers[index % offers.length];
-  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true });
 
   return (
     <section aria-label={t('title')} className="flex flex-col gap-3">
