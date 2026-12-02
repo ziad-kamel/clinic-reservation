@@ -15,7 +15,7 @@ type PublicDoctor = {
   bookable: boolean;
 };
 type Found = { id: string; fullName: string; phone: string };
-type Slot = { startsAt: string; endsAt: string };
+type Slot = { startsAt: string; endsAt: string; free: boolean };
 type SlotsResponse = { timeZone: string; slots: Slot[] };
 type Booked = { queueNumber: number | null; startsAt: string; kind: string; timeZone: string; patientName: string };
 
@@ -247,7 +247,15 @@ function DeskPanel({
           ) : (
             <div className="flex flex-wrap gap-2">
               {slots.slots.map((s) => (
-                <Button key={s.startsAt} size="sm" variant={startsAt === s.startsAt ? 'default' : 'outline'} onClick={() => setStartsAt(s.startsAt)}>
+                // Booked times are dimmed and cannot be chosen; free times stay active (card 10.7 follow-up).
+                <Button
+                  key={s.startsAt}
+                  size="sm"
+                  variant={startsAt === s.startsAt ? 'default' : 'outline'}
+                  disabled={!s.free}
+                  className={s.free ? undefined : 'opacity-40'}
+                  onClick={() => setStartsAt(s.startsAt)}
+                >
                   {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(s.startsAt))}
                 </Button>
               ))}

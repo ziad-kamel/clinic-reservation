@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { PrismaService } from '../../prisma/prisma.service';
 import { DOCTOR_PHOTO_STORE, type DoctorPhotoStore } from '../doctor-photo-store';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../timezone';
-import { daysInMonth, slotsForDay, type Range } from './availability.rules';
+import { daysInMonth, slotGridForDay, slotsForDay, type Range, type WeeklyWindow } from './availability.rules';
 import { compareByRating } from './doctor-ranking';
 
 type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
@@ -62,14 +62,25 @@ export class DoctorBrowseService {
     const ctx = await this.context(clinicId, doctorId);
     const dayStart = zonedTimeToUtc(date, 0, ctx.timeZone);
     const dayEnd = zonedTimeToUtc(nextDateString(date), 0, ctx.timeZone);
-    const byDay = await this.slotsInRange(ctx, dayStart, dayEnd, now, [date]);
-    const slots = byDay.get(date) ?? [];
+    const { windows, timeOff, busy } = await this.loadRange(ctx, dayStart, dayEnd);
+    // Every working slot of the day. Booked, blocked and past slots come back with free = false, so the
+    // screens can dim them and keep the free ones active (card 10.7 follow-up).
+    const grid = slotGridForDay({
+      date,
+      timeZone: ctx.timeZone,
+      windows,
+      slotMinutes: ctx.slotMinutes,
+      timeOff,
+      busy,
+      now,
+    });
     return {
       date,
       timeZone: ctx.timeZone,
-      slots: slots.map((s) => ({
+      slots: grid.map((s) => ({
         startsAt: s.startsAt.toISOString(),
         endsAt: s.endsAt.toISOString(),
+        free: s.free,
       })),
     };
   }
@@ -111,15 +122,13 @@ export class DoctorBrowseService {
     };
   }
 
-  /** Loads the schedule and time off once for a span of days, then works out each day. */
-  private async slotsInRange(
-    ctx: { doctorId: string; clinicId: string; slotMinutes: number | null; timeZone: string },
+  /** Schedule, time off and existing bookings for a span of days, loaded once. */
+  private async loadRange(
+    ctx: { doctorId: string; clinicId: string },
     rangeStart: Date,
     rangeEnd: Date,
-    now: Date,
-    days: string[],
-  ): Promise<Map<string, ReturnType<typeof slotsForDay>>> {
-    const [windows, timeOffRows] = await Promise.all([
+  ): Promise<{ windows: WeeklyWindow[]; timeOff: Range[]; busy: Range[] }> {
+    const [windows, timeOffRows, bookingRows] = await Promise.all([
       this.prisma.doctorSchedule.findMany({
         where: { doctorId: ctx.doctorId, clinicId: ctx.clinicId },
         select: { weekday: true, startMinute: true, endMinute: true },
@@ -133,21 +142,35 @@ export class DoctorBrowseService {
         },
         select: { startsAt: true, endsAt: true },
       }),
+      // Booked visits block their slot. Cancelled visits do not.
+      this.prisma.appointment.findMany({
+        where: {
+          doctorId: ctx.doctorId,
+          clinicId: ctx.clinicId,
+          status: { not: 'cancelled' },
+          startsAt: { lt: rangeEnd },
+          endsAt: { gt: rangeStart },
+        },
+        select: { startsAt: true, endsAt: true },
+      }),
     ]);
-    const timeOff: Range[] = timeOffRows;
+    return { windows, timeOff: timeOffRows, busy: bookingRows };
+  }
+
+  /** Free slots for each of the given days. */
+  private async slotsInRange(
+    ctx: { doctorId: string; clinicId: string; slotMinutes: number | null; timeZone: string },
+    rangeStart: Date,
+    rangeEnd: Date,
+    now: Date,
+    days: string[],
+  ): Promise<Map<string, ReturnType<typeof slotsForDay>>> {
+    const { windows, timeOff, busy } = await this.loadRange(ctx, rangeStart, rangeEnd);
     const byDay = new Map<string, ReturnType<typeof slotsForDay>>();
     for (const date of days) {
       byDay.set(
         date,
-        slotsForDay({
-          date,
-          timeZone: ctx.timeZone,
-          windows,
-          slotMinutes: ctx.slotMinutes,
-          timeOff,
-          busy: [],
-          now,
-        }),
+        slotsForDay({ date, timeZone: ctx.timeZone, windows, slotMinutes: ctx.slotMinutes, timeOff, busy, now }),
       );
     }
     return byDay;
