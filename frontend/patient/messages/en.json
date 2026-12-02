@@ -158,6 +158,12 @@
       "appointment": "Appointment",
       "consultation": "Consultation",
       "consultationNote": "A consultation asks for no medical history."
+    },
+    "done": {
+      "title": "Your booking is saved",
+      "queue": "Queue no. {number}",
+      "queueHint": "Keep this number. Your place in the queue follows the order bookings were made that day.",
+      "whatsapp": "Continue on WhatsApp to confirm with the clinic"
     }
   },
   "myAppointments": {
@@ -167,6 +173,11 @@
     "past": "Past",
     "none": "No visits here yet.",
     "doctor": "Doctor",
+    "kind": {
+      "appointment": "Appointment",
+      "consultation": "Consultation"
+    },
+    "queue": "Queue no. {number}",
     "price": "You pay",
     "status": {
       "pending": "Waiting for confirmation",
