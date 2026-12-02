@@ -48,7 +48,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
   const daysCount = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const leading = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
-  const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone });
+  const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: true, timeZone });
   const dayFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
 
   function pickDay(date: string) {

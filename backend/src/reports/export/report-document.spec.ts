@@ -43,7 +43,7 @@ describe('report documents', () => {
     expect(doc.filename).toBe('daily-report-2026-12-01');
     expect(doc.columns[1]).toBe('Type');
     expect(doc.rows[0]).toEqual([
-      '11:30',
+      '11:30 am',
       'Appointment',
       'Sara',
       'Dr. Ali',

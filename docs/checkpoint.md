@@ -434,6 +434,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Money in and money out stay at 0 until card 10.8 records payments. The figures are computed now so they work once payments exist.
 - Verified: staff tests passing (including the new figures spec), backend and dashboard typecheck, eslint on changed files.
 
+### Phase 10: all times on screen in 12-hour format with am/pm. In review (PR open)
+- Every time shown in the dashboard and the patient site uses 12-hour format with am/pm (English and Arabic). Dates are unchanged.
+- The WhatsApp message time and the report time column (PDF and Excel) use the same format.
+- The receipt (card 10.8) will use the same format when it is built.
+- Verified: backend 381 tests passing (report time expectation updated), backend, dashboard and patient typecheck, eslint on changed files.
 ### Phase 10, card 10.7 follow-up: desk booking shows only the doctor's working days. In review (PR open)
 - The date box in the desk booking panel is a month grid. After a doctor is chosen, only the days that doctor works and has free time are clickable. Other days are dimmed (`GET /doctors/:id/bookable-dates`).
 - Free times for the chosen day come from the doctor's availability, so only working times with free slots are offered.

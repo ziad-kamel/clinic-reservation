@@ -244,7 +244,7 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
   const { appointment, prescription } = data;
   const dateText = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     dateStyle: 'medium',
-    timeStyle: 'short',
+    timeStyle: 'short', hour12: true,
   }).format(new Date(appointment.startsAt));
 
   return (
@@ -269,7 +269,7 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
           {t('lockedNote', {
             until: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
               dateStyle: 'medium',
-              timeStyle: 'short',
+              timeStyle: 'short', hour12: true,
             }).format(new Date(prescription.editableUntil)),
           })}
         </p>
@@ -279,7 +279,7 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
           {t('editableNote', {
             until: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
               dateStyle: 'medium',
-              timeStyle: 'short',
+              timeStyle: 'short', hour12: true,
             }).format(new Date(prescription.editableUntil)),
           })}
         </p>

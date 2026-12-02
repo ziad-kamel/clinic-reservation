@@ -101,7 +101,7 @@ export function BookingPanel({
 
   const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     dateStyle: 'medium',
-    timeStyle: 'short',
+    timeStyle: 'short', hour12: true,
     timeZone,
   }).format(new Date(startsAt));
 

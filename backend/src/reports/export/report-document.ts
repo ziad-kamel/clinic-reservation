@@ -258,6 +258,7 @@ export function clockTime(iso: string, timeZone: string, lang: Lang): string {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
+    hour12: true,
   }).format(new Date(iso));
 }
 
