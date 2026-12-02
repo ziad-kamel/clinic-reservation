@@ -47,19 +47,23 @@ export function OfferCarousel() {
 
   return (
     <section aria-label={t('title')} className="flex flex-col gap-3">
-      <div className="flex flex-col overflow-hidden rounded-lg border bg-card sm:flex-row">
+      {/* Fixed-size card: the image is scaled to fit its frame, so a large photo never changes the card's size. */}
+      <div className="flex h-44 flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:h-40 sm:flex-row">
         {offer.imageUrl && (
-          // A fixed-size frame. The image is scaled to fit inside it, so a large photo cannot stretch the card.
-          <div className="flex h-40 w-full shrink-0 items-center justify-center bg-muted p-2 sm:w-56">
+          <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-full sm:w-44">
             {/* The image comes from the public bucket, so a plain img tag is enough. */}
             <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
           </div>
         )}
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <p className="text-2xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
-          <h2 className="text-lg font-medium">{locale === 'ar' ? offer.titleAr : offer.titleEn}</h2>
-          <p className="text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
-          <p className="text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</p>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+              {t('percentOff', { percent: offer.discountPercent })}
+            </span>
+            <span className="truncate text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</span>
+          </div>
+          <h2 className="truncate text-base font-semibold">{locale === 'ar' ? offer.titleAr : offer.titleEn}</h2>
+          <p className="line-clamp-2 text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
           <div className="mt-auto">
             <Button asChild size="sm">
               <Link href="/doctors">{t('bookNow')}</Link>
