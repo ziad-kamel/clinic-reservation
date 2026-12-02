@@ -136,8 +136,12 @@ export class AuthController {
   /** Who is signed in. Useful for the frontends to check a session. */
   @Get('me')
   @ApiOkResponse({ description: 'The signed-in subject, with its display name' })
-  async me(@CurrentUser() user: AuthUser): Promise<AuthUser & { displayName: string }> {
-    return { ...user, displayName: await this.auth.displayName(user) };
+  async me(@CurrentUser() user: AuthUser): Promise<AuthUser & { displayName: string; mustChangePassword: boolean }> {
+    return {
+      ...user,
+      displayName: await this.auth.displayName(user),
+      mustChangePassword: await this.auth.mustChangePassword(user),
+    };
   }
 
   private setSessionCookies(res: Response, type: SubjectType, session: Session): void {

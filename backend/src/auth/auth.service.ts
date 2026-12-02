@@ -231,6 +231,18 @@ export class AuthService {
     return staff?.fullName ?? '';
   }
 
+  /** Whether a signed-in patient must choose a new password before using the site (D-212). Staff are never asked. */
+  async mustChangePassword(user: AuthUser): Promise<boolean> {
+    if (user.subjectType !== 'patient') {
+      return false;
+    }
+    const patient = await this.prisma.patient.findFirst({
+      where: { id: user.subjectId, clinicId: user.clinicId },
+      select: { mustChangePassword: true },
+    });
+    return patient?.mustChangePassword ?? false;
+  }
+
   private async issueSession(subject: SubjectRef): Promise<Session> {
     const payload: AccessTokenPayload = {
       sub: subject.subjectId,
