@@ -1,11 +1,23 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
 import { AssignSpecialtyDto } from './dto/assign-specialty.dto';
 import { UpdateDoctorProfileDto } from './dto/doctor-profile.dto';
 import { DoctorsService } from './doctors.service';
+import { DOCTOR_PHOTO_MAX_BYTES, type UploadedDoctorPhoto } from './doctor-photo.rules';
 
 /** A doctor's own profile: price and slot length (D-41). */
 @ApiTags('doctors')
@@ -23,6 +35,27 @@ export class DoctorProfileController {
   @Put()
   update(@CurrentUser() actor: AuthUser, @Body() dto: UpdateDoctorProfileDto) {
     return this.doctors.updateOwnProfile(actor, dto);
+  }
+
+  @Roles('doctor')
+  @Post('photo')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        photo: { type: 'string', format: 'binary', description: 'JPEG, PNG or WebP, 2 MB at most' },
+      },
+    },
+  })
+  @UseInterceptors(
+    FileInterceptor('photo', { limits: { fileSize: DOCTOR_PHOTO_MAX_BYTES, files: 1 } }),
+  )
+  uploadPhoto(
+    @CurrentUser() actor: AuthUser,
+    @UploadedFile() photo: UploadedDoctorPhoto | undefined,
+  ) {
+    return this.doctors.setOwnPhoto(actor, photo);
   }
 }
 

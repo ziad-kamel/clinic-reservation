@@ -177,7 +177,15 @@
     "title": "My schedule",
     "subtitle": "Your weekly working hours and your days off. Times are in clinic time.",
     "weeklyTitle": "Weekly hours",
-    "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "days": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ],
     "from": "From",
     "to": "To",
     "addWindow": "Add hours",
@@ -212,7 +220,8 @@
       "fullName": "Name",
       "specialty": "Specialty",
       "price": "Visit price",
-      "slotMinutes": "Slot length (minutes)"
+      "slotMinutes": "Slot length (minutes)",
+      "consultationPrice": "Consultation price (optional)"
     },
     "slotHint": "Between 5 and 120 minutes.",
     "noSpecialty": "Not set yet",
@@ -223,8 +232,16 @@
     "errors": {
       "load": "Could not load your profile.",
       "invalid": "Check the price (above zero, at most two decimals) and the slot length (5 to 120 minutes).",
-      "network": "Something went wrong. Please try again."
-    }
+      "network": "Something went wrong. Please try again.",
+      "photo": "The photo must be a JPEG, PNG or WebP image of 2 MB at most.",
+      "consultationInvalid": "Check the consultation price (above zero, at most two decimals), or leave it empty."
+    },
+    "consultationHint": "Leave empty if you do not offer consultations. Patients then cannot book one.",
+    "photoTitle": "Photo",
+    "photoHint": "JPEG, PNG or WebP, 2 MB at most. Patients see it on the doctors list.",
+    "photoChoose": "Choose a photo",
+    "photoSave": "Upload photo",
+    "photoSaved": "Your photo is saved."
   },
   "bookings": {
     "title": "Bookings",
