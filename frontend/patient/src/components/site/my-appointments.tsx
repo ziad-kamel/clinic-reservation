@@ -11,6 +11,8 @@ type Item = {
   startsAt: string;
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+  kind: 'appointment' | 'consultation';
+  queueNumber: number | null;
   doctorName: string;
   finalPrice: number;
   canCancel: boolean;
@@ -92,6 +94,10 @@ export function MyAppointments() {
         </div>
         <span className="text-sm">
           {t('doctor')}: {item.doctorName} · {t('price')}: {item.finalPrice.toFixed(2)}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {t(`kind.${item.kind}`)}
+          {item.queueNumber !== null && <> · {t('queue', { number: item.queueNumber })}</>}
         </span>
 
         {cancellable && item.canCancel && (

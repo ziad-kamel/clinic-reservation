@@ -34,6 +34,8 @@ export function BookingPanel({
   const [busy, setBusy] = useState(false);
   // An appointment asks for a complaint; a consultation does not (D-205).
   const [kind, setKind] = useState<'appointment' | 'consultation'>('appointment');
+  // After a successful booking, the patient sees the queue number before continuing to WhatsApp.
+  const [booked, setBooked] = useState<{ kind: string; queueNumber: number | null; whatsappUrl: string } | null>(null);
 
   useEffect(() => {
     setPreview(null);
@@ -55,7 +57,10 @@ export function BookingPanel({
     setError(null);
     setBusy(true);
     try {
-      const result = await apiFetch<{ whatsappUrl: string }>('/appointments', {
+      const result = await apiFetch<{
+        whatsappUrl: string;
+        appointment: { kind: string; queueNumber: number | null };
+      }>('/appointments', {
         method: 'POST',
         body: {
           doctorId,
@@ -65,8 +70,13 @@ export function BookingPanel({
           locale,
         },
       });
-      // Hand over to WhatsApp with the booking filled in.
-      window.location.assign(result.whatsappUrl);
+      // Show the queue number first. WhatsApp is a link the patient follows, not an automatic redirect.
+      setBooked({
+        kind: result.appointment.kind,
+        queueNumber: result.appointment.queueNumber,
+        whatsappUrl: result.whatsappUrl,
+      });
+      setBusy(false);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setNeedsSignIn('signIn');
       else if (err instanceof ApiError && err.status === 403) setNeedsSignIn('wrongAccount');
@@ -94,6 +104,23 @@ export function BookingPanel({
     timeStyle: 'short',
     timeZone,
   }).format(new Date(startsAt));
+
+  if (booked) {
+    return (
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-5 text-sm">
+        <h3 className="font-medium">{t('done.title')}</h3>
+        <p>{t('when', { when })}</p>
+        <p>{t(`kind.${booked.kind}`)}</p>
+        {booked.queueNumber !== null && (
+          <p className="text-lg font-medium">{t('done.queue', { number: booked.queueNumber })}</p>
+        )}
+        <p className="text-xs text-muted-foreground">{t('done.queueHint')}</p>
+        <a href={booked.whatsappUrl} className="w-fit text-primary underline-offset-4 hover:underline">
+          {t('done.whatsapp')}
+        </a>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-5">

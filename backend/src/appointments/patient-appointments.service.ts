@@ -15,6 +15,8 @@ type Row = {
   startsAt: Date;
   endsAt: Date;
   status: string;
+  kind: string;
+  queueNumber: number | null;
   finalPrice: unknown;
   complaint: string;
   doctor: { user: { fullName: string } };
@@ -27,6 +29,8 @@ function toItem(row: Row, now: Date) {
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
     status: row.status,
+    kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
+    queueNumber: row.queueNumber,
     doctorName: row.doctor.user.fullName,
     finalPrice: Number(row.finalPrice),
     complaint: row.complaint,
@@ -55,6 +59,8 @@ export class PatientAppointmentsService {
         startsAt: true,
         endsAt: true,
         status: true,
+        kind: true,
+        queueNumber: true,
         finalPrice: true,
         complaint: true,
         doctor: { select: { user: { select: { fullName: true } } } },
