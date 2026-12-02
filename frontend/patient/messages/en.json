@@ -45,7 +45,8 @@
     "book": "Book",
     "loading": "Loading…",
     "allSpecialties": "All specialties",
-    "noMatch": "No doctor matches your search."
+    "noMatch": "No doctor matches your search.",
+    "signInAndBook": "Sign in and book"
   },
   "login": {
     "title": "Patient sign in",
