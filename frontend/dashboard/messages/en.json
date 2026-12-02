@@ -672,6 +672,10 @@
       "change": "Change",
       "print": "Print",
       "done": "Done"
-    }
+    },
+    "doctorPrice": "Doctor's price",
+    "patientDiscount": "Patient discount ({percent}%)",
+    "offerDiscount": "Offer ({percent}%)",
+    "totalToPay": "Total to pay"
   }
 }

@@ -4,6 +4,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { isExclusionViolation } from '../appointments/booking.rules';
 import { changeFor, paymentBlock } from './payment.rules';
+import { visitBreakdown } from './staff-appointments.service';
 
 const ALREADY_PAID = 'This visit is already paid.';
 
@@ -95,6 +96,7 @@ export class StaffPaymentsService {
       typeDiscountPercent: Number(visit.typeDiscountPercent),
       offerDiscountPercent: visit.offerDiscountPercent === null ? null : Number(visit.offerDiscountPercent),
       finalPrice: Number(visit.finalPrice),
+      breakdown: visitBreakdown(visit),
       paid: visit.payment !== null,
       amountPaid: visit.payment ? Number(visit.payment.amountPaid) : null,
       changeGiven: visit.payment ? Number(visit.payment.changeGiven) : null,

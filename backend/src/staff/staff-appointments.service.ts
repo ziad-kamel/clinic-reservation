@@ -10,6 +10,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { nextDateString, isValidDateString, zonedTimeToUtc } from '../doctors/timezone';
 import { staffActionBlock, targetStatusOf, type StaffAction } from './staff-appointment.rules';
+import { priceBreakdown } from '../appointments/pricing';
 
 /** Fields the desk may see. The complaint and anything clinical are never selected (FR-S5). */
 const DESK_SELECT = {
@@ -19,6 +20,9 @@ const DESK_SELECT = {
   status: true,
   kind: true,
   queueNumber: true,
+  priceSnapshot: true,
+  typeDiscountPercent: true,
+  offerDiscountPercent: true,
   finalPrice: true,
   payment: { select: { id: true } },
   doctor: { select: { id: true, user: { select: { fullName: true } } } },
@@ -32,6 +36,9 @@ type DeskRow = {
   status: string;
   kind: string;
   queueNumber: number | null;
+  priceSnapshot: unknown;
+  typeDiscountPercent: unknown;
+  offerDiscountPercent: unknown;
   finalPrice: unknown;
   payment: { id: string } | null;
   doctor: { id: string; user: { fullName: string } };
@@ -115,6 +122,19 @@ export class StaffAppointmentsService {
 }
 
 /** Shapes one booking for the desk, with the actions the screen may offer. */
+/** The price steps for one visit: doctor price, each discount, and the total (same rule as the booking). */
+export function visitBreakdown(row: {
+  priceSnapshot: unknown;
+  typeDiscountPercent: unknown;
+  offerDiscountPercent: unknown;
+}) {
+  return priceBreakdown({
+    doctorPrice: Number(row.priceSnapshot),
+    typeDiscountPercent: Number(row.typeDiscountPercent),
+    offerDiscountPercent: row.offerDiscountPercent === null ? 0 : Number(row.offerDiscountPercent),
+  });
+}
+
 export function toDeskItem(row: DeskRow, now: Date) {
   const allowed = (action: StaffAction) =>
     staffActionBlock(action, row.status, row.startsAt, now) === null;
@@ -126,6 +146,7 @@ export function toDeskItem(row: DeskRow, now: Date) {
     kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
     queueNumber: row.queueNumber,
     finalPrice: Number(row.finalPrice),
+    breakdown: visitBreakdown(row),
     paid: row.payment !== null,
     doctor: { id: row.doctor.id, name: row.doctor.user.fullName },
     patient: { id: row.patient.id, name: row.patient.fullName, phone: row.patient.phone },

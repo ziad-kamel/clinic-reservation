@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { PaymentDialog } from '@/components/dashboard/payment-dialog';
+import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { apiFetch, ApiError } from '@/lib/api';
 
 // Shape returned by GET /staff/appointments. The complaint is never sent to the desk (FR-S5).
@@ -15,6 +15,7 @@ type DeskItem = {
   kind: 'appointment' | 'consultation';
   queueNumber: number | null;
   finalPrice: number;
+  breakdown: PriceBreakdown;
   doctor: { id: string; name: string };
   patient: { id: string; name: string; phone: string };
   paid: boolean;
@@ -145,7 +146,7 @@ export function BookingsScreen() {
     <section className="flex flex-col gap-8">
       {paying && (
         <PaymentDialog
-          visit={{ id: paying.id, patientName: paying.patient.name, finalPrice: paying.finalPrice }}
+          visit={{ id: paying.id, patientName: paying.patient.name, breakdown: paying.breakdown }}
           onClose={() => {
             setPaying(null);
             void load();

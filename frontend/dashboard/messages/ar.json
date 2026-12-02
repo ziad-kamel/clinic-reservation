@@ -672,6 +672,10 @@
       "change": "الباقي",
       "print": "طباعة",
       "done": "تم"
-    }
+    },
+    "doctorPrice": "سعر الطبيب",
+    "patientDiscount": "خصم المريض ({percent}%)",
+    "offerDiscount": "العرض ({percent}%)",
+    "totalToPay": "الإجمالي المطلوب"
   }
 }
