@@ -5,6 +5,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 
+export type PriceBreakdown = {
+  doctorPrice: number;
+  typeDiscountPercent: number;
+  typeDiscountAmount: number;
+  offerDiscountPercent: number;
+  offerDiscountAmount: number;
+  finalPrice: number;
+};
+
 type Receipt = {
   clinicName: string;
   timeZone: string;
@@ -13,36 +22,60 @@ type Receipt = {
   queueNumber: number | null;
   patientName: string;
   doctorName: string;
-  price: number;
-  typeDiscountPercent: number;
-  offerDiscountPercent: number | null;
+  breakdown: PriceBreakdown;
   finalPrice: number;
   amountPaid: number | null;
   changeGiven: number | null;
   paidAt: string | null;
 };
 
+const money = (n: number) => n.toFixed(2);
+
+/** The price steps: doctor price, each discount on its own line, then the total. Used by the dialog and the receipt. */
+function BreakdownRows({ b, t }: { b: PriceBreakdown; t: (key: string, values?: Record<string, string | number>) => string }) {
+  return (
+    <>
+      <dt>{t('doctorPrice')}</dt>
+      <dd className="text-end">{money(b.doctorPrice)}</dd>
+      {b.typeDiscountAmount > 0 && (
+        <>
+          <dt>{t('patientDiscount', { percent: b.typeDiscountPercent })}</dt>
+          <dd className="text-end">-{money(b.typeDiscountAmount)}</dd>
+        </>
+      )}
+      {b.offerDiscountAmount > 0 && (
+        <>
+          <dt>{t('offerDiscount', { percent: b.offerDiscountPercent })}</dt>
+          <dd className="text-end">-{money(b.offerDiscountAmount)}</dd>
+        </>
+      )}
+      <dt className="font-medium">{t('totalToPay')}</dt>
+      <dd className="text-end font-medium">{money(b.finalPrice)}</dd>
+    </>
+  );
+}
+
 // Records the full payment for one visit before it starts (card 10.8, D-207), then shows the receipt to print.
-// The receipt is one narrow layout that works on a thermal printer and on A4.
+// The price steps are the same on the dialog and on the receipt. The receipt is one narrow layout for thermal and A4.
 export function PaymentDialog({
   visit,
   onClose,
 }: {
-  visit: { id: string; patientName: string; finalPrice: number };
+  visit: { id: string; patientName: string; breakdown: PriceBreakdown };
   onClose: () => void;
 }) {
   const t = useTranslations('payment');
   const locale = useLocale();
-  const [amount, setAmount] = useState(visit.finalPrice.toFixed(2));
+  const total = visit.breakdown.finalPrice;
+  const [amount, setAmount] = useState(total.toFixed(2));
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const paid = Number(amount);
-  const valid = Number.isFinite(paid) && paid >= visit.finalPrice;
-  const change = valid ? Math.round((paid - visit.finalPrice) * 100) / 100 : 0;
-  const remaining = valid ? 0 : Math.round((visit.finalPrice - paid) * 100) / 100;
-  const money = (n: number) => n.toFixed(2);
+  const valid = Number.isFinite(paid) && paid >= total;
+  const change = valid ? Math.round((paid - total) * 100) / 100 : 0;
+  const remaining = valid ? 0 : Math.round((total - paid) * 100) / 100;
 
   async function save() {
     setError(null);
@@ -76,8 +109,9 @@ export function PaymentDialog({
             <h2 className="text-lg font-semibold">{t('title')}</h2>
             <p className="text-sm">{visit.patientName}</p>
             <dl className="grid grid-cols-2 gap-1 text-sm">
-              <dt className="text-muted-foreground">{t('price')}</dt>
-              <dd>{money(visit.finalPrice)}</dd>
+              <BreakdownRows b={visit.breakdown} t={t} />
+            </dl>
+            <dl className="grid grid-cols-2 gap-1 border-t pt-3 text-sm">
               <dt className="text-muted-foreground">{t('remaining')}</dt>
               <dd>{money(remaining)}</dd>
               <dt className="text-muted-foreground">{t('change')}</dt>
@@ -88,7 +122,7 @@ export function PaymentDialog({
               <input
                 type="number"
                 inputMode="decimal"
-                min={visit.finalPrice}
+                min={total}
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -116,16 +150,7 @@ export function PaymentDialog({
               <p>{receipt.doctorName}</p>
               <p>{t(`kind.${receipt.kind}`)}</p>
               <dl className="grid grid-cols-2 gap-1 text-start">
-                <dt>{t('receipt.price')}</dt>
-                <dd className="text-end">{money(receipt.price)}</dd>
-                {receipt.typeDiscountPercent > 0 && (
-                  <>
-                    <dt>{t('receipt.typeDiscount', { percent: receipt.typeDiscountPercent })}</dt>
-                    <dd className="text-end">-{money((receipt.price * receipt.typeDiscountPercent) / 100)}</dd>
-                  </>
-                )}
-                <dt className="font-medium">{t('receipt.total')}</dt>
-                <dd className="text-end font-medium">{money(receipt.finalPrice)}</dd>
+                <BreakdownRows b={receipt.breakdown} t={t} />
                 <dt>{t('receipt.paid')}</dt>
                 <dd className="text-end">{money(receipt.amountPaid ?? 0)}</dd>
                 <dt>{t('receipt.change')}</dt>
