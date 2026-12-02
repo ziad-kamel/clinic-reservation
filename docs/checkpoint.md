@@ -385,3 +385,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The profile returns `photoUrl` and `consultationPrice`. The storage path is not sent to the browser.
 - Doctor profile screen: consultation price field and photo upload, in Arabic and English.
 - Verified: backend 344 + new doctor specs (75 in `src/doctors`), typecheck, lint. Dashboard typecheck and lint.
+
+### Phase 10, card 10.3: Consultation booking. In review (PR open)
+- `POST /appointments` takes `kind` (appointment or consultation, default appointment). A consultation uses the doctor's consultation price (D-205), stores no complaint, and gets a queue number. An appointment still needs a complaint.
+- `GET /appointments/price-preview` takes `kind` too, so the price shown matches the booking.
+- Every booking gets a queue number for its visit day, in booking order, from the same locked transaction as the slot check (D-206). Queue numbers are returned on the booking.
+- Patient booking panel: choose appointment or consultation, complaint only for appointments.
+- Not in this card: the WhatsApp message still says "appointment" for both kinds, and staff booking of consultations comes with card 10.7.
+- Verified: backend 372 tests passing, typecheck and lint. Patient app typecheck and lint.

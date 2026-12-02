@@ -149,9 +149,16 @@
       "taken": "That time is no longer free. Please choose another time.",
       "notBookable": "This doctor is not taking bookings yet.",
       "invalid": "Check the complaint (2 to 1000 characters).",
-      "network": "We could not reach the server. Please try again."
+      "network": "We could not reach the server. Please try again.",
+      "noConsultation": "This doctor is not offering consultations right now."
     },
-    "offerDiscount": "Offer: {title} ({percent}%)"
+    "offerDiscount": "Offer: {title} ({percent}%)",
+    "kind": {
+      "label": "Booking type",
+      "appointment": "Appointment",
+      "consultation": "Consultation",
+      "consultationNote": "A consultation asks for no medical history."
+    }
   },
   "myAppointments": {
     "title": "My appointments",

@@ -149,9 +149,16 @@
       "taken": "هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.",
       "notBookable": "هذا الطبيب لا يستقبل حجوزات بعد.",
       "invalid": "تحقق من الشكوى (من حرفين إلى 1000 حرف).",
-      "network": "تعذر الوصول إلى الخادم. حاول مرة أخرى."
+      "network": "تعذر الوصول إلى الخادم. حاول مرة أخرى.",
+      "noConsultation": "هذا الطبيب لا يقدم استشارات حاليًا."
     },
-    "offerDiscount": "العرض: {title} ({percent}%)"
+    "offerDiscount": "العرض: {title} ({percent}%)",
+    "kind": {
+      "label": "نوع الحجز",
+      "appointment": "موعد كشف",
+      "consultation": "استشارة",
+      "consultationNote": "الاستشارة لا تتطلب تاريخًا طبيًا."
+    }
   },
   "myAppointments": {
     "title": "مواعيدي",
