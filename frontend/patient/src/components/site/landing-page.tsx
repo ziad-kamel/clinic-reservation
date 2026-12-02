@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
 import { OfferCarousel } from './offer-carousel';
 import { usePatientSession } from './use-patient-session';
 import type { Doctor, Specialty } from './doctors-list';
@@ -86,7 +87,7 @@ export function LandingPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((d) => (
-            <li key={d.id} className="relative flex gap-4 rounded-lg border bg-card p-4 transition-colors hover:border-primary">
+            <li key={d.id} className="flex gap-4 rounded-lg border bg-card p-4">
               {d.photoUrl ? (
                 // Doctor photos come from the public bucket (D-211).
                 <img src={d.photoUrl} alt="" className="h-20 w-20 flex-none rounded-md object-cover" />
@@ -112,10 +113,18 @@ export function LandingPage() {
                   <p className="text-sm text-muted-foreground">{t('notBookable')}</p>
                 )}
                 {d.bookable && (
-                  // The link stretches over the whole card, so a click anywhere on the card starts the booking.
-                  <Link href={`/doctors/${d.id}`} className="mt-auto w-fit text-sm text-primary underline-offset-4 after:absolute after:inset-0 hover:underline">
-                    {t('book')}
-                  </Link>
+                  <div className="mt-auto">
+                    {session.status === 'patient' ? (
+                      <Button asChild size="sm">
+                        <Link href={`/doctors/${d.id}`}>{t('book')}</Link>
+                      </Button>
+                    ) : (
+                      // Not signed in: sign in first, then come back to this doctor's booking.
+                      <Button asChild size="sm">
+                        <Link href={`/login?next=${encodeURIComponent(`/doctors/${d.id}`)}`}>{t('signInAndBook')}</Link>
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
             </li>
