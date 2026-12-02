@@ -1,0 +1,83 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, CLINIC_ID } from '@/lib/api';
+import { Link } from '@/i18n/navigation';
+
+type ActiveOffer = {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  imageUrl: string | null;
+  discountPercent: number;
+  endsAt: string;
+};
+
+// Interval between offers, in milliseconds. Ziad asked for 5 to 10 seconds (D-209).
+const ROTATE_MS = 7000;
+
+// Active offers only (the API returns running offers), one at a time, repeating.
+export function OfferCarousel() {
+  const t = useTranslations('offers');
+  const locale = useLocale();
+  const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (!CLINIC_ID) return;
+    apiFetch<ActiveOffer[]>(`/offers/active?clinicId=${CLINIC_ID}`)
+      .then(setOffers)
+      .catch(() => setOffers([]));
+  }, []);
+
+  useEffect(() => {
+    if (!offers || offers.length < 2) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % offers.length), ROTATE_MS);
+    return () => window.clearInterval(timer);
+  }, [offers]);
+
+  if (!offers || offers.length === 0) return null;
+
+  const offer = offers[index % offers.length];
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+  return (
+    <section aria-label={t('title')} className="flex flex-col gap-3">
+      <div className="flex flex-col overflow-hidden rounded-lg border bg-card sm:flex-row">
+        {offer.imageUrl && (
+          // The image comes from the public bucket, so a plain img tag is enough.
+          <img src={offer.imageUrl} alt="" className="h-40 w-full object-cover sm:h-auto sm:w-56" />
+        )}
+        <div className="flex flex-1 flex-col gap-2 p-5">
+          <p className="text-2xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
+          <h2 className="text-lg font-medium">{locale === 'ar' ? offer.titleAr : offer.titleEn}</h2>
+          <p className="text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
+          <p className="text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</p>
+          <div className="mt-auto">
+            <Button asChild size="sm">
+              <Link href="/doctors">{t('bookNow')}</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+      {offers.length > 1 && (
+        <div className="flex justify-center gap-2" role="group" aria-label={t('title')}>
+          {offers.map((o, i) => (
+            <button
+              key={o.id}
+              type="button"
+              aria-label={`${i + 1} / ${offers.length}`}
+              aria-current={i === index % offers.length}
+              onClick={() => setIndex(i)}
+              className={`h-2 w-2 rounded-full ${i === index % offers.length ? 'bg-primary' : 'bg-muted-foreground/40'}`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

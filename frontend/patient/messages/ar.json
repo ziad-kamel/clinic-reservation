@@ -34,6 +34,18 @@
     "welcomeBack": "أهلًا بعودتك.",
     "register": "إنشاء حساب"
   },
+  "landing": {
+    "phrase": "[عبارة العيادة: في انتظار تأكيد العيادة]",
+    "welcomeBack": "أهلًا بعودتك، {name}.",
+    "searchName": "ابحث باسم الطبيب",
+    "searchSpecialty": "ابحث بالتخصص",
+    "appointmentPrice": "سعر الكشف",
+    "consultationPrice": "سعر الاستشارة",
+    "notBookable": "لا يستقبل حجوزات بعد",
+    "book": "احجز",
+    "loading": "جارٍ التحميل…",
+    "noMatch": "لا يوجد طبيب يطابق بحثك."
+  },
   "login": {
     "title": "تسجيل دخول المريض",
     "phone": "رقم الهاتف",
