@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useSession } from '@/components/dashboard/dashboard-shell';
 import { menuFor } from '@/lib/roles';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
+import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
 
 // Home page: an empty welcome for each role, with the modules that role will get.
 export default function DashboardHomePage() {
@@ -22,6 +23,7 @@ export default function DashboardHomePage() {
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
+      {role === 'staff' && <StaffHomeStats />}
       {role === 'staff' && <DeskBooking />}
 
       <div className="flex flex-col gap-2">

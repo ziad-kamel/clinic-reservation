@@ -428,3 +428,8 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `POST /auth/patients/password` lets a patient change their password. Patient sign-in returns `mustChangePassword`, and the patient site sends them to `/account/password` straight after sign-in.
 - Not done: the patient site does not yet block other pages for a patient who signed in before the change. Only sign-in itself redirects.
 - Verified: backend 378 tests passing, including the new booking spec. Backend and dashboard and patient typecheck, eslint on changed files.
+### Phase 10, card 10.6: Staff home page. In review (PR open)
+- `GET /staff/home/today` (staff role) returns today's figures for the clinic day (D-208): patients with a visit today (cancelled visits excluded, each patient once), money in (sum of payments recorded today) and money out (sum of change given today, D-207).
+- The staff home page shows these three figures above the menu.
+- Money in and money out stay at 0 until card 10.8 records payments. The figures are computed now so they work once payments exist.
+- Verified: staff tests passing (including the new figures spec), backend and dashboard typecheck, eslint on changed files.
