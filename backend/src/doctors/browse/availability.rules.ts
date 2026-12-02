@@ -38,6 +38,21 @@ function overlaps(startsAt: Date, endsAt: Date, ranges: Range[]): boolean {
  * A slot is dropped if it has already started, or overlaps time off or an existing booking.
  */
 export function slotsForDay(input: DayInput): Slot[] {
+  return slotGridForDay(input)
+    .filter((s) => s.free)
+    .map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
+}
+
+/** A working slot, and whether it can be booked. Booked, blocked and past slots are listed with free = false. */
+export interface GridSlot extends Slot {
+  free: boolean;
+}
+
+/**
+ * Every slot inside the doctor's working hours for one day, marked free or not (card 10.7 follow-up).
+ * A slot is not free if it has started, overlaps time off, or overlaps an existing booking.
+ */
+export function slotGridForDay(input: DayInput): GridSlot[] {
   if (!input.slotMinutes) {
     return [];
   }
@@ -46,14 +61,13 @@ export function slotsForDay(input: DayInput): Slot[] {
     .filter((w) => w.weekday === weekday)
     .sort((a, b) => a.startMinute - b.startMinute);
 
-  const slots: Slot[] = [];
+  const slots: GridSlot[] = [];
   for (const w of dayWindows) {
     for (let start = w.startMinute; start + input.slotMinutes <= w.endMinute; start += input.slotMinutes) {
       const startsAt = zonedTimeToUtc(input.date, start, input.timeZone);
       const endsAt = zonedTimeToUtc(input.date, start + input.slotMinutes, input.timeZone);
-      if (startsAt <= input.now) continue;
-      if (overlaps(startsAt, endsAt, input.timeOff) || overlaps(startsAt, endsAt, input.busy)) continue;
-      slots.push({ startsAt, endsAt });
+      const blocked = overlaps(startsAt, endsAt, input.timeOff) || overlaps(startsAt, endsAt, input.busy);
+      slots.push({ startsAt, endsAt, free: startsAt > input.now && !blocked });
     }
   }
   return slots;
