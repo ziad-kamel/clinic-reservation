@@ -372,3 +372,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Added Phase 10 (cards 10.1 to 10.10) to `docs/plan.md` and decisions D-205 to D-213 to `docs/decisions.md`.
 - Ziad's actions before the related cards: create the `doctor-photos` bucket (card 10.2), and run `npm run db:deploy -w @clinic/backend` on dev after each migration (card 10.1 first).
 - Risk noted in D-212: the phone number as the default password is guessable. The forced change at first login and the login rate limit reduce it.
+
+### Phase 10, card 10.1: Data model. In review (PR open)
+- Migration `20261202100000_phase10_data_model`: appointments get `kind` (appointment or consultation), `queue_date` and `queue_number` (unique per doctor per day); doctors get `consultation_price` and `photo_path`; patients get `must_change_password`; new table `payments` (one per appointment, RLS on).
+- Queue rule `nextQueueNumber` in `backend/src/appointments/queue.rules.ts` with unit tests.
+- **Ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
+- Pre-existing drift, not changed here: Prisma's schema differs from three earlier migrations (the offer foreign key on appointments, the `prescription_items` clinic foreign key, and the `test_results` appointment foreign key). `prisma migrate diff` shows them on the original schema too. Check before go-live.
