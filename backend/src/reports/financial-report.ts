@@ -21,6 +21,9 @@ export interface MoneyTotals extends MoneyLine {
   visits: number;
 }
 
+/** The kind of a completed visit (D-205). */
+export type VisitKind = 'appointment' | 'consultation';
+
 const toCents = (amount: number) => Math.round(amount * 100);
 
 /** Gross, patient-type discount, offer discount and net for one visit, worked with the price function (D-158). */
@@ -35,6 +38,14 @@ export function visitMoney(visit: CompletedVisitSnapshot): MoneyLine {
     typeDiscount: breakdown.typeDiscountAmount,
     offerDiscount: breakdown.offerDiscountAmount,
     net: breakdown.finalPrice,
+  };
+}
+
+/** Totals per kind of visit (D-205): appointments and consultations, each in whole cents. */
+export function totalsByKind<T extends MoneyLine & { kind: VisitKind }>(lines: readonly T[]) {
+  return {
+    appointment: sumMoney(lines.filter((line) => line.kind === 'appointment')),
+    consultation: sumMoney(lines.filter((line) => line.kind === 'consultation')),
   };
 }
 

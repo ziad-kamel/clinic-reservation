@@ -1,7 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { buildDashboardFigures, type DoctorForStats } from './dashboard-stats';
-import { sumMoney, visitMoney, type MoneyLine } from './financial-report';
+import {
+  sumMoney,
+  totalsByKind,
+  visitMoney,
+  type MoneyLine,
+  type VisitKind,
+} from './financial-report';
 import { offerUsage } from './offers-report';
 import { dateInZone, datesBetween, rangeWindow, todayIn, type ReportWindow } from './report-window';
 
@@ -10,6 +16,7 @@ type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_cou
 /** Completed visits in a window, with the snapshots and names the reports need (BR-9). */
 const completedVisitSelect = {
   id: true,
+  kind: true,
   startsAt: true,
   patientId: true,
   priceSnapshot: true,
@@ -97,6 +104,7 @@ export class ReportsService {
 
     const lines = visits.map((visit) => ({
       id: visit.id,
+      kind: kindOf(visit.kind),
       startsAt: visit.startsAt.toISOString(),
       patientName: visit.patient.fullName,
       doctorName: visit.doctor.user.fullName,
@@ -104,7 +112,13 @@ export class ReportsService {
       offerTitleAr: visit.offer?.titleAr ?? null,
       ...visitMoney(snapshotOf(visit)),
     }));
-    return { timeZone, date: day, totals: sumMoney(lines), visits: lines };
+    return {
+      timeZone,
+      date: day,
+      totals: sumMoney(lines),
+      byKind: totalsByKind(lines),
+      visits: lines,
+    };
   }
 
   /** Detailed monthly report (FR-M5): one row per day of the month, plus the month's totals. */
@@ -114,17 +128,17 @@ export class ReportsService {
     const window = monthWindow(chosen, timeZone);
     const visits = await this.completedVisits(clinicId, window);
 
-    const byDay = new Map<string, MoneyLine[]>();
+    const byDay = new Map<string, (MoneyLine & { kind: VisitKind })[]>();
     for (const visit of visits) {
       const day = dateInZone(visit.startsAt, timeZone);
       const bucket = byDay.get(day) ?? [];
-      bucket.push(visitMoney(snapshotOf(visit)));
+      bucket.push({ ...visitMoney(snapshotOf(visit)), kind: kindOf(visit.kind) });
       byDay.set(day, bucket);
     }
-    const days = datesBetween(window.from, window.to).map((date) => ({
-      date,
-      ...sumMoney(byDay.get(date) ?? []),
-    }));
+    const days = datesBetween(window.from, window.to).map((date) => {
+      const lines = byDay.get(date) ?? [];
+      return { date, ...sumMoney(lines), byKind: totalsByKind(lines) };
+    });
     const allLines = [...byDay.values()].flat();
     return {
       timeZone,
@@ -132,6 +146,7 @@ export class ReportsService {
       from: window.from,
       to: window.to,
       totals: sumMoney(allLines),
+      byKind: totalsByKind(allLines),
       days,
     };
   }
@@ -180,6 +195,11 @@ export class ReportsService {
     }
     return clinic.timezone;
   }
+}
+
+/** Older rows and rows from before card 10.1 are appointments. */
+function kindOf(kind: string): VisitKind {
+  return kind === 'consultation' ? 'consultation' : 'appointment';
 }
 
 /** The window of a calendar month (YYYY-MM) in clinic time. */
