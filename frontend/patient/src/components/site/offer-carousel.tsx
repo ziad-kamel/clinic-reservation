@@ -49,8 +49,11 @@ export function OfferCarousel() {
     <section aria-label={t('title')} className="flex flex-col gap-3">
       <div className="flex flex-col overflow-hidden rounded-lg border bg-card sm:flex-row">
         {offer.imageUrl && (
-          // The image comes from the public bucket, so a plain img tag is enough.
-          <img src={offer.imageUrl} alt="" className="h-40 w-full object-cover sm:h-auto sm:w-56" />
+          // A fixed-size frame. The image is scaled to fit inside it, so a large photo cannot stretch the card.
+          <div className="flex h-40 w-full shrink-0 items-center justify-center bg-muted p-2 sm:w-56">
+            {/* The image comes from the public bucket, so a plain img tag is enough. */}
+            <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
+          </div>
         )}
         <div className="flex flex-1 flex-col gap-2 p-5">
           <p className="text-2xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
