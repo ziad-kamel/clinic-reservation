@@ -34,6 +34,18 @@
     "welcomeBack": "Welcome back.",
     "register": "Create an account"
   },
+  "landing": {
+    "phrase": "[Clinic phrase: to be confirmed by the clinic]",
+    "welcomeBack": "Welcome back, {name}.",
+    "searchName": "Search by doctor name",
+    "searchSpecialty": "Search by specialty",
+    "appointmentPrice": "Appointment price",
+    "consultationPrice": "Consultation price",
+    "notBookable": "Not taking bookings yet",
+    "book": "Book",
+    "loading": "Loading…",
+    "noMatch": "No doctor matches your search."
+  },
   "login": {
     "title": "Patient sign in",
     "phone": "Phone number",

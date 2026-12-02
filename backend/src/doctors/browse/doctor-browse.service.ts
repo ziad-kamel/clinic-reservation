@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { DOCTOR_PHOTO_STORE, type DoctorPhotoStore } from '../doctor-photo-store';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../timezone';
 import { daysInMonth, slotsForDay, type Range } from './availability.rules';
 import { compareByRating } from './doctor-ranking';
@@ -9,7 +10,10 @@ type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_cou
 /** Public browsing of doctors and their free slots (card 2.3). Booking is card 2.4. */
 @Injectable()
 export class DoctorBrowseService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(DOCTOR_PHOTO_STORE) private readonly photos: DoctorPhotoStore,
+  ) {}
 
   /** Active doctors in the clinic, by name. bookable is true once the doctor has set a price and slot length (D-146). */
   async listDoctors(clinicId: string, specialtyId?: string) {
@@ -20,7 +24,9 @@ export class DoctorBrowseService {
         select: {
           id: true,
           price: true,
+          consultationPrice: true,
           slotMinutes: true,
+          photoPath: true,
           specialty: { select: { id: true, nameAr: true, nameEn: true } },
           user: { select: { fullName: true } },
         },
@@ -36,6 +42,8 @@ export class DoctorBrowseService {
         fullName: row.user.fullName,
         specialty: row.specialty,
         price: row.price === null ? null : Number(row.price),
+        consultationPrice: row.consultationPrice === null ? null : Number(row.consultationPrice),
+        photoUrl: this.photos.publicUrl(row.photoPath),
         slotMinutes: row.slotMinutes,
         bookable: row.price !== null && row.slotMinutes !== null,
         averageStars: stat ? Number(stat.avg_stars) : null,

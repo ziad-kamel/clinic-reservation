@@ -11,6 +11,8 @@ export type Doctor = {
   fullName: string;
   specialty: Specialty | null;
   price: number | null;
+  consultationPrice: number | null;
+  photoUrl: string | null;
   slotMinutes: number | null;
   bookable: boolean;
   averageStars: number | null;
