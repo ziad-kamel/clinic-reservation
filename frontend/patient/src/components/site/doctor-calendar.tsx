@@ -7,7 +7,7 @@ import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import type { Doctor } from './doctors-list';
 import { BookingPanel } from './booking-panel';
 
-type Slot = { startsAt: string; endsAt: string };
+type Slot = { startsAt: string; endsAt: string; free: boolean };
 
 // The doctor page: a month calendar where only working days with free times can be picked,
 // then the free times for the chosen day. Booking itself is card 2.4.
@@ -121,12 +121,14 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
             <ul className="flex flex-wrap gap-2">
               {slots.map((s) => (
                 <li key={s.startsAt}>
+                  {/* Booked times are dimmed and cannot be chosen; free times stay active (card 10.7 follow-up). */}
                   <button
                     type="button"
                     dir="ltr"
+                    disabled={!s.free}
                     aria-pressed={chosen?.startsAt === s.startsAt}
                     onClick={() => setChosen(s)}
-                    className={`rounded-md border px-3 py-1 text-sm hover:border-primary ${chosen?.startsAt === s.startsAt ? 'border-primary font-semibold' : ''}`}
+                    className={`rounded-md border px-3 py-1 text-sm ${s.free ? 'hover:border-primary' : 'cursor-not-allowed opacity-40'} ${chosen?.startsAt === s.startsAt ? 'border-primary font-semibold' : ''}`}
                   >
                     {timeFmt.format(new Date(s.startsAt))}
                   </button>

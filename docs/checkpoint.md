@@ -438,3 +438,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The date box in the desk booking panel is a month grid. After a doctor is chosen, only the days that doctor works and has free time are clickable. Other days are dimmed (`GET /doctors/:id/bookable-dates`).
 - Free times for the chosen day come from the doctor's availability, so only working times with free slots are offered.
 - Not done: times outside the doctor's hours are not shown dimmed; they are not listed at all. A dimmed list of the full day would need the schedule windows from the API.
+
+### Phase 10: booked times dimmed on both booking screens. In review (PR open)
+- `GET /doctors/:id/availability` lists every working slot of the day. Each has `free`: booked, blocked (time off) and already-started slots are `free: false`.
+- The patient booking calendar and the front-desk booking both dim the `free: false` times and do not let them be chosen. Free times stay active.
+- Fixed: the availability list did not count existing bookings as busy, so a booked time could still look free. Bookings now block their slot in the list too. The booking itself already refused a taken slot.
+- Verified: backend tests passing (including the new grid spec), backend, dashboard and patient typecheck, eslint on changed files.
