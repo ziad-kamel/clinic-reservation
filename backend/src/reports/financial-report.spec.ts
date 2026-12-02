@@ -1,4 +1,4 @@
-import { sumMoney, visitMoney } from './financial-report';
+import { sumMoney, totalsByKind, visitMoney } from './financial-report';
 
 describe('visitMoney', () => {
   it('matches the worked example in the SRS: 500 EGP, 10% type, 20% offer', () => {
@@ -74,7 +74,6 @@ describe('sumMoney', () => {
 
 describe('totals by kind (card 10.4, D-205)', () => {
   it('splits appointments and consultations, each in whole cents', async () => {
-    const { totalsByKind } = await import('./financial-report');
     const split = totalsByKind([
       { kind: 'appointment', gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
       { kind: 'consultation', gross: 200, typeDiscount: 20, offerDiscount: 0, net: 180 },
