@@ -344,7 +344,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 
 ## Phase 9: hardening and go-live
 
-### Phase 9, card 9.1: Security review. In review (PR open)
+### Phase 9, card 9.1: Security review. Merged (PR #57)
 - Role and clinic check audit: every controller reviewed, and the results are in `docs/security-review.md`. No gaps found. Patient-only routes are checked in their services.
 - Rate limits: sign-in 10 a minute and registration 5 a minute per address (D-203). The reset limit waits for card 8.4, which is deferred (D-202).
 - Helmet 8.3.0 is on. The content security policy is off for Swagger. `TRUST_PROXY_HOPS` is read for the hosting setup (9.3).
@@ -357,3 +357,11 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Hosting stays local for now (D-204). Card 9.3 is deferred, and the cookie SameSite choice goes with it.
 - Card 9.2 (production Supabase and backups) stays with ziad.
 - Card 9.4 (seed data and performance) waits for ziad's go.
+
+### Phase 9, card 9.4: Performance and acceptance check. In review (PR open)
+- Seed: `npm run db:seed` (base data), then `SEED_SCALE_CONFIRM=yes npm run db:seed:scale -w @clinic/backend` (new). The scale seed refuses to run in production and does nothing when it has already run. It adds 50 doctors, 300 patients, 4,950 visits (2,916 completed, 955 ratings) across 30 days back and 14 days ahead, and one 10% offer. Run it only on a local or scratch database.
+- Timings on a local build (API and Next built with `next build`, scratch Postgres, 50 doctors and 4,950 visits). API median under 20 ms for the patient and manager endpoints, and about 160 ms for the monthly report, the monthly Excel export and the monthly print view. Pages in headless Chromium, 390 px wide, median of three runs: doctors list 0.70 s, offers 0.69 s, dashboard today 0.70 s, reports statistics, daily, monthly and offers 0.67 to 0.75 s. All under the 2 second target (NFR-5).
+- Acceptance criteria (SRS section 10). Covered by backend unit tests (340 passing): cancel 1 hour ahead refused and 3 hours ahead allowed; prescription correction allowed at 23 hours and refused at 25 hours; the SRS offer example (500 EGP, 10%, 20% gives 360, with 50 and 90 discounts); the biggest offer wins and is snapshotted; offers can be edited only before they start; the offer report keeps removed offers. Double booking is covered by the unique-index test. The daily and monthly figures match the exports, since both read the same table.
+- Not covered by automated tests, left for the manual go-live run (card 9.5): the rating popup repeating, prescription print content, the Arabic right-to-left walkthrough on each screen, the offer appearing and disappearing at its start and end times, and the WhatsApp handoff message. Reminders and password reset are in Phase 8 (deferred, D-202).
+- Known issue, not fixed here: on the dashboard at 390 px wide, the page is about 107 px wider than the screen on every page (not only the reports), so it scrolls sideways. The patient app does not show this. Staff use the dashboard on a computer, so it is noted for later.
+- Local setup note: `npm run start:dev` with `tsx` does not convert a string `PORT` in `.env` (the class decorator metadata is not emitted, as far as I can tell). The compiled build (`npm run build`, then `node dist/main.js`) converts it correctly, so the production path is not affected.

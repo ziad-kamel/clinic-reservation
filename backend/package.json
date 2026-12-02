@@ -20,6 +20,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:seed:scale": "tsx prisma/seed-scale.ts",
+    "predb:seed:scale": "prisma generate",
     "predb:seed": "prisma generate"
   },
   "dependencies": {
