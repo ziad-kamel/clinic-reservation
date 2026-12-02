@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { PaymentDialog } from '@/components/dashboard/payment-dialog';
 import { apiFetch, ApiError } from '@/lib/api';
 
 // Shape returned by GET /staff/appointments. The complaint is never sent to the desk (FR-S5).
@@ -16,7 +17,8 @@ type DeskItem = {
   finalPrice: number;
   doctor: { id: string; name: string };
   patient: { id: string; name: string; phone: string };
-  actions: { confirm: boolean; cancel: boolean; noShow: boolean };
+  paid: boolean;
+  actions: { confirm: boolean; cancel: boolean; noShow: boolean; pay: boolean };
 };
 
 type ListResponse = { timeZone: string; items: DeskItem[] };
@@ -39,6 +41,7 @@ export function BookingsScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [paying, setPaying] = useState<DeskItem | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -109,6 +112,11 @@ export function BookingsScreen() {
     const isBusy = busy === item.id;
     return (
       <div className="flex flex-wrap gap-2">
+        {item.actions.pay && (
+          <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
+            {t('actions.pay')}
+          </Button>
+        )}
         {item.actions.confirm && (
           <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
@@ -135,6 +143,15 @@ export function BookingsScreen() {
 
   return (
     <section className="flex flex-col gap-8">
+      {paying && (
+        <PaymentDialog
+          visit={{ id: paying.id, patientName: paying.patient.name, finalPrice: paying.finalPrice }}
+          onClose={() => {
+            setPaying(null);
+            void load();
+          }}
+        />
+      )}
       <div>
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
