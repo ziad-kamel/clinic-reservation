@@ -341,3 +341,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Ziad decided to skip Phase 8 (WhatsApp Cloud API) for now, because the Meta Business account is not ready. A regular WhatsApp account cannot send automated reminders. Recorded in D-202. The backend keeps the wa.me handoff only: no automated reminders (FR-N1) and no WhatsApp password reset (FR-P13). `docs/plan.md` marks Phase 8 as deferred; its cards are unchanged.
 - Phase 9 (hardening and go-live) is next. Ziad will say go before it starts.
 - Phase 9 can run without Phase 8, with one exception. Card 9.1's rate limit on the reset endpoints waits for Phase 8.4. The rest of 9.1 (role and clinic audit, login and register rate limits, Helmet, cookie flags, npm audit) does not need Phase 8. Cards 9.2 to 9.4 do not need Phase 8 either. Card 9.5's go-live checklist has no reminder check in the plan, so it does not need Phase 8 either. The plan's Phase 9 row still says "All" and is not changed here.
+
+## Phase 9: hardening and go-live
+
+### Phase 9, card 9.1: Security review. In review (PR open)
+- Role and clinic check audit: every controller reviewed, and the results are in `docs/security-review.md`. No gaps found. Patient-only routes are checked in their services.
+- Rate limits: sign-in 10 a minute and registration 5 a minute per address (D-203). The reset limit waits for card 8.4, which is deferred (D-202).
+- Helmet 8.3.0 is on. The content security policy is off for Swagger. `TRUST_PROXY_HOPS` is read for the hosting setup (9.3).
+- Cookies: HTTP-only, Lax, and Secure in production. **Open for 9.3:** the apps and the API must share a site, or the cookies need `SameSite=None; Secure`. See the review.
+- npm audit: 3 high in Prisma's config package (`effect`), accepted as D-203, so it is not clean yet. Ziad to confirm the acceptance. Also 2 moderate (exceljs's uuid, accepted).
+- Verified: backend typecheck, lint, full jest suite (340 tests, 3 new for the login and register limits).
