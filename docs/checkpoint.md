@@ -366,6 +366,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Known issue, not fixed here: on the dashboard at 390 px wide, the page is about 107 px wider than the screen on every page (not only the reports), so it scrolls sideways. The patient app does not show this. Staff use the dashboard on a computer, so it is noted for later.
 - Local setup note: `npm run start:dev` with `tsx` does not convert a string `PORT` in `.env` (the class decorator metadata is not emitted, as far as I can tell). The compiled build (`npm run build`, then `node dist/main.js`) converts it correctly, so the production path is not affected.
 
+## Phase 10 planned (2 Dec 2026)
+
+- Ziad sent new requirements: consultations, queue numbers, payments and receipts, staff front desk, staff home page, and a patient landing page with an offer carousel and doctor search. All 16 questions are answered in the thread.
+- Added Phase 10 (cards 10.1 to 10.10) to `docs/plan.md` and decisions D-205 to D-213 to `docs/decisions.md`.
+- Ziad's actions before the related cards: create the `doctor-photos` bucket (card 10.2), and run `npm run db:deploy -w @clinic/backend` on dev after each migration (card 10.1 first).
+- Risk noted in D-212: the phone number as the default password is guessable. The forced change at first login and the login rate limit reduce it.
+
 ### Phase 10, card 10.1: Data model. In review (PR open)
 - Migration `20261202100000_phase10_data_model`: appointments get `kind` (appointment or consultation), `queue_date` and `queue_number` (unique per doctor per day); doctors get `consultation_price` and `photo_path`; patients get `must_change_password`; new table `payments` (one per appointment, RLS on).
 - Queue rule `nextQueueNumber` in `backend/src/appointments/queue.rules.ts` with unit tests.

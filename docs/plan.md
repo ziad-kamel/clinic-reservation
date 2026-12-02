@@ -38,6 +38,7 @@ clinic-reservation/
 | 7 | Manager dashboard and reports | 4, 5, 6 |
 | 8 | WhatsApp Cloud API: reminders and password reset. **Deferred** (D-202) | Meta account and approved templates |
 | 9 | Hardening and go-live preparation | All |
+| 10 | Consultations, queue numbers, payments, staff front desk, landing page (ziad, 2 Dec 2026) | 3, 6, 7 |
 
 ---
 
@@ -442,3 +443,70 @@ Starts once the clinic has a Meta Business account, a WhatsApp Business phone nu
 **Description:** ziad runs a full day on the production setup with test data before real patients.
 - [ ] Book, confirm, consult, prescribe, rate, report
 - [ ] Restore from backup into a scratch project
+
+## Phase 10: consultations, queue, payments, landing page (D-205 to D-213)
+
+Requested by ziad on 2 Dec 2026. Each card is one PR, assigned to ziad.
+
+### 10.1 Data model for consultations, queue and payments
+**Description:** One migration: `kind` on appointments, `queue_number` per doctor per day, `consultation_price` and `photo_path` on doctors, `must_change_password` on patients, and a `payments` table. (D-205, D-206, D-207, D-211, D-212)
+- [ ] Migration and Prisma schema
+- [ ] Unique queue number per doctor per clinic-local day
+- [ ] Unit tests for the queue number rule
+- [ ] ziad runs `npm run db:deploy -w @clinic/backend` on dev
+
+### 10.2 Doctor profile: consultation price and photo
+**Description:** Doctor sets the consultation price and uploads a photo. (D-205, D-211)
+- [ ] Consultation price field in the doctor profile API and screen
+- [ ] Photo upload to the `doctor-photos` bucket (ziad creates the bucket first)
+- [ ] Validation: price in range, photo type and 2 MB limit
+
+### 10.3 Consultation booking
+**Description:** Patients and staff book a consultation with the same flow as an appointment, at the consultation price, with no complaint and no medical history. (D-205, D-206)
+- [ ] API: booking with kind = consultation
+- [ ] Patient booking screen: choose appointment or consultation
+- [ ] Type discount and offers apply to the consultation price
+- [ ] Queue number returned on booking
+
+### 10.4 Financial reports with consultations
+**Description:** Consultations are their own line in the daily, monthly and offers reports and in exports. (D-205)
+- [ ] Report lines split by kind
+- [ ] Export and print view show the same split
+
+### 10.5 Patient landing page and offer carousel
+**Description:** Logged-out and logged-in home share one layout. (D-209)
+- [ ] App bar: Browse doctors, Offers, Login when logged out
+- [ ] Clinic card with the fixed phrase
+- [ ] Offer carousel: active offers only, rotates every 5 to 10 seconds, repeats
+- [ ] Two search boxes (name, specialty) with partial matching (D-210)
+- [ ] Doctor cards: photo, name, specialty, appointment and consultation prices, Book button
+- [ ] Arabic RTL and English layouts
+
+### 10.6 Staff home page
+**Description:** Patients today, money in and money out for today. (D-207, D-208)
+- [ ] Dashboard statistics endpoint and page
+
+### 10.7 Staff front desk booking
+**Description:** Pick a specialty, search or enter the patient in a side panel, then book. (D-212)
+- [ ] Specialty buttons on the staff home page
+- [ ] Side panel: find by phone or name, auto-fill, or create a new patient with the phone number as the default password and `must_change_password` set
+- [ ] Forced password change on first patient login
+
+### 10.8 Payment and receipt
+**Description:** Staff record the full payment before the appointment and print a receipt. (D-207, D-206)
+- [ ] Pay button, shown only before the appointment starts
+- [ ] Popup: amount paid, remaining, change
+- [ ] Save and print: patient and doctor names, date, amount paid, remaining, queue number
+- [ ] One receipt layout for thermal and A4 printers
+
+### 10.9 Queue numbers in the apps
+**Description:** Patient and doctor see the queue number. (D-206)
+- [ ] Patient booking list shows the queue number
+- [ ] Doctor workspace lists visits in queue order
+
+### 10.10 Manual test: Phase 10
+**Description:** ziad tests the phase by hand on dev.
+- [ ] Consultation booking and price, online and at the front desk
+- [ ] Queue numbers restart each day
+- [ ] Payment, change and receipt printing
+- [ ] Landing page, search and offer carousel
