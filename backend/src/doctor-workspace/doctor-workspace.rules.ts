@@ -34,6 +34,8 @@ export type DayRow = {
   startsAt: Date;
   endsAt: Date;
   status: string;
+  kind: string;
+  queueNumber: number | null;
   complaint: string;
   patient: { id: string; fullName: string };
 };
@@ -45,6 +47,8 @@ export function toDayItem(row: DayRow, now: Date) {
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
     status: row.status,
+    kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
+    queueNumber: row.queueNumber,
     complaint: row.complaint,
     canComplete: completeVisitBlock(row.status, row.startsAt, now) === null,
     patient: { id: row.patient.id, name: row.patient.fullName },

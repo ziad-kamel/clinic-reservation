@@ -273,7 +273,12 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "noShow": "No-show"
-    }
+    },
+    "kind": {
+      "appointment": "Appointment",
+      "consultation": "Consultation"
+    },
+    "queue": "Queue no. {number}"
   },
   "patients": {
     "title": "Patients",

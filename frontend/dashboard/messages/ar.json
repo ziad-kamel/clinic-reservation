@@ -273,7 +273,12 @@
       "confirm": "تأكيد",
       "cancel": "إلغاء",
       "noShow": "لم يحضر"
-    }
+    },
+    "kind": {
+      "appointment": "موعد",
+      "consultation": "استشارة"
+    },
+    "queue": "الدور {number}"
   },
   "patients": {
     "title": "المرضى",

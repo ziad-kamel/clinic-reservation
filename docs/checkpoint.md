@@ -393,3 +393,8 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Patient booking panel: choose appointment or consultation, complaint only for appointments.
 - Not in this card: the WhatsApp message still says "appointment" for both kinds, and staff booking of consultations comes with card 10.7.
 - Verified: backend 372 tests passing, typecheck and lint. Patient app typecheck and lint.
+
+### Phase 10: booking type and queue number on the doctor and staff screens. In review (PR open, stacked on PR #64)
+- Ziad noticed that the doctor day list and the staff bookings list did not show whether a booking was an appointment or a consultation.
+- The doctor's day list and the staff desk list now include `kind` and `queueNumber`. The doctor and staff screens show the type and the queue number. The complaint line shows only for appointments.
+- Stacked on the card 10.3 branch, so merge PR #64 first. Verified: backend 372 tests passing, typecheck and lint. Dashboard typecheck and lint.

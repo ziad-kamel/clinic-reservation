@@ -25,6 +25,8 @@ const DAY_SELECT = {
   startsAt: true,
   endsAt: true,
   status: true,
+  kind: true,
+  queueNumber: true,
   complaint: true,
   patient: { select: { id: true, fullName: true } },
 } as const;
