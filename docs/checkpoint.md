@@ -421,6 +421,13 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Open: the clinic card's fixed phrase is a placeholder in both languages. Ziad has to send the wording (see the PR).
 - Verified: backend 75 doctor tests passing, backend and patient typecheck, eslint on changed files.
 
+### Phase 10, card 10.7: Staff front desk booking. In review (PR open)
+- Staff home page: specialty buttons. Picking one opens a side panel: find a patient by name or phone, or add a new one; choose a doctor, a day and a free time (public availability); pick appointment or consultation; book.
+- `POST /staff/bookings` books for a patient with the same price, slot and queue rules as the patient booking (D-205, D-206). A desk booking is confirmed at once (my choice: the desk has already taken the patient's details, so the visit needs no separate confirmation). The queue number is shown on screen.
+- `POST /staff/patients` adds a patient. Their phone number is the first password (stored as a hash, in the local form 01...), with `must_change_password` set (D-212).
+- `POST /auth/patients/password` lets a patient change their password. Patient sign-in returns `mustChangePassword`, and the patient site sends them to `/account/password` straight after sign-in.
+- Not done: the patient site does not yet block other pages for a patient who signed in before the change. Only sign-in itself redirects.
+- Verified: backend 378 tests passing, including the new booking spec. Backend and dashboard and patient typecheck, eslint on changed files.
 ### Phase 10, card 10.6: Staff home page. In review (PR open)
 - `GET /staff/home/today` (staff role) returns today's figures for the clinic day (D-208): patients with a visit today (cancelled visits excluded, each patient once), money in (sum of payments recorded today) and money out (sum of change given today, D-207).
 - The staff home page shows these three figures above the menu.

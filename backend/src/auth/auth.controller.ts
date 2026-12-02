@@ -32,6 +32,7 @@ import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { PatientLoginDto } from './dto/patient-login.dto';
 import { PatientRegisterDto } from './dto/patient-register.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { StaffLoginDto } from './dto/staff-login.dto';
 import type { AuthRequest, AuthUser, SubjectType } from './auth.types';
 
@@ -121,6 +122,15 @@ export class AuthController {
     }
     await this.auth.logout(req.cookies?.[refreshCookieName(type)]);
     this.clearSessionCookies(res, type);
+  }
+
+  /** A signed-in patient changes their password (card 10.7, D-212). */
+  @Post('patients/password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Password changed' })
+  @ApiUnauthorizedResponse({ description: 'The current password is not right' })
+  changePassword(@CurrentUser() actor: AuthUser, @Body() body: ChangePasswordDto) {
+    return this.auth.changePatientPassword(actor, body.currentPassword, body.newPassword);
   }
 
   /** Who is signed in. Useful for the frontends to check a session. */

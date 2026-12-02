@@ -9,5 +9,6 @@ import { AppointmentsService } from './appointments.service';
   imports: [AuthModule],
   controllers: [AppointmentsController, MeAppointmentsController, CancelAppointmentController],
   providers: [AppointmentsService, PatientAppointmentsService],
+  exports: [AppointmentsService],
 })
 export class AppointmentsModule {}

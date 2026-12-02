@@ -589,5 +589,51 @@
       "appointment": "Appointment",
       "consultation": "Consultation"
     }
+  },
+  "desk": {
+    "title": "Front desk booking",
+    "hint": "Pick a specialty to book a visit for a patient.",
+    "panelTitle": "Book a visit",
+    "close": "Close",
+    "errors": {
+      "config": "This site is not set up yet. The clinic ID is missing.",
+      "load": "We could not load the doctors. Please try again.",
+      "network": "Something went wrong. Please try again.",
+      "notFound": "No patient matches. Try another name or phone, or add a new patient.",
+      "phoneTaken": "A patient with this phone number already exists. Search for them instead.",
+      "invalidPhone": "Enter a valid Egyptian mobile number.",
+      "slots": "We could not load the free times. Please try again.",
+      "taken": "That time is no longer free. Please choose another.",
+      "invalid": "Check the visit details. A visit needs a complaint of at least 2 characters."
+    },
+    "booked": {
+      "title": "Visit booked",
+      "queue": "Queue no. {number}",
+      "newPatientNote": "The patient's first password is their phone number. They must change it on first sign-in.",
+      "done": "Done"
+    },
+    "kind": {
+      "appointment": "Appointment",
+      "consultation": "Consultation"
+    },
+    "patient": {
+      "title": "Patient",
+      "change": "Change",
+      "new": "Add a new patient",
+      "searchHint": "Name or phone",
+      "search": "Search",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "passwordNote": "The phone number becomes the patient's first password. They must change it on first sign-in.",
+      "create": "Add patient",
+      "cancel": "Cancel"
+    },
+    "visit": {
+      "title": "Visit",
+      "noSlots": "No free times on this day.",
+      "complaint": "Reason for the visit",
+      "booking": "Booking…",
+      "book": "Book visit"
+    }
   }
 }
