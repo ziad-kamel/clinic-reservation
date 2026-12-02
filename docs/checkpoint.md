@@ -462,3 +462,35 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
 - Still on hold or deferred, unchanged: 9.2 production Supabase, 9.5 go-live rehearsal (on hold per Ziad), 9.3 hosting (deferred, D-204), Phase 8 WhatsApp Cloud API (deferred, D-202).
 - Open follow-ups noted in earlier entries: block patients who signed in before the password change from other pages; show the doctor's full day dimmed; add clinic address and tax number to the receipt.
+
+## Status at the end of 2 Dec 2026 (for tomorrow)
+
+### PRs merged today
+- #68: My appointments shows booking type and queue number.
+- #69 to #71: landing page, offer carousel, search, specialty dropdown, and the landing phrase (wording chosen by Ziad).
+- #72: staff home stats (patients, money in, money out).
+- #73: staff front-desk booking with patient lookup, add patient, forced password change, specialty buttons.
+- #74: patient search lists every matching patient.
+- #75: desk date picker only allows the doctor's working days.
+- #76: all times in 12-hour am/pm.
+- #77: booked times dimmed on both booking screens.
+- #78: card 10.8, payment and receipt (full price only, change shown).
+- #79: offer carousel keeps a fixed-size card; the image fits inside its frame.
+- #80: offer carousel card design refined (badge, title, description, end date).
+- #81: Phase 10 manual test recorded as passed in this file.
+- #82: a patient who must change their password is sent to that page before any other page.
+- #83: the payment dialog and receipt show the doctor's price, each discount on its own line, and the total to pay.
+- #84: booking screens show the whole working day; times outside working hours are dimmed and not selectable.
+- #85: a bookable doctor card on the landing page opens that doctor's booking; signed-out visitors sign in or sign up and return to the same doctor.
+- #86: the landing page action is a Book button (signed in), or "Sign in and book" (signed out).
+
+Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
+
+### Still open (for tomorrow)
+- Ziad's manual tests of PRs #79, #80, #82, #83, #84, #85 and #86. Ziad said "everything passes" in the thread, so record each result here once confirmed.
+- Landing phrase: the current wording is "We have a cure for all your problems." (Arabic and English), from PR #71. Ziad chose it. It may conflict with Egyptian medical advertising rules, which was flagged earlier. Ziad to confirm the final wording.
+- Clinic-wide 30% offer is running. Ziad chose to leave it running (it lowers the price for every patient). Decide later whether to end it.
+- Known limit: after sign-in from a booking, the visitor lands on the doctor's page and picks the time again. The chosen time is not kept.
+- Not done, by Ziad's decision: the clinic address and tax number on the receipt.
+- Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
+- Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
