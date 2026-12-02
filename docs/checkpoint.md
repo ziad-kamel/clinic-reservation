@@ -378,3 +378,10 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Queue rule `nextQueueNumber` in `backend/src/appointments/queue.rules.ts` with unit tests.
 - **Ziad to run `npm run db:deploy -w @clinic/backend` on dev.**
 - Pre-existing drift, not changed here: Prisma's schema differs from three earlier migrations (the offer foreign key on appointments, the `prescription_items` clinic foreign key, and the `test_results` appointment foreign key). `prisma migrate diff` shows them on the original schema too. Check before go-live.
+
+### Phase 10, card 10.2: Doctor profile, consultation price and photo. In review (PR open)
+- `PUT /doctor/profile` takes an optional `consultationPrice` (D-205). Omit to leave it unchanged, send null to clear it.
+- `POST /doctor/profile/photo` takes a multipart field `photo`: JPEG, PNG or WebP, 2 MB at most, checked by its file signature. The photo goes to the public bucket `doctor-photos` (override with `STORAGE_BUCKET_DOCTOR_PHOTOS`). Each upload gets a new file name, so a browser never shows an old photo, and the old file is removed after the new one is saved.
+- The profile returns `photoUrl` and `consultationPrice`. The storage path is not sent to the browser.
+- Doctor profile screen: consultation price field and photo upload, in Arabic and English.
+- Verified: backend 344 + new doctor specs (75 in `src/doctors`), typecheck, lint. Dashboard typecheck and lint.

@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiFetch, apiUpload, ApiError } from '@/lib/api';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
 
@@ -12,8 +12,13 @@ type DoctorProfile = {
   email: string;
   specialty: Specialty | null;
   price: number | null;
+  consultationPrice: number | null;
+  photoUrl: string | null;
   slotMinutes: number | null;
 };
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 
 // The doctor's own profile: price and slot length (D-41). The specialty is set by an admin.
 export function ProfileScreen() {
@@ -22,7 +27,12 @@ export function ProfileScreen() {
   const [profile, setProfile] = useState<DoctorProfile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [price, setPrice] = useState('');
+  const [consultation, setConsultation] = useState('');
   const [slot, setSlot] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoSaved, setPhotoSaved] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -34,6 +44,7 @@ export function ProfileScreen() {
         if (!active) return;
         setProfile(data);
         setPrice(data.price === null ? '' : String(data.price));
+        setConsultation(data.consultationPrice === null ? '' : String(data.consultationPrice));
         setSlot(data.slotMinutes === null ? '' : String(data.slotMinutes));
       })
       .catch(() => {
@@ -52,14 +63,46 @@ export function ProfileScreen() {
     try {
       const updated = await apiFetch<DoctorProfile>('/doctor/profile', {
         method: 'PUT',
-        body: { price: Number(price), slotMinutes: Number(slot) },
+        body: {
+          price: Number(price),
+          slotMinutes: Number(slot),
+          consultationPrice: consultation.trim() === '' ? null : Number(consultation),
+        },
       });
       setProfile(updated);
       setSaved(true);
     } catch (err) {
-      setFormError(err instanceof ApiError && err.status === 400 ? t('errors.invalid') : t('errors.network'));
+      if (err instanceof ApiError && err.status === 400) {
+        setFormError(consultation.trim() !== '' && Number(consultation) <= 0 ? t('errors.consultationInvalid') : t('errors.invalid'));
+      } else {
+        setFormError(t('errors.network'));
+      }
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onUploadPhoto(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!photo) return;
+    setPhotoError(null);
+    setPhotoSaved(false);
+    if (!PHOTO_TYPES.includes(photo.type) || photo.size > PHOTO_MAX_BYTES) {
+      setPhotoError(t('errors.photo'));
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const form = new FormData();
+      form.append('photo', photo);
+      const updated = await apiUpload<DoctorProfile>('/doctor/profile/photo', form);
+      setProfile(updated);
+      setPhotoSaved(true);
+      setPhoto(null);
+    } catch (err) {
+      setPhotoError(err instanceof ApiError && err.status === 400 ? t('errors.photo') : t('errors.network'));
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -110,6 +153,19 @@ export function ProfileScreen() {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
+          {t('fields.consultationPrice')}
+          <input
+            type="number"
+            dir="ltr"
+            min={0.01}
+            step="0.01"
+            value={consultation}
+            onChange={(e) => setConsultation(e.target.value)}
+            className="rounded-md border border-input bg-background px-3 py-2"
+          />
+          <span className="text-xs text-muted-foreground">{t('consultationHint')}</span>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
           {t('fields.slotMinutes')}
           <input
             type="number"
@@ -136,6 +192,38 @@ export function ProfileScreen() {
           {formError && (
             <p role="alert" className="text-sm text-destructive">
               {formError}
+            </p>
+          )}
+        </div>
+      </form>
+
+      <form onSubmit={onUploadPhoto} className="grid gap-4 rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-medium">{t('photoTitle')}</h2>
+        {profile.photoUrl && (
+          <img src={profile.photoUrl} alt="" className="h-24 w-24 rounded-full object-cover" />
+        )}
+        <label className="flex flex-col gap-1 text-sm">
+          {t('photoChoose')}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+            className="text-sm"
+          />
+          <span className="text-xs text-muted-foreground">{t('photoHint')}</span>
+        </label>
+        <div className="flex flex-col gap-2">
+          <Button type="submit" disabled={photoBusy || !photo} className="w-fit">
+            {photoBusy ? t('saving') : t('photoSave')}
+          </Button>
+          {photoSaved && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('photoSaved')}
+            </p>
+          )}
+          {photoError && (
+            <p role="alert" className="text-sm text-destructive">
+              {photoError}
             </p>
           )}
         </div>
