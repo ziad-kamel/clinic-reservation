@@ -86,7 +86,7 @@ export function LandingPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((d) => (
-            <li key={d.id} className="flex gap-4 rounded-lg border bg-card p-4">
+            <li key={d.id} className="relative flex gap-4 rounded-lg border bg-card p-4 transition-colors hover:border-primary">
               {d.photoUrl ? (
                 // Doctor photos come from the public bucket (D-211).
                 <img src={d.photoUrl} alt="" className="h-20 w-20 flex-none rounded-md object-cover" />
@@ -112,7 +112,8 @@ export function LandingPage() {
                   <p className="text-sm text-muted-foreground">{t('notBookable')}</p>
                 )}
                 {d.bookable && (
-                  <Link href={`/doctors/${d.id}`} className="mt-auto w-fit text-sm text-primary underline-offset-4 hover:underline">
+                  // The link stretches over the whole card, so a click anywhere on the card starts the booking.
+                  <Link href={`/doctors/${d.id}`} className="mt-auto w-fit text-sm text-primary underline-offset-4 after:absolute after:inset-0 hover:underline">
                     {t('book')}
                   </Link>
                 )}
