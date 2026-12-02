@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { createClient } from '@supabase/supabase-js';
 import { AuthModule } from '../auth/auth.module';
 import { StaffAppointmentsController } from './staff-appointments.controller';
+import { StaffHomeController } from './staff-home.controller';
+import { StaffHomeService } from './staff-home.service';
 import { StaffAppointmentsService } from './staff-appointments.service';
 import { StaffPatientsController } from './staff-patients.controller';
 import { StaffPatientsService } from './staff-patients.service';
@@ -13,10 +15,11 @@ import { SupabaseTestResultStore, TEST_RESULT_STORE } from './test-results/test-
 /** Staff desk features (Phase 3). Every route is restricted to the staff role. */
 @Module({
   imports: [AuthModule],
-  controllers: [StaffAppointmentsController, StaffPatientsController, TestResultsController],
+  controllers: [StaffAppointmentsController, StaffPatientsController, StaffHomeController, TestResultsController],
   exports: [TestResultsService],
   providers: [
     StaffAppointmentsService,
+    StaffHomeService,
     StaffPatientsService,
     TestResultsService,
     {

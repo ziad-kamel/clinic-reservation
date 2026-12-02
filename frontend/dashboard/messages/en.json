@@ -19,7 +19,17 @@
     "welcome": "Welcome",
     "role": "Signed in as {role}.",
     "menuTitle": "Your menu",
-    "menuHint": "Items marked as coming soon will be built in later phases."
+    "menuHint": "Items marked as coming soon will be built in later phases.",
+    "stats": {
+      "title": "Today",
+      "today": "Clinic day: {day}",
+      "patients": "Patients today",
+      "moneyIn": "Money in",
+      "moneyOut": "Money out",
+      "loading": "Loading…",
+      "load": "We could not load today's figures. Please try again.",
+      "signIn": "Please sign in again."
+    }
   },
   "menu": {
     "accounts": "Accounts",

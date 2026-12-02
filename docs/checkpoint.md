@@ -420,3 +420,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - `GET /doctors` now returns `photoUrl` and `consultationPrice` for each doctor.
 - Open: the clinic card's fixed phrase is a placeholder in both languages. Ziad has to send the wording (see the PR).
 - Verified: backend 75 doctor tests passing, backend and patient typecheck, eslint on changed files.
+
+### Phase 10, card 10.6: Staff home page. In review (PR open)
+- `GET /staff/home/today` (staff role) returns today's figures for the clinic day (D-208): patients with a visit today (cancelled visits excluded, each patient once), money in (sum of payments recorded today) and money out (sum of change given today, D-207).
+- The staff home page shows these three figures above the menu.
+- Money in and money out stay at 0 until card 10.8 records payments. The figures are computed now so they work once payments exist.
+- Verified: staff tests passing (including the new figures spec), backend and dashboard typecheck, eslint on changed files.
