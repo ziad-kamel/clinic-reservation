@@ -42,7 +42,7 @@ export function ActiveOffers() {
     return <p className="text-muted-foreground">{t('loading')}</p>;
   }
 
-  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true });
 
   return (
     <section className="flex flex-col gap-6">

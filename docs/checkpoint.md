@@ -433,3 +433,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - The staff home page shows these three figures above the menu.
 - Money in and money out stay at 0 until card 10.8 records payments. The figures are computed now so they work once payments exist.
 - Verified: staff tests passing (including the new figures spec), backend and dashboard typecheck, eslint on changed files.
+
+### Phase 10: all times on screen in 12-hour format with am/pm. In review (PR open)
+- Every time shown in the dashboard and the patient site uses 12-hour format with am/pm (English and Arabic). Dates are unchanged.
+- The WhatsApp message time and the report time column (PDF and Excel) use the same format.
+- The receipt (card 10.8) will use the same format when it is built.
+- Verified: backend 381 tests passing (report time expectation updated), backend, dashboard and patient typecheck, eslint on changed files.

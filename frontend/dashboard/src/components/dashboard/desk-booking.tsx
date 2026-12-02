@@ -106,7 +106,7 @@ function DeskPanel({
     return (
       <Panel title={t('booked.title')} onClose={onClose}>
         <p>{booked.patientName}</p>
-        <p>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: booked.timeZone }).format(new Date(booked.startsAt))}</p>
+        <p>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true, timeZone: booked.timeZone }).format(new Date(booked.startsAt))}</p>
         <p>{t(`kind.${booked.kind}`)}</p>
         {booked.queueNumber !== null && <p className="text-2xl font-semibold">{t('booked.queue', { number: booked.queueNumber })}</p>}
         {createdNote && <p className="text-sm text-muted-foreground">{t('booked.newPatientNote')}</p>}
@@ -206,7 +206,7 @@ function DeskPanel({
             <div className="flex flex-wrap gap-2">
               {slots.slots.map((s) => (
                 <Button key={s.startsAt} size="sm" variant={startsAt === s.startsAt ? 'default' : 'outline'} onClick={() => setStartsAt(s.startsAt)}>
-                  {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: slots.timeZone }).format(new Date(s.startsAt))}
+                  {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(s.startsAt))}
                 </Button>
               ))}
             </div>

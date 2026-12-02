@@ -97,7 +97,7 @@ export function MedicalHistoryForm() {
             ? t('neverSaved')
             : t('version', {
                 version: current.version,
-                date: format.dateTime(new Date(current.savedAt), { dateStyle: 'medium', timeStyle: 'short' }),
+                date: format.dateTime(new Date(current.savedAt), { dateStyle: 'medium', timeStyle: 'short', hour12: true }),
               })}
         </p>
       </div>

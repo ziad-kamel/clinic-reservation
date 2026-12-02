@@ -33,7 +33,7 @@ function toLocalInput(iso: string): string {
 }
 
 function formatWhen(iso: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true }).format(new Date(iso));
 }
 
 type Draft = {

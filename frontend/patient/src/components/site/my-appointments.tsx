@@ -83,7 +83,7 @@ export function MyAppointments() {
   const upcoming = data.items.filter((i) => (i.status === 'pending' || i.status === 'confirmed') && new Date(i.startsAt).getTime() >= now).reverse();
   const past = data.items.filter((i) => !upcoming.includes(i));
   const fmt = (iso: string) =>
-    new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: data.timeZone }).format(new Date(iso));
+    new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true, timeZone: data.timeZone }).format(new Date(iso));
 
   function card(item: Item, cancellable: boolean) {
     return (

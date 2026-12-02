@@ -53,7 +53,7 @@ export function PatientPrescriptionsScreen({ patientId }: Readonly<{ patientId: 
   const dateFormat = (iso: string) =>
     new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
       dateStyle: 'medium',
-      timeStyle: 'short',
+      timeStyle: 'short', hour12: true,
     }).format(new Date(iso));
 
   function lineText(item: Item): string {

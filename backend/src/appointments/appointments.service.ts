@@ -218,6 +218,7 @@ export class AppointmentsService {
       time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
         hour: '2-digit',
         minute: '2-digit',
+        hour12: true,
         timeZone,
       }).format(row.startsAt),
       price: Number(row.finalPrice),
