@@ -35,7 +35,7 @@
     "register": "Create an account"
   },
   "landing": {
-    "phrase": "[Clinic phrase: to be confirmed by the clinic]",
+    "phrase": "We have a cure for all your problems.",
     "welcomeBack": "Welcome back, {name}.",
     "searchName": "Search by doctor name",
     "searchSpecialty": "Search by specialty",
