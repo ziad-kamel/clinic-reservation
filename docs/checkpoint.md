@@ -405,3 +405,9 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 - Dashboard daily and monthly screens show both kinds, and the daily table has a Type column.
 - Not changed: the offers report still counts all completed visits per offer, consultations included (D-205 allows offers on consultations). A per-kind split there can come later if ziad wants it.
 - Verified: backend 374 tests passing, typecheck, lint. Dashboard typecheck and lint.
+
+### Phase 10: patient My appointments shows type and queue number. Merged (PR #68)
+- My appointments lists each visit's type (appointment or consultation) and its queue number. Ziad found that bookings were missing from this screen.
+- After a booking, the booking panel shows the queue number and type. WhatsApp is now a "Continue on WhatsApp" link, not an automatic redirect.
+- Ziad confirmed the fix in his manual test.
+- Not in this change: the staff front-desk booking and its queue number come with card 10.7. The landing page comes with card 10.5.
