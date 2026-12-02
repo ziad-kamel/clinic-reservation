@@ -44,6 +44,7 @@
     "notBookable": "Not taking bookings yet",
     "book": "Book",
     "loading": "Loading…",
+    "allSpecialties": "All specialties",
     "noMatch": "No doctor matches your search."
   },
   "login": {

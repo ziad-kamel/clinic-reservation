@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 
-type Specialty = { id: string; nameAr: string; nameEn: string };
+export type Specialty = { id: string; nameAr: string; nameEn: string };
 export type Doctor = {
   id: string;
   fullName: string;

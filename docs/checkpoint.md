@@ -415,7 +415,7 @@ Every milestone that is done, newest at the bottom. Read this with [SRS.md](SRS.
 ### Phase 10, card 10.5: Patient landing page and offer carousel. In review (PR open)
 - The home page is one landing layout for visitors and signed-in patients (D-209): a clinic card, the offer carousel, two search boxes, and all doctors as cards.
 - Offer carousel shows active offers only, one at a time, rotating every 7 seconds and repeating (D-209 asks for 5 to 10 seconds). Dots let the patient jump to an offer.
-- Search boxes match partial, case-insensitive text: the doctor's name, and the specialty in Arabic or English (D-210). Filtering happens in the browser over the doctor list.
+- Doctor name box matches partial, case-insensitive text (D-210). The specialty box is a dropdown of the clinic's specialties (from the listed doctors), per ziad. Filtering happens in the browser over the doctor list.
 - Doctor cards show photo (or initial), name, specialty, appointment price, consultation price, and a Book link.
 - `GET /doctors` now returns `photoUrl` and `consultationPrice` for each doctor.
 - Open: the clinic card's fixed phrase is a placeholder in both languages. Ziad has to send the wording (see the PR).
