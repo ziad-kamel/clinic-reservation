@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { Link, useRouter } from '@/i18n/navigation';
 import { notifySessionChanged } from './use-patient-session';
+import { nextFromLocation } from '@/lib/safe-next';
 
 export function PatientLoginForm() {
   const t = useTranslations('login');
@@ -31,7 +32,8 @@ export function PatientLoginForm() {
       });
       notifySessionChanged();
       // The desk set the first password (the phone number): change it before anything else (D-212).
-      router.replace(res.mustChangePassword ? '/account/password' : '/');
+      // A visitor who came from a booking goes back to it (?next=...). The password change still comes first.
+      router.replace(res.mustChangePassword ? '/account/password' : (nextFromLocation() ?? '/'));
     } catch (err) {
       const unauthorized = err instanceof ApiError && err.status === 401;
       setError(unauthorized ? t('errors.invalid') : t('errors.network'));

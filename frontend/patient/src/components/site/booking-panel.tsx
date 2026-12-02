@@ -37,6 +37,9 @@ export function BookingPanel({
   // After a successful booking, the patient sees the queue number before continuing to WhatsApp.
   const [booked, setBooked] = useState<{ kind: string; queueNumber: number | null; whatsappUrl: string } | null>(null);
 
+  // Back to this doctor after signing in or up (the visitor picks the time again).
+  const bookingPath = `/doctors/${doctorId}`;
+
   useEffect(() => {
     setPreview(null);
     setError(null);
@@ -92,9 +95,14 @@ export function BookingPanel({
     return (
       <div className="flex flex-col gap-3">
         <p>{t(needsSignIn === 'wrongAccount' ? 'signInWrongAccount' : 'signInNeeded')}</p>
-        <Link href="/login" className="text-primary underline-offset-4 hover:underline">
-          {t('signIn')}
-        </Link>
+        <div className="flex flex-wrap gap-4">
+          <Link href={`/login?next=${encodeURIComponent(bookingPath)}`} className="text-primary underline-offset-4 hover:underline">
+            {t('signIn')}
+          </Link>
+          <Link href={`/register?next=${encodeURIComponent(bookingPath)}`} className="text-primary underline-offset-4 hover:underline">
+            {t('createAccount')}
+          </Link>
+        </div>
       </div>
     );
   }
