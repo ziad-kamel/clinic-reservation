@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AccountsModule } from './accounts/accounts.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { DoctorsModule } from './doctors/doctors.module';
@@ -26,6 +27,8 @@ import { StaffModule } from './staff/staff.module';
       envFilePath: ['.env'],
       validate: validateEnv,
     }),
+    // Routes opt in with ThrottlerGuard (card 9.1). The default limit applies only to those routes.
+    ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 10 }] }),
     PrismaModule,
     HealthModule,
     AuthModule,

@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -10,6 +11,18 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
+  // Behind a hosting proxy, the client address is the proxy's unless the API trusts it (card 9.3 sets the hop count).
+  const trustHops = config.get<number>('TRUST_PROXY_HOPS', 0);
+  if (trustHops > 0) {
+    const http = app.getHttpAdapter().getInstance() as { set(key: string, value: unknown): void };
+    http.set('trust proxy', trustHops);
+  }
+
+  // Security headers (card 9.1). The API serves JSON, PDFs and Swagger, so the content security policy is off,
+  // because Swagger UI needs inline scripts. Cross-origin reads are allowed, because the two apps call the API.
+  app.use(
+    helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }),
+  );
   app.use(cookieParser());
 
   app.enableCors({

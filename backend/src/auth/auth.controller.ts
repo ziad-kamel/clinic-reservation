@@ -1,6 +1,23 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiConflictResponse, ApiOkResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import {
+  ApiConflictResponse,
+  ApiOkResponse,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
@@ -20,6 +37,11 @@ import type { AuthRequest, AuthUser, SubjectType } from './auth.types';
 
 const SESSION_ENDED = 'Your session has ended. Please sign in again.';
 
+// Sign-in and registration are the brute-force targets (card 9.1). Limits are per address and per minute.
+const LIMIT_WINDOW_MS = 60_000;
+const LOGIN_LIMIT = 10;
+const REGISTER_LIMIT = 5;
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -29,6 +51,8 @@ export class AuthController {
   ) {}
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: LOGIN_LIMIT, ttl: LIMIT_WINDOW_MS } })
   @Post('staff/login')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Signed in. Tokens are set as HTTP-only cookies.' })
@@ -40,6 +64,8 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: LOGIN_LIMIT, ttl: LIMIT_WINDOW_MS } })
   @Post('patients/login')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Signed in. Tokens are set as HTTP-only cookies.' })
@@ -52,10 +78,17 @@ export class AuthController {
 
   /** Patient self-registration. Signs the new patient in (card 2.1). */
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: REGISTER_LIMIT, ttl: LIMIT_WINDOW_MS } })
   @Post('patients/register')
-  @ApiOkResponse({ description: 'Account created and signed in. Tokens are set as HTTP-only cookies.' })
+  @ApiOkResponse({
+    description: 'Account created and signed in. Tokens are set as HTTP-only cookies.',
+  })
   @ApiConflictResponse({ description: 'This phone number is already registered in the clinic' })
-  async patientRegister(@Body() body: PatientRegisterDto, @Res({ passthrough: true }) res: Response) {
+  async patientRegister(
+    @Body() body: PatientRegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const { session, patient } = await this.auth.registerPatient(body);
     this.setSessionCookies(res, 'patient', session);
     return { subjectType: 'patient', ...patient };
@@ -118,7 +151,12 @@ export class AuthController {
   private clearSessionCookies(res: Response, type: SubjectType): void {
     const secure = this.isProduction();
     res.clearCookie(accessCookieName(type), { httpOnly: true, sameSite: 'lax', secure, path: '/' });
-    res.clearCookie(refreshCookieName(type), { httpOnly: true, sameSite: 'lax', secure, path: REFRESH_COOKIE_PATH });
+    res.clearCookie(refreshCookieName(type), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure,
+      path: REFRESH_COOKIE_PATH,
+    });
   }
 
   private isProduction(): boolean {
