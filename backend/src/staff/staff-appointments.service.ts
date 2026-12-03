@@ -8,7 +8,7 @@ import {
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
-import { nextDateString, isValidDateString, zonedTimeToUtc } from '../doctors/timezone';
+import { nextDateString, isValidDateString, sameClinicDay, zonedTimeToUtc } from '../doctors/timezone';
 import { staffActionBlock, targetStatusOf, type StaffAction } from './staff-appointment.rules';
 import { priceBreakdown } from '../appointments/pricing';
 
@@ -79,7 +79,7 @@ export class StaffAppointmentsService {
 
     return {
       timeZone,
-      items: rows.map((row) => toDeskItem(row, now)),
+      items: rows.map((row) => toDeskItem(row, now, timeZone)),
     };
   }
 
@@ -135,7 +135,8 @@ export function visitBreakdown(row: {
   });
 }
 
-export function toDeskItem(row: DeskRow, now: Date) {
+export function toDeskItem(row: DeskRow, now: Date, timeZone: string) {
+  const onToday = sameClinicDay(row.startsAt, now, timeZone);
   const allowed = (action: StaffAction) =>
     staffActionBlock(action, row.status, row.startsAt, now) === null;
   return {
@@ -154,7 +155,7 @@ export function toDeskItem(row: DeskRow, now: Date) {
       confirm: allowed('confirm'),
       cancel: allowed('cancel'),
       noShow: allowed('no-show'),
-      pay: paymentBlock(row.status, row.startsAt, now, row.payment !== null) === null,
+      pay: paymentBlock(row.status, row.startsAt, now, row.payment !== null, onToday) === null,
     },
   };
 }

@@ -27,8 +27,16 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
 export function offsetMinutesAt(instantMs: number, timeZone: string): number {
   const aligned = Math.floor(instantMs / 1000) * 1000;
   const parts = formatterFor(timeZone).formatToParts(new Date(aligned));
-  const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-  const wallAsUtc = Date.UTC(read('year'), read('month') - 1, read('day'), read('hour'), read('minute'), read('second'));
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value);
+  const wallAsUtc = Date.UTC(
+    read('year'),
+    read('month') - 1,
+    read('day'),
+    read('hour'),
+    read('minute'),
+    read('second'),
+  );
   return Math.round((wallAsUtc - aligned) / 60000);
 }
 
@@ -37,7 +45,11 @@ export function isValidDateString(value: string): boolean {
   if (!match) return false;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const probe = new Date(Date.UTC(year, month - 1, day));
-  return probe.getUTCFullYear() === year && probe.getUTCMonth() === month - 1 && probe.getUTCDate() === day;
+  return (
+    probe.getUTCFullYear() === year &&
+    probe.getUTCMonth() === month - 1 &&
+    probe.getUTCDate() === day
+  );
 }
 
 /** The day after a YYYY-MM-DD date, as YYYY-MM-DD. */
@@ -56,4 +68,16 @@ export function zonedTimeToUtc(date: string, minuteOfDay: number, timeZone: stri
   const firstGuess = wallAsUtc - offsetMinutesAt(wallAsUtc, timeZone) * 60000;
   const secondGuess = wallAsUtc - offsetMinutesAt(firstGuess, timeZone) * 60000;
   return new Date(secondGuess);
+}
+
+/** Whether two instants fall on the same calendar day in the clinic's time zone (D-226, D-227). */
+export function sameClinicDay(a: Date, b: Date, timeZone: string): boolean {
+  const day = (instant: Date) =>
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(instant);
+  return day(a) === day(b);
 }
