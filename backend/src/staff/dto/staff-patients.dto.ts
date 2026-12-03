@@ -1,16 +1,39 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class SearchPatientsQueryDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     minLength: 2,
     maxLength: 100,
-    description: 'A name, or a phone number in any spelling (01…, +201…, 201…, 00201…)',
+    description:
+      'A name, or a phone number in any spelling (01…, +201…, 201…, 00201…). Left out, every patient matches.',
   })
+  @IsOptional()
   @IsString()
   @MinLength(2)
   @MaxLength(100)
-  q!: string;
+  q?: string;
+
+  @ApiPropertyOptional({ minimum: 1, default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 50,
+    default: 50,
+    description: 'Patients per page. The patients page asks for 10 (D-217).',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  pageSize?: number;
 }
 
 export class SetPatientTypeDto {

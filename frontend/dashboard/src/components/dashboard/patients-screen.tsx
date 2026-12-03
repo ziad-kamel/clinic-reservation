@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -20,36 +20,58 @@ export type PatientSummary = {
   };
 };
 
+// The patients page lists 10 per page, A to Z by name, with paging and search (D-217). Paging and search run on the server.
+const PAGE_SIZE = 10;
+
+type PatientPage = { items: PatientSummary[]; total: number; page: number; pageSize: number };
+
 export function PatientsScreen() {
   const t = useTranslations('patients');
   const locale = useLocale();
-  const [results, setResults] = useState<PatientSummary[] | null>(null);
   const [query, setQuery] = useState('');
+  // The search term and page the list shows. Typing does not change the list until Search is pressed.
+  const [applied, setApplied] = useState('');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<PatientPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function onSearch(event: FormEvent<HTMLFormElement>) {
+  const load = useCallback(
+    async (term: string, pageNumber: number) => {
+      setError(null);
+      setBusy(true);
+      const params = new URLSearchParams({ page: String(pageNumber), pageSize: String(PAGE_SIZE) });
+      if (term) params.set('q', term);
+      try {
+        setData(await apiFetch<PatientPage>(`/staff/patients?${params.toString()}`));
+      } catch (err) {
+        setError(
+          err instanceof ApiError && err.status === 403 ? t('errors.forbidden') : t('errors.network'),
+        );
+      } finally {
+        setBusy(false);
+      }
+    },
+    [t],
+  );
+
+  useEffect(() => {
+    void load(applied, page);
+  }, [load, applied, page]);
+
+  function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const q = query.trim();
-    if (q.length < 2) {
+    // An empty box lists everyone. One letter is too short to search.
+    if (q.length === 1) {
       setError(t('errors.tooShort'));
       return;
     }
-    setError(null);
-    setBusy(true);
-    try {
-      const res = await apiFetch<{ items: PatientSummary[] }>(
-        `/staff/patients?q=${encodeURIComponent(q)}`,
-      );
-      setResults(res.items);
-    } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 403 ? t('errors.forbidden') : t('errors.network'),
-      );
-    } finally {
-      setBusy(false);
-    }
+    setPage(1);
+    setApplied(q);
   }
+
+  const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
   return (
     <section className="flex flex-col gap-8">
@@ -81,13 +103,17 @@ export function PatientsScreen() {
         </p>
       )}
 
-      {results && results.length === 0 && (
+      {data && data.total > 0 && (
+        <p className="text-sm text-muted-foreground">{t('pagination.total', { total: data.total })}</p>
+      )}
+
+      {data && data.total === 0 && (
         <p className="text-muted-foreground">{t('results.empty')}</p>
       )}
 
-      {results && results.length > 0 && (
+      {data && data.items.length > 0 && (
         <ul className="divide-y rounded-lg border bg-card">
-          {results.map((patient) => (
+          {data.items.map((patient) => (
             <li key={patient.id}>
               <Link
                 href={`/patients/${patient.id}`}
@@ -104,6 +130,18 @@ export function PatientsScreen() {
             </li>
           ))}
         </ul>
+      )}
+
+      {data && data.total > PAGE_SIZE && (
+        <nav aria-label={t('pagination.label')} className="flex items-center justify-between gap-3 text-sm">
+          <Button variant="outline" size="sm" disabled={busy || page <= 1} onClick={() => setPage((n) => n - 1)}>
+            {t('pagination.previous')}
+          </Button>
+          <span>{t('pagination.page', { page, pages })}</span>
+          <Button variant="outline" size="sm" disabled={busy || page >= pages} onClick={() => setPage((n) => n + 1)}>
+            {t('pagination.next')}
+          </Button>
+        </nav>
       )}
     </section>
   );
