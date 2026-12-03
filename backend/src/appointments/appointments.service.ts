@@ -67,7 +67,13 @@ export class AppointmentsService {
       typeDiscountPercent: Number(patient.patientType.discountPercent),
       offerDiscountPercent: offer?.discountPercent ?? 0,
     });
-    return { doctorId, kind, ...price, offer: offer ? offerSummary(offer) : null };
+    return {
+      doctorId,
+      kind,
+      ...price,
+      patientType: { nameAr: patient.patientType.nameAr, nameEn: patient.patientType.nameEn },
+      offer: offer ? offerSummary(offer) : null,
+    };
   }
 
   /** A patient books a visit for themselves. It starts as pending until the clinic confirms it. */
@@ -282,7 +288,10 @@ export class AppointmentsService {
   private async loadPatient(clinicId: string, patientId: string) {
     const patient = await this.prisma.patient.findFirst({
       where: { id: patientId, clinicId },
-      select: { fullName: true, patientType: { select: { discountPercent: true } } },
+      select: {
+        fullName: true,
+        patientType: { select: { nameAr: true, nameEn: true, discountPercent: true } },
+      },
     });
     if (!patient) {
       throw new NotFoundException('Patient not found.');
