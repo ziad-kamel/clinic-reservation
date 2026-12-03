@@ -1,5 +1,3 @@
-import { completeVisitBlock } from '../appointments/appointment-status';
-
 /**
  * Rules for the doctor workspace (card 4.1, FR-D2, FR-D3).
  * A doctor sees a patient only when the patient has a booking with that doctor that was not cancelled.
@@ -38,10 +36,14 @@ export type DayRow = {
   queueNumber: number | null;
   complaint: string;
   patient: { id: string; fullName: string };
+  payment: { id: string } | null;
 };
 
-/** One visit on the doctor's day list. Price and phone are not part of the doctor's view. */
-export function toDayItem(row: DayRow, now: Date) {
+/**
+ * One visit on the doctor's day list. Price and phone are not part of the doctor's view.
+ * `canComplete` is decided by the service (completeVisitBlock), which knows the clinic's today.
+ */
+export function toDayItem(row: DayRow, canComplete: boolean) {
   return {
     id: row.id,
     startsAt: row.startsAt.toISOString(),
@@ -50,7 +52,7 @@ export function toDayItem(row: DayRow, now: Date) {
     kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
     queueNumber: row.queueNumber,
     complaint: row.complaint,
-    canComplete: completeVisitBlock(row.status, row.startsAt, now) === null,
+    canComplete,
     patient: { id: row.patient.id, name: row.patient.fullName },
   };
 }

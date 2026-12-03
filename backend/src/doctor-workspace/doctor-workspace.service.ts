@@ -29,6 +29,7 @@ const DAY_SELECT = {
   queueNumber: true,
   complaint: true,
   patient: { select: { id: true, fullName: true } },
+  payment: { select: { id: true } },
 } as const;
 
 const VISIT_SELECT = {
@@ -80,11 +81,16 @@ export class DoctorWorkspaceService {
       take: 300,
       select: DAY_SELECT,
     });
-    return { timeZone, date: day, items: rows.map((row) => toDayItem(row, now)) };
+    const today = localDate(now, timeZone);
+    return {
+      timeZone,
+      date: day,
+      items: rows.map((row) => toDayItem(row, canCompleteVisit(row, today, timeZone))),
+    };
   }
 
   /**
-   * Marks one of the doctor's visits completed (card 4.4, FR-D6). Only a confirmed visit that has started.
+   * Marks one of the doctor's visits completed (card 4.4, FR-D6). Only a confirmed, paid visit on today's date.
    * The update succeeds only while the visit is still confirmed, so two clicks cannot both win.
    */
   async completeVisit(actor: AuthUser, appointmentId: string, now = new Date()) {
@@ -96,12 +102,17 @@ export class DoctorWorkspaceService {
         doctorId,
         status: { notIn: [...HIDDEN_FOR_DOCTOR_STATUSES] },
       },
-      select: { id: true, status: true, startsAt: true },
+      select: { id: true, status: true, startsAt: true, payment: { select: { id: true } } },
     });
     if (!visit) {
       throw new NotFoundException('Visit not found.');
     }
-    const block = completeVisitBlock(visit.status, visit.startsAt, now);
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const block = completeVisitBlock(
+      visit.status,
+      visit.payment !== null,
+      localDate(visit.startsAt, timeZone) === localDate(now, timeZone),
+    );
     if (block) {
       throw new ConflictException(block);
     }
@@ -204,6 +215,16 @@ export class DoctorWorkspaceService {
     }
     return clinic.timezone;
   }
+}
+
+/** Whether the doctor may complete this visit now: confirmed, paid, and on the clinic's today (D-221). */
+export function canCompleteVisit(
+  visit: { status: string; startsAt: Date; payment: { id: string } | null },
+  today: string,
+  timeZone: string,
+): boolean {
+  const onToday = localDate(visit.startsAt, timeZone) === today;
+  return completeVisitBlock(visit.status, visit.payment !== null, onToday) === null;
 }
 
 /** Today's clinic-local date as YYYY-MM-DD. */

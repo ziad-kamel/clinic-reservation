@@ -8,7 +8,7 @@ import type { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { TestResultsService } from '../staff/test-results/test-results.service';
-import { DoctorWorkspaceService, localDate } from './doctor-workspace.service';
+import { DoctorWorkspaceService, canCompleteVisit, localDate } from './doctor-workspace.service';
 import {
   HIDDEN_FOR_DOCTOR_STATUSES,
   toDayItem,
@@ -104,6 +104,22 @@ describe('doctor workspace access (card 4.1)', () => {
 });
 
 describe('doctor day list shape (card 4.1)', () => {
+  it('lets the day list mark a visit done only when the service allows it', () => {
+    const row = {
+      id: 'a2',
+      startsAt: new Date('2026-12-01T08:00:00Z'),
+      endsAt: new Date('2026-12-01T08:30:00Z'),
+      status: 'confirmed',
+      kind: 'appointment',
+      queueNumber: 1,
+      complaint: '',
+      patient: { id: PATIENT, fullName: 'Sara' },
+      payment: { id: 'p1' },
+    };
+    expect(toDayItem(row, true).canComplete).toBe(true);
+    expect(toDayItem(row, false).canComplete).toBe(false);
+  });
+
   it('shows the complaint and patient name, never the price or phone', () => {
     const item = toDayItem(
       {
@@ -115,8 +131,9 @@ describe('doctor day list shape (card 4.1)', () => {
         queueNumber: 3,
         complaint: 'Headache',
         patient: { id: PATIENT, fullName: 'Sara' },
+        payment: null,
       },
-      new Date('2026-12-01T07:00:00Z'),
+      false,
     );
     expect(item).toEqual({
       id: 'a1',
@@ -141,14 +158,17 @@ describe('doctor day list shape (card 4.1)', () => {
   });
 });
 
-describe('completing a visit (card 4.4, D-180)', () => {
+describe('completing a visit (card 4.4, D-180, D-221)', () => {
+  // Clinic is Africa/Cairo (UTC+2 in December). 1 Dec 2026, 08:00 UTC is 10:00 in Cairo.
   const STARTS = new Date('2026-12-01T08:00:00Z');
-  const before = new Date('2026-12-01T07:30:00Z');
-  const after = new Date('2026-12-01T08:10:00Z');
+  const earlyThatDay = new Date('2026-12-01T07:30:00Z'); // before the booked time
+  const lateThatDay = new Date('2026-12-01T13:00:00Z'); // after the booked time
+  const nextDay = new Date('2026-12-02T09:00:00Z');
 
   function completionBuild(visit: Record<string, unknown> | null, updated = 1) {
     const prisma = {
       doctor: { findFirst: jest.fn().mockResolvedValue({ id: DOCTOR }) },
+      clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
       appointment: {
         findFirst: jest.fn().mockResolvedValue(visit),
         updateMany: jest.fn().mockResolvedValue({ count: updated }),
@@ -163,13 +183,11 @@ describe('completing a visit (card 4.4, D-180)', () => {
     return { service, prisma, audit };
   }
 
-  it('marks a confirmed visit completed once it has started, and audits it', async () => {
-    const { service, prisma, audit } = completionBuild({
-      id: 'a1',
-      status: 'confirmed',
-      startsAt: STARTS,
-    });
-    await expect(service.completeVisit(actor, 'a1', after)).resolves.toEqual({
+  const paidConfirmed = { id: 'a1', status: 'confirmed', startsAt: STARTS, payment: { id: 'p1' } };
+
+  it('marks a paid, confirmed visit completed on its day, and audits it', async () => {
+    const { service, prisma, audit } = completionBuild(paidConfirmed);
+    await expect(service.completeVisit(actor, 'a1', lateThatDay)).resolves.toEqual({
       id: 'a1',
       status: 'completed',
     });
@@ -180,36 +198,67 @@ describe('completing a visit (card 4.4, D-180)', () => {
     expect(audit.record).toHaveBeenCalledWith(actor, 'update', 'appointments', 'a1');
   });
 
-  it('refuses a visit that has not started yet', async () => {
-    const { service, prisma } = completionBuild({
+  it('marks a visit completed before its booked time', async () => {
+    const { service, prisma } = completionBuild(paidConfirmed);
+    await expect(service.completeVisit(actor, 'a1', earlyThatDay)).resolves.toEqual({
       id: 'a1',
-      status: 'confirmed',
-      startsAt: STARTS,
+      status: 'completed',
     });
-    await expect(service.completeVisit(actor, 'a1', before)).rejects.toBeInstanceOf(
+    expect(prisma.appointment.updateMany).toHaveBeenCalled();
+  });
+
+  it('refuses an unpaid visit', async () => {
+    const { service, prisma } = completionBuild({ ...paidConfirmed, payment: null });
+    await expect(service.completeVisit(actor, 'a1', lateThatDay)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(prisma.appointment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('refuses a visit on another day', async () => {
+    const { service, prisma } = completionBuild(paidConfirmed);
+    await expect(service.completeVisit(actor, 'a1', nextDay)).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(prisma.appointment.updateMany).not.toHaveBeenCalled();
   });
 
   it('refuses a visit that is not confirmed', async () => {
-    const { service } = completionBuild({ id: 'a1', status: 'pending', startsAt: STARTS });
-    await expect(service.completeVisit(actor, 'a1', after)).rejects.toBeInstanceOf(
+    const { service } = completionBuild({ ...paidConfirmed, status: 'pending' });
+    await expect(service.completeVisit(actor, 'a1', lateThatDay)).rejects.toBeInstanceOf(
       ConflictException,
     );
   });
 
   it('refuses a visit another doctor or a cancelled visit as not found', async () => {
     const { service } = completionBuild(null);
-    await expect(service.completeVisit(actor, 'a1', after)).rejects.toBeInstanceOf(
+    await expect(service.completeVisit(actor, 'a1', lateThatDay)).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });
 
   it('refuses when the visit changed at the same moment', async () => {
-    const { service } = completionBuild({ id: 'a1', status: 'confirmed', startsAt: STARTS }, 0);
-    await expect(service.completeVisit(actor, 'a1', after)).rejects.toBeInstanceOf(
+    const { service } = completionBuild(paidConfirmed, 0);
+    await expect(service.completeVisit(actor, 'a1', lateThatDay)).rejects.toBeInstanceOf(
       ConflictException,
     );
+  });
+});
+
+describe('canCompleteVisit (D-221)', () => {
+  const base = {
+    status: 'confirmed',
+    startsAt: new Date('2026-12-01T08:00:00Z'),
+    payment: { id: 'p1' },
+  };
+  it('allows a paid, confirmed visit on today, before or after its time', () => {
+    expect(canCompleteVisit(base, '2026-12-01', 'Africa/Cairo')).toBe(true);
+  });
+  it('refuses when unpaid, not confirmed, or on another day', () => {
+    expect(canCompleteVisit({ ...base, payment: null }, '2026-12-01', 'Africa/Cairo')).toBe(false);
+    expect(canCompleteVisit({ ...base, status: 'pending' }, '2026-12-01', 'Africa/Cairo')).toBe(
+      false,
+    );
+    expect(canCompleteVisit(base, '2026-12-02', 'Africa/Cairo')).toBe(false);
   });
 });

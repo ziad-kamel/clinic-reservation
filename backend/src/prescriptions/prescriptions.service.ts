@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { completeVisitBlock } from '../appointments/appointment-status';
+import { canCompleteVisit, localDate } from '../doctor-workspace/doctor-workspace.service';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
@@ -66,6 +66,7 @@ export class PrescriptionsService {
         status: true,
         complaint: true,
         patient: { select: { id: true, fullName: true } },
+        payment: { select: { id: true } },
         prescription: { select: PRESCRIPTION_SELECT },
       },
     });
@@ -75,6 +76,11 @@ export class PrescriptionsService {
     if (visit.prescription) {
       await this.audit.recordView(actor, 'prescriptions', visit.prescription.id);
     }
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: actor.clinicId },
+      select: { timezone: true },
+    });
+    const timeZone = clinic?.timezone ?? 'UTC';
     return {
       appointment: {
         id: visit.id,
@@ -84,7 +90,7 @@ export class PrescriptionsService {
         patient: { id: visit.patient.id, name: visit.patient.fullName },
       },
       canPrescribe: canPrescribe(visit.status),
-      canComplete: completeVisitBlock(visit.status, visit.startsAt, now) === null,
+      canComplete: canCompleteVisit(visit, localDate(now, timeZone), timeZone),
       prescription: visit.prescription
         ? toPrescriptionView(visit.prescription, doctorId, now)
         : null,

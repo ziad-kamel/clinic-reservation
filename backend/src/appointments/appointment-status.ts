@@ -35,15 +35,19 @@ export function cancelDeadline(startsAt: Date): Date {
 }
 
 /**
- * Null when the doctor may mark the visit completed now (card 4.4, D-180). Only a confirmed visit,
- * and only once it has started. Otherwise the reason, in the words the doctor sees.
+ * Null when the doctor may mark the visit completed now (card 4.4, D-180, D-221). Only a confirmed visit
+ * that is paid and falls on today's clinic date. The start time no longer matters. Otherwise the reason,
+ * in the words the doctor sees.
  */
-export function completeVisitBlock(status: string, startsAt: Date, now: Date): string | null {
+export function completeVisitBlock(status: string, paid: boolean, onToday: boolean): string | null {
   if (!canTransition(status as AppointmentStatus, 'completed')) {
     return 'Only a confirmed visit can be completed.';
   }
-  if (now.getTime() < startsAt.getTime()) {
-    return 'A visit can be completed once it has started.';
+  if (!onToday) {
+    return 'A visit can be completed only on its day.';
+  }
+  if (!paid) {
+    return 'Record the payment before completing this visit.';
   }
   return null;
 }
