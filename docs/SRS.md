@@ -190,7 +190,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **BR-4** An appointment must fall within the doctor's working hours and cannot overlap another non-cancelled appointment with the same doctor.
 - **BR-5** Patients can cancel up to 2 hours before the start time. After that, only staff can cancel.
 - **BR-6** Appointment statuses and allowed changes:
-  - Pending to Confirmed (staff)
+  - Pending to Confirmed (staff, before the start time, or after it on the same clinic day; D-227)
   - Pending or Confirmed to Cancelled (patient before the deadline, or staff)
   - Confirmed to Completed (doctor, on the clinic's today, once paid; D-223)
   - Completed back to Confirmed (doctor, same clinic day, only if the patient has not rated; D-224)

@@ -92,7 +92,9 @@ export class StaffAppointmentsService {
     if (!row) {
       throw new NotFoundException('Appointment not found.');
     }
-    const block = staffActionBlock(action, row.status, row.startsAt, now);
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const onToday = sameClinicDay(row.startsAt, now, timeZone);
+    const block = staffActionBlock(action, row.status, row.startsAt, now, onToday);
     if (block) {
       throw new ConflictException(block);
     }
@@ -138,7 +140,7 @@ export function visitBreakdown(row: {
 export function toDeskItem(row: DeskRow, now: Date, timeZone: string) {
   const onToday = sameClinicDay(row.startsAt, now, timeZone);
   const allowed = (action: StaffAction) =>
-    staffActionBlock(action, row.status, row.startsAt, now) === null;
+    staffActionBlock(action, row.status, row.startsAt, now, onToday) === null;
   return {
     id: row.id,
     startsAt: row.startsAt.toISOString(),
