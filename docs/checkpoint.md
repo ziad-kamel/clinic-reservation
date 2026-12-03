@@ -501,6 +501,11 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
 - Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
 
+### Phase 11, card 11.2: WhatsApp confirm button. In review (PR open)
+- The handoff link is `https://api.whatsapp.com/send/` with `phone` (digits of `CLINIC_WHATSAPP_NUMBER`), `text` (encoded), `type=custom_url` and `app_absent=0` (D-215). Without the number there is no `phone`, so WhatsApp opens its chooser.
+- The booking panel shows the link as a button. `CLINIC_WHATSAPP_NUMBER` is documented in `backend/.env.example`. Ziad sets the value in `backend/.env`.
+- Verified: backend appointment tests passing, backend and patient typecheck, eslint on changed files, patient build.
+
 ### Phase 11, card 11.5: patients page paging. In review (PR open)
 - `GET /staff/patients` takes `page` and `pageSize` (default 50 for the desk search, which keeps its reach; the patients page asks for 10) and `q` is now optional. It returns `items`, `total`, `page` and `pageSize`. Order is A to Z by full name, id as tie-breaker (D-217).
 - The patients page lists 10 per page with Previous and Next (Arabic and English) and shows the list on open. Paging and search run on the server.
