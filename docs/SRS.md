@@ -192,7 +192,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **BR-6** Appointment statuses and allowed changes:
   - Pending to Confirmed (staff)
   - Pending or Confirmed to Cancelled (patient before the deadline, or staff)
-  - Confirmed to Completed (doctor)
+  - Confirmed to Completed (doctor, on the clinic's today, once paid; D-223)
   - Confirmed to No-show (staff, after the appointment time)
   - Completed, Cancelled, and No-show are final
 - **BR-7** A rating is allowed only after the appointment is Completed. Each appointment can be rated once.

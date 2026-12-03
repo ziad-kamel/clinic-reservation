@@ -548,3 +548,10 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Phase 11 follow-up: organization visits in the monthly report. Merged (PR 99)
 - Ziad's review of card 11.9: the monthly report had organization totals but no list of the patients behind them. The monthly report now lists every visit by a patient with an organization, with the patient name, organization, date, time, doctor and money, sorted by organization. The list is on the screen and in the Excel, HTML and PDF export. The organization totals stay as they were.
 - Verified: backend tests passing (418), backend and dashboard typecheck, dashboard eslint on the changed screen, new report-document test.
+
+### Phase 11, review batch 1, card 1: complete a visit any time today. In review (PR open)
+- The doctor can complete a confirmed, paid visit on the clinic's today, before or after its booked time (D-223). The start-time rule is gone. Consultations follow the same rule.
+- The day list and the visit editor use the same check, so the button shows only when the server allows it.
+- Decided, not built yet: staff can record payment after the start time on the same day (D-226), and confirm a pending visit after its start time on the same day (D-227). Cards for these are not created on Trello yet, and need Ziad's go-ahead.
+- Cards 2 (undo done) and 3 (day list buttons) are waiting for this PR to merge.
+- Verified: doctor workspace, prescriptions and appointments tests passing, backend typecheck.
