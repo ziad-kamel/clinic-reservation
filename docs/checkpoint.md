@@ -495,8 +495,13 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 - Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
 
+## 3 Dec 2026
+
+### Phase 11, card 11.1: patient type name in the booking summary. In review (PR open)
+- The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
+- Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
+
 ### Phase 11, card 11.7: organization name rule (backend). In review (PR open, one migration)
 - Migration `20261203100000_organization_name`: `patient_types.requires_organization_name` (true for company and business) and `patients.organization_name` (1 to 120 characters). Ziad runs `npm run db:deploy -w @clinic/backend` on dev (D-213). Not run yet.
 - Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).
 - Verified: backend tests passing (4 new), backend typecheck, eslint on changed files.
-

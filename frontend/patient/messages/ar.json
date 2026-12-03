@@ -150,7 +150,7 @@
     "complaintHint": "صِف شكواك في كلمات قليلة. سيطّلع عليها الطبيب.",
     "priceTitle": "السعر",
     "doctorPrice": "سعر الطبيب",
-    "typeDiscount": "خصمك ({percent}%)",
+    "typeDiscount": "خصمك، {name} ({percent}%)",
     "finalPrice": "المبلغ المطلوب",
     "confirm": "تأكيد والمتابعة على واتساب",
     "confirming": "جارٍ الحجز…",

@@ -100,7 +100,10 @@ function build(
     patient: {
       findFirst: jest
         .fn()
-        .mockResolvedValue({ fullName: 'Sara Ali', patientType: { discountPercent: 10 } }),
+        .mockResolvedValue({
+          fullName: 'Sara Ali',
+          patientType: { nameAr: 'شركة', nameEn: 'Company', discountPercent: 10 },
+        }),
     },
     offer: { findMany: offerFindMany },
     clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
@@ -197,6 +200,7 @@ describe('price preview', () => {
     expect(await service.pricePreview(patient, DOCTOR)).toMatchObject({
       doctorId: DOCTOR,
       finalPrice: 450,
+      patientType: { nameAr: 'شركة', nameEn: 'Company' },
     });
   });
 
