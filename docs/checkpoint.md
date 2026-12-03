@@ -545,6 +545,6 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Fixed in the same change: the daily report's appointment and consultation subtotal rows were one column out of line in the export. They now sit under the money columns.
 - Verified: backend tests passing (grouping, totals, export), backend and dashboard typecheck, eslint on changed files, dashboard build.
 
-### Phase 11 follow-up: organization visits in the monthly report. In review (PR open)
+### Phase 11 follow-up: organization visits in the monthly report. Merged (PR 99)
 - Ziad's review of card 11.9: the monthly report had organization totals but no list of the patients behind them. The monthly report now lists every visit by a patient with an organization, with the patient name, organization, date, time, doctor and money, sorted by organization. The list is on the screen and in the Excel, HTML and PDF export. The organization totals stay as they were.
 - Verified: backend tests passing (418), backend and dashboard typecheck, dashboard eslint on the changed screen, new report-document test.
