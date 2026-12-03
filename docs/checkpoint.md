@@ -495,6 +495,12 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 - Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
 
+## 3 Dec 2026
+
+### Phase 11, card 11.1: patient type name in the booking summary. In review (PR open)
+- The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
+- Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
+
 ### Phase 11, card 11.3: home navigation. In review (PR open)
 - The staff dashboard heading "Clinic Reservation: staff" links to the home page (D-221).
 - Home menu cards are link cards with a hover effect. Coming-soon items are disabled cards, not links (D-222).
