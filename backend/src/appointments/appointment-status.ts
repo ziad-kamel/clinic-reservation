@@ -51,3 +51,20 @@ export function completeVisitBlock(status: string, paid: boolean, onToday: boole
   }
   return null;
 }
+
+/**
+ * Null when the doctor may undo a completed visit back to confirmed (card 2, D-224). Only on the clinic's today,
+ * and only while the patient has not rated the visit, because ratings never change (D-183).
+ */
+export function undoCompleteBlock(status: string, rated: boolean, onToday: boolean): string | null {
+  if (status !== 'completed') {
+    return 'Only a completed visit can be undone.';
+  }
+  if (rated) {
+    return 'The patient has rated this visit, so it can no longer be undone.';
+  }
+  if (!onToday) {
+    return 'A visit can be undone only on its day.';
+  }
+  return null;
+}

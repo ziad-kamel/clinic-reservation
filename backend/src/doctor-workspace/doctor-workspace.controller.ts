@@ -47,6 +47,12 @@ export class DoctorWorkspaceController {
     return this.workspace.completeVisit(actor, id);
   }
 
+  @Post('appointments/:id/undo-complete')
+  @HttpCode(HttpStatus.OK)
+  undoComplete(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.workspace.undoComplete(actor, id);
+  }
+
   @Get('patients/:id')
   patient(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.workspace.patient(actor, id);
