@@ -154,7 +154,8 @@
       "code": "Code",
       "discount": "Discount (%)",
       "nameEn": "Name (English)",
-      "nameAr": "Name (Arabic)"
+      "nameAr": "Name (Arabic)",
+      "requiresOrganizationName": "Requires an organization name"
     },
     "codeHint": "Lowercase letters, digits and underscores. Starts with a letter. Can't be changed later.",
     "create": "Add patient type",
@@ -164,7 +165,8 @@
       "nameEn": "Name (English)",
       "nameAr": "Name (Arabic)",
       "discount": "Discount",
-      "actions": "Actions"
+      "actions": "Actions",
+      "organization": "Organization name"
     },
     "edit": "Edit",
     "save": "Save",
@@ -181,7 +183,8 @@
       "notFound": "That patient type no longer exists.",
       "forbidden": "You are not allowed to do that.",
       "network": "Something went wrong. Please try again."
-    }
+    },
+    "organizationRequired": "Required"
   },
   "schedule": {
     "title": "My schedule",
@@ -299,7 +302,8 @@
       "tooShort": "Type at least 2 characters.",
       "notFound": "That patient could not be found.",
       "forbidden": "You are not allowed to do that.",
-      "network": "Something went wrong. Please try again."
+      "network": "Something went wrong. Please try again.",
+      "organizationRequired": "This patient type needs an organization name."
     },
     "search": {
       "label": "Name or phone",
@@ -361,6 +365,11 @@
     "typeFilter": {
       "label": "Patient type",
       "all": "All types"
+    },
+    "organization": {
+      "label": "Organization",
+      "input": "Organization name",
+      "hint": "Required for this patient type. Shown on the bookings and reports."
     }
   },
   "prescriptions": {
