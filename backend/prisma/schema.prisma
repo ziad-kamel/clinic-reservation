@@ -97,6 +97,8 @@ model PatientType {
   nameAr          String   @map("name_ar")
   nameEn          String   @map("name_en")
   discountPercent Decimal  @default(0) @map("discount_percent") @db.Decimal(5, 2)
+  /// Staff must enter an organization name for a patient of this type (D-219).
+  requiresOrganizationName Boolean @default(false) @map("requires_organization_name")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -116,6 +118,8 @@ model Patient {
   consentWhatsapp Boolean  @default(false) @map("consent_whatsapp")
   passwordHash    String?  @map("password_hash")
   mustChangePassword Boolean @default(false) @map("must_change_password")
+  /// The organization a patient of a company-type belongs to (D-219). Cleared when the type does not need it.
+  organizationName String? @map("organization_name")
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

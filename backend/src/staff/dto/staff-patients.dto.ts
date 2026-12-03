@@ -48,4 +48,13 @@ export class SetPatientTypeDto {
   })
   @IsUUID()
   patientTypeId!: string;
+
+  @ApiPropertyOptional({
+    maxLength: 120,
+    description: 'Required when the patient type requires an organization name (D-219)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  organizationName?: string;
 }

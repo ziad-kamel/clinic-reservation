@@ -18,12 +18,12 @@ const superAdminName = process.env.SEED_SUPERADMIN_NAME || 'Super Admin';
 const superAdminPassword = process.env.SEED_SUPERADMIN_PASSWORD || undefined;
 
 // Discounts are 0 until super-admin sets them in card 1.2.
-const patientTypes = [
+const patientTypes: { code: string; nameAr: string; nameEn: string; requiresOrganizationName?: boolean }[] = [
   { code: 'normal', nameAr: 'عادي', nameEn: 'Normal' },
   { code: 'subscribed', nameAr: 'مشترك', nameEn: 'Subscribed' },
-  { code: 'company', nameAr: 'شركة', nameEn: 'Company' },
+  { code: 'company', nameAr: 'شركة', nameEn: 'Company', requiresOrganizationName: true },
   { code: 'discount', nameAr: 'خصم', nameEn: 'Discount' },
-  { code: 'business', nameAr: 'رجال أعمال', nameEn: 'Business' },
+  { code: 'business', nameAr: 'رجال أعمال', nameEn: 'Business', requiresOrganizationName: true },
 ];
 
 const specialties = [

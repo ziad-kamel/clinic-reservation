@@ -10,9 +10,17 @@ const PATIENT_TYPE_SELECT = {
   nameAr: true,
   nameEn: true,
   discountPercent: true,
+  requiresOrganizationName: true,
 } as const;
 
-type PatientTypeRow = { id: string; code: string; nameAr: string; nameEn: string; discountPercent: unknown };
+type PatientTypeRow = {
+  id: string;
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  discountPercent: unknown;
+  requiresOrganizationName: boolean;
+};
 
 /** Discounts leave the database as Decimal. The API sends them as plain numbers. */
 function toApi(row: PatientTypeRow) {
@@ -51,6 +59,7 @@ export class PatientTypesService {
         nameAr: dto.nameAr.trim(),
         nameEn: dto.nameEn.trim(),
         discountPercent: dto.discountPercent,
+        requiresOrganizationName: dto.requiresOrganizationName ?? false,
       },
       select: PATIENT_TYPE_SELECT,
     });
@@ -63,7 +72,14 @@ export class PatientTypesService {
     await this.findOwn(actor, id);
     const row = await this.prisma.patientType.update({
       where: { id },
-      data: { nameAr: dto.nameAr.trim(), nameEn: dto.nameEn.trim(), discountPercent: dto.discountPercent },
+      data: {
+        nameAr: dto.nameAr.trim(),
+        nameEn: dto.nameEn.trim(),
+        discountPercent: dto.discountPercent,
+        ...(dto.requiresOrganizationName !== undefined
+          ? { requiresOrganizationName: dto.requiresOrganizationName }
+          : {}),
+      },
       select: PATIENT_TYPE_SELECT,
     });
     await this.audit.record(actor, 'update', 'patient_types', id);

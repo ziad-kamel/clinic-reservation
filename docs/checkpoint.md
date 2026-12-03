@@ -527,3 +527,8 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - `GET /staff/patients` takes an optional `patientTypeId`. It combines with the text search and with paging (D-218).
 - One dropdown, "All types" by default, on the desk search and on the patients page. Changing it on the patients page goes back to page 1.
 - Verified: backend tests passing (3 new filter tests), backend and dashboard typecheck, eslint on changed files, dashboard build.
+
+### Phase 11, card 11.7: organization name rule (backend). In review (PR open, one migration)
+- Migration `20261203100000_organization_name`: `patient_types.requires_organization_name` (true for company and business) and `patients.organization_name` (1 to 120 characters). Ziad runs `npm run db:deploy -w @clinic/backend` on dev (D-213). Not run yet.
+- Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).
+- Verified: backend tests passing (4 new), backend typecheck, eslint on changed files.

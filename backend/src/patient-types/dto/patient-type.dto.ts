@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString, Length, Matches, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsNumber, IsOptional, IsString, Length, Matches, Max, Min } from 'class-validator';
 
 /** The discount is a percentage off the doctor price (FR-A2). Stored as Decimal(5,2). */
 export class PatientTypeNamesDto {
@@ -18,6 +18,11 @@ export class PatientTypeNamesDto {
   @Min(0)
   @Max(100)
   discountPercent!: number;
+
+  @ApiPropertyOptional({ description: 'Staff must enter an organization name when they set this type (D-219)' })
+  @IsOptional()
+  @IsBoolean()
+  requiresOrganizationName?: boolean;
 }
 
 /** A stable code such as "company". It can't change after creation, because reports use it. */
