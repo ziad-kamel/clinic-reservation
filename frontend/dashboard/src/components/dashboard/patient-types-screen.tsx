@@ -5,9 +5,16 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 
-type PatientType = { id: string; code: string; nameAr: string; nameEn: string; discountPercent: number };
+type PatientType = {
+  id: string;
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  discountPercent: number;
+  requiresOrganizationName: boolean;
+};
 
-type Draft = { nameAr: string; nameEn: string; discountPercent: string };
+type Draft = { nameAr: string; nameEn: string; discountPercent: string; requiresOrganizationName: boolean };
 
 export function PatientTypesScreen() {
   const t = useTranslations('patientTypes');
@@ -17,7 +24,7 @@ export function PatientTypesScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft>({ nameAr: '', nameEn: '', discountPercent: '0' });
+  const [draft, setDraft] = useState<Draft>({ nameAr: '', nameEn: '', discountPercent: '0', requiresOrganizationName: false });
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +63,7 @@ export function PatientTypesScreen() {
           nameAr: String(data.get('nameAr') ?? '').trim(),
           nameEn: String(data.get('nameEn') ?? '').trim(),
           discountPercent: Number(data.get('discountPercent')),
+          requiresOrganizationName: data.get('requiresOrganizationName') === 'on',
         },
       });
       form.reset();
@@ -77,6 +85,7 @@ export function PatientTypesScreen() {
           nameAr: draft.nameAr.trim(),
           nameEn: draft.nameEn.trim(),
           discountPercent: Number(draft.discountPercent),
+          requiresOrganizationName: draft.requiresOrganizationName,
         },
       });
       setEditingId(null);
@@ -128,6 +137,10 @@ export function PatientTypesScreen() {
           {t('fields.nameAr')}
           <input name="nameAr" required minLength={2} maxLength={120} className="rounded-md border border-input bg-background px-3 py-2" />
         </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input name="requiresOrganizationName" type="checkbox" />
+          {t('fields.requiresOrganizationName')}
+        </label>
         <div className="sm:col-span-2">
           <Button type="submit" disabled={busy === 'create'}>
             {busy === 'create' ? t('creating') : t('create')}
@@ -158,6 +171,7 @@ export function PatientTypesScreen() {
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.nameEn')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.nameAr')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.discount')}</th>
+                <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.organization')}</th>
                 <th scope="col" className="px-4 py-3 text-start font-medium">{t('table.actions')}</th>
               </tr>
             </thead>
@@ -196,6 +210,16 @@ export function PatientTypesScreen() {
                         className="w-24 rounded-md border border-input bg-background px-2 py-1"
                       />
                     </td>
+                    <td className="px-4 py-3">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={draft.requiresOrganizationName}
+                          onChange={(e) => setDraft({ ...draft, requiresOrganizationName: e.target.checked })}
+                        />
+                        {t('fields.requiresOrganizationName')}
+                      </label>
+                    </td>
                     <td className="flex flex-wrap gap-2 px-4 py-3">
                       <Button size="sm" disabled={busy === item.id} onClick={() => onSave(item.id)}>
                         {t('save')}
@@ -211,6 +235,7 @@ export function PatientTypesScreen() {
                     <td className="px-4 py-3" dir="ltr">{item.nameEn}</td>
                     <td className="px-4 py-3">{item.nameAr}</td>
                     <td className="px-4 py-3" dir="ltr">{item.discountPercent}%</td>
+                    <td className="px-4 py-3">{item.requiresOrganizationName ? t('organizationRequired') : '—'}</td>
                     <td className="flex flex-wrap gap-2 px-4 py-3">
                       <Button
                         size="sm"
@@ -218,7 +243,12 @@ export function PatientTypesScreen() {
                         onClick={() => {
                           setFormError(null);
                           setConfirmId(null);
-                          setDraft({ nameAr: item.nameAr, nameEn: item.nameEn, discountPercent: String(item.discountPercent) });
+                          setDraft({
+                            nameAr: item.nameAr,
+                            nameEn: item.nameEn,
+                            discountPercent: String(item.discountPercent),
+                            requiresOrganizationName: item.requiresOrganizationName,
+                          });
                           setEditingId(item.id);
                         }}
                       >
