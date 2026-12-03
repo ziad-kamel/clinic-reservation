@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/components/dashboard/dashboard-shell';
+import { Link } from '@/i18n/navigation';
 import { menuFor } from '@/lib/roles';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
@@ -31,8 +32,25 @@ export default function DashboardHomePage() {
         <p className="text-sm text-muted-foreground">{t('home.menuHint')}</p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {menuFor(role).map((item) => (
-            <li key={item.key} className="rounded-md border bg-card px-4 py-3 text-sm">
-              {t(`menu.${item.key}`)}
+            <li key={item.key}>
+              {item.live ? (
+                // Live modules are link cards with a hover effect (D-222).
+                <Link
+                  href={item.href}
+                  className="flex rounded-md border bg-card px-4 py-3 text-sm transition-colors hover:border-primary hover:bg-muted"
+                >
+                  {t(`menu.${item.key}`)}
+                </Link>
+              ) : (
+                // Coming-soon items stay unclickable (D-222).
+                <div
+                  aria-disabled="true"
+                  className="flex items-center justify-between rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground"
+                >
+                  <span>{t(`menu.${item.key}`)}</span>
+                  <span className="rounded bg-background px-1.5 py-0.5 text-xs">{t('soon')}</span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
