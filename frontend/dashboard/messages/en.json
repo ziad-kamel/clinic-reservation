@@ -355,6 +355,13 @@
       "button": "Set temporary password",
       "busy": "Setting…"
     },
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}",
+      "total": "{total} patients"
+    },
     "organization": {
       "label": "Organization",
       "input": "Organization name",

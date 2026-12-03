@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import type { AuthUser } from '../auth/auth.types';
 import { hashPassword } from '../auth/password';
 import { PrismaService } from '../prisma/prisma.service';
+import type { SearchPatientsQueryDto } from './dto/staff-patients.dto';
 import { parsePatientSearch } from './patient-search.rules';
 import { recalculateForNewType, OPEN_STATUSES } from './patient-type-recalc.rules';
 
@@ -32,19 +33,29 @@ export class StaffPatientsService {
     private readonly auth: AuthService,
   ) {}
 
-  async search(actor: AuthUser, q: string) {
-    const { phoneDigits, name } = parsePatientSearch(q);
-    const or = [
-      ...(phoneDigits ? [{ phone: { contains: phoneDigits } }] : []),
-      { fullName: { contains: name, mode: 'insensitive' as const } },
-    ];
-    const rows = await this.prisma.patient.findMany({
-      where: { clinicId: actor.clinicId, OR: or },
-      orderBy: { fullName: 'asc' },
-      take: 50,
-      select: PATIENT_SELECT,
-    });
-    return { items: rows.map(toPatientView) };
+  /**
+   * Patients of the clinic, A to Z by name, one page at a time (D-217). A search term narrows the list by name or
+   * phone. The id breaks ties, so a page never repeats or skips a patient.
+   */
+  async search(actor: AuthUser, query: SearchPatientsQueryDto) {
+    const term = query.q?.trim() ?? '';
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 50;
+    const where = {
+      clinicId: actor.clinicId,
+      ...(term ? { OR: nameOrPhoneMatch(term) } : {}),
+    };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.patient.findMany({
+        where,
+        orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: PATIENT_SELECT,
+      }),
+      this.prisma.patient.count({ where }),
+    ]);
+    return { items: rows.map(toPatientView), total, page, pageSize };
   }
 
   async findOne(actor: AuthUser, id: string) {
@@ -214,4 +225,13 @@ export function toPatientView(row: PatientRow) {
       discountPercent: Number(row.patientType.discountPercent),
     },
   };
+}
+
+/** A name match, or a phone match when the term looks like a phone number (see parsePatientSearch). */
+function nameOrPhoneMatch(term: string) {
+  const { phoneDigits, name } = parsePatientSearch(term);
+  return [
+    ...(phoneDigits ? [{ phone: { contains: phoneDigits } }] : []),
+    { fullName: { contains: name, mode: 'insensitive' as const } },
+  ];
 }
