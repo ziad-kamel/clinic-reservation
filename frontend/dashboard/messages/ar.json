@@ -350,6 +350,13 @@
       "onceOnly": "اكتبها الآن. لن تظهر مرة أخرى.",
       "button": "تعيين كلمة مرور مؤقتة",
       "busy": "جارٍ التعيين…"
+    },
+    "pagination": {
+      "label": "التنقل بين الصفحات",
+      "previous": "السابق",
+      "next": "التالي",
+      "page": "صفحة {page} من {pages}",
+      "total": "{total} مريض"
     }
   },
   "prescriptions": {
