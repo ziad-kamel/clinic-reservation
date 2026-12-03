@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 
@@ -123,7 +124,7 @@ export function BookingPanel({
           <p className="text-lg font-medium">{t('done.queue', { number: booked.queueNumber })}</p>
         )}
         <p className="text-xs text-muted-foreground">{t('done.queueHint')}</p>
-        <a href={booked.whatsappUrl} className="w-fit text-primary underline-offset-4 hover:underline">
+        <a href={booked.whatsappUrl} className={cn(buttonVariants(), 'w-fit')}>
           {t('done.whatsapp')}
         </a>
       </div>
