@@ -15,7 +15,9 @@ type DayItem = {
   kind: 'appointment' | 'consultation';
   queueNumber: number | null;
   complaint: string;
+  paid: boolean;
   canComplete: boolean;
+  canUndo: boolean;
   patient: { id: string; name: string };
 };
 
@@ -55,18 +57,25 @@ export function DoctorDayScreen() {
     void load();
   }, [load]);
 
-  // Marks a started, confirmed visit completed (card 4.4). The list reloads so the row shows the new status.
+  // Marks a confirmed, paid visit of today completed (card 4.4, D-223). The list reloads so the row shows the new status.
   async function complete(id: string) {
+    await changeVisit(id, 'complete', t('errors.completeConflict'));
+  }
+
+  // Moves a completed visit of today back to confirmed (card 2, D-224).
+  async function undo(id: string) {
+    await changeVisit(id, 'undo-complete', t('errors.undoConflict'));
+  }
+
+  async function changeVisit(id: string, action: 'complete' | 'undo-complete', conflictText: string) {
     setCompleteError(null);
     setBusy(id);
     try {
-      await apiFetch(`/doctor/appointments/${id}/complete`, { method: 'POST' });
+      await apiFetch(`/doctor/appointments/${id}/${action}`, { method: 'POST' });
       await load();
     } catch (err) {
       setCompleteError(
-        err instanceof ApiError && err.status === 409
-          ? t('errors.completeConflict')
-          : t('errors.network'),
+        err instanceof ApiError && err.status === 409 ? conflictText : t('errors.network'),
       );
     } finally {
       setBusy(null);
@@ -130,6 +139,8 @@ export function DoctorDayScreen() {
                   {tBookings(`status.${item.status === 'no_show' ? 'noShow' : item.status}`)}
                   {' · '}
                   {tBookings(`kind.${item.kind}`)}
+                  {' · '}
+                  {item.paid ? t('day.paid') : t('day.unpaid')}
                   {item.queueNumber !== null && (
                     <>
                       {' · '}
@@ -147,6 +158,16 @@ export function DoctorDayScreen() {
                 {item.canComplete && (
                   <Button size="sm" disabled={busy === item.id} onClick={() => complete(item.id)}>
                     {t('day.complete')}
+                  </Button>
+                )}
+                {item.canUndo && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={busy === item.id}
+                    onClick={() => undo(item.id)}
+                  >
+                    {t('day.undo')}
                   </Button>
                 )}
                 <Link

@@ -38,6 +38,7 @@ type VisitResponse = {
   };
   canPrescribe: boolean;
   canComplete: boolean;
+  canUndo: boolean;
   prescription: Prescription | null;
 };
 
@@ -174,16 +175,23 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
 
   // Marks the visit completed (card 4.4). The page reloads so the status shows the new state.
   async function completeVisit() {
+    await changeVisit('complete', t('errors.completeConflict'));
+  }
+
+  // Moves a completed visit of today back to confirmed (card 2, D-224).
+  async function undoVisit() {
+    await changeVisit('undo-complete', t('errors.undoConflict'));
+  }
+
+  async function changeVisit(action: 'complete' | 'undo-complete', conflictText: string) {
     setSaveError(null);
     setBusy(true);
     try {
-      await apiFetch(`/doctor/appointments/${appointmentId}/complete`, { method: 'POST' });
+      await apiFetch(`/doctor/appointments/${appointmentId}/${action}`, { method: 'POST' });
       await load();
     } catch (err) {
       setSaveError(
-        err instanceof ApiError && err.status === 409
-          ? t('errors.completeConflict')
-          : t('errors.network'),
+        err instanceof ApiError && err.status === 409 ? conflictText : t('errors.network'),
       );
     } finally {
       setBusy(false);
@@ -400,6 +408,11 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
         {data.canComplete && (
           <Button variant="outline" disabled={busy} onClick={completeVisit}>
             {t('completeVisit')}
+          </Button>
+        )}
+        {data.canUndo && (
+          <Button variant="outline" disabled={busy} onClick={undoVisit}>
+            {t('undoVisit')}
           </Button>
         )}
         {prescription && (

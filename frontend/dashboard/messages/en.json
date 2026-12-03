@@ -420,7 +420,8 @@
       "network": "Something went wrong. Please try again.",
       "completeConflict": "This visit cannot be completed now. Reload the page.",
       "print": "The prescription could not be opened. Try again.",
-      "printUnavailable": "Printing is not available on this server right now."
+      "printUnavailable": "Printing is not available on this server right now.",
+      "undoConflict": "This visit cannot be undone now. Reload the page."
     },
     "backToRecord": "Back to the patient record",
     "listTitle": "Prescriptions",
@@ -428,7 +429,8 @@
     "change": "Change",
     "completeVisit": "Complete visit",
     "print": "Print prescription",
-    "allPrescriptions": "All prescriptions"
+    "allPrescriptions": "All prescriptions",
+    "undoVisit": "Undo completion"
   },
   "doctor": {
     "day": {
@@ -439,12 +441,16 @@
       "open": "Open record",
       "complaint": "Complaint",
       "complete": "Complete visit",
-      "prescription": "Prescription"
+      "prescription": "Prescription",
+      "paid": "Paid",
+      "unpaid": "Not paid",
+      "undo": "Undo completion"
     },
     "errors": {
       "forbidden": "You are not allowed to do that.",
       "network": "Something went wrong. Please try again.",
-      "completeConflict": "This visit cannot be completed now. Reload the page."
+      "completeConflict": "This visit cannot be completed now. Reload the page.",
+      "undoConflict": "This visit cannot be undone now. Reload the page."
     },
     "record": {
       "loading": "Loading…",

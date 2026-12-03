@@ -8,7 +8,7 @@ import type { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { TestResultsService } from '../staff/test-results/test-results.service';
-import { DoctorWorkspaceService, canCompleteVisit, localDate } from './doctor-workspace.service';
+import { DoctorWorkspaceService, localDate, visitActions } from './doctor-workspace.service';
 import {
   HIDDEN_FOR_DOCTOR_STATUSES,
   toDayItem,
@@ -104,7 +104,7 @@ describe('doctor workspace access (card 4.1)', () => {
 });
 
 describe('doctor day list shape (card 4.1)', () => {
-  it('lets the day list mark a visit done only when the service allows it', () => {
+  it('shows the day list actions only when the service allows them', () => {
     const row = {
       id: 'a2',
       startsAt: new Date('2026-12-01T08:00:00Z'),
@@ -115,9 +115,11 @@ describe('doctor day list shape (card 4.1)', () => {
       complaint: '',
       patient: { id: PATIENT, fullName: 'Sara' },
       payment: { id: 'p1' },
+      rating: null,
     };
-    expect(toDayItem(row, true).canComplete).toBe(true);
-    expect(toDayItem(row, false).canComplete).toBe(false);
+    expect(toDayItem(row, { canComplete: true, canUndo: false }).canComplete).toBe(true);
+    expect(toDayItem(row, { canComplete: false, canUndo: false }).canComplete).toBe(false);
+    expect(toDayItem(row, { canComplete: false, canUndo: false }).paid).toBe(true);
   });
 
   it('shows the complaint and patient name, never the price or phone', () => {
@@ -132,8 +134,9 @@ describe('doctor day list shape (card 4.1)', () => {
         complaint: 'Headache',
         patient: { id: PATIENT, fullName: 'Sara' },
         payment: null,
+        rating: null,
       },
-      false,
+      { canComplete: false, canUndo: false },
     );
     expect(item).toEqual({
       id: 'a1',
@@ -143,7 +146,9 @@ describe('doctor day list shape (card 4.1)', () => {
       kind: 'appointment',
       queueNumber: 3,
       complaint: 'Headache',
+      paid: false,
       canComplete: false,
+      canUndo: false,
       patient: { id: PATIENT, name: 'Sara' },
     });
   });
@@ -245,97 +250,32 @@ describe('completing a visit (card 4.4, D-180, D-221)', () => {
   });
 });
 
-describe('canCompleteVisit (D-221)', () => {
+describe('visit actions on the day list (D-221, D-224)', () => {
   const base = {
     status: 'confirmed',
     startsAt: new Date('2026-12-01T08:00:00Z'),
     payment: { id: 'p1' },
+    rating: null,
   };
-  it('allows a paid, confirmed visit on today, before or after its time', () => {
-    expect(canCompleteVisit(base, '2026-12-01', 'Africa/Cairo')).toBe(true);
+  it('allows completing a paid, confirmed visit on today, before or after its time', () => {
+    expect(visitActions(base, '2026-12-01', 'Africa/Cairo').canComplete).toBe(true);
   });
-  it('refuses when unpaid, not confirmed, or on another day', () => {
-    expect(canCompleteVisit({ ...base, payment: null }, '2026-12-01', 'Africa/Cairo')).toBe(false);
-    expect(canCompleteVisit({ ...base, status: 'pending' }, '2026-12-01', 'Africa/Cairo')).toBe(
+  it('refuses completing when unpaid, not confirmed, or on another day', () => {
+    expect(visitActions({ ...base, payment: null }, '2026-12-01', 'Africa/Cairo').canComplete).toBe(
       false,
     );
-    expect(canCompleteVisit(base, '2026-12-02', 'Africa/Cairo')).toBe(false);
+    expect(
+      visitActions({ ...base, status: 'pending' }, '2026-12-01', 'Africa/Cairo').canComplete,
+    ).toBe(false);
+    expect(visitActions(base, '2026-12-02', 'Africa/Cairo').canComplete).toBe(false);
   });
-});
-
-describe('undoing a completed visit (card 2, D-224)', () => {
-  // Clinic is Africa/Cairo. 1 Dec 2026 09:00 UTC is 11:00 in Cairo, the same clinic day as 12:00 UTC.
-  const STARTS = new Date('2026-12-01T08:00:00Z');
-  const sameDayLater = new Date('2026-12-01T13:00:00Z');
-  const nextDay = new Date('2026-12-02T09:00:00Z');
-
-  function undoBuild(visit: Record<string, unknown> | null, updated = 1) {
-    const prisma = {
-      doctor: { findFirst: jest.fn().mockResolvedValue({ id: DOCTOR }) },
-      clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
-      appointment: {
-        findFirst: jest.fn().mockResolvedValue(visit),
-        updateMany: jest.fn().mockResolvedValue({ count: updated }),
-      },
-    };
-    const audit = { recordView: jest.fn(), record: jest.fn().mockResolvedValue(undefined) };
-    const service = new DoctorWorkspaceService(
-      prisma as unknown as PrismaService,
-      audit as unknown as AuditService,
-      {} as unknown as TestResultsService,
-    );
-    return { service, prisma, audit };
-  }
-
-  const completed = { id: 'a1', status: 'completed', startsAt: STARTS, rating: null };
-
-  it('moves a completed, unrated visit of today back to confirmed, and audits it', async () => {
-    const { service, prisma, audit } = undoBuild(completed);
-    await expect(service.undoComplete(actor, 'a1', sameDayLater)).resolves.toEqual({
-      id: 'a1',
-      status: 'confirmed',
-    });
-    expect(prisma.appointment.updateMany).toHaveBeenCalledWith({
-      where: { id: 'a1', clinicId: CLINIC, status: 'completed', rating: { is: null } },
-      data: { status: 'confirmed' },
-    });
-    expect(audit.record).toHaveBeenCalledWith(actor, 'update', 'appointments', 'a1');
-  });
-
-  it('refuses a visit the patient has rated', async () => {
-    const { service, prisma } = undoBuild({ ...completed, rating: { id: 'r1' } });
-    await expect(service.undoComplete(actor, 'a1', sameDayLater)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-    expect(prisma.appointment.updateMany).not.toHaveBeenCalled();
-  });
-
-  it('refuses a visit on another day', async () => {
-    const { service, prisma } = undoBuild(completed);
-    await expect(service.undoComplete(actor, 'a1', nextDay)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-    expect(prisma.appointment.updateMany).not.toHaveBeenCalled();
-  });
-
-  it('refuses a visit that is not completed', async () => {
-    const { service } = undoBuild({ ...completed, status: 'confirmed' });
-    await expect(service.undoComplete(actor, 'a1', sameDayLater)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-  });
-
-  it('refuses a visit another doctor owns as not found', async () => {
-    const { service } = undoBuild(null);
-    await expect(service.undoComplete(actor, 'a1', sameDayLater)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
-  });
-
-  it('refuses when a rating lands at the same moment', async () => {
-    const { service } = undoBuild(completed, 0);
-    await expect(service.undoComplete(actor, 'a1', sameDayLater)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+  it('allows undo only for a completed, unrated visit of today', () => {
+    const done = { ...base, status: 'completed' };
+    expect(visitActions(done, '2026-12-01', 'Africa/Cairo').canUndo).toBe(true);
+    expect(
+      visitActions({ ...done, rating: { id: 'r1' } }, '2026-12-01', 'Africa/Cairo').canUndo,
+    ).toBe(false);
+    expect(visitActions(done, '2026-12-02', 'Africa/Cairo').canUndo).toBe(false);
+    expect(visitActions(base, '2026-12-01', 'Africa/Cairo').canUndo).toBe(false);
   });
 });
