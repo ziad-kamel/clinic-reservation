@@ -36,4 +36,10 @@ describe('patient type code validation', () => {
   it.each(['Company', '1st', 'a', 'has space', 'dash-type'])('refuses %p', async (code) => {
     expect((await validate(build({ code }))).length).toBeGreaterThan(0);
   });
+
+  it('accepts the organization name flag, and refuses a value that is not true or false', async () => {
+    expect(await validate(build({ requiresOrganizationName: true }))).toHaveLength(0);
+    expect(await validate(build({ requiresOrganizationName: false }))).toHaveLength(0);
+    expect((await validate(build({ requiresOrganizationName: 'yes' as unknown as boolean }))).length).toBeGreaterThan(0);
+  });
 });

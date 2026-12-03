@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { generateTemporaryPassword } from '../accounts/temporary-password';
 import { AuthService } from '../auth/auth.service';
@@ -86,7 +86,14 @@ export class StaffPatientsService {
     const rows = await this.prisma.patientType.findMany({
       where: { clinicId: actor.clinicId },
       orderBy: { code: 'asc' },
-      select: { id: true, code: true, nameAr: true, nameEn: true, discountPercent: true },
+      select: {
+        id: true,
+        code: true,
+        nameAr: true,
+        nameEn: true,
+        discountPercent: true,
+        requiresOrganizationName: true,
+      },
     });
     return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent) }));
   }
@@ -117,13 +124,18 @@ export class StaffPatientsService {
    * Sets the patient's type and reprices their open bookings (pending and confirmed) at the new discount.
    * Bookings that are finished or cancelled keep their prices (D-17).
    */
-  async setType(actor: AuthUser, patientId: string, patientTypeId: string) {
+  async setType(actor: AuthUser, patientId: string, patientTypeId: string, organizationName?: string) {
     const type = await this.prisma.patientType.findFirst({
       where: { id: patientTypeId, clinicId: actor.clinicId },
-      select: { id: true, discountPercent: true },
+      select: { id: true, discountPercent: true, requiresOrganizationName: true },
     });
     if (!type) {
       throw new NotFoundException('Patient type not found.');
+    }
+    // D-219: a type that requires an organization name needs one. Other types store none.
+    const organization = type.requiresOrganizationName ? organizationName?.trim() || null : null;
+    if (type.requiresOrganizationName && !organization) {
+      throw new BadRequestException('This patient type needs an organization name.');
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
@@ -134,7 +146,10 @@ export class StaffPatientsService {
       if (!patient) {
         throw new NotFoundException('Patient not found.');
       }
-      await tx.patient.update({ where: { id: patientId }, data: { patientTypeId: type.id } });
+      await tx.patient.update({
+        where: { id: patientId },
+        data: { patientTypeId: type.id, organizationName: organization },
+      });
 
       const open = await tx.appointment.findMany({
         where: { clinicId: actor.clinicId, patientId, status: { in: [...OPEN_STATUSES] } },

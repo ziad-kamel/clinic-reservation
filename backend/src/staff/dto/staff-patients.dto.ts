@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class SearchPatientsQueryDto {
   @ApiProperty({
@@ -20,4 +20,13 @@ export class SetPatientTypeDto {
   })
   @IsUUID()
   patientTypeId!: string;
+
+  @ApiPropertyOptional({
+    maxLength: 120,
+    description: 'Required when the patient type requires an organization name (D-219)',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  organizationName?: string;
 }

@@ -50,7 +50,7 @@ export class StaffPatientsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SetPatientTypeDto,
   ) {
-    return this.patients.setType(actor, id, dto.patientTypeId);
+    return this.patients.setType(actor, id, dto.patientTypeId, dto.organizationName);
   }
 
   @Post('patients/:id/temporary-password')
