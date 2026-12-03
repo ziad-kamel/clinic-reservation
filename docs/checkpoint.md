@@ -522,3 +522,8 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - `GET /staff/patients` takes `page` and `pageSize` (default 50 for the desk search, which keeps its reach; the patients page asks for 10) and `q` is now optional. It returns `items`, `total`, `page` and `pageSize`. Order is A to Z by full name, id as tie-breaker (D-217).
 - The patients page lists 10 per page with Previous and Next (Arabic and English) and shows the list on open. Paging and search run on the server.
 - Verified: backend tests passing (paging spec, 7 new), backend and dashboard typecheck, eslint on changed files, dashboard build.
+
+### Phase 11, card 11.6: patient type filter. In review (PR open, stacked on card 11.5)
+- `GET /staff/patients` takes an optional `patientTypeId`. It combines with the text search and with paging (D-218).
+- One dropdown, "All types" by default, on the desk search and on the patients page. Changing it on the patients page goes back to page 1.
+- Verified: backend tests passing (3 new filter tests), backend and dashboard typecheck, eslint on changed files, dashboard build.

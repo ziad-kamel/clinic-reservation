@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
+import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
 type PublicDoctor = {
@@ -128,11 +129,13 @@ function DeskPanel({
     );
   }
 
-  async function findPatient(q: string) {
+  async function findPatient(q: string, typeId: string) {
     setError(null);
     setResults(null);
+    const params = new URLSearchParams({ q });
+    if (typeId) params.set('patientTypeId', typeId);
     try {
-      const res = await apiFetch<{ items: Found[] }>(`/staff/patients?q=${encodeURIComponent(q)}`);
+      const res = await apiFetch<{ items: Found[] }>(`/staff/patients?${params.toString()}`);
       setResults(res.items);
       if (res.items.length === 0) setError(t('errors.notFound'));
     } catch {
@@ -283,18 +286,20 @@ function DeskPanel({
   );
 }
 
-function SearchPatient({ onSearch }: { onSearch: (q: string) => void }) {
+function SearchPatient({ onSearch }: { onSearch: (q: string, typeId: string) => void }) {
   const t = useTranslations('desk');
   const [q, setQ] = useState('');
+  const [typeId, setTypeId] = useState('');
   return (
     <form
-      className="flex gap-2"
+      className="flex flex-wrap gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        if (q.trim().length >= 2) onSearch(q.trim());
+        if (q.trim().length >= 2) onSearch(q.trim(), typeId);
       }}
     >
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('patient.searchHint')} className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('patient.searchHint')} className="min-w-40 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm" />
+      <PatientTypeFilter value={typeId} onChange={setTypeId} />
       <Button type="submit" size="sm">{t('patient.search')}</Button>
     </form>
   );
