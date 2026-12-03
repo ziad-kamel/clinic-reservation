@@ -512,6 +512,12 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The doctor's Prescriptions entry points to Today, where each visit opens its prescriptions (D-223).
 - Verified: dashboard typecheck, eslint on changed files, dashboard build.
 
+### Phase 11, card 11.4: test result upload for doctors. In review (PR open)
+- Upload moved to `POST /doctor/test-results`, doctor role only (D-224). Staff have no upload route any more, so a staff upload is refused (D-216). Staff keep the list and the signed-URL view.
+- The upload checks, the visit link (optional) and the audit entry are unchanged.
+- The doctor's patient record, Tests tab, has the upload form. The staff patient page shows the list and Open only.
+- Verified: backend tests passing (new role spec), backend and dashboard typecheck, eslint on changed files, dashboard build.
+
 ### Phase 11, card 11.7: organization name rule (backend). In review (PR open, one migration)
 - Migration `20261203100000_organization_name`: `patient_types.requires_organization_name` (true for company and business) and `patients.organization_name` (1 to 120 characters). Ziad runs `npm run db:deploy -w @clinic/backend` on dev (D-213). Not run yet.
 - Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).
