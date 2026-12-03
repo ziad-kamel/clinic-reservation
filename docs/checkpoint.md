@@ -562,7 +562,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - `POST /doctor/appointments/:id/undo-complete` moves a completed visit back to confirmed. Only on the clinic's today, and only while the patient has not rated the visit (D-224). The update is conditional, so a rating made at the same moment wins. Each undo is audited.
 - Verified: doctor workspace, prescriptions, appointments and staff suites passing (165 tests), backend typecheck, eslint and prettier on changed files.
 
-### Phase 11, review batch 1: cards 4 and 5 added on Trello (decided by Ziad, not built yet)
+### Phase 11, review batch 1: cards 4 and 5 added on Trello (decided by Ziad)
 - Card 4: staff can record payment after the start time, same clinic day, while confirmed (D-226).
 - Card 5: staff can confirm a pending visit after its start time, same clinic day only (D-227).
 - Card 3 (done and undo on the day list) waits for card 2 to merge.
@@ -572,8 +572,13 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The visit editor shows Undo completion next to Complete visit, with the same rule.
 - Arabic and English text added.
 - Verified: doctor workspace, prescriptions, appointments and staff suites passing (160 tests), backend typecheck, dashboard typecheck, eslint on changed files. Manual check by ziad still to do after the batch.
-### Phase 11, review batch 1, card 4: payment after the start time, same day. In review (PR open)
+### Phase 11, review batch 1, card 4: payment after the start time, same day. Merged (PR 104)
 - Staff can record payment after the booked start time, on the clinic's same day, for a confirmed visit (D-226, which changes D-207). Before the start time nothing changes. A pending visit after its start time still needs confirming first (card 5).
 - The desk's pay button uses the same server rule (`actions.pay`).
 - Verified: staff and doctor suites passing (177 tests), backend typecheck, eslint on changed files.
+
+### Phase 11, review batch 1, card 5: staff confirm a pending visit after its start time, same day. In review (PR open)
+- Staff can confirm a pending visit after its booked start time, only on the clinic's same day (D-227, which changes D-161). A visit from an earlier day that is still pending cannot be confirmed.
+- The desk's confirm button uses the same server rule (`actions.confirm`).
+- Verified: staff and doctor suites passing (178 tests), backend typecheck, eslint on changed files.
 
