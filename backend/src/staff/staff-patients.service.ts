@@ -43,6 +43,7 @@ export class StaffPatientsService {
     const where = {
       clinicId: actor.clinicId,
       ...(term ? { OR: nameOrPhoneMatch(term) } : {}),
+      ...(query.patientTypeId ? { patientTypeId: query.patientTypeId } : {}),
     };
     const [rows, total] = await this.prisma.$transaction([
       this.prisma.patient.findMany({
