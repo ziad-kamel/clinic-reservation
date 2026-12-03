@@ -150,7 +150,7 @@
     "complaintHint": "Describe your complaint in a few words. Your doctor sees it.",
     "priceTitle": "Price",
     "doctorPrice": "Doctor's price",
-    "typeDiscount": "Your discount ({percent}%)",
+    "typeDiscount": "Your discount, {name} ({percent}%)",
     "finalPrice": "You pay",
     "confirm": "Confirm and continue on WhatsApp",
     "confirming": "Booking…",

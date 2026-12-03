@@ -13,6 +13,7 @@ type Preview = {
   offerDiscountPercent: number;
   offerDiscountAmount: number;
   finalPrice: number;
+  patientType: { nameAr: string; nameEn: string };
   offer: { titleAr: string; titleEn: string; discountPercent: number } | null;
 };
 
@@ -154,7 +155,12 @@ export function BookingPanel({
           <dd>{preview.doctorPrice.toFixed(2)}</dd>
           {preview.typeDiscountPercent > 0 && (
             <>
-              <dt className="text-muted-foreground">{t('typeDiscount', { percent: preview.typeDiscountPercent })}</dt>
+              <dt className="text-muted-foreground">
+                {t('typeDiscount', {
+                  name: locale === 'ar' ? preview.patientType.nameAr : preview.patientType.nameEn,
+                  percent: preview.typeDiscountPercent,
+                })}
+              </dt>
               <dd>-{preview.typeDiscountAmount.toFixed(2)}</dd>
             </>
           )}
