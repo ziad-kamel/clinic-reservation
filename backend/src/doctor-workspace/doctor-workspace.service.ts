@@ -30,6 +30,7 @@ const DAY_SELECT = {
   complaint: true,
   patient: { select: { id: true, fullName: true } },
   payment: { select: { id: true } },
+  rating: { select: { id: true } },
 } as const;
 
 const VISIT_SELECT = {
@@ -85,7 +86,7 @@ export class DoctorWorkspaceService {
     return {
       timeZone,
       date: day,
-      items: rows.map((row) => toDayItem(row, canCompleteVisit(row, today, timeZone))),
+      items: rows.map((row) => toDayItem(row, visitActions(row, today, timeZone))),
     };
   }
 
@@ -256,14 +257,22 @@ export class DoctorWorkspaceService {
   }
 }
 
-/** Whether the doctor may complete this visit now: confirmed, paid, and on the clinic's today (D-221). */
-export function canCompleteVisit(
-  visit: { status: string; startsAt: Date; payment: { id: string } | null },
+/** Whether the doctor may complete or undo this visit now, judged against the clinic's today (D-221, D-224). */
+export function visitActions(
+  visit: {
+    status: string;
+    startsAt: Date;
+    payment: { id: string } | null;
+    rating: { id: string } | null;
+  },
   today: string,
   timeZone: string,
-): boolean {
+): { canComplete: boolean; canUndo: boolean } {
   const onToday = localDate(visit.startsAt, timeZone) === today;
-  return completeVisitBlock(visit.status, visit.payment !== null, onToday) === null;
+  return {
+    canComplete: completeVisitBlock(visit.status, visit.payment !== null, onToday) === null,
+    canUndo: undoCompleteBlock(visit.status, visit.rating !== null, onToday) === null,
+  };
 }
 
 /** Today's clinic-local date as YYYY-MM-DD. */

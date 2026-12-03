@@ -559,7 +559,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Phase 11, review batch 1, card 1: complete a visit any time today. Merged (PR 101)
 - Ziad merged PR 101 on 3 Dec 2026. Trello card marked complete.
 
-### Phase 11, review batch 1, card 2: undo a completed visit the same day. In review (PR open)
+### Phase 11, review batch 1, card 2: undo a completed visit the same day. Merged (PR 102)
 - `POST /doctor/appointments/:id/undo-complete` moves a completed visit back to confirmed. Only on the clinic's today, and only while the patient has not rated the visit (D-224). The update is conditional, so a rating made at the same moment wins. Each undo is audited.
 - Verified: doctor workspace, prescriptions, appointments and staff suites passing (165 tests), backend typecheck, eslint and prettier on changed files.
 
@@ -567,4 +567,10 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Card 4: staff can record payment after the start time, same clinic day, while confirmed (D-226).
 - Card 5: staff can confirm a pending visit after its start time, same clinic day only (D-227).
 - Card 3 (done and undo on the day list) waits for card 2 to merge.
+
+### Phase 11, review batch 1, card 3: done and undo on the doctor day list. In review (PR open)
+- The day list shows Paid or Not paid for each visit (yes or no only, no amounts, D-225). Complete and Undo buttons show only when the server allows the action.
+- The visit editor shows Undo completion next to Complete visit, with the same rule.
+- Arabic and English text added.
+- Verified: doctor workspace, prescriptions, appointments and staff suites passing (160 tests), backend typecheck, dashboard typecheck, eslint on changed files. Manual check by ziad still to do after the batch.
 

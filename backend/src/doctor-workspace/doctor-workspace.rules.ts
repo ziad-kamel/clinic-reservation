@@ -37,13 +37,14 @@ export type DayRow = {
   complaint: string;
   patient: { id: string; fullName: string };
   payment: { id: string } | null;
+  rating: { id: string } | null;
 };
 
 /**
- * One visit on the doctor's day list. Price and phone are not part of the doctor's view.
- * `canComplete` is decided by the service (completeVisitBlock), which knows the clinic's today.
+ * One visit on the doctor's day list. Price and phone are not part of the doctor's view. `paid` is a yes or no
+ * only (D-225). `canComplete` and `canUndo` come from the service, which knows the clinic's today.
  */
-export function toDayItem(row: DayRow, canComplete: boolean) {
+export function toDayItem(row: DayRow, actions: { canComplete: boolean; canUndo: boolean }) {
   return {
     id: row.id,
     startsAt: row.startsAt.toISOString(),
@@ -52,7 +53,9 @@ export function toDayItem(row: DayRow, canComplete: boolean) {
     kind: row.kind === 'consultation' ? 'consultation' : 'appointment',
     queueNumber: row.queueNumber,
     complaint: row.complaint,
-    canComplete,
+    paid: row.payment !== null,
+    canComplete: actions.canComplete,
+    canUndo: actions.canUndo,
     patient: { id: row.patient.id, name: row.patient.fullName },
   };
 }
