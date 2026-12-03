@@ -234,7 +234,7 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 |---|---|---|---|
 | D-157 | 30 Nov 2026 | A booking is saved as `pending` with snapshot prices. Booking locks the doctor's row, then re-checks the slot against the weekly schedule, time off and existing bookings. A database exclusion constraint (`appointments_no_overlap`, using `btree_gist`) refuses two live bookings for one doctor that overlap, so a race that slips past the check is still refused. Cancelled bookings do not block a slot. Statuses: pending, confirmed, completed, cancelled, no_show | Claude |
 | D-158 | 30 Nov 2026 | The visit price is `price x (1 - type%) x (1 - offer%)`, each step rounded to the cent, with percentages worked in basis points. Offers apply in Phase 6, so the offer column is nullable until then. The complaint is required (2 to 1000 characters) and is stored with the booking. A patient books only with a signed-in patient session | Claude |
-| D-159 | 30 Nov 2026 | The WhatsApp handoff is a `wa.me` link carrying the patient's name, the doctor, the date, the time and the price. It does not carry the complaint, so medical detail stays out of the URL. The message is in Arabic or English, following the site's language. The clinic's number comes from `CLINIC_WHATSAPP_NUMBER` when it is set; without it, the link opens WhatsApp's own chooser, until the WhatsApp Business account exists | Claude |
+| D-159 | 30 Nov 2026 | The WhatsApp handoff is a `wa.me` link carrying the patient's name, the doctor, the date, the time and the price. It does not carry the complaint, so medical detail stays out of the URL. The message is in Arabic or English, following the site's language. The clinic's number comes from `CLINIC_WHATSAPP_NUMBER` when it is set; without it, the link opens WhatsApp's own chooser, until the WhatsApp Business account exists. Link format superseded by D-215 | Claude |
 
 ## Phase 2: patient booking (card 2.5)
 
@@ -382,3 +382,17 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-211 | 2 Dec 2026 | Doctors upload their own photo from the doctor profile. Photos go in a public Supabase Storage bucket `doctor-photos` (2 MB, JPEG, PNG, WebP). Ziad creates the bucket by hand (Claude does not create Supabase resources, D-96). | Ziad |
 | D-212 | 2 Dec 2026 | Staff booking from the front desk: pick a specialty, then a side panel opens to find or enter the patient by phone and name. An existing patient fills in automatically. A new patient is created with the phone number as the default password, and must change it on first login. Risk: phone numbers can be guessed. The forced change and the login rate limit (D-203) reduce it. | Ziad (accepted; risk noted by Claude) |
 | D-213 | 2 Dec 2026 | Each card that changes the database has one migration, which ziad runs with `npm run db:deploy -w @clinic/backend` on dev. Claude does not run migrations on any Supabase project. | Claude, per D-96 |
+
+## Review batch 1: ziad's comments on the whole system (3 Dec 2026)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-214 | 3 Dec 2026 | The patient site booking summary names the patient type with its discount, for example "Your discount, Company (10%)", in Arabic or English to match the site. | Claude (ziad did not object to the plan) |
+| D-215 | 3 Dec 2026 | The WhatsApp handoff opens `https://api.whatsapp.com/send/` with the clinic number in `phone` (digits only), the message in `text` (encoded), `type=custom_url` and `app_absent=0`. It is shown as a button. The number comes from `CLINIC_WHATSAPP_NUMBER` in `backend/.env`. This replaces the `wa.me` format in D-159. | Ziad (number and env var), Claude (button) |
+| D-216 | 3 Dec 2026 | Staff can no longer upload test results. Staff can still view them. Upload moves to a lab role, to be discussed with ziad later, so until that role exists no role can upload. | Ziad |
+| D-217 | 3 Dec 2026 | The staff patients page lists 10 patients per page, sorted A to Z by name, with paging and search. Paging and search run on the server. | Ziad (10 per page and A to Z), Claude (server paging) |
+| D-218 | 3 Dec 2026 | The patient type filter is one dropdown with "All types" as the default. It appears on the staff main page search and on the patients page. | Ziad |
+| D-219 | 3 Dec 2026 | A patient type can require an organization name. Company and business require it now. The rule is general, so a future type can require it by setting the flag. The name is stored per patient, and staff must enter it when they set such a type. | Ziad (types, per patient, required), Claude (general flag) |
+| D-220 | 3 Dec 2026 | Financial reports include revenue by company: each visit shows the organization name it came from, and the report totals per company. | Ziad |
+| D-221 | 3 Dec 2026 | The staff dashboard heading "Clinic Reservation: staff" links to the home page. The patient site already has this link, so only gaps there are filled. | Ziad |
+| D-222 | 3 Dec 2026 | The home page menu cards in the staff dashboard are link cards with a hover effect. Coming-soon items stay unclickable. | Ziad |
