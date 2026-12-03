@@ -28,7 +28,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true },
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
-  { key: 'prescriptions', href: '/prescriptions', roles: ['doctor'] },
+  // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.
+  { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
