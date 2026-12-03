@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
+import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
 
 // Shape returned by GET /staff/patients. Identity and type only (FR-S5).
 export type PatientSummary = {
@@ -32,16 +33,19 @@ export function PatientsScreen() {
   // The search term and page the list shows. Typing does not change the list until Search is pressed.
   const [applied, setApplied] = useState('');
   const [page, setPage] = useState(1);
+  // The patient type filter, "All types" when empty (D-218). It combines with the search.
+  const [typeId, setTypeId] = useState('');
   const [data, setData] = useState<PatientPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(
-    async (term: string, pageNumber: number) => {
+    async (term: string, type: string, pageNumber: number) => {
       setError(null);
       setBusy(true);
       const params = new URLSearchParams({ page: String(pageNumber), pageSize: String(PAGE_SIZE) });
       if (term) params.set('q', term);
+      if (type) params.set('patientTypeId', type);
       try {
         setData(await apiFetch<PatientPage>(`/staff/patients?${params.toString()}`));
       } catch (err) {
@@ -56,8 +60,14 @@ export function PatientsScreen() {
   );
 
   useEffect(() => {
-    void load(applied, page);
-  }, [load, applied, page]);
+    void load(applied, typeId, page);
+  }, [load, applied, typeId, page]);
+
+  // A new filter starts again from the first page.
+  function onTypeChange(id: string) {
+    setPage(1);
+    setTypeId(id);
+  }
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,6 +102,7 @@ export function PatientsScreen() {
             className="rounded-md border border-input bg-background px-3 py-2"
           />
         </label>
+        <PatientTypeFilter value={typeId} onChange={onTypeChange} />
         <Button type="submit" disabled={busy}>
           {busy ? t('search.searching') : t('search.submit')}
         </Button>

@@ -22,6 +22,11 @@ export class SearchPatientsQueryDto {
   @Min(1)
   page?: number;
 
+  @ApiPropertyOptional({ format: 'uuid', description: 'Only patients of this patient type (D-218)' })
+  @IsOptional()
+  @IsUUID()
+  patientTypeId?: string;
+
   @ApiPropertyOptional({
     minimum: 1,
     maximum: 50,
