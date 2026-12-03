@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { isExclusionViolation } from '../appointments/booking.rules';
 import { changeFor, paymentBlock } from './payment.rules';
 import { visitBreakdown } from './staff-appointments.service';
+import { sameClinicDay } from '../doctors/timezone';
 
 const ALREADY_PAID = 'This visit is already paid.';
 
@@ -24,7 +25,12 @@ export class StaffPaymentsService {
     if (!visit) {
       throw new NotFoundException('Visit not found.');
     }
-    const block = paymentBlock(visit.status, visit.startsAt, now, visit.payment !== null);
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: actor.clinicId },
+      select: { timezone: true },
+    });
+    const onToday = clinic ? sameClinicDay(visit.startsAt, now, clinic.timezone) : false;
+    const block = paymentBlock(visit.status, visit.startsAt, now, visit.payment !== null, onToday);
     if (block) {
       throw new ConflictException(block);
     }

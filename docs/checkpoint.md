@@ -552,7 +552,6 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Phase 11, review batch 1, card 1: complete a visit any time today. In review (PR open)
 - The doctor can complete a confirmed, paid visit on the clinic's today, before or after its booked time (D-223). The start-time rule is gone. Consultations follow the same rule.
 - The day list and the visit editor use the same check, so the button shows only when the server allows it.
-- Decided, not built yet: staff can record payment after the start time on the same day (D-226), and confirm a pending visit after its start time on the same day (D-227). Cards for these are not created on Trello yet, and need Ziad's go-ahead.
 - Cards 2 (undo done) and 3 (day list buttons) are waiting for this PR to merge.
 - Verified: doctor workspace, prescriptions and appointments tests passing, backend typecheck.
 
@@ -568,9 +567,13 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Card 5: staff can confirm a pending visit after its start time, same clinic day only (D-227).
 - Card 3 (done and undo on the day list) waits for card 2 to merge.
 
-### Phase 11, review batch 1, card 3: done and undo on the doctor day list. In review (PR open)
+### Phase 11, review batch 1, card 3: done and undo on the doctor day list. Merged (PR 103)
 - The day list shows Paid or Not paid for each visit (yes or no only, no amounts, D-225). Complete and Undo buttons show only when the server allows the action.
 - The visit editor shows Undo completion next to Complete visit, with the same rule.
 - Arabic and English text added.
 - Verified: doctor workspace, prescriptions, appointments and staff suites passing (160 tests), backend typecheck, dashboard typecheck, eslint on changed files. Manual check by ziad still to do after the batch.
+### Phase 11, review batch 1, card 4: payment after the start time, same day. In review (PR open)
+- Staff can record payment after the booked start time, on the clinic's same day, for a confirmed visit (D-226, which changes D-207). Before the start time nothing changes. A pending visit after its start time still needs confirming first (card 5).
+- The desk's pay button uses the same server rule (`actions.pay`).
+- Verified: staff and doctor suites passing (177 tests), backend typecheck, eslint on changed files.
 
