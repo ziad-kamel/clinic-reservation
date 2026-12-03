@@ -497,49 +497,49 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 
 ## 3 Dec 2026
 
-### Phase 11, card 11.1: patient type name in the booking summary. In review (PR open)
+### Phase 11, card 11.1: patient type name in the booking summary. Merged (PR 90)
 - The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
 - Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
 
-### Phase 11, card 11.2: WhatsApp confirm button. In review (PR open)
+### Phase 11, card 11.2: WhatsApp confirm button. Merged (PR 91)
 - The handoff link is `https://api.whatsapp.com/send/` with `phone` (digits of `CLINIC_WHATSAPP_NUMBER`), `text` (encoded), `type=custom_url` and `app_absent=0` (D-215). Without the number there is no `phone`, so WhatsApp opens its chooser.
 - The booking panel shows the link as a button. `CLINIC_WHATSAPP_NUMBER` is documented in `backend/.env.example`. Ziad sets the value in `backend/.env`.
 - Verified: backend appointment tests passing, backend and patient typecheck, eslint on changed files, patient build.
 
-### Phase 11, card 11.3: home navigation. In review (PR open)
+### Phase 11, card 11.3: home navigation. Merged (PR 92)
 - The staff dashboard heading "Clinic Reservation: staff" links to the home page (D-221).
 - Home menu cards are link cards with a hover effect. Coming-soon items are disabled cards, not links (D-222).
 - The doctor's Prescriptions entry points to Today, where each visit opens its prescriptions (D-223).
 - Verified: dashboard typecheck, eslint on changed files, dashboard build.
 
-### Phase 11, card 11.4: test result upload for doctors. In review (PR open)
+### Phase 11, card 11.4: test result upload for doctors. Merged (PR 93)
 - Upload moved to `POST /doctor/test-results`, doctor role only (D-224). Staff have no upload route any more, so a staff upload is refused (D-216). Staff keep the list and the signed-URL view.
 - The upload checks, the visit link (optional) and the audit entry are unchanged.
 - The doctor's patient record, Tests tab, has the upload form. The staff patient page shows the list and Open only.
 - Verified: backend tests passing (new role spec), backend and dashboard typecheck, eslint on changed files, dashboard build.
 
-### Phase 11, card 11.5: patients page paging. In review (PR open)
+### Phase 11, card 11.5: patients page paging. Merged (PR 94)
 - `GET /staff/patients` takes `page` and `pageSize` (default 50 for the desk search, which keeps its reach; the patients page asks for 10) and `q` is now optional. It returns `items`, `total`, `page` and `pageSize`. Order is A to Z by full name, id as tie-breaker (D-217).
 - The patients page lists 10 per page with Previous and Next (Arabic and English) and shows the list on open. Paging and search run on the server.
 - Verified: backend tests passing (paging spec, 7 new), backend and dashboard typecheck, eslint on changed files, dashboard build.
 
-### Phase 11, card 11.6: patient type filter. In review (PR open, stacked on card 11.5)
+### Phase 11, card 11.6: patient type filter. Merged (PR 95)
 - `GET /staff/patients` takes an optional `patientTypeId`. It combines with the text search and with paging (D-218).
 - One dropdown, "All types" by default, on the desk search and on the patients page. Changing it on the patients page goes back to page 1.
 - Verified: backend tests passing (3 new filter tests), backend and dashboard typecheck, eslint on changed files, dashboard build.
 
-### Phase 11, card 11.7: organization name rule (backend). In review (PR open, one migration)
+### Phase 11, card 11.7: organization name rule (backend). Merged (PR 96, one migration)
 - Migration `20261203100000_organization_name`: `patient_types.requires_organization_name` (true for company and business) and `patients.organization_name` (1 to 120 characters). Ziad runs `npm run db:deploy -w @clinic/backend` on dev (D-213). Not run yet.
 - Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).
 - Verified: backend tests passing (4 new), backend typecheck, eslint on changed files.
-### Phase 11, card 11.8: organization name in staff screens. In review (PR open, stacked on card 11.7)
+### Phase 11, card 11.8: organization name in staff screens. Merged (PR 97)
 - The patient record shows the stored organization name. The set-type section asks for the name when the chosen type requires it, and Save stays disabled until it is filled (D-219).
 - The patient types admin has a switch "Requires an organization name" on create and edit, and a column that shows it.
 - Arabic and English labels added. The desk sees only the organization name, as with the rest of the patient identity (FR-S5).
 - Depends on the migration in card 11.7 (not yet run on dev). Verified: backend tests passing, backend and dashboard typecheck, eslint on changed files, dashboard build.
 - Not done: the manual check of the dialog and the admin screen (ziad).
 
-### Phase 11, card 11.9: revenue by company in reports. In review (PR open, stacked on card 11.7)
+### Phase 11, card 11.9: revenue by company in reports. Merged (PR 98)
 - Each visit in the daily report shows its patient's organization name. The daily and monthly reports carry totals per company, with visits without one under "Without organization" (D-220).
 - The screen shows a "Revenue by company" table. The Excel and PDF exports show the same totals as subtotal rows.
 - Fixed in the same change: the daily report's appointment and consultation subtotal rows were one column out of line in the export. They now sit under the money columns.
@@ -578,4 +578,28 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The desk's confirm button uses the same server rule (`actions.confirm`).
 - Verified: staff and doctor suites passing (178 tests), backend typecheck, eslint on changed files.
 - Batch 1 closed: PRs 101 to 105 merged, all five Trello cards complete. Ziad's manual test of the batch passed ("very good").
+
+## 3 Dec 2026, end of day: current state
+
+### Today's merged work
+- PR 88: dev-only demo data seed for testing the whole system (`claude/dev-dummy-seed`).
+- PR 89: decisions from Ziad's first review batch, logged as D-214 to D-222 (all dated 3 Dec).
+- PRs 90 to 98: Phase 11 review batch cards 11.1 to 11.9 (see the entries above).
+- PR 99: organization visits in the monthly report. PR 100: checkpoint for PR 99.
+- PRs 101 to 105: doctor day batch from Ziad's review. Complete a visit any time today (101), undo the same day (102), day list paid flag and buttons (103), payment after the start time on the same day (104), confirm a pending visit after the start time on the same day (105).
+- PR 106: checkpoint for the doctor batch (PRs 101 to 105 merged).
+- Schema changes today: the organization name migration in PR 96 (`20261203100000_organization_name`). The doctor batch added no migrations.
+
+### Decided today (for later work)
+- Payment after the start time, same day, for a confirmed visit (D-226, built in PR 104). Staff confirm after the start time, same day (D-227, built in PR 105).
+- Doctor undo on the same clinic day, only while the patient has not rated the visit (D-224, PR 102).
+- Doctor completion needs a confirmed, paid visit on the clinic's today (D-223, PR 101).
+
+### Open items
+- Ziad's manual test of PRs 101 to 105 passed ("very good"). Trello cards for the doctor batch are complete.
+- Manual tests for PRs 90 to 99 are not recorded here. Ziad to confirm each.
+- Dev database: Ziad runs `npm run db:deploy` for the organization name migration (PR 96), if not already done (D-213).
+- Lab role: test-result upload stays off until a lab role exists (D-216). To be discussed with Ziad.
+- Still open from 2 Dec: landing phrase wording before go-live, the 30% clinic-wide offer (left running), and the dev Supabase region question (Frankfurt in the plan, Ireland in D-128).
+- On hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 
