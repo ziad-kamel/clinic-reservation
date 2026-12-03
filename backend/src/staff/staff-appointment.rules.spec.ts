@@ -13,6 +13,11 @@ describe('staff confirm (card 3.1, FR-S2)', () => {
     expect(staffActionBlock('confirm', 'pending', VISIT, at(1))).toMatch(/already started/);
   });
 
+  it('confirms a pending visit after it starts only on its own clinic day (D-227)', () => {
+    expect(staffActionBlock('confirm', 'pending', VISIT, at(1), true)).toBeNull();
+    expect(staffActionBlock('confirm', 'pending', VISIT, at(1), false)).toMatch(/already started/);
+  });
+
   it('refuses to confirm a visit that is not pending', () => {
     expect(staffActionBlock('confirm', 'confirmed', VISIT, at(-5))).not.toBeNull();
     expect(staffActionBlock('confirm', 'cancelled', VISIT, at(-5))).not.toBeNull();
