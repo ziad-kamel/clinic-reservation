@@ -494,3 +494,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Not done, by Ziad's decision: the clinic address and tax number on the receipt.
 - Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 - Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
+
+### Phase 11, card 11.3: home navigation. In review (PR open)
+- The staff dashboard heading "Clinic Reservation: staff" links to the home page (D-221).
+- Home menu cards are link cards with a hover effect. Coming-soon items are disabled cards, not links (D-222).
+- The doctor's Prescriptions entry points to Today, where each visit opens its prescriptions (D-223).
+- Verified: dashboard typecheck, eslint on changed files, dashboard build.
