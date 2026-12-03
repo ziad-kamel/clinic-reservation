@@ -9,7 +9,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../doctors/timezone';
-import { completeVisitBlock } from '../appointments/appointment-status';
+import { completeVisitBlock, undoCompleteBlock } from '../appointments/appointment-status';
 import { TestResultsService } from '../staff/test-results/test-results.service';
 import {
   HIDDEN_FOR_DOCTOR_STATUSES,
@@ -125,6 +125,45 @@ export class DoctorWorkspaceService {
     }
     await this.audit.record(actor, 'update', 'appointments', visit.id);
     return { id: visit.id, status: 'completed' as const };
+  }
+
+  /**
+   * Moves one of the doctor's completed visits back to confirmed (card 2, D-224). Only on the clinic's today,
+   * and only while the patient has not rated the visit. The update is conditional on both, so a rating
+   * made at the same moment wins and the undo is refused.
+   */
+  async undoComplete(actor: AuthUser, appointmentId: string, now = new Date()) {
+    const doctorId = await this.doctorIdFor(actor);
+    const visit = await this.prisma.appointment.findFirst({
+      where: {
+        id: appointmentId,
+        clinicId: actor.clinicId,
+        doctorId,
+        status: { notIn: [...HIDDEN_FOR_DOCTOR_STATUSES] },
+      },
+      select: { id: true, status: true, startsAt: true, rating: { select: { id: true } } },
+    });
+    if (!visit) {
+      throw new NotFoundException('Visit not found.');
+    }
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const block = undoCompleteBlock(
+      visit.status,
+      visit.rating !== null,
+      localDate(visit.startsAt, timeZone) === localDate(now, timeZone),
+    );
+    if (block) {
+      throw new ConflictException(block);
+    }
+    const changed = await this.prisma.appointment.updateMany({
+      where: { id: visit.id, clinicId: actor.clinicId, status: 'completed', rating: { is: null } },
+      data: { status: 'confirmed' },
+    });
+    if (changed.count === 0) {
+      throw new ConflictException('This visit was already changed. Reload the page.');
+    }
+    await this.audit.record(actor, 'update', 'appointments', visit.id);
+    return { id: visit.id, status: 'confirmed' as const };
   }
 
   /** One patient's record for this doctor: identity, latest history, and this doctor's visits with complaints. */
