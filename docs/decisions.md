@@ -396,3 +396,5 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-220 | 3 Dec 2026 | Financial reports include revenue by company: each visit shows the organization name it came from, and the report totals per company. | Ziad |
 | D-221 | 3 Dec 2026 | The staff dashboard heading "Clinic Reservation: staff" links to the home page. The patient site already has this link, so only gaps there are filled. | Ziad |
 | D-222 | 3 Dec 2026 | The home page menu cards in the staff dashboard are link cards with a hover effect. Coming-soon items stay unclickable. | Ziad |
+| D-223 | 3 Dec 2026 | The doctor's Prescriptions menu entry is switched on and points to Today, where the visit editor and each patient's prescriptions are reached. It is no longer marked coming soon. | Ziad |
+| D-224 | 3 Dec 2026 | Temporary until the lab role exists (D-216): doctors can upload test results, in addition to the staff view. Staff can still view results but cannot upload. This is removed when the lab role is built. | Ziad |
