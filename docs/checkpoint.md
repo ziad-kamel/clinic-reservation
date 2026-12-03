@@ -501,6 +501,11 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
 - Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
 
+### Phase 11, card 11.2: WhatsApp confirm button. In review (PR open)
+- The handoff link is `https://api.whatsapp.com/send/` with `phone` (digits of `CLINIC_WHATSAPP_NUMBER`), `text` (encoded), `type=custom_url` and `app_absent=0` (D-215). Without the number there is no `phone`, so WhatsApp opens its chooser.
+- The booking panel shows the link as a button. `CLINIC_WHATSAPP_NUMBER` is documented in `backend/.env.example`. Ziad sets the value in `backend/.env`.
+- Verified: backend appointment tests passing, backend and patient typecheck, eslint on changed files, patient build.
+
 ### Phase 11, card 11.7: organization name rule (backend). In review (PR open, one migration)
 - Migration `20261203100000_organization_name`: `patient_types.requires_organization_name` (true for company and business) and `patients.organization_name` (1 to 120 characters). Ziad runs `npm run db:deploy -w @clinic/backend` on dev (D-213). Not run yet.
 - Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).

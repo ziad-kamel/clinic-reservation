@@ -6,15 +6,23 @@ export function clinicDateOf(instant: Date, timeZone: string): string {
 }
 
 /**
- * Builds the wa.me link that hands the patient to WhatsApp with the booking filled in (FR-P5).
- * The clinic's number is optional until the WhatsApp Business account exists (D-159). Without it the link opens WhatsApp's own chooser.
+ * Builds the link that hands the patient to WhatsApp with the booking filled in (FR-P5, D-215).
+ * It opens https://api.whatsapp.com/send/ with the clinic number in `phone` (digits only) and the message in `text`.
+ * The clinic's number is optional until the WhatsApp Business account exists (D-159). Without it there is no `phone`,
+ * so WhatsApp opens its own chooser.
  */
 export function whatsappHandoffUrl(options: {
   clinicNumber?: string;
   message: string;
 }): string {
   const digits = (options.clinicNumber ?? '').replace(/\D/g, '');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(options.message)}`;
+  const params = [
+    ...(digits ? [`phone=${digits}`] : []),
+    `text=${encodeURIComponent(options.message)}`,
+    'type=custom_url',
+    'app_absent=0',
+  ];
+  return `https://api.whatsapp.com/send/?${params.join('&')}`;
 }
 
 export type HandoffLocale = 'ar' | 'en';
