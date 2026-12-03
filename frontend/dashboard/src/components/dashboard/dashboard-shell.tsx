@@ -115,7 +115,9 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
     <SessionContext.Provider value={session}>
       <div className="flex min-h-screen">
         <aside className="flex w-64 shrink-0 flex-col gap-4 border-e bg-card p-4">
-          <p className="text-lg font-semibold">{t('meta.title')}</p>
+          <Link href="/" className="text-lg font-semibold">
+            {t('meta.title')}
+          </Link>
           <nav aria-label={t('nav.menu')} className="flex flex-col gap-1 text-sm">
             {menuFor(staffRole).map((item) =>
               item.live ? (
