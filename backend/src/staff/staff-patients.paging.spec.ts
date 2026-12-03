@@ -93,3 +93,31 @@ describe('patients page paging (card 11.5, D-217)', () => {
     expect(findMany.mock.calls[0][0].where).toEqual({ clinicId: CLINIC });
   });
 });
+
+describe('patient type filter (card 11.6, D-218)', () => {
+  const TYPE = '55555555-5555-4555-8555-555555555555';
+
+  it('narrows the list to one patient type, and only inside this clinic', async () => {
+    const { service, findMany, count } = build();
+    await service.search(actor, { patientTypeId: TYPE, page: 1, pageSize: 10 } as SearchPatientsQueryDto);
+    const where = findMany.mock.calls[0][0].where;
+    expect(where).toEqual({ clinicId: CLINIC, patientTypeId: TYPE });
+    expect(count).toHaveBeenCalledWith({ where });
+  });
+
+  it('combines with the text search', async () => {
+    const { service, findMany } = build();
+    await service.search(actor, { q: 'ahmed', patientTypeId: TYPE, page: 1, pageSize: 10 } as SearchPatientsQueryDto);
+    expect(findMany.mock.calls[0][0].where).toEqual({
+      clinicId: CLINIC,
+      patientTypeId: TYPE,
+      OR: [{ fullName: { contains: 'ahmed', mode: 'insensitive' } }],
+    });
+  });
+
+  it('without a type, every type is listed', async () => {
+    const { service, findMany } = build();
+    await service.search(actor, { page: 1, pageSize: 10 } as SearchPatientsQueryDto);
+    expect(findMany.mock.calls[0][0].where).not.toHaveProperty('patientTypeId');
+  });
+});

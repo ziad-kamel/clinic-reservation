@@ -362,6 +362,10 @@
       "page": "Page {page} of {pages}",
       "total": "{total} patients"
     },
+    "typeFilter": {
+      "label": "Patient type",
+      "all": "All types"
+    },
     "organization": {
       "label": "Organization",
       "input": "Organization name",

@@ -362,6 +362,10 @@
       "page": "صفحة {page} من {pages}",
       "total": "{total} مريض"
     },
+    "typeFilter": {
+      "label": "نوع المريض",
+      "all": "كل الأنواع"
+    },
     "organization": {
       "label": "الجهة",
       "input": "اسم الجهة",
