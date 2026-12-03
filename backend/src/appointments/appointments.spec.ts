@@ -159,11 +159,13 @@ describe('booking rules (card 2.4)', () => {
     expect(clinicDateOf(new Date('2026-12-09T23:30:00Z'), 'Africa/Cairo')).toBe('2026-12-10');
   });
 
-  it('builds the wa.me link with the clinic number when it is set, and without one otherwise', () => {
+  it('builds the api.whatsapp.com link with the clinic number in phone when it is set, and without one otherwise', () => {
     expect(whatsappHandoffUrl({ clinicNumber: '+20 100 123 4567', message: 'Hi' })).toBe(
-      'https://wa.me/201001234567?text=Hi',
+      'https://api.whatsapp.com/send/?phone=201001234567&text=Hi&type=custom_url&app_absent=0',
     );
-    expect(whatsappHandoffUrl({ message: 'Hi' })).toBe('https://wa.me/?text=Hi');
+    expect(whatsappHandoffUrl({ message: 'Hi there' })).toBe(
+      'https://api.whatsapp.com/send/?text=Hi%20there&type=custom_url&app_absent=0',
+    );
   });
 
   it('writes the handoff message in the chosen language, with no complaint in it', () => {
@@ -240,7 +242,10 @@ describe('booking (card 2.4)', () => {
 
     expect(result.appointment).toMatchObject({ id: APPT, status: 'pending', finalPrice: 450 });
     const url = new URL(result.whatsappUrl);
-    expect(url.origin + url.pathname).toBe('https://wa.me/201001234567');
+    expect(url.origin + url.pathname).toBe('https://api.whatsapp.com/send/');
+    expect(url.searchParams.get('phone')).toBe('201001234567');
+    expect(url.searchParams.get('type')).toBe('custom_url');
+    expect(url.searchParams.get('app_absent')).toBe('0');
     expect(url.searchParams.get('text')).toContain('Dr. Hala Ibrahim');
     expect(url.searchParams.get('text')).toContain('Price: 450.00');
   });
