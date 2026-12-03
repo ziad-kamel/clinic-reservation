@@ -1,4 +1,4 @@
-import { sumMoney, totalsByKind, visitMoney } from './financial-report';
+import { sumMoney, totalsByKind, totalsByOrganization, visitMoney } from './financial-report';
 
 describe('visitMoney', () => {
   it('matches the worked example in the SRS: 500 EGP, 10% type, 20% offer', () => {
@@ -93,5 +93,37 @@ describe('totals by kind (card 10.4, D-205)', () => {
       offerDiscount: 0,
       net: 180.1,
     });
+  });
+});
+
+describe('totals per organization (card 11.9, D-220)', () => {
+  const line = (organizationName: string | null, gross: number) => ({
+    organizationName,
+    gross,
+    typeDiscount: 0,
+    offerDiscount: 0,
+    net: gross,
+  });
+
+  it('adds the visits of each company, A to Z, with visits without a company last', () => {
+    const totals = totalsByOrganization([
+      line('Zed Co', 100),
+      line(null, 50),
+      line('Acme', 200),
+      line('Acme', 300.1),
+    ]);
+    expect(totals.map((t) => t.organizationName)).toEqual(['Acme', 'Zed Co', null]);
+    expect(totals[0]).toMatchObject({ visits: 2, gross: 500.1, net: 500.1 });
+    expect(totals[2]).toMatchObject({ visits: 1, gross: 50 });
+  });
+
+  it('treats a blank name as no organization', () => {
+    const totals = totalsByOrganization([line('   ', 40), line(null, 60)]);
+    expect(totals).toHaveLength(1);
+    expect(totals[0]).toMatchObject({ organizationName: null, visits: 2, gross: 100 });
+  });
+
+  it('gives no groups when there are no visits', () => {
+    expect(totalsByOrganization([])).toEqual([]);
   });
 });

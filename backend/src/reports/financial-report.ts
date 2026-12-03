@@ -66,3 +66,32 @@ export function sumMoney(lines: MoneyLine[]): MoneyTotals {
     net: cents.net / 100,
   };
 }
+
+export interface OrganizationTotals extends MoneyTotals {
+  /** The organization name, or null for visits of patients without one. */
+  organizationName: string | null;
+}
+
+/**
+ * Totals per organization (D-220). A visit belongs to the organization its patient was registered under. Visits
+ * without one form a group with a null name, which the report shows as "Without organization". Named groups come
+ * first, A to Z. The unnamed group comes last.
+ */
+export function totalsByOrganization<T extends MoneyLine & { organizationName: string | null }>(
+  lines: readonly T[],
+): OrganizationTotals[] {
+  const groups = new Map<string | null, T[]>();
+  for (const line of lines) {
+    const key = line.organizationName?.trim() || null;
+    groups.set(key, [...(groups.get(key) ?? []), line]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => {
+      if (a === b) return 0;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return a.localeCompare(b);
+    })
+    .map(([organizationName, group]) => ({ organizationName, ...sumMoney(group) }));
+}
+

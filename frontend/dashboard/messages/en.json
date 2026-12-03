@@ -558,7 +558,8 @@
       "columns": {
         "time": "Time",
         "patient": "Patient",
-        "doctor": "Doctor"
+        "doctor": "Doctor",
+        "organization": "Company"
       }
     },
     "monthly": {
@@ -589,6 +590,11 @@
       "type": "Type",
       "appointment": "Appointment",
       "consultation": "Consultation"
+    },
+    "byOrganization": {
+      "title": "Revenue by company",
+      "company": "Company",
+      "none": "Without organization"
     }
   },
   "desk": {

@@ -10,11 +10,15 @@ describe('ReportsExportService print view', () => {
       appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
       consultation: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
     },
+    byOrganization: [
+      { organizationName: '<i>Acme</i>', visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+    ],
     visits: [
       {
         kind: 'appointment',
         startsAt: '2026-12-01T09:30:00.000Z',
         patientName: '<b>Sara</b>',
+        organizationName: '<i>Acme</i>',
         doctorName: 'Dr. Ali',
         offerTitleEn: 'Summer',
         offerTitleAr: 'صيف',
@@ -44,6 +48,7 @@ describe('ReportsExportService print view', () => {
     expect(file.contentType).toBe('text/html; charset=utf-8');
     expect(html).toContain('360.00');
     expect(html).toContain('&lt;b&gt;Sara&lt;/b&gt;');
+    expect(html).toContain('&lt;i&gt;Acme&lt;/i&gt;');
     expect(html).not.toContain('<b>Sara</b>');
     expect(pdf.render).not.toHaveBeenCalled();
   });

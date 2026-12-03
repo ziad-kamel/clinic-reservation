@@ -11,11 +11,16 @@ describe('report documents', () => {
           appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
         },
+        byOrganization: [
+          { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+          { organizationName: null, visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        ],
         visits: [
           {
             kind: 'appointment',
             startsAt: '2026-12-01T09:30:00.000Z',
             patientName: 'Sara',
+            organizationName: 'Acme',
             doctorName: 'Dr. Ali',
             offerTitleEn: 'Summer',
             offerTitleAr: 'صيف',
@@ -28,6 +33,7 @@ describe('report documents', () => {
             kind: 'consultation',
             startsAt: '2026-12-01T10:00:00.000Z',
             patientName: 'Omar',
+            organizationName: null,
             doctorName: 'Dr. Ali',
             offerTitleEn: null,
             offerTitleAr: null,
@@ -42,10 +48,12 @@ describe('report documents', () => {
     );
     expect(doc.filename).toBe('daily-report-2026-12-01');
     expect(doc.columns[1]).toBe('Type');
+    expect(doc.columns[3]).toBe('Organization');
     expect(doc.rows[0]).toEqual([
       '11:30 am',
       'Appointment',
       'Sara',
+      'Acme',
       'Dr. Ali',
       'Summer',
       500,
@@ -53,9 +61,56 @@ describe('report documents', () => {
       90,
       360,
     ]);
+    expect(doc.rows[1][3]).toBe('-');
     expect(doc.rows[1][1]).toBe('Consultation');
-    expect(doc.totals.slice(5)).toEqual([700, 50, 90, 560]);
-    expect(doc.moneyColumns).toEqual([5, 6, 7, 8]);
+    expect(doc.totals.slice(6)).toEqual([700, 50, 90, 560]);
+    expect(doc.moneyColumns).toEqual([6, 7, 8, 9]);
+  });
+
+  it('totals per organization appear under the report, with visits without one grouped last (D-220)', () => {
+    const doc = dailyDocument(
+      {
+        timeZone: 'Africa/Cairo',
+        date: '2026-12-01',
+        totals: { visits: 2, gross: 700, typeDiscount: 50, offerDiscount: 90, net: 560 },
+        byKind: {
+          appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+          consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        },
+        byOrganization: [
+          { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
+          { organizationName: null, visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        ],
+        visits: [],
+      },
+      'en',
+    );
+    const orgRows = doc.subtotals?.slice(2) ?? [];
+    expect(orgRows.map((s) => s.label)).toEqual(['Organization: Acme (1)', 'Without organization (1)']);
+    // Cells line up with the columns after the label: gross is column 6.
+    expect(orgRows[0].cells).toEqual(['', '', '', '', '', 500, 50, 90, 360]);
+    expect(orgRows[1].cells.slice(5)).toEqual([200, 0, 0, 200]);
+  });
+
+  it('labels organizations in Arabic', () => {
+    const doc = dailyDocument(
+      {
+        timeZone: 'Africa/Cairo',
+        date: '2026-12-01',
+        totals: { visits: 1, gross: 500, typeDiscount: 0, offerDiscount: 0, net: 500 },
+        byKind: {
+          appointment: { visits: 1, gross: 500, typeDiscount: 0, offerDiscount: 0, net: 500 },
+          consultation: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
+        },
+        byOrganization: [
+          { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 0, offerDiscount: 0, net: 500 },
+        ],
+        visits: [],
+      },
+      'ar',
+    );
+    expect(doc.columns[3]).toBe('الجهة');
+    expect(doc.subtotals?.[2].label).toBe('الجهة: Acme (1)');
   });
 
   it('shows appointments and consultations as separate subtotals', () => {
@@ -68,12 +123,14 @@ describe('report documents', () => {
           appointment: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
         },
+        byOrganization: [],
         visits: [],
       },
       'en',
     );
     expect(doc.subtotals?.map((s) => s.label)).toEqual(['Appointment (0)', 'Consultation (1)']);
     expect(doc.subtotals?.[1].cells.slice(5)).toEqual([200, 0, 0, 200]);
+    expect(doc.subtotals?.[1].cells).toHaveLength(doc.columns.length - 1);
   });
 
   it('uses Arabic labels and the Arabic offer name', () => {
@@ -100,6 +157,10 @@ describe('report documents', () => {
           appointment: { visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 90, net: 460 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
         },
+        byOrganization: [
+          { organizationName: 'Acme', visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 90, net: 460 },
+          { organizationName: null, visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        ],
         days: [
           {
             date: '2026-12-01',
@@ -116,6 +177,10 @@ describe('report documents', () => {
     );
     expect(doc.rows).toHaveLength(2);
     expect(doc.totals).toEqual(['Total', 2, 800, 50, 90, 660]);
+    expect(doc.subtotals?.slice(2).map((s) => s.label)).toEqual([
+      'Organization: Acme (1)',
+      'Without organization (1)',
+    ]);
     expect(doc.filename).toBe('monthly-report-2026-12');
   });
 });
