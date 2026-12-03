@@ -501,6 +501,11 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The price preview returns `patientType` with the Arabic and English names. The booking summary shows "Your discount, Company (10%)", or the Arabic form, when the type has a discount (D-214).
 - Verified: backend 395 tests passing, backend and patient typecheck, eslint on changed files.
 
+### Phase 11, card 11.2: WhatsApp confirm button. In review (PR open)
+- The handoff link is `https://api.whatsapp.com/send/` with `phone` (digits of `CLINIC_WHATSAPP_NUMBER`), `text` (encoded), `type=custom_url` and `app_absent=0` (D-215). Without the number there is no `phone`, so WhatsApp opens its chooser.
+- The booking panel shows the link as a button. `CLINIC_WHATSAPP_NUMBER` is documented in `backend/.env.example`. Ziad sets the value in `backend/.env`.
+- Verified: backend appointment tests passing, backend and patient typecheck, eslint on changed files, patient build.
+
 ### Phase 11, card 11.4: test result upload for doctors. In review (PR open)
 - Upload moved to `POST /doctor/test-results`, doctor role only (D-224). Staff have no upload route any more, so a staff upload is refused (D-216). Staff keep the list and the signed-URL view.
 - The upload checks, the visit link (optional) and the audit entry are unchanged.
