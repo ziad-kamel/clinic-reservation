@@ -570,3 +570,11 @@ Comments from ziad's review of the whole system, grouped by part. Each card is o
 - [ ] Organization name on each financial report row
 - [ ] Totals per company in the report and the xlsx export; no name grouped as "Without organization"
 - [ ] Arabic and English labels; tests for grouping and totals
+
+### 11.10 Manual test: Phase 11
+**Description:** ziad tests the phase by hand on dev, after running the Phase 11 migration (card 11.7).
+- [ ] Patient site: booking summary names the patient type; WhatsApp button works
+- [ ] Staff dashboard: navigation, menu cards, Prescriptions entry
+- [ ] Test results: staff view only, doctor upload
+- [ ] Patients page paging, A to Z, search; patient type filter
+- [ ] Organization name rules and company revenue report
