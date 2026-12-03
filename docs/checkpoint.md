@@ -495,6 +495,8 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 - Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
 
+## 3 Dec 2026
+
 ### Phase 11, card 11.2: WhatsApp confirm button. In review (PR open)
 - The handoff link is `https://api.whatsapp.com/send/` with `phone` (digits of `CLINIC_WHATSAPP_NUMBER`), `text` (encoded), `type=custom_url` and `app_absent=0` (D-215). Without the number there is no `phone`, so WhatsApp opens its chooser.
 - The booking panel shows the link as a button. `CLINIC_WHATSAPP_NUMBER` is documented in `backend/.env.example`. Ziad sets the value in `backend/.env`.
