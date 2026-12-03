@@ -510,3 +510,63 @@ Requested by ziad on 2 Dec 2026. Each card is one PR, assigned to ziad.
 - [ ] Queue numbers restart each day
 - [ ] Payment, change and receipt printing
 - [ ] Landing page, search and offer carousel
+
+## Phase 11: review batch 1, ziad's comments (3 Dec 2026, D-214 to D-226)
+
+Comments from ziad's review of the whole system, grouped by part. Each card is one PR, assigned to ziad.
+
+### 11.1 Patient type name in the booking summary
+**Description:** The patient site booking summary shows the patient type name with its discount, in Arabic or English. (D-214)
+- [ ] Type name in the price preview response
+- [ ] Name shown in the booking summary, in both languages
+- [ ] i18n keys added in both languages
+
+### 11.2 WhatsApp confirm button
+**Description:** After booking, the patient confirms through a button that opens a chat with the clinic number and the text ready to send. (D-215, replaces the wa.me format in D-159)
+- [ ] api.whatsapp.com link with phone (digits only), encoded text, type=custom_url, app_absent=0
+- [ ] `CLINIC_WHATSAPP_NUMBER` in `backend/.env` (ziad sets the value); unset falls back to WhatsApp's chooser
+- [ ] Button, not an underlined link
+
+### 11.3 Home navigation: heading link, menu cards, prescriptions entry
+**Description:** Staff dashboard heading links to home. Menu cards are link cards with hover. Coming-soon items stay unclickable. Prescriptions entry points to Today. (D-221, D-222, D-223)
+- [ ] Heading links to the home page
+- [ ] Menu cards are link cards with a hover effect
+- [ ] Coming-soon items are disabled cards
+- [ ] Doctor's Prescriptions entry points to `/today`
+
+### 11.4 Test result upload for doctors
+**Description:** Staff can view test results but not upload. Doctors can upload, as a temporary measure until the lab role exists. (D-216, D-224)
+- [ ] Upload endpoint limited to the doctor role; staff view endpoints kept
+- [ ] Upload control hidden for staff, shown for doctors
+- [ ] Role tests for the matrix
+
+### 11.5 Patients page paging
+**Description:** The staff patients page shows 10 patients per page, sorted A to Z by name, with search. Paging runs on the server. (D-217)
+- [ ] `page` and `pageSize` on `GET /staff/patients`; response carries `items` and `total`
+- [ ] Sort by full name, with id as the tie-breaker
+- [ ] Previous and Next controls in both languages
+
+### 11.6 Patient type filter
+**Description:** One dropdown with "All types" on the staff main page search and the patients page. Depends on 11.5. (D-218)
+- [ ] Optional `patientTypeId` on the search endpoint
+- [ ] Dropdown on the desk search and the patients page
+- [ ] Filter and text search combine; paging resets when the filter changes
+
+### 11.7 Organization name rule (backend)
+**Description:** A patient type can require an organization name. Company and business require it now. The rule is general. (D-219, D-225)
+- [ ] Migration: `patient_types.requires_organization_name`, `patients.organization_name`; company and business set to true
+- [ ] Create and update accept the flag; a missing name on such a type returns 400
+- [ ] Changing to a type without the flag clears the stored name
+- [ ] Unit tests; ziad runs `npm run db:deploy` on dev
+
+### 11.8 Organization name in staff screens
+**Description:** The set-type flow asks for the name when the type requires it. The patient type admin screen has the flag. Depends on 11.7. (D-219)
+- [ ] Set-type dialog asks for the name and blocks saving without it
+- [ ] Patient type admin switch for the flag
+- [ ] Stored name shown on the patient record
+
+### 11.9 Revenue by company in reports
+**Description:** Financial reports show revenue per company, including the export. Depends on 11.7. (D-220, D-226)
+- [ ] Organization name on each financial report row
+- [ ] Totals per company in the report and the xlsx export; no name grouped as "Without organization"
+- [ ] Arabic and English labels; tests for grouping and totals
