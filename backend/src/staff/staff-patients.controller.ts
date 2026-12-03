@@ -26,7 +26,7 @@ export class StaffPatientsController {
 
   @Get('patients')
   search(@CurrentUser() actor: AuthUser, @Query() query: SearchPatientsQueryDto) {
-    return this.patients.search(actor, query.q.trim());
+    return this.patients.search(actor, query);
   }
 
   @Get('patients/:id')

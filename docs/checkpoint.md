@@ -517,3 +517,8 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The upload checks, the visit link (optional) and the audit entry are unchanged.
 - The doctor's patient record, Tests tab, has the upload form. The staff patient page shows the list and Open only.
 - Verified: backend tests passing (new role spec), backend and dashboard typecheck, eslint on changed files, dashboard build.
+
+### Phase 11, card 11.5: patients page paging. In review (PR open)
+- `GET /staff/patients` takes `page` and `pageSize` (default 50 for the desk search, which keeps its reach; the patients page asks for 10) and `q` is now optional. It returns `items`, `total`, `page` and `pageSize`. Order is A to Z by full name, id as tie-breaker (D-217).
+- The patients page lists 10 per page with Previous and Next (Arabic and English) and shows the list on open. Paging and search run on the server.
+- Verified: backend tests passing (paging spec, 7 new), backend and dashboard typecheck, eslint on changed files, dashboard build.
