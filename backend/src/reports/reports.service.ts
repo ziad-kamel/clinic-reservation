@@ -4,6 +4,7 @@ import { buildDashboardFigures, type DoctorForStats } from './dashboard-stats';
 import {
   sumMoney,
   totalsByKind,
+  totalsByOrganization,
   visitMoney,
   type MoneyLine,
   type VisitKind,
@@ -26,6 +27,7 @@ const completedVisitSelect = {
   patient: {
     select: {
       fullName: true,
+      organizationName: true,
       patientType: { select: { id: true, nameAr: true, nameEn: true } },
     },
   },
@@ -107,6 +109,7 @@ export class ReportsService {
       kind: kindOf(visit.kind),
       startsAt: visit.startsAt.toISOString(),
       patientName: visit.patient.fullName,
+      organizationName: visit.patient.organizationName,
       doctorName: visit.doctor.user.fullName,
       offerTitleEn: visit.offer?.titleEn ?? null,
       offerTitleAr: visit.offer?.titleAr ?? null,
@@ -117,6 +120,7 @@ export class ReportsService {
       date: day,
       totals: sumMoney(lines),
       byKind: totalsByKind(lines),
+      byOrganization: totalsByOrganization(lines),
       visits: lines,
     };
   }
@@ -128,11 +132,15 @@ export class ReportsService {
     const window = monthWindow(chosen, timeZone);
     const visits = await this.completedVisits(clinicId, window);
 
-    const byDay = new Map<string, (MoneyLine & { kind: VisitKind })[]>();
+    const byDay = new Map<string, MonthLine[]>();
     for (const visit of visits) {
       const day = dateInZone(visit.startsAt, timeZone);
       const bucket = byDay.get(day) ?? [];
-      bucket.push({ ...visitMoney(snapshotOf(visit)), kind: kindOf(visit.kind) });
+      bucket.push({
+        ...visitMoney(snapshotOf(visit)),
+        kind: kindOf(visit.kind),
+        organizationName: visit.patient.organizationName,
+      });
       byDay.set(day, bucket);
     }
     const days = datesBetween(window.from, window.to).map((date) => {
@@ -147,6 +155,7 @@ export class ReportsService {
       to: window.to,
       totals: sumMoney(allLines),
       byKind: totalsByKind(allLines),
+      byOrganization: totalsByOrganization(allLines),
       days,
     };
   }
@@ -196,6 +205,8 @@ export class ReportsService {
     return clinic.timezone;
   }
 }
+
+type MonthLine = MoneyLine & { kind: VisitKind; organizationName: string | null };
 
 /** Older rows and rows from before card 10.1 are appointments. */
 function kindOf(kind: string): VisitKind {

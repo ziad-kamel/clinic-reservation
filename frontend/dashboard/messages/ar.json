@@ -578,7 +578,8 @@
       "columns": {
         "time": "الوقت",
         "patient": "المريض",
-        "doctor": "الطبيب"
+        "doctor": "الطبيب",
+        "organization": "الجهة"
       }
     },
     "monthly": {
@@ -609,6 +610,11 @@
       "type": "النوع",
       "appointment": "موعد",
       "consultation": "استشارة"
+    },
+    "byOrganization": {
+      "title": "الإيراد حسب الجهة",
+      "company": "الجهة",
+      "none": "بدون جهة"
     }
   },
   "desk": {

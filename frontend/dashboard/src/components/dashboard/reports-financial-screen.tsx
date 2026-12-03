@@ -18,6 +18,7 @@ type DailyVisit = {
   id: string;
   startsAt: string;
   patientName: string;
+  organizationName: string | null;
   doctorName: string;
   offerTitleEn: string | null;
   offerTitleAr: string | null;
@@ -27,9 +28,25 @@ type DailyVisit = {
   net: number;
 };
 type ByKind = { appointment: Money; consultation: Money };
-type DailyData = { timeZone: string; date: string; totals: Money; byKind: ByKind; visits: DailyVisit[] };
+// Revenue per company (D-220). A null name is a visit without one, shown as "Without organization".
+type ByOrganization = Money & { organizationName: string | null };
+type DailyData = {
+  timeZone: string;
+  date: string;
+  totals: Money;
+  byKind: ByKind;
+  byOrganization: ByOrganization[];
+  visits: DailyVisit[];
+};
 type MonthlyDay = Money & { date: string };
-type MonthlyData = { timeZone: string; month: string; totals: Money; byKind: ByKind; days: MonthlyDay[] };
+type MonthlyData = {
+  timeZone: string;
+  month: string;
+  totals: Money;
+  byKind: ByKind;
+  byOrganization: ByOrganization[];
+  days: MonthlyDay[];
+};
 
 // The reports tabs shared by the statistics page and both financial pages.
 export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' | 'offers' }) {
@@ -139,6 +156,7 @@ export function DailyReportScreen() {
         >
           <MoneySummary totals={data.totals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
+          <OrganizationSummary rows={data.byOrganization} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
             {data.visits.length === 0 ? (
               <p className="p-6 text-sm text-muted-foreground">{t('daily.empty')}</p>
@@ -149,6 +167,7 @@ export function DailyReportScreen() {
                     <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
                     <th className="p-3 text-start font-medium">{t('kind.type')}</th>
                     <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
+                    <th className="p-3 text-start font-medium">{t('daily.columns.organization')}</th>
                     <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
                     <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
                     <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
@@ -164,6 +183,7 @@ export function DailyReportScreen() {
                       </td>
                       <td className="p-3">{t(`kind.${visit.kind}`)}</td>
                       <td className="p-3">{visit.patientName}</td>
+                      <td className="p-3">{visit.organizationName ?? '-'}</td>
                       <td className="p-3">{visit.doctorName}</td>
                       <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
                       <td className="p-3 text-end tabular-nums">{money(visit.typeDiscount)}</td>
@@ -224,6 +244,7 @@ export function MonthlyReportScreen() {
         >
           <MoneySummary totals={data.totals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
+          <OrganizationSummary rows={data.byOrganization} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
@@ -306,6 +327,45 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
         </div>
       ))}
     </div>
+  );
+}
+
+/** Revenue per company (D-220): visits, money and net for each organization, and the visits without one last. */
+function OrganizationSummary({ rows, money }: { rows: ByOrganization[]; money: (value: number) => string }) {
+  const t = useTranslations('reports');
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby="by-organization" className="flex flex-col gap-3">
+      <h2 id="by-organization" className="text-lg font-medium">
+        {t('byOrganization.title')}
+      </h2>
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50">
+            <tr>
+              <th className="p-3 text-start font-medium">{t('byOrganization.company')}</th>
+              <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
+              <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
+              <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
+              <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
+              <th className="p-3 text-end font-medium">{t('columns.net')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.organizationName ?? 'none'} className="border-t">
+                <td className="p-3">{row.organizationName ?? t('byOrganization.none')}</td>
+                <td className="p-3 text-end tabular-nums">{row.visits}</td>
+                <td className="p-3 text-end tabular-nums">{money(row.gross)}</td>
+                <td className="p-3 text-end tabular-nums">{money(row.typeDiscount)}</td>
+                <td className="p-3 text-end tabular-nums">{money(row.offerDiscount)}</td>
+                <td className="p-3 text-end font-medium tabular-nums">{money(row.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

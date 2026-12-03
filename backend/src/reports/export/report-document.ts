@@ -28,6 +28,8 @@ const LABELS: Record<Lang, Labels> = {
     visits: 'Visits',
     time: 'Time',
     patient: 'Patient',
+    organization: 'Organization',
+    withoutOrganization: 'Without organization',
     doctor: 'Doctor',
     offer: 'Offer',
     day: 'Day',
@@ -50,6 +52,8 @@ const LABELS: Record<Lang, Labels> = {
     visits: 'الزيارات',
     time: 'الوقت',
     patient: 'المريض',
+    organization: 'الجهة',
+    withoutOrganization: 'بدون جهة',
     doctor: 'الطبيب',
     offer: 'العرض',
     day: 'اليوم',
@@ -77,15 +81,20 @@ type MoneyResult = {
   net: number;
 };
 
+/** Money for one organization (D-220). A null name is a visit without an organization. */
+export type OrganizationResult = MoneyResult & { organizationName: string | null };
+
 export interface DailyResult {
   timeZone: string;
   date: string;
   totals: MoneyResult;
   byKind: { appointment: MoneyResult; consultation: MoneyResult };
+  byOrganization: OrganizationResult[];
   visits: {
     kind: 'appointment' | 'consultation';
     startsAt: string;
     patientName: string;
+    organizationName: string | null;
     doctorName: string;
     offerTitleEn: string | null;
     offerTitleAr: string | null;
@@ -100,6 +109,7 @@ export interface MonthlyResult {
   month: string;
   totals: MoneyResult;
   byKind: { appointment: MoneyResult; consultation: MoneyResult };
+  byOrganization: OrganizationResult[];
   days: ({
     date: string;
   } & MoneyResult)[];
@@ -120,9 +130,23 @@ export interface OffersResult {
 
 const money = (value: number) => Number(value.toFixed(2));
 
+/** Subtotal label for one organization, e.g. "Organization: Acme (3)" or "Without organization (2)". */
+function organizationLabel(l: Labels, org: OrganizationResult): string {
+  return org.organizationName
+    ? `${l.organization}: ${org.organizationName} (${org.visits})`
+    : `${l.withoutOrganization} (${org.visits})`;
+}
+
 export function dailyDocument(result: DailyResult, lang: Lang): ReportDocument {
   const l = LABELS[lang];
   const totals = result.totals;
+  // Subtotal cells line up with the columns after the first (the label sits in the first column).
+  const moneyTail = (part: MoneyResult) => [
+    money(part.gross),
+    money(part.typeDiscount),
+    money(part.offerDiscount),
+    money(part.net),
+  ];
   return {
     lang,
     title: l.dailyTitle,
@@ -131,6 +155,7 @@ export function dailyDocument(result: DailyResult, lang: Lang): ReportDocument {
       l.time,
       l.kind,
       l.patient,
+      l.organization,
       l.doctor,
       l.offer,
       l.gross,
@@ -142,6 +167,7 @@ export function dailyDocument(result: DailyResult, lang: Lang): ReportDocument {
       clockTime(v.startsAt, result.timeZone, lang),
       l[v.kind],
       v.patientName,
+      v.organizationName ?? l.none,
       v.doctorName,
       (lang === 'ar' ? v.offerTitleAr : v.offerTitleEn) ?? l.none,
       money(v.gross),
@@ -149,35 +175,21 @@ export function dailyDocument(result: DailyResult, lang: Lang): ReportDocument {
       money(v.offerDiscount),
       money(v.net),
     ]),
-    totals: [
-      `${l.total} (${totals.visits})`,
-      '',
-      '',
-      '',
-      '',
-      money(totals.gross),
-      money(totals.typeDiscount),
-      money(totals.offerDiscount),
-      money(totals.net),
+    totals: [`${l.total} (${totals.visits})`, '', '', '', '', '', ...moneyTail(totals)],
+    subtotals: [
+      ...(['appointment', 'consultation'] as const).map((kind) => {
+        const part = result.byKind[kind];
+        return {
+          label: `${l[kind]} (${part.visits})`,
+          cells: ['', '', '', '', '', ...moneyTail(part)],
+        };
+      }),
+      ...result.byOrganization.map((org) => ({
+        label: organizationLabel(l, org),
+        cells: ['', '', '', '', '', ...moneyTail(org)],
+      })),
     ],
-    subtotals: (['appointment', 'consultation'] as const).map((kind) => {
-      const part = result.byKind[kind];
-      return {
-        label: `${l[kind]} (${part.visits})`,
-        cells: [
-          '',
-          '',
-          '',
-          '',
-          '',
-          money(part.gross),
-          money(part.typeDiscount),
-          money(part.offerDiscount),
-          money(part.net),
-        ],
-      };
-    }),
-    moneyColumns: [5, 6, 7, 8],
+    moneyColumns: [6, 7, 8, 9],
     filename: `daily-report-${result.date}`,
   };
 }
@@ -190,19 +202,31 @@ export function monthlyDocument(result: MonthlyResult, lang: Lang): ReportDocume
     title: l.monthlyTitle,
     meta: [{ label: l.period, value: result.month }],
     columns: [l.day, l.visits, l.gross, l.typeDiscount, l.offerDiscount, l.net],
-    subtotals: (['appointment', 'consultation'] as const).map((kind) => {
-      const part = result.byKind[kind];
-      return {
-        label: `${l[kind]} (${part.visits})`,
+    subtotals: [
+      ...(['appointment', 'consultation'] as const).map((kind) => {
+        const part = result.byKind[kind];
+        return {
+          label: `${l[kind]} (${part.visits})`,
+          cells: [
+            part.visits,
+            money(part.gross),
+            money(part.typeDiscount),
+            money(part.offerDiscount),
+            money(part.net),
+          ],
+        };
+      }),
+      ...result.byOrganization.map((org) => ({
+        label: organizationLabel(l, org),
         cells: [
-          part.visits,
-          money(part.gross),
-          money(part.typeDiscount),
-          money(part.offerDiscount),
-          money(part.net),
+          org.visits,
+          money(org.gross),
+          money(org.typeDiscount),
+          money(org.offerDiscount),
+          money(org.net),
         ],
-      };
-    }),
+      })),
+    ],
     rows: result.days.map((d) => [
       d.date,
       d.visits,

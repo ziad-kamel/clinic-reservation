@@ -538,3 +538,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Arabic and English labels added. The desk sees only the organization name, as with the rest of the patient identity (FR-S5).
 - Depends on the migration in card 11.7 (not yet run on dev). Verified: backend tests passing, backend and dashboard typecheck, eslint on changed files, dashboard build.
 - Not done: the manual check of the dialog and the admin screen (ziad).
+
+### Phase 11, card 11.9: revenue by company in reports. In review (PR open, stacked on card 11.7)
+- Each visit in the daily report shows its patient's organization name. The daily and monthly reports carry totals per company, with visits without one under "Without organization" (D-220).
+- The screen shows a "Revenue by company" table. The Excel and PDF exports show the same totals as subtotal rows.
+- Fixed in the same change: the daily report's appointment and consultation subtotal rows were one column out of line in the export. They now sit under the money columns.
+- Verified: backend tests passing (grouping, totals, export), backend and dashboard typecheck, eslint on changed files, dashboard build.
