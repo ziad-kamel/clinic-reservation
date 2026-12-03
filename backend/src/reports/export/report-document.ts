@@ -17,6 +17,8 @@ export interface ReportDocument {
   subtotals?: { label: string; cells: Cell[] }[];
   /** Number columns (0-based), formatted as money in Excel and right aligned in PDF. */
   moneyColumns: number[];
+  /** An optional second table under the first, such as the monthly list of patients with an organization. */
+  listing?: { title: string; columns: string[]; rows: Cell[][]; moneyColumns: number[] };
   filename: string;
 }
 
@@ -42,6 +44,7 @@ const LABELS: Record<Lang, Labels> = {
     net: 'Net',
     total: 'Total',
     dailyTitle: 'Daily report',
+    organizationVisitsTitle: 'Patients with an organization',
     monthlyTitle: 'Monthly report',
     offersTitle: 'Offers report',
     offerName: 'Offer',
@@ -66,12 +69,15 @@ const LABELS: Record<Lang, Labels> = {
     net: 'الصافي',
     total: 'الإجمالي العام',
     dailyTitle: 'التقرير اليومي',
+    organizationVisitsTitle: 'المرضى التابعون لجهة',
     monthlyTitle: 'التقرير الشهري',
     offersTitle: 'تقرير العروض',
     offerName: 'العرض',
     none: '-',
   },
 };
+
+type MoneyLine = { gross: number; typeDiscount: number; offerDiscount: number; net: number };
 
 type MoneyResult = {
   visits: number;
@@ -105,11 +111,23 @@ export interface DailyResult {
   }[];
 }
 
+/** One visit by a patient who belongs to an organization (Phase 11 follow-up). */
+export interface OrganizationVisitResult extends MoneyLine {
+  id: string;
+  date: string;
+  startsAt: string;
+  patientName: string;
+  organizationName: string;
+  doctorName: string;
+}
+
 export interface MonthlyResult {
+  timeZone: string;
   month: string;
   totals: MoneyResult;
   byKind: { appointment: MoneyResult; consultation: MoneyResult };
   byOrganization: OrganizationResult[];
+  organizationVisits: OrganizationVisitResult[];
   days: ({
     date: string;
   } & MoneyResult)[];
@@ -244,6 +262,22 @@ export function monthlyDocument(result: MonthlyResult, lang: Lang): ReportDocume
       money(totals.net),
     ],
     moneyColumns: [2, 3, 4, 5],
+    listing: {
+      title: l.organizationVisitsTitle,
+      columns: [l.day, l.time, l.patient, l.organization, l.doctor, l.gross, l.typeDiscount, l.offerDiscount, l.net],
+      rows: result.organizationVisits.map((v) => [
+        v.date,
+        clockTime(v.startsAt, result.timeZone, lang),
+        v.patientName,
+        v.organizationName,
+        v.doctorName,
+        money(v.gross),
+        money(v.typeDiscount),
+        money(v.offerDiscount),
+        money(v.net),
+      ]),
+      moneyColumns: [5, 6, 7, 8],
+    },
     filename: `monthly-report-${result.month}`,
   };
 }

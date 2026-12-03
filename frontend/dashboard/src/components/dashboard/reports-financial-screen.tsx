@@ -39,12 +39,26 @@ type DailyData = {
   visits: DailyVisit[];
 };
 type MonthlyDay = Money & { date: string };
+// One visit by a patient who belongs to an organization (Phase 11 follow-up).
+type OrganizationVisit = {
+  id: string;
+  date: string;
+  startsAt: string;
+  patientName: string;
+  organizationName: string;
+  doctorName: string;
+  gross: number;
+  typeDiscount: number;
+  offerDiscount: number;
+  net: number;
+};
 type MonthlyData = {
   timeZone: string;
   month: string;
   totals: Money;
   byKind: ByKind;
   byOrganization: ByOrganization[];
+  organizationVisits: OrganizationVisit[];
   days: MonthlyDay[];
 };
 
@@ -271,6 +285,51 @@ export function MonthlyReportScreen() {
               </tbody>
             </table>
           </div>
+          <section aria-labelledby="org-visits" className="flex flex-col gap-3">
+            <h2 id="org-visits" className="text-lg font-medium">
+              {t('monthly.organizationVisits.title')}
+            </h2>
+            <div className="overflow-x-auto rounded-lg border bg-card">
+              {data.organizationVisits.length === 0 ? (
+                <p className="p-6 text-sm text-muted-foreground">
+                  {t('monthly.organizationVisits.empty')}
+                </p>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="p-3 text-start font-medium">{t('monthly.columns.day')}</th>
+                      <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
+                      <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
+                      <th className="p-3 text-start font-medium">{t('daily.columns.organization')}</th>
+                      <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
+                      <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
+                      <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
+                      <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
+                      <th className="p-3 text-end font-medium">{t('columns.net')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.organizationVisits.map((visit) => (
+                      <tr key={visit.id} className="border-t">
+                        <td className="p-3 tabular-nums">{formatDay(visit.date, locale)}</td>
+                        <td className="p-3 tabular-nums">
+                          {formatTime(visit.startsAt, data.timeZone, locale)}
+                        </td>
+                        <td className="p-3">{visit.patientName}</td>
+                        <td className="p-3">{visit.organizationName}</td>
+                        <td className="p-3">{visit.doctorName}</td>
+                        <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
+                        <td className="p-3 text-end tabular-nums">{money(visit.typeDiscount)}</td>
+                        <td className="p-3 text-end tabular-nums">{money(visit.offerDiscount)}</td>
+                        <td className="p-3 text-end font-medium tabular-nums">{money(visit.net)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
         </div>
       ) : null}
     </section>

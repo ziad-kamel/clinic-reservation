@@ -588,6 +588,10 @@
       "month": "Month",
       "columns": {
         "day": "Day"
+      },
+      "organizationVisits": {
+        "title": "Patients with an organization",
+        "empty": "No visits by patients with an organization in this month."
       }
     },
     "offers": {

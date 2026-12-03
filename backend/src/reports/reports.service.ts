@@ -148,6 +148,30 @@ export class ReportsService {
       return { date, ...sumMoney(lines), byKind: totalsByKind(lines) };
     });
     const allLines = [...byDay.values()].flat();
+    // Visits of patients who belong to an organization, grouped by the organization's name (Phase 11 follow-up).
+    const organizationVisits = visits
+      .flatMap((visit) => {
+        const organizationName = visit.patient.organizationName;
+        if (organizationName === null) {
+          return [];
+        }
+        return [
+          {
+            id: visit.id,
+            date: dateInZone(visit.startsAt, timeZone),
+            startsAt: visit.startsAt.toISOString(),
+            patientName: visit.patient.fullName,
+            organizationName,
+            doctorName: visit.doctor.user.fullName,
+            ...visitMoney(snapshotOf(visit)),
+          },
+        ];
+      })
+      .sort(
+        (a, b) =>
+          a.organizationName.localeCompare(b.organizationName) ||
+          a.startsAt.localeCompare(b.startsAt),
+      );
     return {
       timeZone,
       month: chosen,
@@ -156,6 +180,7 @@ export class ReportsService {
       totals: sumMoney(allLines),
       byKind: totalsByKind(allLines),
       byOrganization: totalsByOrganization(allLines),
+      organizationVisits,
       days,
     };
   }

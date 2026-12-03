@@ -41,6 +41,26 @@ export function reportHtml(doc: ReportDocument): string {
           .join('')}</tr>`,
     )
     .join('');
+  const listing = doc.listing;
+  const listingHtml = listing
+    ? `<h2>${escapeHtml(listing.title)}</h2>
+<table>
+  <thead><tr>${listing.columns
+    .map((c, i) => `<th class="${listing.moneyColumns.includes(i) ? 'num' : ''}">${escapeHtml(c)}</th>`)
+    .join('')}</tr></thead>
+  <tbody>${listing.rows
+    .map(
+      (row) =>
+        `<tr>${row
+          .map(
+            (c, i) =>
+              `<td class="${listing.moneyColumns.includes(i) ? 'num' : ''}">${formatCell(c, listing.moneyColumns.includes(i))}</td>`,
+          )
+          .join('')}</tr>`,
+    )
+    .join('')}</tbody>
+</table>`
+    : '';
   const meta = doc.meta
     .map((m) => `<p><strong>${escapeHtml(m.label)}:</strong> ${escapeHtml(m.value)}</p>`)
     .join('');
@@ -58,6 +78,7 @@ export function reportHtml(doc: ReportDocument): string {
   th { background: #eee; text-align: start; }
   td.num, th.num { text-align: end; white-space: nowrap; }
   tfoot td { font-weight: 700; background: #f6f6f6; }
+  h2 { font-size: 14px; margin: 18px 0 0; }
 </style>
 </head>
 <body>
@@ -68,6 +89,7 @@ ${meta}
   <tbody>${body}</tbody>
   <tfoot><tr>${foot}</tr>${subFoot}</tfoot>
 </table>
+${listingHtml}
 </body>
 </html>`;
 }

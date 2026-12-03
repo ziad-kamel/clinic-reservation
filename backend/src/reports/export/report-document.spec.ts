@@ -151,7 +151,9 @@ describe('report documents', () => {
   it('gives the monthly totals and one row per day', () => {
     const doc = monthlyDocument(
       {
+        timeZone: 'Africa/Cairo',
         month: '2026-12',
+        organizationVisits: [],
         totals: { visits: 2, gross: 800, typeDiscount: 50, offerDiscount: 90, net: 660 },
         byKind: {
           appointment: { visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 90, net: 460 },
@@ -182,5 +184,53 @@ describe('report documents', () => {
       'Without organization (1)',
     ]);
     expect(doc.filename).toBe('monthly-report-2026-12');
+  });
+
+  it('lists the visits of patients with an organization, with their names and money (Phase 11 follow-up)', () => {
+    const doc = monthlyDocument(
+      {
+        timeZone: 'Africa/Cairo',
+        month: '2026-12',
+        totals: { visits: 2, gross: 800, typeDiscount: 50, offerDiscount: 0, net: 750 },
+        byKind: {
+          appointment: { visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 0, net: 550 },
+          consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        },
+        byOrganization: [
+          { organizationName: 'Acme', visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 0, net: 550 },
+          { organizationName: null, visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+        ],
+        organizationVisits: [
+          {
+            id: 'a',
+            date: '2026-12-01',
+            startsAt: '2026-12-01T09:30:00.000Z',
+            patientName: 'Sara',
+            organizationName: 'Acme',
+            doctorName: 'Dr. Ali',
+            gross: 600,
+            typeDiscount: 50,
+            offerDiscount: 0,
+            net: 550,
+          },
+        ],
+        days: [],
+      },
+      'en',
+    );
+    expect(doc.listing?.title).toBe('Patients with an organization');
+    expect(doc.listing?.columns).toHaveLength(9);
+    expect(doc.listing?.rows[0]).toEqual([
+      '2026-12-01',
+      '11:30 am',
+      'Sara',
+      'Acme',
+      'Dr. Ali',
+      600,
+      50,
+      0,
+      550,
+    ]);
+    expect(doc.listing?.moneyColumns).toEqual([5, 6, 7, 8]);
   });
 });
