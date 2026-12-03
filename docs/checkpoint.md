@@ -549,13 +549,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Ziad's review of card 11.9: the monthly report had organization totals but no list of the patients behind them. The monthly report now lists every visit by a patient with an organization, with the patient name, organization, date, time, doctor and money, sorted by organization. The list is on the screen and in the Excel, HTML and PDF export. The organization totals stay as they were.
 - Verified: backend tests passing (418), backend and dashboard typecheck, dashboard eslint on the changed screen, new report-document test.
 
-### Phase 11, review batch 1, card 1: complete a visit any time today. In review (PR open)
+### Phase 11, review batch 1, card 1: complete a visit any time today. Merged (PR 101)
 - The doctor can complete a confirmed, paid visit on the clinic's today, before or after its booked time (D-223). The start-time rule is gone. Consultations follow the same rule.
 - The day list and the visit editor use the same check, so the button shows only when the server allows it.
-- Cards 2 (undo done) and 3 (day list buttons) are waiting for this PR to merge.
-- Verified: doctor workspace, prescriptions and appointments tests passing, backend typecheck.
-
-### Phase 11, review batch 1, card 1: complete a visit any time today. Merged (PR 101)
 - Ziad merged PR 101 on 3 Dec 2026. Trello card marked complete.
 
 ### Phase 11, review batch 1, card 2: undo a completed visit the same day. Merged (PR 102)
@@ -565,20 +561,21 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Phase 11, review batch 1: cards 4 and 5 added on Trello (decided by Ziad)
 - Card 4: staff can record payment after the start time, same clinic day, while confirmed (D-226).
 - Card 5: staff can confirm a pending visit after its start time, same clinic day only (D-227).
-- Card 3 (done and undo on the day list) waits for card 2 to merge.
 
 ### Phase 11, review batch 1, card 3: done and undo on the doctor day list. Merged (PR 103)
 - The day list shows Paid or Not paid for each visit (yes or no only, no amounts, D-225). Complete and Undo buttons show only when the server allows the action.
 - The visit editor shows Undo completion next to Complete visit, with the same rule.
 - Arabic and English text added.
-- Verified: doctor workspace, prescriptions, appointments and staff suites passing (160 tests), backend typecheck, dashboard typecheck, eslint on changed files. Manual check by ziad still to do after the batch.
+- Verified: doctor workspace, prescriptions, appointments and staff suites passing (160 tests), backend typecheck, dashboard typecheck, eslint on changed files.
+
 ### Phase 11, review batch 1, card 4: payment after the start time, same day. Merged (PR 104)
 - Staff can record payment after the booked start time, on the clinic's same day, for a confirmed visit (D-226, which changes D-207). Before the start time nothing changes. A pending visit after its start time still needs confirming first (card 5).
 - The desk's pay button uses the same server rule (`actions.pay`).
 - Verified: staff and doctor suites passing (177 tests), backend typecheck, eslint on changed files.
 
-### Phase 11, review batch 1, card 5: staff confirm a pending visit after its start time, same day. In review (PR open)
+### Phase 11, review batch 1, card 5: staff confirm a pending visit after its start time, same day. Merged (PR 105)
 - Staff can confirm a pending visit after its booked start time, only on the clinic's same day (D-227, which changes D-161). A visit from an earlier day that is still pending cannot be confirmed.
 - The desk's confirm button uses the same server rule (`actions.confirm`).
 - Verified: staff and doctor suites passing (178 tests), backend typecheck, eslint on changed files.
+- Batch 1 closed: PRs 101 to 105 merged, all five Trello cards complete. Ziad's manual test of the batch passed ("very good").
 
