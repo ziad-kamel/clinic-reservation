@@ -14,6 +14,7 @@ const PATIENT_SELECT = {
   phone: true,
   consentWhatsapp: true,
   createdAt: true,
+  organizationName: true,
   patientType: {
     select: { id: true, code: true, nameAr: true, nameEn: true, discountPercent: true },
   },
@@ -187,6 +188,7 @@ type PatientRow = {
   phone: string;
   consentWhatsapp: boolean;
   createdAt: Date;
+  organizationName: string | null;
   patientType: {
     id: string;
     code: string;
@@ -203,6 +205,7 @@ export function toPatientView(row: PatientRow) {
     phone: row.phone,
     consentWhatsapp: row.consentWhatsapp,
     createdAt: row.createdAt.toISOString(),
+    organizationName: row.organizationName,
     patientType: {
       id: row.patientType.id,
       code: row.patientType.code,

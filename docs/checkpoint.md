@@ -500,3 +500,10 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Patient types take the flag on create and update. Staff set-type takes `organizationName`. A type that requires a name refuses a blank one with 400, and any other type clears the stored name (D-219).
 - Verified: backend tests passing (4 new), backend typecheck, eslint on changed files.
 
+### Phase 11, card 11.8: organization name in staff screens. In review (PR open, stacked on card 11.7)
+- The patient record shows the stored organization name. The set-type section asks for the name when the chosen type requires it, and Save stays disabled until it is filled (D-219).
+- The patient types admin has a switch "Requires an organization name" on create and edit, and a column that shows it.
+- Arabic and English labels added. The desk sees only the organization name, as with the rest of the patient identity (FR-S5).
+- Depends on the migration in card 11.7 (not yet run on dev). Verified: backend tests passing, backend and dashboard typecheck, eslint on changed files, dashboard build.
+- Not done: the manual check of the dialog and the admin screen (ziad).
+

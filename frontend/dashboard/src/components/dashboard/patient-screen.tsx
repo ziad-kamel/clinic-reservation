@@ -13,9 +13,15 @@ type PatientType = {
   nameAr: string;
   nameEn: string;
   discountPercent: number;
+  requiresOrganizationName: boolean;
 };
 
-type PatientDetail = PatientSummary & { consentWhatsapp: boolean; createdAt: string };
+// organizationName is the stored organization of a patient of a type that requires one (D-219).
+type PatientDetail = PatientSummary & {
+  consentWhatsapp: boolean;
+  createdAt: string;
+  organizationName: string | null;
+};
 
 export function PatientScreen({ id }: Readonly<{ id: string }>) {
   const t = useTranslations('patients');
@@ -23,6 +29,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   const [patient, setPatient] = useState<PatientDetail | null>(null);
   const [types, setTypes] = useState<PatientType[]>([]);
   const [selectedType, setSelectedType] = useState('');
+  const [organization, setOrganization] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +45,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
       setPatient(detail);
       setTypes(typeList);
       setSelectedType(detail.patientType.id);
+      setOrganization(detail.organizationName ?? '');
       setLoadError(null);
     } catch (err) {
       setLoadError(
@@ -56,13 +64,21 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
     try {
       const res = await apiFetch<{ repricedAppointments: number }>(`/staff/patients/${id}/type`, {
         method: 'PUT',
-        body: { patientTypeId: selectedType },
+        body: {
+          patientTypeId: selectedType,
+          // Sent only for a type that needs it. Any other type clears the stored name (D-219).
+          ...(selectedRequiresOrganization ? { organizationName: organization.trim() } : {}),
+        },
       });
       setNotice(t('type.saved', { count: res.repricedAppointments }));
       await load();
     } catch (err) {
       setLoadError(
-        err instanceof ApiError && err.status === 403 ? t('errors.forbidden') : t('errors.network'),
+        err instanceof ApiError && err.status === 403
+          ? t('errors.forbidden')
+          : err instanceof ApiError && err.status === 400
+            ? t('errors.organizationRequired')
+            : t('errors.network'),
       );
     } finally {
       setBusy(false);
@@ -101,6 +117,12 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   }
 
   const typeName = (type: PatientType) => (locale === 'ar' ? type.nameAr : type.nameEn);
+  const selectedRequiresOrganization =
+    types.find((type) => type.id === selectedType)?.requiresOrganizationName ?? false;
+  const organizationMissing = selectedRequiresOrganization && organization.trim() === '';
+  const typeChanged = selectedType !== patient.patientType.id;
+  const organizationChanged =
+    selectedRequiresOrganization && organization.trim() !== (patient.organizationName ?? '');
 
   return (
     <section className="flex flex-col gap-8">
@@ -109,6 +131,11 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
         <p className="text-muted-foreground" dir="ltr">
           {patient.phone}
         </p>
+        {patient.organizationName && (
+          <p className="text-sm">
+            {t('organization.label')}: {patient.organizationName}
+          </p>
+        )}
       </div>
 
       {notice && (
@@ -145,7 +172,24 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
               ))}
             </select>
           </label>
-          <Button onClick={onSaveType} disabled={busy || selectedType === patient.patientType.id}>
+          {selectedRequiresOrganization && (
+            <label className="flex flex-col gap-1 text-sm">
+              {t('organization.input')}
+              <input
+                value={organization}
+                onChange={(e) => setOrganization(e.target.value)}
+                required
+                maxLength={120}
+                aria-invalid={organizationMissing}
+                className="rounded-md border border-input bg-background px-3 py-2"
+              />
+              <span className="text-xs text-muted-foreground">{t('organization.hint')}</span>
+            </label>
+          )}
+          <Button
+            onClick={onSaveType}
+            disabled={busy || organizationMissing || (!typeChanged && !organizationChanged)}
+          >
             {busy ? t('type.saving') : t('type.save')}
           </Button>
         </div>
