@@ -494,3 +494,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Not done, by Ziad's decision: the clinic address and tax number on the receipt.
 - Deferred or on hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 - Checkpoint commit 8cf47ae on main stays as it is (Ziad's decision).
+
+### Phase 11, card 11.4: test result upload for doctors. In review (PR open)
+- Upload moved to `POST /doctor/test-results`, doctor role only (D-224). Staff have no upload route any more, so a staff upload is refused (D-216). Staff keep the list and the signed-URL view.
+- The upload checks, the visit link (optional) and the audit entry are unchanged.
+- The doctor's patient record, Tests tab, has the upload form. The staff patient page shows the list and Open only.
+- Verified: backend tests passing (new role spec), backend and dashboard typecheck, eslint on changed files, dashboard build.
