@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
+import { TestResultUploadForm } from '@/components/dashboard/test-result-upload-form';
 
 type RecordResponse = {
   timeZone: string;
@@ -201,6 +202,11 @@ export function DoctorPatientScreen({ patientId }: Readonly<{ patientId: string 
 
       {tab === 'tests' && (
         <div role="tabpanel" className="flex flex-col gap-3">
+          <TestResultUploadForm
+            patientId={patientId}
+            visits={record.visits.map((visit) => ({ id: visit.id, label: dateFormat(visit.startsAt, record.timeZone) }))}
+            onUploaded={load}
+          />
           {openError && (
             <p role="alert" className="text-sm text-destructive">
               {openError}
