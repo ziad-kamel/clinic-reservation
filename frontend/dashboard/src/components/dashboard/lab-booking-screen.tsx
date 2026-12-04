@@ -65,7 +65,8 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [gender, setGender] = useState<Gender | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
-  const [receiptOpen, setReceiptOpen] = useState(false);
+  // The receipt dialog opens either to record the payment or to print the receipt (card 12.5).
+  const [receiptMode, setReceiptMode] = useState<'pay' | 'print' | null>(null);
   const [registering, setRegistering] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
@@ -385,17 +386,21 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       {booked && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-4 py-3 text-sm">
           <p role="status">{t('booked', { total: money.format(booked.finalPrice) })}</p>
-          <Button variant="outline" onClick={() => setReceiptOpen(true)}>
-            {t('receiptAndPayment')}
+          <Button variant="outline" onClick={() => setReceiptMode('pay')}>
+            {t('recordPayment')}
+          </Button>
+          <Button variant="outline" onClick={() => setReceiptMode('print')}>
+            {t('printReceipt')}
           </Button>
         </div>
       )}
 
-      {booked && receiptOpen && (
+      {booked && receiptMode && (
         <LabReceiptDialog
+          mode={receiptMode}
           receiptUrl={`${paths.bookings}/${booked.id}/receipt`}
           payUrl={`${paths.bookings}/${booked.id}/payment`}
-          onClose={() => setReceiptOpen(false)}
+          onClose={() => setReceiptMode(null)}
         />
       )}
     </section>

@@ -117,17 +117,16 @@ export class ReportsService {
       offerTitleAr: visit.offer?.titleAr ?? null,
       ...visitMoney(snapshotOf(visit)),
     }));
+    // Lab bookings paid on the day are lab visits, counted with the doctor's visits (card 12.5, D-244).
     const labLines = labLinesOf(await this.labPayments(clinicId, window), timeZone);
+    const all = [...lines, ...labLines];
     return {
       timeZone,
       date: day,
-      totals: sumMoney(lines),
-      byKind: totalsByKind(lines),
-      byOrganization: totalsByOrganization(lines),
-      visits: lines,
-      // Lab bookings paid on the day (card 12.5, D-242). grandTotals is visits and lab bookings together.
-      lab: { totals: sumMoney(labLines), payments: labLines },
-      grandTotals: sumMoney([...lines, ...labLines]),
+      totals: sumMoney(all),
+      byKind: totalsByKind(all),
+      byOrganization: totalsByOrganization(all),
+      visits: [...all].sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
     };
   }
 
@@ -149,23 +148,35 @@ export class ReportsService {
       });
       byDay.set(day, bucket);
     }
+    // Lab bookings paid in the month are lab visits, counted with the doctor's visits (card 12.5, D-244).
     const labLines = labLinesOf(await this.labPayments(clinicId, window), timeZone);
     const labByDay = new Map<string, LabLine[]>();
     for (const line of labLines) {
       labByDay.set(line.date, [...(labByDay.get(line.date) ?? []), line]);
     }
     const days = datesBetween(window.from, window.to).map((date) => {
-      const lines = byDay.get(date) ?? [];
-      const labDay = labByDay.get(date) ?? [];
-      return {
-        date,
-        ...sumMoney(lines),
-        byKind: totalsByKind(lines),
-        lab: sumMoney(labDay),
-        grandTotals: sumMoney([...lines, ...labDay]),
-      };
+      const all = [...(byDay.get(date) ?? []), ...(labByDay.get(date) ?? [])];
+      return { date, ...sumMoney(all), byKind: totalsByKind(all) };
     });
-    const allLines = [...byDay.values()].flat();
+    const allLines = [...[...byDay.values()].flat(), ...labLines];
+    const labOrganizationRows = labLines.flatMap((line) =>
+      line.organizationName === null
+        ? []
+        : [
+            {
+              id: line.id,
+              date: line.date,
+              startsAt: line.startsAt,
+              patientName: line.patientName,
+              organizationName: line.organizationName,
+              doctorName: '',
+              gross: line.gross,
+              typeDiscount: line.typeDiscount,
+              offerDiscount: line.offerDiscount,
+              net: line.net,
+            },
+          ],
+    );
     // Visits of patients who belong to an organization, grouped by the organization's name (Phase 11 follow-up).
     const organizationVisits = visits
       .flatMap((visit) => {
@@ -185,6 +196,7 @@ export class ReportsService {
           },
         ];
       })
+      .concat(labOrganizationRows)
       .sort(
         (a, b) =>
           a.organizationName.localeCompare(b.organizationName) ||
@@ -200,8 +212,6 @@ export class ReportsService {
       byOrganization: totalsByOrganization(allLines),
       organizationVisits,
       days,
-      lab: { totals: sumMoney(labLines), payments: labLines },
-      grandTotals: sumMoney([...allLines, ...labLines]),
     };
   }
 
@@ -250,7 +260,11 @@ export class ReportsService {
           select: {
             patient: { select: { fullName: true, organizationName: true } },
             items: {
-              select: { priceSnapshot: true, typeDiscountPercent: true, offerDiscountPercent: true },
+              select: {
+                priceSnapshot: true,
+                typeDiscountPercent: true,
+                offerDiscountPercent: true,
+              },
             },
           },
         },
@@ -289,14 +303,20 @@ export function monthWindow(month: string, timeZone: string): ReportWindow {
   return rangeWindow(`${month}-01`, last, timeZone);
 }
 
-/** One paid lab booking in a report: its money, and when and for whom it was paid (card 12.5). */
+/** One paid lab booking in a report, as a lab visit (card 12.5, D-244): its money, and when and for whom it was paid. */
 export type LabLine = MoneyLine & {
   id: string;
+  kind: 'lab';
   /** The clinic day it was paid, YYYY-MM-DD. */
   date: string;
+  /** Same as paidAt, so lab visits sort with the doctor's visits. */
+  startsAt: string;
   paidAt: string;
   patientName: string;
   organizationName: string | null;
+  doctorName: string;
+  offerTitleEn: string | null;
+  offerTitleAr: string | null;
 };
 
 function labLinesOf(
@@ -314,12 +334,20 @@ function labLinesOf(
   }[],
   timeZone: string,
 ): LabLine[] {
-  return payments.map((payment) => ({
-    id: payment.id,
-    date: dateInZone(payment.createdAt, timeZone),
-    paidAt: payment.createdAt.toISOString(),
-    patientName: payment.labBooking.patient.fullName,
-    organizationName: payment.labBooking.patient.organizationName,
-    ...labBookingMoney(payment.labBooking.items.map((item) => snapshotOf(item))),
-  }));
+  return payments.map((payment) => {
+    const paidAt = payment.createdAt.toISOString();
+    return {
+      id: payment.id,
+      kind: 'lab' as const,
+      date: dateInZone(payment.createdAt, timeZone),
+      startsAt: paidAt,
+      paidAt,
+      patientName: payment.labBooking.patient.fullName,
+      organizationName: payment.labBooking.patient.organizationName,
+      doctorName: '',
+      offerTitleEn: null,
+      offerTitleAr: null,
+      ...labBookingMoney(payment.labBooking.items.map((item) => snapshotOf(item))),
+    };
+  });
 }

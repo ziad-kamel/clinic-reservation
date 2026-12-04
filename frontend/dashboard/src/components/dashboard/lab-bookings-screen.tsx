@@ -51,7 +51,8 @@ export function LabBookingsScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [receiptOpen, setReceiptOpen] = useState(false);
+  // The receipt dialog opens either to record the payment or to print the receipt (card 12.5).
+  const [receiptMode, setReceiptMode] = useState<'pay' | 'print' | null>(null);
 
   useEffect(() => {
     apiFetch<ListResponse>(`/lab/bookings?page=${page}&pageSize=20`)
@@ -192,19 +193,23 @@ export function LabBookingsScreen() {
             <span>{t('total')}</span>
             <span>{money.format(detail.finalPrice)}</span>
           </div>
-          <div className="flex justify-end">
-            <Button variant="outline" onClick={() => setReceiptOpen(true)}>
-              {t('receiptAndPayment')}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => setReceiptMode('pay')}>
+              {t('recordPayment')}
+            </Button>
+            <Button variant="outline" onClick={() => setReceiptMode('print')}>
+              {t('printReceipt')}
             </Button>
           </div>
         </div>
       )}
 
-      {detail && receiptOpen && (
+      {detail && receiptMode && (
         <LabReceiptDialog
+          mode={receiptMode}
           receiptUrl={`/lab/bookings/${detail.id}/receipt`}
           payUrl={`/lab/bookings/${detail.id}/payment`}
-          onClose={() => setReceiptOpen(false)}
+          onClose={() => setReceiptMode(null)}
         />
       )}
     </section>

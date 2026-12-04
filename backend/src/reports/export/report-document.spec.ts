@@ -10,6 +10,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [
           { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
@@ -76,6 +77,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [
           { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 50, offerDiscount: 90, net: 360 },
@@ -101,6 +103,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 1, gross: 500, typeDiscount: 0, offerDiscount: 0, net: 500 },
           consultation: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [
           { organizationName: 'Acme', visits: 1, gross: 500, typeDiscount: 0, offerDiscount: 0, net: 500 },
@@ -122,6 +125,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [],
         visits: [],
@@ -158,6 +162,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 90, net: 460 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [
           { organizationName: 'Acme', visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 90, net: 460 },
@@ -195,6 +200,7 @@ describe('report documents', () => {
         byKind: {
           appointment: { visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 0, net: 550 },
           consultation: { visits: 1, gross: 200, typeDiscount: 0, offerDiscount: 0, net: 200 },
+          lab: { visits: 0, gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 },
         },
         byOrganization: [
           { organizationName: 'Acme', visits: 1, gross: 600, typeDiscount: 50, offerDiscount: 0, net: 550 },

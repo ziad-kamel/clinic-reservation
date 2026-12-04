@@ -93,7 +93,8 @@
     "registerHint": "The mobile number is the patient's first password, as at the front desk.",
     "registerSave": "Register and continue",
     "cancel": "Cancel",
-    "receiptAndPayment": "Receipt and payment"
+    "recordPayment": "Record payment",
+    "printReceipt": "Print receipt"
   },
   "lab": {
     "title": "Booked lab tests",
@@ -121,7 +122,8 @@
       "detail": "This booking could not be opened. Please try again."
     },
     "bookTests": "Book lab tests",
-    "receiptAndPayment": "Receipt and payment"
+    "recordPayment": "Record payment",
+    "printReceipt": "Print receipt"
   },
   "login": {
     "title": "Staff sign in",
@@ -697,17 +699,13 @@
     "kind": {
       "type": "Type",
       "appointment": "Appointment",
-      "consultation": "Consultation"
+      "consultation": "Consultation",
+      "lab": "Lab"
     },
     "byOrganization": {
       "title": "Revenue by company",
       "company": "Company",
       "none": "Without organization"
-    },
-    "lab": {
-      "paidBookings": "Lab bookings paid",
-      "net": "Lab money (net)",
-      "grandNet": "Total money, visits and lab (net)"
     }
   },
   "desk": {
@@ -819,6 +817,8 @@
       "paid": "This booking is already paid.",
       "short": "The amount must cover the full price.",
       "payment": "The payment could not be recorded. Try again."
-    }
+    },
+    "payDone": "Payment recorded.",
+    "paidAlready": "This booking is already paid."
   }
 }

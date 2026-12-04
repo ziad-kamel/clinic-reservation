@@ -22,7 +22,7 @@ export interface MoneyTotals extends MoneyLine {
 }
 
 /** The kind of a completed visit (D-205). */
-export type VisitKind = 'appointment' | 'consultation';
+export type VisitKind = 'appointment' | 'consultation' | 'lab';
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
@@ -73,6 +73,7 @@ export function totalsByKind<T extends MoneyLine & { kind: VisitKind }>(lines: r
   return {
     appointment: sumMoney(lines.filter((line) => line.kind === 'appointment')),
     consultation: sumMoney(lines.filter((line) => line.kind === 'consultation')),
+    lab: sumMoney(lines.filter((line) => line.kind === 'lab')),
   };
 }
 
@@ -121,4 +122,3 @@ export function totalsByOrganization<T extends MoneyLine & { organizationName: s
     })
     .map(([organizationName, group]) => ({ organizationName, ...sumMoney(group) }));
 }
-

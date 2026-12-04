@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
-import { labBookingMoney } from '../reports/financial-report';
+import { labBookingMoney, totalsByKind } from '../reports/financial-report';
 import { LabService } from './lab.service';
 
 const actor = { clinicId: 'clinic-1', subjectId: 'user-1', subjectType: 'user' } as never as AuthUser;
@@ -75,5 +75,17 @@ describe('labBookingMoney (card 12.5, D-242)', () => {
     expect(money.typeDiscount).toBe(10);
     expect(money.offerDiscount).toBe(18);
     expect(money.net).toBe(122);
+  });
+});
+
+describe('totalsByKind with lab visits (card 12.5, D-244)', () => {
+  it('counts paid lab bookings as their own kind', () => {
+    const kinds = totalsByKind([
+      { kind: 'appointment', gross: 100, typeDiscount: 0, offerDiscount: 0, net: 100 },
+      { kind: 'lab', gross: 72, typeDiscount: 0, offerDiscount: 0, net: 72 },
+    ]);
+    expect(kinds.appointment.visits).toBe(1);
+    expect(kinds.lab.visits).toBe(1);
+    expect(kinds.lab.net).toBe(72);
   });
 });
