@@ -28,6 +28,7 @@ enum UserRole {
   doctor
   staff
   marketer
+  lab
 
   @@map("user_role")
 }
