@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -20,13 +20,39 @@ type Quote = { lines: Line[]; total: number; patientType: { nameAr: string; name
 type Booked = { id: string; finalPrice: number };
 type Gender = 'male' | 'female';
 
-// Front-desk lab test booking (card 12.2, D-235, D-236). Find a patient, tick the tests, see the price, and book.
-// It is saved at once. There is no doctor and no time slot.
-export function LabBookingScreen() {
+/** The API paths a booking form uses. The front desk and the lab use the same form on their own routes. */
+export interface LabBookingPaths {
+  tests: string;
+  patients: string;
+  /** Registering a new patient from the form. Only the lab has this (card 12.4). */
+  createPatient?: string;
+  preview: string;
+  book: string;
+}
+
+export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
+  tests: '/staff/lab-tests',
+  patients: '/staff/patients',
+  preview: '/staff/lab-bookings/preview',
+  book: '/staff/lab-bookings',
+};
+
+export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
+  tests: '/lab/tests',
+  patients: '/lab/patients',
+  createPatient: '/lab/patients',
+  preview: '/lab/bookings/preview',
+  book: '/lab/bookings',
+};
+
+// Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
+// choose the gender, and book. It is saved at once. There is no doctor and no time slot.
+export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const t = useTranslations('labBooking');
   const locale = useLocale();
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<Found[]>([]);
+  const [searched, setSearched] = useState(false);
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -34,36 +60,47 @@ export function LabBookingScreen() {
   const [gender, setGender] = useState<Gender | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
+  const [registering, setRegistering] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newPhone, setNewPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    apiFetch<Test[]>('/staff/lab-tests')
+    apiFetch<Test[]>(paths.tests)
       .then(setTests)
       .catch(() => setError(t('errors.load')));
-  }, [t]);
+  }, [paths.tests, t]);
 
-  // Patient search: at least two characters, by name or phone (the same search as the patients page).
+  // Patient search: at least two characters, by name or phone.
   useEffect(() => {
     if (query.trim().length < 2) {
       setFound([]);
+      setSearched(false);
       return;
     }
     const handle = setTimeout(() => {
-      apiFetch<{ items: Found[] }>(`/staff/patients?q=${encodeURIComponent(query.trim())}`)
-        .then((res) => setFound(res.items))
-        .catch(() => setFound([]));
+      const sep = paths.patients.includes('?') ? '&' : '?';
+      apiFetch<{ items: Found[] }>(`${paths.patients}${sep}q=${encodeURIComponent(query.trim())}`)
+        .then((res) => {
+          setFound(res.items);
+          setSearched(true);
+        })
+        .catch(() => {
+          setFound([]);
+          setSearched(true);
+        });
     }, 250);
     return () => clearTimeout(handle);
-  }, [query]);
+  }, [query, paths.patients]);
 
-  // The price is worked out by the server whenever the patient or the tests change. Nothing is saved yet.
+  // The server works out the price whenever the patient or the tests change. Nothing is saved yet.
   useEffect(() => {
     if (!patient || picked.size === 0) {
       setQuote(null);
       return;
     }
-    apiFetch<Quote>('/staff/lab-bookings/preview', {
+    apiFetch<Quote>(paths.preview, {
       method: 'POST',
       body: { patientId: patient.id, testIds: [...picked] },
     })
@@ -71,10 +108,12 @@ export function LabBookingScreen() {
       .catch((err) => {
         setQuote(null);
         setError(
-          err instanceof ApiError && err.serverMessage ? err.serverMessage : t('errors.price'),
+          err instanceof ApiError && err.status === 400
+            ? t('errors.unavailable')
+            : t('errors.price'),
         );
       });
-  }, [patient, picked, t]);
+  }, [patient, picked, paths.preview, t]);
 
   const name = (x: { nameAr: string; nameEn: string }) => (locale === 'ar' ? x.nameAr : x.nameEn);
   const money = useMemo(
@@ -102,6 +141,32 @@ export function LabBookingScreen() {
     setPatient(p);
     setQuery('');
     setFound([]);
+    setSearched(false);
+    setRegistering(false);
+  };
+
+  const register = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!paths.createPatient) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await apiFetch<Found>(paths.createPatient, {
+        method: 'POST',
+        body: { fullName: newName.trim(), phone: newPhone.trim() },
+      });
+      setNewName('');
+      setNewPhone('');
+      pickPatient(created);
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 409
+          ? t('errors.phoneTaken')
+          : t('errors.register'),
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const book = async () => {
@@ -109,7 +174,7 @@ export function LabBookingScreen() {
     setBusy(true);
     setError(null);
     try {
-      const result = await apiFetch<Booked>('/staff/lab-bookings', {
+      const result = await apiFetch<Booked>(paths.book, {
         method: 'POST',
         body: { patientId: patient.id, testIds: [...picked], gender },
       });
@@ -117,8 +182,11 @@ export function LabBookingScreen() {
       setPicked(new Set());
       setGender(null);
       setQuote(null);
+      setPatient(null);
     } catch (err) {
-      setError(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('errors.book'));
+      setError(
+        err instanceof ApiError && err.status === 400 ? t('errors.unavailable') : t('errors.book'),
+      );
     } finally {
       setBusy(false);
     }
@@ -149,6 +217,7 @@ export function LabBookingScreen() {
               onClick={() => {
                 setPatient(null);
                 setPicked(new Set());
+                setGender(null);
                 setQuote(null);
               }}
             >
@@ -181,6 +250,51 @@ export function LabBookingScreen() {
                   </li>
                 ))}
               </ul>
+            )}
+            {searched && found.length === 0 && query.trim().length >= 2 && (
+              <p className="text-sm text-muted-foreground">{t('noPatients')}</p>
+            )}
+
+            {paths.createPatient && !registering && (
+              <Button variant="outline" onClick={() => setRegistering(true)} className="self-start">
+                {t('registerNew')}
+              </Button>
+            )}
+            {paths.createPatient && registering && (
+              <form
+                onSubmit={register}
+                className="flex flex-col gap-2 rounded-md border bg-card p-4 text-sm"
+              >
+                <h3 className="font-medium">{t('registerTitle')}</h3>
+                <input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder={t('registerName')}
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  className="rounded-md border bg-background px-3 py-2"
+                />
+                <input
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  placeholder={t('registerPhone')}
+                  required
+                  minLength={10}
+                  maxLength={20}
+                  dir="ltr"
+                  className="rounded-md border bg-background px-3 py-2"
+                />
+                <p className="text-xs text-muted-foreground">{t('registerHint')}</p>
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={busy}>
+                    {t('registerSave')}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setRegistering(false)}>
+                    {t('cancel')}
+                  </Button>
+                </div>
+              </form>
             )}
           </>
         )}
@@ -223,7 +337,7 @@ export function LabBookingScreen() {
               <li key={line.labTestId} className="flex justify-between gap-3">
                 <span>{name(line)}</span>
                 <span>
-                  {line.offerDiscountPercent !== null ? (
+                  {line.offerDiscountPercent !== null || line.typeDiscountPercent > 0 ? (
                     <span className="me-2 text-muted-foreground line-through">
                       {money.format(line.priceSnapshot)}
                     </span>
@@ -270,4 +384,9 @@ export function LabBookingScreen() {
       )}
     </section>
   );
+}
+
+/** The front desk's lab booking screen (card 12.2). */
+export function LabBookingScreen() {
+  return <LabBookingForm paths={DESK_LAB_BOOKING_PATHS} />;
 }

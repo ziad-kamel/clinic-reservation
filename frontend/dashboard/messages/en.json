@@ -72,14 +72,26 @@
     "errors": {
       "load": "The lab tests could not be loaded. Please refresh the page.",
       "price": "The price could not be worked out. Check the selection.",
-      "book": "The booking could not be saved. Please try again."
+      "book": "The booking could not be saved. Please try again.",
+      "unavailable": "One or more of these tests is no longer available. Refresh and choose again."
     },
     "genderTitle": "Gender",
     "genders": {
       "male": "Male",
       "female": "Female"
     },
-    "genderRequired": "Choose the gender to book. It is saved on the patient."
+    "genderRequired": "Choose the gender to book. It is saved on the patient.",
+    "unavailable": "One or more of these tests is no longer available. Refresh and choose again.",
+    "phoneTaken": "A patient with this phone number already exists. Search for them instead.",
+    "register": "The patient could not be registered. Please try again.",
+    "noPatients": "No patient matches that search.",
+    "registerNew": "Register a new patient",
+    "registerTitle": "New patient",
+    "registerName": "Full name",
+    "registerPhone": "Mobile number",
+    "registerHint": "The mobile number is the patient's first password, as at the front desk.",
+    "registerSave": "Register and continue",
+    "cancel": "Cancel"
   },
   "lab": {
     "title": "Booked lab tests",
@@ -89,7 +101,8 @@
     "testCount": "{count} tests",
     "source": {
       "desk": "Front desk",
-      "patient": "Patient site"
+      "patient": "Patient site",
+      "lab": "Lab"
     },
     "previous": "Previous",
     "next": "Next",
@@ -104,7 +117,8 @@
     "errors": {
       "load": "The booked tests could not be loaded. Please refresh the page.",
       "detail": "This booking could not be opened. Please try again."
-    }
+    },
+    "bookTests": "Book lab tests"
   },
   "login": {
     "title": "Staff sign in",

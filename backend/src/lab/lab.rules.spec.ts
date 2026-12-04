@@ -3,6 +3,7 @@ import {
   labTotal,
   pageCount,
   pageRange,
+  patientSearch,
   priceLabTest,
   uniqueTestIds,
   type LabOffer,
@@ -64,5 +65,12 @@ describe('lab pricing', () => {
     expect(pageCount(0, 20)).toBe(1);
     expect(pageCount(20, 20)).toBe(1);
     expect(pageCount(21, 20)).toBe(2);
+  });
+
+  it('reads a patient search as a phone number or a name (card 12.4)', () => {
+    expect(patientSearch(' ')).toBeNull();
+    expect(patientSearch('0100 123 4567')).toEqual({ by: 'phone', digits: '1001234567' });
+    expect(patientSearch('+20 100 123 4567')).toEqual({ by: 'phone', digits: '1001234567' });
+    expect(patientSearch('Ahmed')).toEqual({ by: 'name', text: 'Ahmed' });
   });
 });
