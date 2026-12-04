@@ -643,8 +643,12 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 
 ### Card 12.6: result entry and publishing (this PR)
 - Migration `20261204170000_lab_results` adds `lab_results` (one value per test) and `lab_bookings.published_at` and `published_by_user_id` (D-245). Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
-- Lab role: `PUT /lab/bookings/:id/items/:itemId/result` saves one value, and `POST /lab/bookings/:id/publish` publishes the booking's results. The booking detail on the lab page has a results editor with the publish button.
+- Lab role: `PUT /lab/bookings/:id/items/:itemId/result` saves one value, and `POST /lab/bookings/:id/publish` publishes the booking's results. The values are entered on their own page, `/lab/results/:id`, opened from the booked-tests list with an Enter results button. The button is disabled until the booking is paid (D-246).
 - Entry needs a paid booking (D-243). Publishing needs every test filled in. Published values are locked.
 - Patient: `GET /me/lab-results` returns published bookings only. The patient site has a My lab results page, linked from the nav.
 - Tests: `lab-results.spec.ts` (save, empty, unpaid, locked, not on booking, publish checks, patient-only published list). Backend suite 476 passing.
 - Not in this card: the printable result report (12.7), numeric ranges and units (12.12).
+
+### Card 12.6 follow-up: paid flag and separate results page (this PR)
+- The booked-tests list shows a Paid or Not paid flag and a Published flag on every booking card. The list response carries `paid` and `published`.
+- Entering results moved to its own page. The Enter results button is disabled until the booking is paid (D-246).
