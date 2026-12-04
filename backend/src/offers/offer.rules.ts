@@ -9,6 +9,15 @@ export const OFFER_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const OFFER_TITLE_MAX = 120;
 export const OFFER_DESCRIPTION_MAX = 500;
 
+/** What an offer is for (D-231, D-193). Existing offers are appointment offers (the column default). */
+export const OFFER_TARGET_TYPES = ['appointment', 'lab_test', 'medicine'] as const;
+export type OfferTargetType = (typeof OFFER_TARGET_TYPES)[number];
+export const DEFAULT_OFFER_TARGET_TYPE: OfferTargetType = 'appointment';
+
+export function isOfferTargetType(value: unknown): value is OfferTargetType {
+  return typeof value === 'string' && (OFFER_TARGET_TYPES as readonly string[]).includes(value);
+}
+
 export type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 
 export interface OfferTimes {
@@ -53,6 +62,7 @@ export interface OfferInput {
   discountPercent: number;
   startsAt: Date;
   endsAt: Date;
+  targetType: OfferTargetType;
 }
 
 export type OfferCheck = { ok: true } | { ok: false; reason: string };
@@ -67,6 +77,9 @@ export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
   }
   if (!isText(input.descriptionAr, 1, OFFER_DESCRIPTION_MAX) || !isText(input.descriptionEn, 1, OFFER_DESCRIPTION_MAX)) {
     return { ok: false, reason: `Descriptions must be 1 to ${OFFER_DESCRIPTION_MAX} characters, in Arabic and English.` };
+  }
+  if (!isOfferTargetType(input.targetType)) {
+    return { ok: false, reason: 'Choose what the offer is for: a doctor visit, a lab test or a medicine.' };
   }
   if (!isPercent(input.discountPercent)) {
     return { ok: false, reason: `The discount must be between ${OFFER_MIN_PERCENT} and ${OFFER_MAX_PERCENT} percent, with at most 2 decimals.` };

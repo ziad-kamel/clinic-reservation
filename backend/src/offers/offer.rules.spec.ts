@@ -5,6 +5,7 @@ import {
   checkOfferImage,
   checkOfferInput,
   isOfferActive,
+  isOfferTargetType,
   isPercent,
   offerImagePath,
   offerStatus,
@@ -28,6 +29,7 @@ const validInput: OfferInput = {
   discountPercent: 20,
   startsAt: hours(1),
   endsAt: hours(24),
+  targetType: 'appointment',
 };
 
 describe('offer status', () => {
@@ -110,6 +112,22 @@ describe('checkOfferInput', () => {
 
   it('refuses invalid dates', () => {
     expect(checkOfferInput({ ...validInput, startsAt: new Date('nope') }, NOW).ok).toBe(false);
+  });
+
+  it('accepts each offer type and refuses an unknown one (D-231)', () => {
+    expect(checkOfferInput({ ...validInput, targetType: 'lab_test' }, NOW)).toEqual({ ok: true });
+    expect(checkOfferInput({ ...validInput, targetType: 'medicine' }, NOW)).toEqual({ ok: true });
+    expect(checkOfferInput({ ...validInput, targetType: 'surgery' as never }, NOW).ok).toBe(false);
+  });
+});
+
+describe('isOfferTargetType', () => {
+  it('knows the three offer types only', () => {
+    expect(isOfferTargetType('appointment')).toBe(true);
+    expect(isOfferTargetType('lab_test')).toBe(true);
+    expect(isOfferTargetType('medicine')).toBe(true);
+    expect(isOfferTargetType('')).toBe(false);
+    expect(isOfferTargetType(undefined)).toBe(false);
   });
 });
 

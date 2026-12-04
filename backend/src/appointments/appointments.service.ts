@@ -302,6 +302,7 @@ export class AppointmentsService {
   /**
    * Offers running at `now`: starts_at <= now < ends_at and not removed (FR-O3). Biggest discount first, so the
    * first row is the one that applies (BR-15). `db` is the database or a transaction.
+   * Only appointment offers count here: a lab or medicine offer never changes a doctor visit's price (D-233).
    */
   private async activeOffers(
     db: Pick<PrismaService, 'offer'>,
@@ -309,7 +310,13 @@ export class AppointmentsService {
     now: Date,
   ): Promise<ActiveOffer[]> {
     const rows = await db.offer.findMany({
-      where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
+      where: {
+        clinicId,
+        targetType: 'appointment',
+        removedAt: null,
+        startsAt: { lte: now },
+        endsAt: { gt: now },
+      },
       select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
       orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
     });

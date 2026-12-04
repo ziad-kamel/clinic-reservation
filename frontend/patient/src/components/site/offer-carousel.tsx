@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
+import { isBookableOffer, type OfferTargetType } from './offer-type';
 
 type ActiveOffer = {
   id: string;
+  targetType: OfferTargetType;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -57,18 +59,24 @@ export function OfferCarousel() {
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-              {t('percentOff', { percent: offer.discountPercent })}
-            </span>
-            <span className="truncate text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+                {t('percentOff', { percent: offer.discountPercent })}
+              </span>
+              <span className="truncate text-xs text-muted-foreground">{t(`types.${offer.targetType}`)}</span>
+            </div>
+            <span className="shrink-0 truncate text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</span>
           </div>
           <h2 className="truncate text-base font-semibold">{locale === 'ar' ? offer.titleAr : offer.titleEn}</h2>
           <p className="line-clamp-2 text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
-          <div className="mt-auto">
-            <Button asChild size="sm">
-              <Link href="/doctors">{t('bookNow')}</Link>
-            </Button>
-          </div>
+          {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
+          {isBookableOffer(offer.targetType) && (
+            <div className="mt-auto">
+              <Button asChild size="sm">
+                <Link href="/doctors">{t('bookNow')}</Link>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
       {offers.length > 1 && (

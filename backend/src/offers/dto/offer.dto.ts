@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
 /**
  * The fields of an offer form. They arrive as multipart text, so the numbers and dates are parsed and checked
@@ -33,4 +33,13 @@ export class OfferFieldsDto {
   @ApiProperty({ format: 'date-time' })
   @IsDateString()
   endsAt!: string;
+
+  @ApiProperty({
+    enum: ['appointment', 'lab_test', 'medicine'],
+    required: false,
+    description: 'What the offer is for. Missing means appointment (D-231)',
+  })
+  @IsOptional()
+  @IsString()
+  targetType?: string;
 }
