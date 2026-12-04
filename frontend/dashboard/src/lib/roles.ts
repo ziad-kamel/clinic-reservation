@@ -16,7 +16,8 @@ export type MenuKey =
   | 'patients'
   | 'offers'
   | 'profile'
-  | 'lab';
+  | 'lab'
+  | 'labBooking';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
 export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
@@ -37,6 +38,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
   // Card 12.1: only the lab role opens the lab dashboard (D-234).
   { key: 'lab', href: '/lab', roles: ['lab'], live: true },
+  // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
+  { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
 ];
 
 export function menuFor(role: Role): MenuItem[] {

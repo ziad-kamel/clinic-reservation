@@ -615,3 +615,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Open items
 - Card 12.1 waits for its PR to merge and for Ziad's manual test.
 - Lab role discussion is no longer open: the lab decisions in the project chat are the working rules for Phase 12.
+
+### Card 12.2: lab test booking at the front desk and on the main page (this PR)
+- New tables `lab_tests`, `lab_bookings`, `lab_booking_items` (migration `20261204130000_lab_booking`, D-235, D-236). Ziad runs `npm run db:deploy` on dev, then `npm run db:seed:lab` for sample tests.
+- Staff: "Lab tests" screen in the dashboard (staff role only). Find a patient, tick tests, see the price, book.
+- Patient: a "Lab tests" panel on the main page. Guests see a sign-in link.
+- Backend tests: 442 passing across the suite, lab pricing rules covered by `lab.rules.spec.ts`.

@@ -43,7 +43,8 @@
     "profile": "My profile",
     "patients": "Patients",
     "today": "Today's patients",
-    "lab": "Laboratory"
+    "lab": "Laboratory",
+    "labBooking": "Lab tests"
   },
   "soon": "Coming soon",
   "roles": {
@@ -53,6 +54,26 @@
     "staff": "Staff",
     "marketer": "Marketer",
     "lab": "Lab"
+  },
+  "labBooking": {
+    "title": "Lab tests",
+    "hint": "Find the patient, tick the tests, and book. The booking is saved at once.",
+    "patientTitle": "Patient",
+    "changePatient": "Change patient",
+    "searchPlaceholder": "Search by name or phone (at least 2 letters or digits)",
+    "testsTitle": "Tests",
+    "loading": "Loading…",
+    "noTests": "No lab tests yet. The lab adds them on the lab test page.",
+    "patientType": "Patient type: {type}",
+    "total": "Total",
+    "book": "Book tests",
+    "booking": "Booking…",
+    "booked": "Booked. Total: {total}",
+    "errors": {
+      "load": "The lab tests could not be loaded. Please refresh the page.",
+      "price": "The price could not be worked out. Check the selection.",
+      "book": "The booking could not be saved. Please try again."
+    }
   },
   "lab": {
     "title": "Laboratory",
