@@ -22,6 +22,7 @@
     "db:seed": "prisma db seed",
     "db:seed:scale": "tsx prisma/seed-scale.ts",
     "db:seed:dev": "tsx prisma/seed-dev.ts",
+    "db:seed:lab": "tsx prisma/seed-lab-dev.ts",
     "predb:seed:scale": "prisma generate",
     "predb:seed:dev": "prisma generate",
     "predb:seed": "prisma generate"

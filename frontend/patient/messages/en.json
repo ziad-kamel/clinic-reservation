@@ -34,6 +34,23 @@
     "welcomeBack": "Welcome back.",
     "register": "Create an account"
   },
+  "labBooking": {
+    "title": "Lab tests",
+    "hint": "Book the lab tests you need. The booking is saved at once.",
+    "signIn": "Sign in to book lab tests.",
+    "loading": "Loading…",
+    "noTests": "No lab tests are available right now.",
+    "total": "Total",
+    "book": "Book tests",
+    "booking": "Booking…",
+    "booked": "Your lab tests are booked. Total: {total}",
+    "errors": {
+      "load": "The lab tests could not be loaded. Please refresh the page.",
+      "price": "The price could not be worked out. Check your selection.",
+      "book": "The booking could not be saved. Please try again.",
+      "unavailable": "One or more of these tests is no longer available. Please refresh and choose again."
+    }
+  },
   "landing": {
     "phrase": "We have a cure for all your problems.",
     "welcomeBack": "Welcome back, {name}."

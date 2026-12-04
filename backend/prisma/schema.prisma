@@ -54,6 +54,8 @@ model Clinic {
   ratings                Rating[]
   offers                 Offer[]
   payments               Payment[]
+  labTests               LabTest[]
+  labBookings            LabBooking[]
 
   @@map("clinics")
 }
@@ -129,6 +131,7 @@ model Patient {
   medicalHistory MedicalHistoryVersion[]
   appointments   Appointment[]
   testResults    TestResult[]
+  labBookings    LabBooking[]
   prescriptions  Prescription[]
   ratings        Rating[]
 
@@ -401,6 +404,7 @@ model Offer {
 
   clinic       Clinic        @relation(fields: [clinicId], references: [id])
   appointments Appointment[]
+  labBookingItems LabBookingItem[]
 
   @@index([clinicId, startsAt])
   @@map("offers")
@@ -421,4 +425,63 @@ model Payment {
 
   @@index([clinicId, createdAt])
   @@map("payments")
+}
+
+/// A lab test the clinic runs (card 12.2). Managed by the lab test page (card 12.8). Price is per test, in EGP.
+model LabTest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  nameAr    String   @map("name_ar")
+  nameEn    String   @map("name_en")
+  price     Decimal  @db.Decimal(10, 2)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic       Clinic           @relation(fields: [clinicId], references: [id])
+  bookingItems LabBookingItem[]
+
+  @@index([clinicId, active])
+  @@map("lab_tests")
+}
+
+/// One lab booking for a patient: the tests booked together (card 12.2, D-236). `source` is desk or patient.
+model LabBooking {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId   String   @map("clinic_id") @db.Uuid
+  patientId  String   @map("patient_id") @db.Uuid
+  source     String
+  finalPrice Decimal  @map("final_price") @db.Decimal(10, 2)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic   Clinic            @relation(fields: [clinicId], references: [id])
+  patient  Patient           @relation(fields: [patientId], references: [id])
+  items    LabBookingItem[]
+
+  @@index([clinicId, createdAt])
+  @@index([patientId, createdAt])
+  @@map("lab_bookings")
+}
+
+/// One test inside a lab booking. The name and prices are copied at booking time, so a later change does not
+/// alter a past booking (same rule as appointment price snapshots, D-158).
+model LabBookingItem {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingId            String   @map("booking_id") @db.Uuid
+  labTestId            String   @map("lab_test_id") @db.Uuid
+  nameAr               String   @map("name_ar")
+  nameEn               String   @map("name_en")
+  priceSnapshot        Decimal  @map("price_snapshot") @db.Decimal(10, 2)
+  typeDiscountPercent  Decimal  @default(0) @map("type_discount_percent") @db.Decimal(5, 2)
+  offerId              String?  @map("offer_id") @db.Uuid
+  offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
+  finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
+
+  booking LabBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  labTest LabTest    @relation(fields: [labTestId], references: [id])
+  offer   Offer?     @relation(fields: [offerId], references: [id])
+
+  @@index([bookingId])
+  @@map("lab_booking_items")
 }
