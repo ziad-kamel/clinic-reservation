@@ -15,6 +15,7 @@ import { snapshotOf, visitMoney } from '../reports/financial-report';
 import { changeFor } from '../staff/payment.rules';
 import {
   biggestLabOffer,
+  LAB_RESULT_FLAGS,
   labTotal,
   pageCount,
   pageRange,
@@ -188,7 +189,7 @@ export class LabService {
             typeDiscountPercent: true,
             offerDiscountPercent: true,
             finalPrice: true,
-            result: { select: { value: true } },
+            result: { select: { value: true, flag: true } },
           },
         },
       },
@@ -211,6 +212,7 @@ export class LabService {
       items: row.items.map((item) => ({
         itemId: item.id,
         value: item.result?.value ?? null,
+        flag: item.result?.flag ?? null,
         labTestId: item.labTestId,
         nameAr: item.nameAr,
         nameEn: item.nameEn,
@@ -269,10 +271,19 @@ export class LabService {
    * and a published booking's results are locked. The booking row is locked while saving, so a publish cannot
    * slip in between the check and the save.
    */
-  async saveResult(actor: AuthUser, bookingId: string, itemId: string, rawValue: string) {
+  async saveResult(
+    actor: AuthUser,
+    bookingId: string,
+    itemId: string,
+    rawValue: string,
+    flag: string,
+  ) {
     const value = rawValue.trim();
     if (value.length === 0) {
       throw new BadRequestException('Enter a result value.');
+    }
+    if (!(LAB_RESULT_FLAGS as readonly string[]).includes(flag)) {
+      throw new BadRequestException('Choose high, normal or low.');
     }
     const saved = await this.prisma.$transaction(async (tx) => {
       await lockLabBooking(tx, bookingId);
@@ -302,14 +313,15 @@ export class LabService {
           clinicId: actor.clinicId,
           labBookingItemId: itemId,
           value,
+          flag,
           enteredByUserId: actor.subjectId,
         },
-        update: { value, enteredByUserId: actor.subjectId },
-        select: { id: true, value: true },
+        update: { value, flag, enteredByUserId: actor.subjectId },
+        select: { id: true, value: true, flag: true },
       });
     });
     await this.audit.record(actor, 'update', 'lab_results', saved.id);
-    return { itemId, value: saved.value };
+    return { itemId, value: saved.value, flag: saved.flag };
   }
 
   /**
@@ -325,7 +337,7 @@ export class LabService {
         select: {
           publishedAt: true,
           payment: { select: { id: true } },
-          items: { select: { result: { select: { id: true } } } },
+          items: { select: { result: { select: { id: true, flag: true } } } },
         },
       });
       if (!booking) {
@@ -337,7 +349,7 @@ export class LabService {
       if (!booking.payment) {
         throw new ConflictException(NOT_PAID_FOR_RESULTS);
       }
-      if (booking.items.some((item) => item.result === null)) {
+      if (booking.items.some((item) => item.result === null || item.result.flag === null)) {
         throw new ConflictException('Enter a value for every test before publishing.');
       }
       await tx.labBooking.update({
@@ -362,7 +374,7 @@ export class LabService {
         publishedAt: true,
         items: {
           orderBy: { nameEn: 'asc' },
-          select: { nameAr: true, nameEn: true, result: { select: { value: true } } },
+          select: { nameAr: true, nameEn: true, result: { select: { value: true, flag: true } } },
         },
       },
     });
@@ -374,6 +386,7 @@ export class LabService {
           nameAr: item.nameAr,
           nameEn: item.nameEn,
           value: item.result?.value ?? '',
+          flag: item.result?.flag ?? null,
         })),
       })),
     };

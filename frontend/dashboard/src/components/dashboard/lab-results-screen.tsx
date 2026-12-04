@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api';
-import { LabResultsEditor, type ResultItem } from './lab-results-editor';
+import { LabResultsEditor, type ResultFlag, type ResultItem } from './lab-results-editor';
 
 type Gender = 'male' | 'female';
 type Detail = {
@@ -12,7 +12,7 @@ type Detail = {
   patient: { fullName: string; phone: string; gender: Gender | null };
   paid: boolean;
   publishedAt: string | null;
-  items: ({ itemId: string; nameAr: string; nameEn: string; value: string | null })[];
+  items: { itemId: string; nameAr: string; nameEn: string; value: string | null; flag: ResultFlag | null }[];
 };
 
 // The page where the lab enters the values of one booking's tests (card 12.6). Reached from the booked-tests list.
@@ -40,6 +40,7 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
         nameAr: item.nameAr,
         nameEn: item.nameEn,
         value: item.value,
+        flag: item.flag,
       }))
     : null;
 

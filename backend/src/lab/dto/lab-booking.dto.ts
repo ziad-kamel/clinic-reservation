@@ -14,7 +14,13 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { LAB_BOOKING_MAX_TESTS, LAB_GENDERS, type LabGender } from '../lab.rules';
+import {
+  LAB_BOOKING_MAX_TESTS,
+  LAB_GENDERS,
+  LAB_RESULT_FLAGS,
+  type LabGender,
+  type LabResultFlag,
+} from '../lab.rules';
 
 /** The tests a booking holds (card 12.2). Each id is a test from the lab test list. */
 export class LabBookingTestsDto {
@@ -74,13 +80,17 @@ export class LabPatientSearchQueryDto {
   q?: string;
 }
 
-/** One test's value, entered by the lab (card 12.6). */
+/** One test's value and its flag, entered by the lab (card 12.6). */
 export class SaveLabResultDto {
   @ApiProperty({ minLength: 1, maxLength: 500, description: 'The result, as the lab writes it' })
   @IsString()
   @MinLength(1)
   @MaxLength(500)
   value!: string;
+
+  @ApiProperty({ enum: LAB_RESULT_FLAGS })
+  @IsIn(LAB_RESULT_FLAGS)
+  flag!: LabResultFlag;
 }
 
 /** A new patient registered from the lab booking form (card 12.4). */

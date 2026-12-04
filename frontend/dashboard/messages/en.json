@@ -840,10 +840,18 @@
       "empty": "Enter a result value.",
       "publishRefused": "The results could not be published. Check that every test has a value and the booking is paid.",
       "network": "Something went wrong. Please try again.",
-      "load": "This booking could not be loaded. Please refresh the page."
+      "load": "This booking could not be loaded. Please refresh the page.",
+      "check": "Check the value and the choice, then try again."
     },
     "screenTitle": "Enter results",
     "back": "Back to booked tests",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "flagLabel": "Result",
+    "selectFlag": "Select",
+    "flags": {
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
+    }
   }
 }

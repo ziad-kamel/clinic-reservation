@@ -8,7 +8,7 @@ const patient = { clinicId: 'clinic-1', subjectId: 'patient-1', subjectType: 'pa
 type Booking = {
   publishedAt: Date | null;
   payment: { id: string } | null;
-  items: { id?: string; result: { id: string } | null }[];
+  items: { id?: string; result: { id: string; flag?: string | null } | null }[];
 };
 
 function setup(booking: Booking | null, patientRows: unknown[] = []) {
@@ -33,16 +33,20 @@ function setup(booking: Booking | null, patientRows: unknown[] = []) {
 }
 
 const paid = { id: 'payment-1' };
-const item = (id: string, withResult: boolean) => ({ id, result: withResult ? { id: `r-${id}` } : null });
+const item = (id: string, withResult: boolean) => ({
+  id,
+  result: withResult ? { id: `r-${id}`, flag: 'normal' } : null,
+});
+
 
 describe('LabService.saveResult (card 12.6, D-245)', () => {
   it('saves a trimmed value for one test and records the audit', async () => {
     const { lab, tx, audit } = setup({ publishedAt: null, payment: paid, items: [{ id: 'item-1', result: null }] });
-    const out = await lab.saveResult(staff, 'booking-1', 'item-1', '  13.2 g/dL  ');
+    const out = await lab.saveResult(staff, 'booking-1', 'item-1', '  13.2 g/dL  ', 'high');
     expect(tx.labResult.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { labBookingItemId: 'item-1' },
-        create: expect.objectContaining({ value: '13.2 g/dL', enteredByUserId: 'user-1' }),
+        create: expect.objectContaining({ value: '13.2 g/dL', flag: 'high', enteredByUserId: 'user-1' }),
       }),
     );
     expect(audit.record).toHaveBeenCalledWith(staff, 'update', 'lab_results', 'result-1');
@@ -51,30 +55,38 @@ describe('LabService.saveResult (card 12.6, D-245)', () => {
 
   it('refuses an empty value', async () => {
     const { lab, tx } = setup({ publishedAt: null, payment: paid, items: [{ id: 'item-1', result: null }] });
-    await expect(lab.saveResult(staff, 'booking-1', 'item-1', '   ')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(lab.saveResult(staff, 'booking-1', 'item-1', '   ', 'normal')).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.labResult.upsert).not.toHaveBeenCalled();
+  });
+
+  it('refuses a flag other than high, normal or low', async () => {
+    const { lab, tx } = setup({ publishedAt: null, payment: paid, items: [{ id: 'item-1', result: null }] });
+    await expect(lab.saveResult(staff, 'booking-1', 'item-1', 'Normal', 'critical')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(tx.labResult.upsert).not.toHaveBeenCalled();
   });
 
   it('refuses before the booking is paid', async () => {
     const { lab, tx } = setup({ publishedAt: null, payment: null, items: [{ id: 'item-1', result: null }] });
-    await expect(lab.saveResult(staff, 'booking-1', 'item-1', 'Normal')).rejects.toBeInstanceOf(ConflictException);
+    await expect(lab.saveResult(staff, 'booking-1', 'item-1', 'Normal', 'normal')).rejects.toBeInstanceOf(ConflictException);
     expect(tx.labResult.upsert).not.toHaveBeenCalled();
   });
 
   it('refuses once the results are published (locked)', async () => {
     const { lab, tx } = setup({ publishedAt: new Date(), payment: paid, items: [{ id: 'item-1', result: { id: 'r' } }] });
-    await expect(lab.saveResult(staff, 'booking-1', 'item-1', 'Changed')).rejects.toBeInstanceOf(ConflictException);
+    await expect(lab.saveResult(staff, 'booking-1', 'item-1', 'Changed', 'normal')).rejects.toBeInstanceOf(ConflictException);
     expect(tx.labResult.upsert).not.toHaveBeenCalled();
   });
 
   it('refuses a test that is not on the booking', async () => {
     const { lab } = setup({ publishedAt: null, payment: paid, items: [] });
-    await expect(lab.saveResult(staff, 'booking-1', 'other', 'Normal')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(lab.saveResult(staff, 'booking-1', 'other', 'Normal', 'normal')).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('reports a booking outside the clinic as not found', async () => {
     const { lab } = setup(null);
-    await expect(lab.saveResult(staff, 'missing', 'item-1', 'Normal')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(lab.saveResult(staff, 'missing', 'item-1', 'Normal', 'normal')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 
@@ -91,6 +103,16 @@ describe('LabService.publish (card 12.6, D-245)', () => {
     );
     expect(audit.record).toHaveBeenCalledWith(staff, 'update', 'lab_bookings', 'booking-1');
     expect(typeof out.publishedAt).toBe('string');
+  });
+
+  it('refuses while a test has no flag', async () => {
+    const { lab, tx } = setup({
+      publishedAt: null,
+      payment: paid,
+      items: [item('a', true), { id: 'b', result: { id: 'r-b', flag: null } }],
+    });
+    await expect(lab.publish(staff, 'booking-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.labBooking.update).not.toHaveBeenCalled();
   });
 
   it('refuses while a test has no value', async () => {
@@ -119,7 +141,7 @@ describe('LabService.resultsForPatient (card 12.6, D-245)', () => {
       {
         id: 'booking-1',
         publishedAt,
-        items: [{ nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', result: { value: '13.2' } }],
+        items: [{ nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', result: { value: '13.2', flag: 'high' } }],
       },
     ]);
     const out = await lab.resultsForPatient(patient);
@@ -132,7 +154,7 @@ describe('LabService.resultsForPatient (card 12.6, D-245)', () => {
       {
         id: 'booking-1',
         publishedAt: '2026-12-04T10:00:00.000Z',
-        tests: [{ nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', value: '13.2' }],
+        tests: [{ nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', value: '13.2', flag: 'high' }],
       },
     ]);
   });
