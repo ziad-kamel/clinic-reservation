@@ -4,6 +4,27 @@ import { pickBiggestOffer } from '../offers/offer.rules';
 /** The most tests one booking can hold. Above this the desk books a second booking. */
 export const LAB_BOOKING_MAX_TESTS = 20;
 
+/** The gender a lab booking records (card 12.3). Required at every lab booking. */
+export const LAB_GENDERS = ['male', 'female'] as const;
+export type LabGender = (typeof LAB_GENDERS)[number];
+
+/** Page size of the lab booked-tests list (card 12.3). */
+export const LAB_LIST_DEFAULT_PAGE_SIZE = 20;
+export const LAB_LIST_MAX_PAGE_SIZE = 50;
+
+/** The skip and take for one page of the list. Page 1 is the first page. */
+export function pageRange(
+  page: number | undefined,
+  pageSize: number | undefined,
+): { skip: number; take: number; page: number; pageSize: number } {
+  const size = Math.min(
+    Math.max(pageSize ?? LAB_LIST_DEFAULT_PAGE_SIZE, 1),
+    LAB_LIST_MAX_PAGE_SIZE,
+  );
+  const current = Math.max(page ?? 1, 1);
+  return { skip: (current - 1) * size, take: size, page: current, pageSize: size };
+}
+
 /** A lab offer running at the moment of booking (D-236). The same biggest-discount rule as visits (BR-15). */
 export interface LabOffer {
   id: string;
@@ -71,4 +92,8 @@ export function priceLabTest(
 /** The booking total: the sum of the final prices, worked in cents so the total never drifts. */
 export function labTotal(lines: readonly LabPriceLine[]): number {
   return lines.reduce((cents, line) => cents + Math.round(line.finalPrice * 100), 0) / 100;
+}
+
+export function pageCount(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
 }

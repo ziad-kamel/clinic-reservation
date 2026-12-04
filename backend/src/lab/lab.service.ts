@@ -10,8 +10,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   biggestLabOffer,
   labTotal,
+  pageCount,
+  pageRange,
   priceLabTest,
   uniqueTestIds,
+  type LabGender,
   type LabOffer,
   type LabPriceLine,
 } from './lab.rules';
@@ -22,8 +25,9 @@ const TESTS_NOT_AVAILABLE =
 export type LabBookingSource = 'desk' | 'patient';
 
 /**
- * Lab test booking (card 12.2, D-235, D-236). The front desk books for a stored patient, and a patient books
- * for themselves. A lab booking has no doctor and no time slot. It is saved at once.
+ * Lab test booking (card 12.2, D-235, D-236) and the lab staff's booked-tests list (card 12.3).
+ * The front desk books for a stored patient, and a patient books for themselves. A lab booking has no doctor and no
+ * time slot, and it is saved at once. Gender is required at every lab booking and is kept on the patient (D-237).
  */
 @Injectable()
 export class LabService {
@@ -48,15 +52,24 @@ export class LabService {
   }
 
   /** Books the tests. The offer and the patient type are read inside the transaction, as for visits (D-192). */
-  async book(actor: AuthUser, patientId: string, testIds: string[], source: LabBookingSource) {
+  async book(
+    actor: AuthUser,
+    patientId: string,
+    testIds: string[],
+    source: LabBookingSource,
+    gender: LabGender,
+  ) {
     const now = new Date();
     const booking = await this.prisma.$transaction(async (tx) => {
       const quote = await this.quote(tx, actor.clinicId, patientId, testIds, now);
+      // The gender given here is saved on the patient, and the booking keeps its own copy (D-237).
+      await tx.patient.update({ where: { id: patientId }, data: { gender } });
       return tx.labBooking.create({
         data: {
           clinicId: actor.clinicId,
           patientId,
           source,
+          patientGender: gender,
           finalPrice: quote.total,
           items: {
             create: quote.lines.map((line) => ({
@@ -79,11 +92,11 @@ export class LabService {
   }
 
   /** The patient's own booking. Only a signed-in patient can book for themselves. */
-  bookForPatient(actor: AuthUser, testIds: string[]) {
+  bookForPatient(actor: AuthUser, testIds: string[], gender: LabGender) {
     if (actor.subjectType !== 'patient') {
       throw new ForbiddenException('Only patients can book lab tests for themselves.');
     }
-    return this.book(actor, actor.subjectId, testIds, 'patient');
+    return this.book(actor, actor.subjectId, testIds, 'patient', gender);
   }
 
   previewForPatient(actor: AuthUser, testIds: string[]) {
@@ -91,6 +104,96 @@ export class LabService {
       throw new ForbiddenException('Only patients can book lab tests for themselves.');
     }
     return this.preview(actor.clinicId, actor.subjectId, testIds);
+  }
+
+  /** The clinic's lab bookings, newest first, one page at a time (card 12.3). Lab role only. */
+  async listBookings(clinicId: string, page?: number, pageSize?: number) {
+    const range = pageRange(page, pageSize);
+    const [rows, total] = await Promise.all([
+      this.prisma.labBooking.findMany({
+        where: { clinicId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: range.skip,
+        take: range.take,
+        select: {
+          id: true,
+          createdAt: true,
+          source: true,
+          patientGender: true,
+          finalPrice: true,
+          patient: { select: { fullName: true, phone: true } },
+          _count: { select: { items: true } },
+        },
+      }),
+      this.prisma.labBooking.count({ where: { clinicId } }),
+    ]);
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        createdAt: row.createdAt,
+        source: row.source,
+        patientName: row.patient.fullName,
+        patientPhone: row.patient.phone,
+        patientGender: row.patientGender,
+        testCount: row._count.items,
+        finalPrice: Number(row.finalPrice),
+      })),
+      total,
+      page: range.page,
+      pageSize: range.pageSize,
+      pageCount: pageCount(total, range.pageSize),
+    };
+  }
+
+  /** One booking with its tests and prices, as they were when it was booked (card 12.3). Lab role only. */
+  async getBooking(clinicId: string, bookingId: string) {
+    const row = await this.prisma.labBooking.findFirst({
+      where: { id: bookingId, clinicId },
+      select: {
+        id: true,
+        createdAt: true,
+        source: true,
+        patientGender: true,
+        finalPrice: true,
+        patient: { select: { fullName: true, phone: true } },
+        items: {
+          orderBy: { nameEn: 'asc' },
+          select: {
+            labTestId: true,
+            nameAr: true,
+            nameEn: true,
+            priceSnapshot: true,
+            typeDiscountPercent: true,
+            offerDiscountPercent: true,
+            finalPrice: true,
+          },
+        },
+      },
+    });
+    if (!row) {
+      throw new NotFoundException('Lab booking not found.');
+    }
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      source: row.source,
+      patient: {
+        fullName: row.patient.fullName,
+        phone: row.patient.phone,
+        gender: row.patientGender,
+      },
+      finalPrice: Number(row.finalPrice),
+      items: row.items.map((item) => ({
+        labTestId: item.labTestId,
+        nameAr: item.nameAr,
+        nameEn: item.nameEn,
+        priceSnapshot: Number(item.priceSnapshot),
+        typeDiscountPercent: Number(item.typeDiscountPercent),
+        offerDiscountPercent:
+          item.offerDiscountPercent === null ? null : Number(item.offerDiscountPercent),
+        finalPrice: Number(item.finalPrice),
+      })),
+    };
   }
 
   /** Prices the tests for a patient. `db` is the database or the transaction the booking runs in. */

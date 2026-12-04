@@ -1,9 +1,15 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
-import { LabBookingTestsDto, StaffLabBookingDto } from './dto/lab-booking.dto';
+import {
+  LabBookingsQueryDto,
+  LabBookingTestsDto,
+  PatientLabBookDto,
+  StaffLabBookDto,
+  StaffLabBookingDto,
+} from './dto/lab-booking.dto';
 import { LabService } from './lab.service';
 
 /** Front-desk lab booking (card 12.2). Staff role only. Lab staff have no access here. */
@@ -24,8 +30,8 @@ export class StaffLabController {
   }
 
   @Post('lab-bookings')
-  book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookingDto) {
-    return this.lab.book(actor, dto.patientId, dto.testIds, 'desk');
+  book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
+    return this.lab.book(actor, dto.patientId, dto.testIds, 'desk', dto.gender);
   }
 }
 
@@ -46,7 +52,25 @@ export class MeLabController {
   }
 
   @Post('lab-bookings')
-  book(@CurrentUser() actor: AuthUser, @Body() dto: LabBookingTestsDto) {
-    return this.lab.bookForPatient(actor, dto.testIds);
+  book(@CurrentUser() actor: AuthUser, @Body() dto: PatientLabBookDto) {
+    return this.lab.bookForPatient(actor, dto.testIds, dto.gender);
+  }
+}
+
+/** The lab's booked-tests list (card 12.3). Lab role only. Lab staff see prices and the total. */
+@ApiTags('lab-bookings')
+@Roles('lab')
+@Controller('lab')
+export class LabStaffController {
+  constructor(private readonly lab: LabService) {}
+
+  @Get('bookings')
+  list(@CurrentUser() actor: AuthUser, @Query() query: LabBookingsQueryDto) {
+    return this.lab.listBookings(actor.clinicId, query.page, query.pageSize);
+  }
+
+  @Get('bookings/:id')
+  detail(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.getBooking(actor.clinicId, id);
   }
 }

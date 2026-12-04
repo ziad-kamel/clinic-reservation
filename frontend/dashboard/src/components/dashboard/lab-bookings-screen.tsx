@@ -1,0 +1,190 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch } from '@/lib/api';
+
+type Gender = 'male' | 'female';
+type ListItem = {
+  id: string;
+  createdAt: string;
+  source: 'desk' | 'patient';
+  patientName: string;
+  patientPhone: string;
+  patientGender: Gender | null;
+  testCount: number;
+  finalPrice: number;
+};
+type ListResponse = {
+  items: ListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+};
+type Detail = {
+  id: string;
+  createdAt: string;
+  source: 'desk' | 'patient';
+  patient: { fullName: string; phone: string; gender: Gender | null };
+  finalPrice: number;
+  items: {
+    labTestId: string;
+    nameAr: string;
+    nameEn: string;
+    priceSnapshot: number;
+    typeDiscountPercent: number;
+    offerDiscountPercent: number | null;
+    finalPrice: number;
+  }[];
+};
+
+// The lab's booked-tests list (card 12.3): every lab booking, newest first. Open a booking to see its tests and prices.
+export function LabBookingsScreen() {
+  const t = useTranslations('lab');
+  const locale = useLocale();
+  const [page, setPage] = useState(1);
+  const [list, setList] = useState<ListResponse | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<ListResponse>(`/lab/bookings?page=${page}&pageSize=20`)
+      .then((res) => {
+        setList(res);
+        setError(null);
+      })
+      .catch(() => setError(t('errors.load')));
+  }, [page, t]);
+
+  useEffect(() => {
+    if (!selected) {
+      setDetail(null);
+      return;
+    }
+    apiFetch<Detail>(`/lab/bookings/${selected}`)
+      .then(setDetail)
+      .catch(() => setError(t('errors.detail')));
+  }, [selected, t]);
+
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
+        style: 'currency',
+        currency: 'EGP',
+      }),
+    [locale],
+  );
+  const when = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+    [locale],
+  );
+  const name = (x: { nameAr: string; nameEn: string }) => (locale === 'ar' ? x.nameAr : x.nameEn);
+  const genderLabel = (g: Gender | null) => (g ? t(`gender.${g}`) : t('gender.none'));
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {list === null ? (
+        <p className="text-sm text-muted-foreground">{t('loading')}</p>
+      ) : list.total === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2">
+            {list.items.map((b) => (
+              <li key={b.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(b.id)}
+                  aria-pressed={selected === b.id}
+                  className={`flex w-full flex-wrap justify-between gap-2 rounded-md border px-4 py-3 text-start text-sm hover:bg-muted ${selected === b.id ? 'border-primary bg-muted' : 'bg-card'}`}
+                >
+                  <span className="flex flex-col">
+                    <span className="font-medium">{b.patientName}</span>
+                    <span dir="ltr" className="text-muted-foreground">
+                      {b.patientPhone} · {genderLabel(b.patientGender)}
+                    </span>
+                  </span>
+                  <span className="flex flex-col items-end">
+                    <span>{money.format(b.finalPrice)}</span>
+                    <span className="text-muted-foreground">
+                      {t('testCount', { count: b.testCount })} ·{' '}
+                      {when.format(new Date(b.createdAt))} · {t(`source.${b.source}`)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex items-center justify-between text-sm">
+            <Button
+              variant="outline"
+              disabled={list.page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              {t('previous')}
+            </Button>
+            <span>{t('pageOf', { page: list.page, pageCount: list.pageCount })}</span>
+            <Button
+              variant="outline"
+              disabled={list.page >= list.pageCount}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              {t('next')}
+            </Button>
+          </div>
+        </>
+      )}
+
+      {detail && (
+        <div className="flex flex-col gap-3 rounded-md border bg-card p-4 text-sm">
+          <h2 className="text-lg font-medium">{t('detailTitle')}</h2>
+          <p>
+            {detail.patient.fullName} · <span dir="ltr">{detail.patient.phone}</span> ·{' '}
+            {genderLabel(detail.patient.gender)}
+          </p>
+          <p className="text-muted-foreground">
+            {when.format(new Date(detail.createdAt))} · {t(`source.${detail.source}`)}
+          </p>
+          <ul className="flex flex-col gap-1">
+            {detail.items.map((item) => (
+              <li key={item.labTestId} className="flex justify-between gap-3">
+                <span>{name(item)}</span>
+                <span>
+                  {item.offerDiscountPercent !== null || item.typeDiscountPercent > 0 ? (
+                    <span className="me-2 text-muted-foreground line-through">
+                      {money.format(item.priceSnapshot)}
+                    </span>
+                  ) : null}
+                  {money.format(item.finalPrice)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-between border-t pt-2 font-medium">
+            <span>{t('total')}</span>
+            <span>{money.format(detail.finalPrice)}</span>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

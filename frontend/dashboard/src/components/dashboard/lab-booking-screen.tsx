@@ -18,6 +18,7 @@ type Line = {
 };
 type Quote = { lines: Line[]; total: number; patientType: { nameAr: string; nameEn: string } };
 type Booked = { id: string; finalPrice: number };
+type Gender = 'male' | 'female';
 
 // Front-desk lab test booking (card 12.2, D-235, D-236). Find a patient, tick the tests, see the price, and book.
 // It is saved at once. There is no doctor and no time slot.
@@ -29,6 +30,8 @@ export function LabBookingScreen() {
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Gender is required at every lab booking and is saved on the patient (card 12.3).
+  const [gender, setGender] = useState<Gender | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,16 +105,17 @@ export function LabBookingScreen() {
   };
 
   const book = async () => {
-    if (!patient || picked.size === 0) return;
+    if (!patient || picked.size === 0 || !gender) return;
     setBusy(true);
     setError(null);
     try {
       const result = await apiFetch<Booked>('/staff/lab-bookings', {
         method: 'POST',
-        body: { patientId: patient.id, testIds: [...picked] },
+        body: { patientId: patient.id, testIds: [...picked], gender },
       });
       setBooked(result);
       setPicked(new Set());
+      setGender(null);
       setQuote(null);
     } catch (err) {
       setError(err instanceof ApiError && err.serverMessage ? err.serverMessage : t('errors.book'));
@@ -233,8 +237,26 @@ export function LabBookingScreen() {
             <span>{t('total')}</span>
             <span>{money.format(quote.total)}</span>
           </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="font-medium">{t('genderTitle')}</legend>
+            <div className="flex gap-4">
+              {(['male', 'female'] as const).map((g) => (
+                <label key={g} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="gender"
+                    value={g}
+                    checked={gender === g}
+                    onChange={() => setGender(g)}
+                  />
+                  {t(`genders.${g}`)}
+                </label>
+              ))}
+            </div>
+            {!gender && <p className="text-xs text-muted-foreground">{t('genderRequired')}</p>}
+          </fieldset>
           <div>
-            <Button onClick={book} disabled={busy}>
+            <Button onClick={book} disabled={busy || !gender}>
               {busy ? t('booking') : t('book')}
             </Button>
           </div>

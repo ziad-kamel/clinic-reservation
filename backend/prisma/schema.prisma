@@ -123,6 +123,8 @@ model Patient {
   mustChangePassword Boolean @default(false) @map("must_change_password")
   /// The organization a patient of a company-type belongs to (D-219). Cleared when the type does not need it.
   organizationName String? @map("organization_name")
+  /// male or female. Asked at a lab booking and required there (card 12.3). Null until then.
+  gender           String?
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -452,6 +454,8 @@ model LabBooking {
   patientId  String   @map("patient_id") @db.Uuid
   source     String
   finalPrice Decimal  @map("final_price") @db.Decimal(10, 2)
+  /// The patient gender as it was given at this booking (card 12.3). Kept so a later change does not alter it.
+  patientGender String? @map("patient_gender")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

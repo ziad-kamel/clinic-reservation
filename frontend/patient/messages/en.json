@@ -49,7 +49,13 @@
       "price": "The price could not be worked out. Check your selection.",
       "book": "The booking could not be saved. Please try again.",
       "unavailable": "One or more of these tests is no longer available. Please refresh and choose again."
-    }
+    },
+    "genderTitle": "Gender",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "genderRequired": "Choose your gender to book. It is saved on your profile."
   },
   "landing": {
     "phrase": "We have a cure for all your problems.",

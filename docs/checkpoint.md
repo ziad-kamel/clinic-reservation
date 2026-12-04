@@ -621,3 +621,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Staff: "Lab tests" screen in the dashboard (staff role only). Find a patient, tick tests, see the price, book.
 - Patient: a "Lab tests" panel on the main page. Guests see a sign-in link.
 - Backend tests: 442 passing across the suite, lab pricing rules covered by `lab.rules.spec.ts`.
+
+### Card 12.3: lab staff booked-tests list (this PR)
+- Patient gender stored on `patients.gender`, and required at every lab booking. Booking keeps `lab_bookings.patient_gender` (migration `20261204140000_patient_gender`, D-237).
+- Lab role: the Laboratory page lists every lab booking, with the patient's name, phone and gender, prices and the total. Opening a booking shows its tests (D-238).
+- Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend` so the local Prisma client includes the new column.
+- Card 12.3's checklist item "status" is not built: bookings have no status yet.
