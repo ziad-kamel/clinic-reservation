@@ -18,6 +18,7 @@ type Line = {
 };
 type Quote = { lines: Line[]; total: number };
 type Booked = { id: string; finalPrice: number };
+type Gender = 'male' | 'female';
 
 // The main page's lab test booking (card 12.2): a signed-in patient ticks the tests, sees the price and books.
 // Guests see a sign-in link. A lab booking has no doctor and no time slot.
@@ -27,6 +28,8 @@ export function LabBookingPanel() {
   const session = usePatientSession();
   const [tests, setTests] = useState<Test[] | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Gender is required at every lab booking and is saved on the profile (card 12.3).
+  const [gender, setGender] = useState<Gender | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,15 +77,17 @@ export function LabBookingPanel() {
   };
 
   const book = async () => {
+    if (!gender) return;
     setBusy(true);
     setError(null);
     try {
       const result = await apiFetch<Booked>('/me/lab-bookings', {
         method: 'POST',
-        body: { testIds: [...picked] },
+        body: { testIds: [...picked], gender },
       });
       setBooked(result);
       setPicked(new Set());
+      setGender(null);
       setQuote(null);
     } catch (err) {
       setError(
@@ -165,8 +170,26 @@ export function LabBookingPanel() {
                 <span>{t('total')}</span>
                 <span>{money.format(quote.total)}</span>
               </div>
+              <fieldset className="flex flex-col gap-2">
+                <legend className="font-medium">{t('genderTitle')}</legend>
+                <div className="flex gap-4">
+                  {(['male', 'female'] as const).map((g) => (
+                    <label key={g} className="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="lab-gender"
+                        value={g}
+                        checked={gender === g}
+                        onChange={() => setGender(g)}
+                      />
+                      {t(`genders.${g}`)}
+                    </label>
+                  ))}
+                </div>
+                {!gender && <p className="text-xs text-muted-foreground">{t('genderRequired')}</p>}
+              </fieldset>
               <div>
-                <Button onClick={book} disabled={busy}>
+                <Button onClick={book} disabled={busy || !gender}>
                   {busy ? t('booking') : t('book')}
                 </Button>
               </div>

@@ -1,4 +1,12 @@
-import { biggestLabOffer, labTotal, priceLabTest, uniqueTestIds, type LabOffer } from './lab.rules';
+import {
+  biggestLabOffer,
+  labTotal,
+  pageCount,
+  pageRange,
+  priceLabTest,
+  uniqueTestIds,
+  type LabOffer,
+} from './lab.rules';
 
 const cbc = { id: 'a', nameAr: 'صورة دم', nameEn: 'CBC', price: 100 };
 const offer = (id: string, discountPercent: number, endsAt = '2026-12-10T00:00:00Z'): LabOffer => ({
@@ -43,5 +51,18 @@ describe('lab pricing', () => {
 
   it('keeps the first copy of each test id, in order', () => {
     expect(uniqueTestIds(['b', 'a', 'b'])).toEqual(['b', 'a']);
+  });
+
+  it('works out one page of the list, with a default size and a cap of 50', () => {
+    expect(pageRange(undefined, undefined)).toEqual({ skip: 0, take: 20, page: 1, pageSize: 20 });
+    expect(pageRange(3, 10)).toEqual({ skip: 20, take: 10, page: 3, pageSize: 10 });
+    expect(pageRange(1, 500).pageSize).toBe(50);
+    expect(pageRange(0, 0)).toEqual({ skip: 0, take: 1, page: 1, pageSize: 1 });
+  });
+
+  it('counts pages, with at least one page even when empty', () => {
+    expect(pageCount(0, 20)).toBe(1);
+    expect(pageCount(20, 20)).toBe(1);
+    expect(pageCount(21, 20)).toBe(2);
   });
 });

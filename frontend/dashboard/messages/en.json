@@ -73,11 +73,38 @@
       "load": "The lab tests could not be loaded. Please refresh the page.",
       "price": "The price could not be worked out. Check the selection.",
       "book": "The booking could not be saved. Please try again."
-    }
+    },
+    "genderTitle": "Gender",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "genderRequired": "Choose the gender to book. It is saved on the patient."
   },
   "lab": {
-    "title": "Laboratory",
-    "subtitle": "Lab tests booked for patients will appear here."
+    "title": "Booked lab tests",
+    "subtitle": "Lab tests booked for patients, from the front desk and the main page. Open a booking to see its tests and prices.",
+    "loading": "Loading…",
+    "empty": "No lab tests have been booked yet.",
+    "testCount": "{count} tests",
+    "source": {
+      "desk": "Front desk",
+      "patient": "Patient site"
+    },
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pageCount}",
+    "detailTitle": "Booking details",
+    "total": "Total",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "none": "Gender not recorded"
+    },
+    "errors": {
+      "load": "The booked tests could not be loaded. Please refresh the page.",
+      "detail": "This booking could not be opened. Please try again."
+    }
   },
   "login": {
     "title": "Staff sign in",
