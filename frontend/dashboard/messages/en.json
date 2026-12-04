@@ -820,5 +820,21 @@
     },
     "payDone": "Payment recorded.",
     "paidAlready": "This booking is already paid."
+  },
+  "labResults": {
+    "title": "Results",
+    "save": "Save",
+    "saving": "Saving…",
+    "publish": "Publish results",
+    "publishing": "Publishing…",
+    "incomplete": "Fill in every test to publish.",
+    "payFirst": "Record the payment before entering results.",
+    "published": "Published {date}. The values are locked and the patient can see them.",
+    "errors": {
+      "refused": "This could not be saved. The results may be published already, or the booking unpaid.",
+      "empty": "Enter a result value.",
+      "publishRefused": "The results could not be published. Check that every test has a value and the booking is paid.",
+      "network": "Something went wrong. Please try again."
+    }
   }
 }

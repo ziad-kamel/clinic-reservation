@@ -48,6 +48,9 @@ export function SiteNav() {
           <Link href="/prescriptions" className="hover:underline">
             {t('prescriptions')}
           </Link>
+          <Link href="/lab-results" className="hover:underline">
+            {t('labResults')}
+          </Link>
           <Button variant="outline" size="sm" onClick={signOut}>
             {t('signOut')}
           </Button>

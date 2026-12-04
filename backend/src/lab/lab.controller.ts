@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
 import {
   CreateLabPatientDto,
+  SaveLabResultDto,
   LabBookingsQueryDto,
   LabBookingTestsDto,
   LabPatientSearchQueryDto,
@@ -63,6 +64,12 @@ export class MeLabController {
   @Get('lab-tests')
   tests(@CurrentUser() actor: AuthUser) {
     return this.lab.listTests(actor.clinicId);
+  }
+
+  /** The signed-in patient's published lab results (card 12.6, D-245). */
+  @Get('lab-results')
+  results(@CurrentUser() actor: AuthUser) {
+    return this.lab.resultsForPatient(actor);
   }
 
   @Post('lab-bookings/preview')
@@ -127,6 +134,23 @@ export class LabStaffController {
     @Body() dto: RecordPaymentDto,
   ) {
     return this.lab.recordPayment(actor, id, dto.amountPaid);
+  }
+
+  /** Saves one test's value (card 12.6, D-245). Locked once the booking's results are published. */
+  @Put('bookings/:id/items/:itemId/result')
+  saveResult(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: SaveLabResultDto,
+  ) {
+    return this.lab.saveResult(actor, id, itemId, dto.value);
+  }
+
+  /** Publishes the results of a booking, once every test has a value (card 12.6, D-245). */
+  @Post('bookings/:id/publish')
+  publish(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.publish(actor, id);
   }
 
   /** The receipt of a lab booking to print (card 12.5). */

@@ -74,6 +74,15 @@ export class LabPatientSearchQueryDto {
   q?: string;
 }
 
+/** One test's value, entered by the lab (card 12.6). */
+export class SaveLabResultDto {
+  @ApiProperty({ minLength: 1, maxLength: 500, description: 'The result, as the lab writes it' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  value!: string;
+}
+
 /** A new patient registered from the lab booking form (card 12.4). */
 export class CreateLabPatientDto {
   @ApiProperty({ minLength: 2, maxLength: 120 })
