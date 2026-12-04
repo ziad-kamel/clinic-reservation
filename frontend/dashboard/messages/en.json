@@ -489,6 +489,7 @@
     "editTitle": "Edit offer",
     "editHint": "This offer has not started yet, so you can still change it.",
     "fields": {
+      "targetType": "What the offer is for",
       "titleEn": "Title (English)",
       "titleAr": "Title (Arabic)",
       "descriptionEn": "Description (English)",
@@ -498,6 +499,12 @@
       "endsAt": "Ends at",
       "image": "Image",
       "imageReplace": "Replace the image (optional)"
+    },
+    "targetTypeHint": "Only a doctor visit offer gets a Book now button on the patient site. Lab and medicine offers show their details only.",
+    "types": {
+      "appointment": "Doctor visit",
+      "lab_test": "Lab test",
+      "medicine": "Medicine"
     },
     "imageHint": "JPEG, PNG or WebP, 2 MB at most.",
     "imagePreview": "Offer image preview",

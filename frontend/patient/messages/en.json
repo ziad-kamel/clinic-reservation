@@ -257,6 +257,11 @@
     "percentOff": "{percent}% off",
     "endsAt": "Ends {when}",
     "bookNow": "Book now",
+    "types": {
+      "appointment": "Doctor visit",
+      "lab_test": "Lab test",
+      "medicine": "Medicine"
+    },
     "errors": {
       "load": "Could not load offers. Please try again.",
       "config": "The clinic is not set up for the site yet."

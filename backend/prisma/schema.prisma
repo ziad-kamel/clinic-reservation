@@ -389,6 +389,8 @@ model Offer {
   descriptionEn   String    @map("description_en")
   imagePath       String    @map("image_path")
   discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
+  /// What the offer is for: appointment (doctor visit), lab_test or medicine (D-231). Only appointment offers apply to a booking (D-233).
+  targetType      String    @default("appointment") @map("target_type")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
   endsAt          DateTime  @map("ends_at") @db.Timestamptz(3)
   removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)

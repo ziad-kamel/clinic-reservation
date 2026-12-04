@@ -15,10 +15,12 @@ import {
   canRemoveOffer,
   checkOfferImage,
   checkOfferInput,
+  DEFAULT_OFFER_TARGET_TYPE,
   offerImagePath,
   offerStatus,
   type OfferInput,
   type OfferStatus,
+  type OfferTargetType,
 } from './offer.rules';
 import { OFFER_IMAGE_STORE, type OfferImageStore } from './offer-image-store';
 import type { OfferFieldsDto } from './dto/offer.dto';
@@ -36,6 +38,7 @@ const OFFER_SELECT = {
   descriptionEn: true,
   imagePath: true,
   discountPercent: true,
+  targetType: true,
   startsAt: true,
   endsAt: true,
   removedAt: true,
@@ -49,6 +52,7 @@ type OfferRow = {
   descriptionEn: string;
   imagePath: string;
   discountPercent: { toString(): string };
+  targetType: string;
   startsAt: Date;
   endsAt: Date;
   removedAt: Date | null;
@@ -94,6 +98,7 @@ export class OffersService {
       const dto = this.toDto(row, now);
       return {
         id: dto.id,
+        targetType: dto.targetType,
         titleAr: dto.titleAr,
         titleEn: dto.titleEn,
         descriptionAr: dto.descriptionAr,
@@ -129,6 +134,7 @@ export class OffersService {
           descriptionEn: input.descriptionEn.trim(),
           imagePath,
           discountPercent: input.discountPercent,
+          targetType: input.targetType,
           startsAt: input.startsAt,
           endsAt: input.endsAt,
           createdByUserId: actor.subjectId,
@@ -175,6 +181,7 @@ export class OffersService {
         descriptionAr: input.descriptionAr.trim(),
         descriptionEn: input.descriptionEn.trim(),
         discountPercent: input.discountPercent,
+        targetType: input.targetType,
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         ...(imagePath ? { imagePath } : {}),
@@ -233,6 +240,8 @@ export class OffersService {
       descriptionAr: fields.descriptionAr,
       descriptionEn: fields.descriptionEn,
       discountPercent: Number.isFinite(discountPercent) && fields.discountPercent.trim() !== '' ? discountPercent : Number.NaN,
+      // A form without a type is an appointment offer, as every offer was before D-231. A wrong value is refused by checkOfferInput.
+      targetType: (fields.targetType?.trim() || DEFAULT_OFFER_TARGET_TYPE) as OfferTargetType,
       startsAt: new Date(fields.startsAt),
       endsAt: new Date(fields.endsAt),
     };
@@ -257,6 +266,7 @@ export class OffersService {
       imagePath: row.imagePath,
       imageUrl: this.images.publicUrl(row.imagePath),
       discountPercent: Number(row.discountPercent.toString()),
+      targetType: row.targetType,
       startsAt: row.startsAt.toISOString(),
       endsAt: row.endsAt.toISOString(),
       removedAt: row.removedAt ? row.removedAt.toISOString() : null,

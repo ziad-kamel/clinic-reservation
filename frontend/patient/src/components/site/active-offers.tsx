@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
+import { isBookableOffer, type OfferTargetType } from './offer-type';
 
 type ActiveOffer = {
   id: string;
+  targetType: OfferTargetType;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -62,16 +64,20 @@ export function ActiveOffers() {
             )}
             <div className="flex flex-1 flex-col gap-3 p-5">
               <p className="text-3xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
+              <p className="text-xs font-medium text-muted-foreground">{t(`types.${offer.targetType}`)}</p>
               <h2 className="text-lg font-medium">
                 {locale === 'ar' ? offer.titleAr : offer.titleEn}
               </h2>
               <p className="text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
               <p className="text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</p>
-              <div className="mt-auto">
-                <Button asChild>
-                  <Link href="/doctors">{t('bookNow')}</Link>
-                </Button>
-              </div>
+              {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
+              {isBookableOffer(offer.targetType) && (
+                <div className="mt-auto">
+                  <Button asChild>
+                    <Link href="/doctors">{t('bookNow')}</Link>
+                  </Button>
+                </div>
+              )}
             </div>
           </li>
         ))}

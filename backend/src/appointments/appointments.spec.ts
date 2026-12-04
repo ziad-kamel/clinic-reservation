@@ -310,12 +310,13 @@ const CAIRO_NOON_OFFERS: OfferRow[] = [
 ];
 
 describe('offers at booking (card 6.3, FR-O6, BR-14 to BR-16)', () => {
-  it('asks only for offers running at the booking time, not removed', async () => {
+  it('asks only for appointment offers running at the booking time, not removed (D-233)', async () => {
     const { service, offerFindMany } = build();
     await service.create(patient, request);
     expect(offerFindMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
+          targetType: 'appointment',
           removedAt: null,
           startsAt: { lte: new Date('2026-11-30T12:00:00Z') },
           endsAt: { gt: new Date('2026-11-30T12:00:00Z') },

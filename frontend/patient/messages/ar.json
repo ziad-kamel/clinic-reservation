@@ -257,6 +257,11 @@
     "percentOff": "خصم {percent}%",
     "endsAt": "ينتهي {when}",
     "bookNow": "احجز الآن",
+    "types": {
+      "appointment": "زيارة طبيب",
+      "lab_test": "تحليل معملي",
+      "medicine": "دواء"
+    },
     "errors": {
       "load": "تعذر تحميل العروض. حاول مرة أخرى.",
       "config": "لم يتم إعداد الموقع للعيادة بعد."

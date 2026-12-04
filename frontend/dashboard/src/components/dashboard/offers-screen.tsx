@@ -7,8 +7,13 @@ import { apiFetch, apiUpload, ApiError } from '@/lib/api';
 
 type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 
+/** What the offer is for (D-231). Only doctor appointment offers are booked; the others show details only (D-232). */
+type OfferTargetType = 'appointment' | 'lab_test' | 'medicine';
+const TARGET_TYPES: OfferTargetType[] = ['appointment', 'lab_test', 'medicine'];
+
 type Offer = {
   id: string;
+  targetType: OfferTargetType;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -37,6 +42,7 @@ function formatWhen(iso: string, locale: string): string {
 }
 
 type Draft = {
+  targetType: OfferTargetType;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -46,7 +52,9 @@ type Draft = {
   endsAt: string;
 };
 
+// New offers default to a doctor appointment, the type every offer had before (D-231).
 const EMPTY_DRAFT: Draft = {
+  targetType: 'appointment',
   titleAr: '',
   titleEn: '',
   descriptionAr: '',
@@ -114,6 +122,7 @@ export function OffersScreen() {
     setImage(null);
     setFormKey((k) => k + 1);
     setDraft({
+      targetType: offer.targetType,
       titleAr: offer.titleAr,
       titleEn: offer.titleEn,
       descriptionAr: offer.descriptionAr,
@@ -165,6 +174,7 @@ export function OffersScreen() {
       return;
     }
     const body = new FormData();
+    body.append('targetType', draft.targetType);
     body.append('titleAr', draft.titleAr.trim());
     body.append('titleEn', draft.titleEn.trim());
     body.append('descriptionAr', draft.descriptionAr.trim());
@@ -223,6 +233,17 @@ export function OffersScreen() {
         <h2 className="text-lg font-medium sm:col-span-2">{editing ? t('editTitle') : t('newTitle')}</h2>
         {editing && <p className="text-sm text-muted-foreground sm:col-span-2">{t('editHint')}</p>}
 
+        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+          {t('fields.targetType')}
+          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType })} className="rounded-md border border-input bg-background px-3 py-2">
+            {TARGET_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`types.${type}`)}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-muted-foreground">{t('targetTypeHint')}</span>
+        </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.titleEn')}
           <input required dir="ltr" maxLength={120} value={draft.titleEn} onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
@@ -304,7 +325,7 @@ export function OffersScreen() {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="font-medium" dir="ltr">
-                        {offer.titleEn} · {offer.discountPercent}%
+                        {offer.titleEn} · {offer.discountPercent}% · {t(`types.${offer.targetType}`)}
                       </p>
                       <p dir="rtl">{offer.titleAr}</p>
                       <p className="text-sm text-muted-foreground">
