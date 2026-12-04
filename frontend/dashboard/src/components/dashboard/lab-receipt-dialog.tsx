@@ -31,13 +31,15 @@ type LabReceipt = {
 const money = (n: number) => n.toFixed(2);
 const toCents = (n: number) => Math.round(n * 100);
 
-// A lab booking's receipt (card 12.5, D-240). Shows each test with its price and discounts, the total, and the payment.
-// Staff record the full payment here, then print. The layout is one narrow block for thermal and A4 printers.
+// A lab booking's receipt (card 12.5, D-240, D-241). Two separate actions: 'pay' records the full payment, and
+// 'print' prints the receipt. Each opens its own dialog, so payment and printing are never one button.
 export function LabReceiptDialog({
+  mode,
   receiptUrl,
   payUrl,
   onClose,
 }: {
+  mode: 'pay' | 'print';
   receiptUrl: string;
   payUrl: string;
   onClose: () => void;
@@ -49,6 +51,7 @@ export function LabReceiptDialog({
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savedNow, setSavedNow] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,6 +81,7 @@ export function LabReceiptDialog({
     setBusy(true);
     try {
       await apiFetch(payUrl, { method: 'POST', body: { amountPaid: Number(amount) } });
+      setSavedNow(true);
       setReceipt(await apiFetch<LabReceipt>(receiptUrl));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError(t('errors.paid'));
@@ -99,7 +103,7 @@ export function LabReceiptDialog({
   const name = (item: ReceiptItem) => (locale === 'ar' ? item.nameAr : item.nameEn);
 
   return (
-    <aside role="dialog" aria-label={t('title')} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+    <aside role="dialog" aria-label={mode === 'pay' ? t('payTitle') : t('title')} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <div className="flex max-h-full w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg bg-background p-5 shadow-lg print:max-w-[80mm] print:border-0 print:p-0 print:shadow-none">
         {loadError && <p role="alert" className="text-sm text-destructive">{t('errors.load')}</p>}
         {!receipt && !loadError && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
@@ -157,7 +161,7 @@ export function LabReceiptDialog({
               {!receipt.paid && <p className="pt-2 text-center font-medium">{t('unpaid')}</p>}
             </div>
 
-            {!receipt.paid && (
+            {mode === 'pay' && !receipt.paid && (
               <div className="flex flex-col gap-3 border-t pt-3 print:hidden">
                 <h3 className="text-sm font-semibold">{t('payTitle')}</h3>
                 <label className="flex flex-col gap-1 text-sm">
@@ -184,10 +188,16 @@ export function LabReceiptDialog({
               </div>
             )}
 
+            {mode === 'pay' && receipt.paid && (
+              <p role="status" className="border-t pt-3 text-sm font-medium print:hidden">
+                {savedNow ? t('payDone') : t('paidAlready')}
+              </p>
+            )}
+
             <div className="flex gap-2 print:hidden">
-              <Button variant={receipt.paid ? 'default' : 'outline'} onClick={() => window.print()}>
-                {t('print')}
-              </Button>
+              {mode === 'print' && (
+                <Button onClick={() => window.print()}>{t('print')}</Button>
+              )}
               <Button variant="outline" onClick={onClose}>
                 {t('done')}
               </Button>

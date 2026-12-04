@@ -636,7 +636,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Card 12.5: receipt for lab bookings, with payment (this PR)
 - Lab bookings are paid at the desk or on the lab screen: one payment per booking, full price only, change shown (D-240). Migration `20261204160000_lab_payment`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Endpoints: `POST /staff/lab-bookings/:id/payment` and `GET /staff/lab-bookings/:id/receipt` (staff); `POST /lab/bookings/:id/payment` and `GET /lab/bookings/:id/receipt` (lab). The booked-tests list response includes `paid`; the list does not show it yet.
-- Receipt dialog with Print on the desk after booking and on the lab's booking detail (D-241).
-- Manager reports (daily and monthly): lab bookings paid, and `grandTotals` with the visits. Today's money in on the staff home includes lab payments (D-242).
-- Not in this card: lab money in the per-company, per-kind and export reports; the results gate (D-243) is card 12.6.
+- Receipt dialog with two separate buttons, Record payment and Print receipt, on the desk after booking and on the lab's booking detail (D-241).
+- Manager reports (daily and monthly): paid lab bookings are lab visits, counted in the totals, the kind breakdown (Lab), the company totals and the daily visits list (D-244). Today's money in on the staff home includes lab payments (D-242).
+- Not in this card: the results gate (D-243) is card 12.6.
 - Tests: `lab-payment.spec.ts` (payment rules, duplicate, race, not found, lab money sum). Backend suite 463 passing.

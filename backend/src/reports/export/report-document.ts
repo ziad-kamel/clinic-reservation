@@ -38,6 +38,7 @@ const LABELS: Record<Lang, Labels> = {
     kind: 'Type',
     appointment: 'Appointment',
     consultation: 'Consultation',
+    lab: 'Lab',
     gross: 'Gross',
     typeDiscount: 'Type discount',
     offerDiscount: 'Offer discount',
@@ -63,6 +64,7 @@ const LABELS: Record<Lang, Labels> = {
     kind: 'النوع',
     appointment: 'موعد',
     consultation: 'استشارة',
+    lab: 'المعمل',
     gross: 'الإجمالي',
     typeDiscount: 'خصم نوع المريض',
     offerDiscount: 'خصم العرض',
@@ -94,10 +96,10 @@ export interface DailyResult {
   timeZone: string;
   date: string;
   totals: MoneyResult;
-  byKind: { appointment: MoneyResult; consultation: MoneyResult };
+  byKind: { appointment: MoneyResult; consultation: MoneyResult; lab: MoneyResult };
   byOrganization: OrganizationResult[];
   visits: {
-    kind: 'appointment' | 'consultation';
+    kind: 'appointment' | 'consultation' | 'lab';
     startsAt: string;
     patientName: string;
     organizationName: string | null;
@@ -125,7 +127,7 @@ export interface MonthlyResult {
   timeZone: string;
   month: string;
   totals: MoneyResult;
-  byKind: { appointment: MoneyResult; consultation: MoneyResult };
+  byKind: { appointment: MoneyResult; consultation: MoneyResult; lab: MoneyResult };
   byOrganization: OrganizationResult[];
   organizationVisits: OrganizationVisitResult[];
   days: ({
@@ -195,13 +197,15 @@ export function dailyDocument(result: DailyResult, lang: Lang): ReportDocument {
     ]),
     totals: [`${l.total} (${totals.visits})`, '', '', '', '', '', ...moneyTail(totals)],
     subtotals: [
-      ...(['appointment', 'consultation'] as const).map((kind) => {
-        const part = result.byKind[kind];
-        return {
-          label: `${l[kind]} (${part.visits})`,
-          cells: ['', '', '', '', '', ...moneyTail(part)],
-        };
-      }),
+      ...(['appointment', 'consultation', 'lab'] as const)
+        .filter((kind) => kind !== 'lab' || (result.byKind.lab?.visits ?? 0) > 0)
+        .map((kind) => {
+          const part = result.byKind[kind];
+          return {
+            label: `${l[kind]} (${part.visits})`,
+            cells: ['', '', '', '', '', ...moneyTail(part)],
+          };
+        }),
       ...result.byOrganization.map((org) => ({
         label: organizationLabel(l, org),
         cells: ['', '', '', '', '', ...moneyTail(org)],
@@ -221,19 +225,21 @@ export function monthlyDocument(result: MonthlyResult, lang: Lang): ReportDocume
     meta: [{ label: l.period, value: result.month }],
     columns: [l.day, l.visits, l.gross, l.typeDiscount, l.offerDiscount, l.net],
     subtotals: [
-      ...(['appointment', 'consultation'] as const).map((kind) => {
-        const part = result.byKind[kind];
-        return {
-          label: `${l[kind]} (${part.visits})`,
-          cells: [
-            part.visits,
-            money(part.gross),
-            money(part.typeDiscount),
-            money(part.offerDiscount),
-            money(part.net),
-          ],
-        };
-      }),
+      ...(['appointment', 'consultation', 'lab'] as const)
+        .filter((kind) => kind !== 'lab' || (result.byKind.lab?.visits ?? 0) > 0)
+        .map((kind) => {
+          const part = result.byKind[kind];
+          return {
+            label: `${l[kind]} (${part.visits})`,
+            cells: [
+              part.visits,
+              money(part.gross),
+              money(part.typeDiscount),
+              money(part.offerDiscount),
+              money(part.net),
+            ],
+          };
+        }),
       ...result.byOrganization.map((org) => ({
         label: organizationLabel(l, org),
         cells: [
@@ -264,7 +270,17 @@ export function monthlyDocument(result: MonthlyResult, lang: Lang): ReportDocume
     moneyColumns: [2, 3, 4, 5],
     listing: {
       title: l.organizationVisitsTitle,
-      columns: [l.day, l.time, l.patient, l.organization, l.doctor, l.gross, l.typeDiscount, l.offerDiscount, l.net],
+      columns: [
+        l.day,
+        l.time,
+        l.patient,
+        l.organization,
+        l.doctor,
+        l.gross,
+        l.typeDiscount,
+        l.offerDiscount,
+        l.net,
+      ],
       rows: result.organizationVisits.map((v) => [
         v.date,
         clockTime(v.startsAt, result.timeZone, lang),
