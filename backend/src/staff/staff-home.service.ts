@@ -23,7 +23,7 @@ export class StaffHomeService {
     const dayStart = zonedTimeToUtc(date, 0, timeZone);
     const dayEnd = zonedTimeToUtc(nextDateString(date), 0, timeZone);
 
-    const [visits, payments] = await Promise.all([
+    const [visits, payments, labPayments] = await Promise.all([
       // Patients with a visit today, cancelled visits excluded.
       this.prisma.appointment.findMany({
         where: {
@@ -38,11 +38,19 @@ export class StaffHomeService {
         where: { clinicId: actor.clinicId, createdAt: { gte: dayStart, lt: dayEnd } },
         select: { amountPaid: true, changeGiven: true },
       }),
+      // Lab bookings paid today count as money in too (card 12.5, D-242).
+      this.prisma.labPayment.findMany({
+        where: { clinicId: actor.clinicId, createdAt: { gte: dayStart, lt: dayEnd } },
+        select: { amountPaid: true, changeGiven: true },
+      }),
     ]);
 
     const figures = staffHomeFigures(
       visits.map((v) => v.patientId),
-      payments.map((p) => ({ amountPaid: Number(p.amountPaid), changeGiven: Number(p.changeGiven) })),
+      [...payments, ...labPayments].map((p) => ({
+        amountPaid: Number(p.amountPaid),
+        changeGiven: Number(p.changeGiven),
+      })),
     );
     return { date, timeZone, ...figures };
   }

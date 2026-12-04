@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
+import { LabReceiptDialog } from './lab-receipt-dialog';
 
 type Found = { id: string; fullName: string; phone: string };
 type Test = { id: string; nameAr: string; nameEn: string; price: number };
@@ -28,6 +29,8 @@ export interface LabBookingPaths {
   createPatient?: string;
   preview: string;
   book: string;
+  /** The booking routes: `${bookings}/:id/receipt` and `${bookings}/:id/payment` (card 12.5). */
+  bookings: string;
 }
 
 export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -35,6 +38,7 @@ export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
   patients: '/staff/patients',
   preview: '/staff/lab-bookings/preview',
   book: '/staff/lab-bookings',
+  bookings: '/staff/lab-bookings',
 };
 
 export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -43,6 +47,7 @@ export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
   createPatient: '/lab/patients',
   preview: '/lab/bookings/preview',
   book: '/lab/bookings',
+  bookings: '/lab/bookings',
 };
 
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
@@ -60,6 +65,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [gender, setGender] = useState<Gender | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
@@ -377,9 +383,20 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       )}
 
       {booked && (
-        <p role="status" className="rounded-md border bg-card px-4 py-3 text-sm">
-          {t('booked', { total: money.format(booked.finalPrice) })}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-4 py-3 text-sm">
+          <p role="status">{t('booked', { total: money.format(booked.finalPrice) })}</p>
+          <Button variant="outline" onClick={() => setReceiptOpen(true)}>
+            {t('receiptAndPayment')}
+          </Button>
+        </div>
+      )}
+
+      {booked && receiptOpen && (
+        <LabReceiptDialog
+          receiptUrl={`${paths.bookings}/${booked.id}/receipt`}
+          payUrl={`${paths.bookings}/${booked.id}/payment`}
+          onClose={() => setReceiptOpen(false)}
+        />
       )}
     </section>
   );

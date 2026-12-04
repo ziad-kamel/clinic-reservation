@@ -12,6 +12,7 @@ import {
   StaffLabBookDto,
   StaffLabBookingDto,
 } from './dto/lab-booking.dto';
+import { RecordPaymentDto } from '../staff/dto/payment.dto';
 import { LabService } from './lab.service';
 
 /** Front-desk lab booking (card 12.2). Staff role only. Lab staff have no access here. */
@@ -34,6 +35,22 @@ export class StaffLabController {
   @Post('lab-bookings')
   book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
     return this.lab.book(actor, dto.patientId, dto.testIds, 'desk', dto.gender);
+  }
+
+  /** Records the full payment for a lab booking at the front desk (card 12.5, D-240). */
+  @Post('lab-bookings/:id/payment')
+  pay(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RecordPaymentDto,
+  ) {
+    return this.lab.recordPayment(actor, id, dto.amountPaid);
+  }
+
+  /** The receipt of a lab booking to print (card 12.5). */
+  @Get('lab-bookings/:id/receipt')
+  receipt(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.receipt(actor.clinicId, id);
   }
 }
 
@@ -100,5 +117,21 @@ export class LabStaffController {
   @Post('bookings')
   book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
     return this.lab.book(actor, dto.patientId, dto.testIds, 'lab', dto.gender);
+  }
+
+  /** Records the full payment for a lab booking on the lab screen (card 12.5, D-240). */
+  @Post('bookings/:id/payment')
+  pay(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RecordPaymentDto,
+  ) {
+    return this.lab.recordPayment(actor, id, dto.amountPaid);
+  }
+
+  /** The receipt of a lab booking to print (card 12.5). */
+  @Get('bookings/:id/receipt')
+  receipt(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.receipt(actor.clinicId, id);
   }
 }

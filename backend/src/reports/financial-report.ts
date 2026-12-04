@@ -41,6 +41,33 @@ export function visitMoney(visit: CompletedVisitSnapshot): MoneyLine {
   };
 }
 
+/** Turns the stored price snapshot of a visit or lab test into numbers (Decimal or number in, numbers out). */
+export function snapshotOf(visit: {
+  priceSnapshot: { toString(): string } | number;
+  typeDiscountPercent: { toString(): string } | number;
+  offerDiscountPercent: { toString(): string } | number | null;
+}): CompletedVisitSnapshot {
+  return {
+    priceSnapshot: Number(visit.priceSnapshot),
+    typeDiscountPercent: Number(visit.typeDiscountPercent),
+    offerDiscountPercent: Number(visit.offerDiscountPercent ?? 0),
+  };
+}
+
+/**
+ * Money for one lab booking (card 12.5, D-242): each test is priced as a visit is (D-199), and the booking is the
+ * sum of its tests. The net equals the booking's stored final price.
+ */
+export function labBookingMoney(items: readonly CompletedVisitSnapshot[]): MoneyLine {
+  const totals = sumMoney(items.map((item) => visitMoney(item)));
+  return {
+    gross: totals.gross,
+    typeDiscount: totals.typeDiscount,
+    offerDiscount: totals.offerDiscount,
+    net: totals.net,
+  };
+}
+
 /** Totals per kind of visit (D-205): appointments and consultations, each in whole cents. */
 export function totalsByKind<T extends MoneyLine & { kind: VisitKind }>(lines: readonly T[]) {
   return {

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
+import { LabReceiptDialog } from './lab-receipt-dialog';
 import { Link } from '@/i18n/navigation';
 
 type Gender = 'male' | 'female';
@@ -50,6 +51,7 @@ export function LabBookingsScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [receiptOpen, setReceiptOpen] = useState(false);
 
   useEffect(() => {
     apiFetch<ListResponse>(`/lab/bookings?page=${page}&pageSize=20`)
@@ -190,7 +192,20 @@ export function LabBookingsScreen() {
             <span>{t('total')}</span>
             <span>{money.format(detail.finalPrice)}</span>
           </div>
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={() => setReceiptOpen(true)}>
+              {t('receiptAndPayment')}
+            </Button>
+          </div>
         </div>
+      )}
+
+      {detail && receiptOpen && (
+        <LabReceiptDialog
+          receiptUrl={`/lab/bookings/${detail.id}/receipt`}
+          payUrl={`/lab/bookings/${detail.id}/payment`}
+          onClose={() => setReceiptOpen(false)}
+        />
       )}
     </section>
   );
