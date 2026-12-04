@@ -92,7 +92,8 @@
     "registerPhone": "Mobile number",
     "registerHint": "The mobile number is the patient's first password, as at the front desk.",
     "registerSave": "Register and continue",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "receiptAndPayment": "Receipt and payment"
   },
   "lab": {
     "title": "Booked lab tests",
@@ -119,7 +120,8 @@
       "load": "The booked tests could not be loaded. Please refresh the page.",
       "detail": "This booking could not be opened. Please try again."
     },
-    "bookTests": "Book lab tests"
+    "bookTests": "Book lab tests",
+    "receiptAndPayment": "Receipt and payment"
   },
   "login": {
     "title": "Staff sign in",
@@ -701,6 +703,11 @@
       "title": "Revenue by company",
       "company": "Company",
       "none": "Without organization"
+    },
+    "lab": {
+      "paidBookings": "Lab bookings paid",
+      "net": "Lab money (net)",
+      "grandNet": "Total money, visits and lab (net)"
     }
   },
   "desk": {
@@ -789,5 +796,29 @@
     "patientDiscount": "Patient discount ({percent}%)",
     "offerDiscount": "Offer ({percent}%)",
     "totalToPay": "Total to pay"
+  },
+  "labReceipt": {
+    "title": "Lab receipt",
+    "loading": "Loading…",
+    "print": "Print",
+    "done": "Close",
+    "price": "Price",
+    "typeDiscount": "Patient type discount",
+    "offerDiscount": "Offer discount",
+    "total": "Total",
+    "paid": "Paid",
+    "change": "Change",
+    "unpaid": "Not paid yet",
+    "payTitle": "Record payment",
+    "amountPaid": "Amount paid",
+    "fullOnly": "The amount must cover the full price.",
+    "save": "Record payment",
+    "saving": "Saving…",
+    "errors": {
+      "load": "The receipt could not be loaded.",
+      "paid": "This booking is already paid.",
+      "short": "The amount must cover the full price.",
+      "payment": "The payment could not be recorded. Try again."
+    }
   }
 }

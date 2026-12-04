@@ -2,6 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { buildDashboardFigures, type DoctorForStats } from './dashboard-stats';
 import {
+  labBookingMoney,
+  snapshotOf,
   sumMoney,
   totalsByKind,
   totalsByOrganization,
@@ -115,6 +117,7 @@ export class ReportsService {
       offerTitleAr: visit.offer?.titleAr ?? null,
       ...visitMoney(snapshotOf(visit)),
     }));
+    const labLines = labLinesOf(await this.labPayments(clinicId, window), timeZone);
     return {
       timeZone,
       date: day,
@@ -122,6 +125,9 @@ export class ReportsService {
       byKind: totalsByKind(lines),
       byOrganization: totalsByOrganization(lines),
       visits: lines,
+      // Lab bookings paid on the day (card 12.5, D-242). grandTotals is visits and lab bookings together.
+      lab: { totals: sumMoney(labLines), payments: labLines },
+      grandTotals: sumMoney([...lines, ...labLines]),
     };
   }
 
@@ -143,9 +149,21 @@ export class ReportsService {
       });
       byDay.set(day, bucket);
     }
+    const labLines = labLinesOf(await this.labPayments(clinicId, window), timeZone);
+    const labByDay = new Map<string, LabLine[]>();
+    for (const line of labLines) {
+      labByDay.set(line.date, [...(labByDay.get(line.date) ?? []), line]);
+    }
     const days = datesBetween(window.from, window.to).map((date) => {
       const lines = byDay.get(date) ?? [];
-      return { date, ...sumMoney(lines), byKind: totalsByKind(lines) };
+      const labDay = labByDay.get(date) ?? [];
+      return {
+        date,
+        ...sumMoney(lines),
+        byKind: totalsByKind(lines),
+        lab: sumMoney(labDay),
+        grandTotals: sumMoney([...lines, ...labDay]),
+      };
     });
     const allLines = [...byDay.values()].flat();
     // Visits of patients who belong to an organization, grouped by the organization's name (Phase 11 follow-up).
@@ -182,6 +200,8 @@ export class ReportsService {
       byOrganization: totalsByOrganization(allLines),
       organizationVisits,
       days,
+      lab: { totals: sumMoney(labLines), payments: labLines },
+      grandTotals: sumMoney([...allLines, ...labLines]),
     };
   }
 
@@ -219,6 +239,26 @@ export class ReportsService {
     });
   }
 
+  /** Lab payments recorded in the window, with the tests of each booking (card 12.5, D-242). */
+  private async labPayments(clinicId: string, window: ReportWindow) {
+    return this.prisma.labPayment.findMany({
+      where: { clinicId, createdAt: { gte: window.startsAt, lt: window.endsBefore } },
+      select: {
+        id: true,
+        createdAt: true,
+        labBooking: {
+          select: {
+            patient: { select: { fullName: true, organizationName: true } },
+            items: {
+              select: { priceSnapshot: true, typeDiscountPercent: true, offerDiscountPercent: true },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
   private async clinicTimeZone(clinicId: string): Promise<string> {
     const clinic = await this.prisma.clinic.findUnique({
       where: { id: clinicId },
@@ -249,14 +289,37 @@ export function monthWindow(month: string, timeZone: string): ReportWindow {
   return rangeWindow(`${month}-01`, last, timeZone);
 }
 
-function snapshotOf(visit: {
-  priceSnapshot: { toString(): string } | number;
-  typeDiscountPercent: { toString(): string } | number;
-  offerDiscountPercent: { toString(): string } | number | null;
-}) {
-  return {
-    priceSnapshot: Number(visit.priceSnapshot),
-    typeDiscountPercent: Number(visit.typeDiscountPercent),
-    offerDiscountPercent: Number(visit.offerDiscountPercent ?? 0),
-  };
+/** One paid lab booking in a report: its money, and when and for whom it was paid (card 12.5). */
+export type LabLine = MoneyLine & {
+  id: string;
+  /** The clinic day it was paid, YYYY-MM-DD. */
+  date: string;
+  paidAt: string;
+  patientName: string;
+  organizationName: string | null;
+};
+
+function labLinesOf(
+  payments: readonly {
+    id: string;
+    createdAt: Date;
+    labBooking: {
+      patient: { fullName: string; organizationName: string | null };
+      items: {
+        priceSnapshot: { toString(): string } | number;
+        typeDiscountPercent: { toString(): string } | number;
+        offerDiscountPercent: { toString(): string } | number | null;
+      }[];
+    };
+  }[],
+  timeZone: string,
+): LabLine[] {
+  return payments.map((payment) => ({
+    id: payment.id,
+    date: dateInZone(payment.createdAt, timeZone),
+    paidAt: payment.createdAt.toISOString(),
+    patientName: payment.labBooking.patient.fullName,
+    organizationName: payment.labBooking.patient.organizationName,
+    ...labBookingMoney(payment.labBooking.items.map((item) => snapshotOf(item))),
+  }));
 }

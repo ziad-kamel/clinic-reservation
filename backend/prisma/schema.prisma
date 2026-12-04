@@ -56,6 +56,7 @@ model Clinic {
   payments               Payment[]
   labTests               LabTest[]
   labBookings            LabBooking[]
+  labPayments            LabPayment[]
 
   @@map("clinics")
 }
@@ -462,10 +463,29 @@ model LabBooking {
   clinic   Clinic            @relation(fields: [clinicId], references: [id])
   patient  Patient           @relation(fields: [patientId], references: [id])
   items    LabBookingItem[]
+  payment  LabPayment?
 
   @@index([clinicId, createdAt])
   @@index([patientId, createdAt])
   @@map("lab_bookings")
+}
+
+/// One payment per lab booking, covering the full final price (card 12.5, D-240). Change is paid minus the price.
+/// Money in and the manager's money totals count it on the day it is paid (D-242).
+model LabPayment {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId         String   @map("clinic_id") @db.Uuid
+  labBookingId     String   @unique @map("lab_booking_id") @db.Uuid
+  amountPaid       Decimal  @map("amount_paid") @db.Decimal(10, 2)
+  changeGiven      Decimal  @map("change_given") @db.Decimal(10, 2)
+  recordedByUserId String   @map("recorded_by_user_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic     Clinic     @relation(fields: [clinicId], references: [id])
+  labBooking LabBooking @relation(fields: [labBookingId], references: [id])
+
+  @@index([clinicId, createdAt])
+  @@map("lab_payments")
 }
 
 /// One test inside a lab booking. The name and prices are copied at booking time, so a later change does not

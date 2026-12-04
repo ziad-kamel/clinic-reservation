@@ -10,6 +10,8 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeEgyptianMobile } from '../auth/phone';
 import { hashPassword } from '../auth/password';
+import { snapshotOf, visitMoney } from '../reports/financial-report';
+import { changeFor } from '../staff/payment.rules';
 import {
   biggestLabOffer,
   labTotal,
@@ -25,6 +27,7 @@ import {
 
 const TESTS_NOT_AVAILABLE =
   'One or more of these tests is not available. Please refresh the list and try again.';
+const ALREADY_PAID = 'This lab booking is already paid.';
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
 
@@ -127,6 +130,7 @@ export class LabService {
           finalPrice: true,
           patient: { select: { fullName: true, phone: true } },
           _count: { select: { items: true } },
+          payment: { select: { id: true } },
         },
       }),
       this.prisma.labBooking.count({ where: { clinicId } }),
@@ -141,6 +145,7 @@ export class LabService {
         patientGender: row.patientGender,
         testCount: row._count.items,
         finalPrice: Number(row.finalPrice),
+        paid: row.payment !== null,
       })),
       total,
       page: range.page,
@@ -197,6 +202,109 @@ export class LabService {
           item.offerDiscountPercent === null ? null : Number(item.offerDiscountPercent),
         finalPrice: Number(item.finalPrice),
       })),
+    };
+  }
+
+  /**
+   * Records the full payment for a lab booking (card 12.5, D-240). Front desk and lab staff. One payment per booking,
+   * and it must cover the full price, as for visits (D-207). Change is what the patient is given back.
+   */
+  async recordPayment(actor: AuthUser, bookingId: string, amountPaid: number) {
+    const booking = await this.prisma.labBooking.findFirst({
+      where: { id: bookingId, clinicId: actor.clinicId },
+      select: { id: true, finalPrice: true, payment: { select: { id: true } } },
+    });
+    if (!booking) {
+      throw new NotFoundException('Lab booking not found.');
+    }
+    if (booking.payment !== null) {
+      throw new ConflictException(ALREADY_PAID);
+    }
+    const price = Number(booking.finalPrice);
+    const { covers, change } = changeFor(price, amountPaid);
+    if (!covers) {
+      throw new BadRequestException('The payment must cover the full price.');
+    }
+    try {
+      const payment = await this.prisma.labPayment.create({
+        data: {
+          clinicId: actor.clinicId,
+          labBookingId: booking.id,
+          amountPaid,
+          changeGiven: change,
+          recordedByUserId: actor.subjectId,
+        },
+        select: { id: true },
+      });
+      await this.audit.record(actor, 'create', 'lab_payments', payment.id);
+      return { bookingId: booking.id, finalPrice: price, amountPaid, changeGiven: change };
+    } catch (err) {
+      if ((err as { code?: string }).code === 'P2002') {
+        throw new ConflictException(ALREADY_PAID);
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * The receipt for one lab booking (card 12.5, D-240): each test with its price and discounts, the total, and the
+   * payment and change if it is paid. The figures come from the booking's snapshots, so they match the booking.
+   */
+  async receipt(clinicId: string, bookingId: string) {
+    const row = await this.prisma.labBooking.findFirst({
+      where: { id: bookingId, clinicId },
+      select: {
+        id: true,
+        createdAt: true,
+        finalPrice: true,
+        patient: { select: { fullName: true, phone: true } },
+        items: {
+          orderBy: { nameEn: 'asc' },
+          select: {
+            nameAr: true,
+            nameEn: true,
+            priceSnapshot: true,
+            typeDiscountPercent: true,
+            offerDiscountPercent: true,
+            finalPrice: true,
+          },
+        },
+        payment: { select: { amountPaid: true, changeGiven: true, createdAt: true } },
+      },
+    });
+    if (!row) {
+      throw new NotFoundException('Lab booking not found.');
+    }
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: clinicId },
+      select: { name: true, timezone: true },
+    });
+    if (!clinic) {
+      throw new NotFoundException('Clinic not found.');
+    }
+    return {
+      clinicName: clinic.name,
+      timeZone: clinic.timezone,
+      bookingId: row.id,
+      createdAt: row.createdAt.toISOString(),
+      patientName: row.patient.fullName,
+      patientPhone: row.patient.phone,
+      items: row.items.map((item) => {
+        const money = visitMoney(snapshotOf(item));
+        return {
+          nameAr: item.nameAr,
+          nameEn: item.nameEn,
+          price: money.gross,
+          typeDiscount: money.typeDiscount,
+          offerDiscount: money.offerDiscount,
+          finalPrice: Number(item.finalPrice),
+        };
+      }),
+      finalPrice: Number(row.finalPrice),
+      paid: row.payment !== null,
+      amountPaid: row.payment ? Number(row.payment.amountPaid) : null,
+      changeGiven: row.payment ? Number(row.payment.changeGiven) : null,
+      paidAt: row.payment ? row.payment.createdAt.toISOString() : null,
     };
   }
 

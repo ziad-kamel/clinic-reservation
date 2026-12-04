@@ -30,6 +30,8 @@ type DailyVisit = {
 type ByKind = { appointment: Money; consultation: Money };
 // Revenue per company (D-220). A null name is a visit without one, shown as "Without organization".
 type ByOrganization = Money & { organizationName: string | null };
+// Lab bookings paid in the period (card 12.5, D-242). Their money is in grandTotals with the visits.
+type LabMoney = { totals: Money };
 type DailyData = {
   timeZone: string;
   date: string;
@@ -37,6 +39,8 @@ type DailyData = {
   byKind: ByKind;
   byOrganization: ByOrganization[];
   visits: DailyVisit[];
+  lab: LabMoney;
+  grandTotals: Money;
 };
 type MonthlyDay = Money & { date: string };
 // One visit by a patient who belongs to an organization (Phase 11 follow-up).
@@ -60,6 +64,8 @@ type MonthlyData = {
   byOrganization: ByOrganization[];
   organizationVisits: OrganizationVisit[];
   days: MonthlyDay[];
+  lab: LabMoney;
+  grandTotals: Money;
 };
 
 // The reports tabs shared by the statistics page and both financial pages.
@@ -169,6 +175,7 @@ export function DailyReportScreen() {
           aria-busy={loading}
         >
           <MoneySummary totals={data.totals} money={money} />
+          <LabSummary lab={data.lab.totals} grandTotals={data.grandTotals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
@@ -257,6 +264,7 @@ export function MonthlyReportScreen() {
           aria-busy={loading}
         >
           <MoneySummary totals={data.totals} money={money} />
+          <LabSummary lab={data.lab.totals} grandTotals={data.grandTotals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
           <div className="overflow-x-auto rounded-lg border bg-card">
@@ -379,6 +387,34 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
   ];
   return (
     <div className="grid gap-4 sm:grid-cols-5">
+      {items.map((item) => (
+        <div key={item.label} className="rounded-lg border bg-card p-4">
+          <p className="text-xs text-muted-foreground">{item.label}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Lab bookings paid in the period, and the money with the visits (card 12.5, D-242). */
+function LabSummary({
+  lab,
+  grandTotals,
+  money,
+}: {
+  lab: Money;
+  grandTotals: Money;
+  money: (value: number) => string;
+}) {
+  const t = useTranslations('reports');
+  const items: { label: string; value: ReactNode }[] = [
+    { label: t('lab.paidBookings'), value: lab.visits },
+    { label: t('lab.net'), value: money(lab.net) },
+    { label: t('lab.grandNet'), value: money(grandTotals.net) },
+  ];
+  return (
+    <div className="grid gap-4 sm:grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="rounded-lg border bg-card p-4">
           <p className="text-xs text-muted-foreground">{item.label}</p>
