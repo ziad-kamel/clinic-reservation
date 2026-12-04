@@ -2,17 +2,28 @@ import { canManageAccount, manageableRolesFor } from './account-rules';
 
 describe('account rules', () => {
   it('lets the super-admin manage every manageable role, managers included', () => {
-    expect(manageableRolesFor('super_admin')).toEqual(['manager', 'doctor', 'staff', 'marketer']);
+    expect(manageableRolesFor('super_admin')).toEqual([
+      'manager',
+      'doctor',
+      'staff',
+      'marketer',
+      'lab',
+    ]);
     expect(canManageAccount('super_admin', 'manager')).toBe(true);
     expect(canManageAccount('super_admin', 'doctor')).toBe(true);
   });
 
-  it('lets a manager manage doctor, staff and marketer, but never another manager', () => {
-    expect(manageableRolesFor('manager')).toEqual(['doctor', 'staff', 'marketer']);
+  it('lets a manager manage doctor, staff, marketer and lab, but never another manager', () => {
+    expect(manageableRolesFor('manager')).toEqual(['doctor', 'staff', 'marketer', 'lab']);
     expect(canManageAccount('manager', 'doctor')).toBe(true);
     expect(canManageAccount('manager', 'staff')).toBe(true);
     expect(canManageAccount('manager', 'marketer')).toBe(true);
+    expect(canManageAccount('manager', 'lab')).toBe(true);
     expect(canManageAccount('manager', 'manager')).toBe(false);
+  });
+
+  it('lets the super-admin create lab accounts (D-234)', () => {
+    expect(canManageAccount('super_admin', 'lab')).toBe(true);
   });
 
   it('never lets anyone manage a super-admin account through this API', () => {

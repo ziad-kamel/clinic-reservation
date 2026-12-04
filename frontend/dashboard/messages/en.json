@@ -42,7 +42,8 @@
     "offers": "Offers",
     "profile": "My profile",
     "patients": "Patients",
-    "today": "Today's patients"
+    "today": "Today's patients",
+    "lab": "Laboratory"
   },
   "soon": "Coming soon",
   "roles": {
@@ -50,7 +51,12 @@
     "manager": "Manager",
     "doctor": "Doctor",
     "staff": "Staff",
-    "marketer": "Marketer"
+    "marketer": "Marketer",
+    "lab": "Lab"
+  },
+  "lab": {
+    "title": "Laboratory",
+    "subtitle": "Lab tests booked for patients will appear here."
   },
   "login": {
     "title": "Staff sign in",

@@ -603,3 +603,15 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Still open from 2 Dec: landing phrase wording before go-live, the 30% clinic-wide offer (left running), and the dev Supabase region question (Frankfurt in the plan, Ireland in D-128).
 - On hold, unchanged: Phase 8 WhatsApp Cloud API (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 
+
+## 4 Dec 2026: lab phase started (Phase 12)
+
+### Card 12.1: lab role and lab dashboard (this PR)
+- Added the `lab` value to the `user_role` enum (migration `20261204120000_lab_role`). Ziad runs `npm run db:deploy` on dev before testing.
+- Admins (super-admin and manager) create and manage lab accounts through the existing account screen (D-234).
+- Only the lab role sees the Laboratory menu item and can open `/lab`. The page is a placeholder; the lab screens come in cards 12.2 to 12.12.
+- Tests: `account-rules.spec.ts` covers the lab rules. No frontend test runner exists, so the dashboard route gate is checked by typecheck and by manual testing.
+
+### Open items
+- Card 12.1 waits for its PR to merge and for Ziad's manual test.
+- Lab role discussion is no longer open: the lab decisions in the project chat are the working rules for Phase 12.

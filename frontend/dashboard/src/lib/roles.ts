@@ -1,7 +1,7 @@
 // Staff roles and the dashboard menu. The backend enforces the same rules with @Roles() (D-132).
 // The frontend only hides and redirects, so a user can never see a page the backend would refuse.
 
-export const ROLES = ['super_admin', 'manager', 'doctor', 'staff', 'marketer'] as const;
+export const ROLES = ['super_admin', 'manager', 'doctor', 'staff', 'marketer', 'lab'] as const;
 export type Role = (typeof ROLES)[number];
 
 export type MenuKey =
@@ -15,7 +15,8 @@ export type MenuKey =
   | 'bookings'
   | 'patients'
   | 'offers'
-  | 'profile';
+  | 'profile'
+  | 'lab';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
 export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
@@ -34,6 +35,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
+  // Card 12.1: only the lab role opens the lab dashboard (D-234).
+  { key: 'lab', href: '/lab', roles: ['lab'], live: true },
 ];
 
 export function menuFor(role: Role): MenuItem[] {

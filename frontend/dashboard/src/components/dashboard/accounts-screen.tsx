@@ -23,13 +23,13 @@ type Issued = { account: Account; temporaryPassword: string };
 
 type Notice = { name: string; password: string; created: boolean };
 
-// Mirrors the backend rules in backend/src/accounts/account-rules.ts (D-48, D-139).
+// Mirrors the backend rules in backend/src/accounts/account-rules.ts (D-48, D-139, D-234).
 function creatableRoles(actorRole: Role): Role[] {
   if (actorRole === 'super_admin') {
-    return ['manager', 'doctor', 'staff', 'marketer'];
+    return ['manager', 'doctor', 'staff', 'marketer', 'lab'];
   }
   if (actorRole === 'manager') {
-    return ['doctor', 'staff', 'marketer'];
+    return ['doctor', 'staff', 'marketer', 'lab'];
   }
   return [];
 }
