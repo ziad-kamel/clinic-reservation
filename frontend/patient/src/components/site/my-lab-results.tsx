@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
 
-type Test = { nameAr: string; nameEn: string; value: string };
+type Test = { nameAr: string; nameEn: string; value: string; flag: 'high' | 'normal' | 'low' | null };
 type Result = { id: string; publishedAt: string | null; tests: Test[] };
 
 // The patient's published lab results, newest first. A result appears only after the lab publishes all its tests (D-245).
@@ -57,6 +57,7 @@ export function MyLabResults() {
               <tr>
                 <th className="py-1 text-start font-medium">{t('test')}</th>
                 <th className="py-1 text-start font-medium">{t('value')}</th>
+                <th className="py-1 text-start font-medium">{t('flag')}</th>
               </tr>
             </thead>
             <tbody>
@@ -64,6 +65,7 @@ export function MyLabResults() {
                 <tr key={index} className="border-t">
                   <td className="py-2">{locale === 'ar' ? test.nameAr : test.nameEn}</td>
                   <td className="py-2 tabular-nums">{test.value}</td>
+                  <td className="py-2">{test.flag ? t(`flags.${test.flag}`) : ''}</td>
                 </tr>
               ))}
             </tbody>

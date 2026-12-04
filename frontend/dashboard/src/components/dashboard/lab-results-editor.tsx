@@ -5,11 +5,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 
+export type ResultFlag = 'high' | 'normal' | 'low';
+const FLAGS: ResultFlag[] = ['high', 'normal', 'low'];
+
 export type ResultItem = {
   itemId: string;
   nameAr: string;
   nameEn: string;
   value: string | null;
+  flag: ResultFlag | null;
 };
 
 // Result entry for one booking (card 12.6, D-245). Each test is saved on its own. Publishing needs every test filled in
@@ -30,6 +34,7 @@ export function LabResultsEditor({
   const t = useTranslations('labResults');
   const locale = useLocale();
   const [values, setValues] = useState<Record<string, string>>({});
+  const [flags, setFlags] = useState<Record<string, ResultFlag | ''>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,11 +42,12 @@ export function LabResultsEditor({
   // Show what is saved on the server whenever the booking reloads.
   useEffect(() => {
     setValues(Object.fromEntries(items.map((item) => [item.itemId, item.value ?? ''])));
+    setFlags(Object.fromEntries(items.map((item) => [item.itemId, item.flag ?? ''])));
   }, [items]);
 
   const locked = publishedAt !== null;
   const name = (item: ResultItem) => (locale === 'ar' ? item.nameAr : item.nameEn);
-  const allFilled = items.every((item) => item.value !== null);
+  const allFilled = items.every((item) => item.value !== null && item.flag !== null);
   const when = publishedAt
     ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
         dateStyle: 'medium',
@@ -52,18 +58,19 @@ export function LabResultsEditor({
 
   function refusedMessage(err: unknown): string {
     if (err instanceof ApiError && err.status === 409) return t('errors.refused');
-    if (err instanceof ApiError && err.status === 400) return t('errors.empty');
+    if (err instanceof ApiError && err.status === 400) return t('errors.check');
     return t('errors.network');
   }
 
   async function save(item: ResultItem) {
     const value = (values[item.itemId] ?? '').trim();
+    const flag = flags[item.itemId] || null;
     setError(null);
     setBusyId(item.itemId);
     try {
       await apiFetch(`/lab/bookings/${bookingId}/items/${item.itemId}/result`, {
         method: 'PUT',
-        body: { value },
+        body: { value, flag },
       });
       onChanged();
     } catch (err) {
@@ -97,7 +104,10 @@ export function LabResultsEditor({
 
       <ul className="flex flex-col gap-2">
         {items.map((item) => {
-          const dirty = (values[item.itemId] ?? '').trim() !== (item.value ?? '');
+          const value = (values[item.itemId] ?? '').trim();
+          const flag = flags[item.itemId] || '';
+          const dirty = value !== (item.value ?? '') || flag !== (item.flag ?? '');
+          const ready = value !== '' && flag !== '';
           return (
             <li key={item.itemId} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="min-w-40 flex-1">{name(item)}</span>
@@ -107,14 +117,30 @@ export function LabResultsEditor({
                 onChange={(e) => setValues((prev) => ({ ...prev, [item.itemId]: e.target.value }))}
                 disabled={locked || !paid}
                 maxLength={500}
-                className="w-48 rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
+                className="w-40 rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
               />
+              <select
+                aria-label={`${name(item)} · ${t('flagLabel')}`}
+                value={flag}
+                onChange={(e) =>
+                  setFlags((prev) => ({ ...prev, [item.itemId]: e.target.value as ResultFlag | '' }))
+                }
+                disabled={locked || !paid}
+                className="rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
+              >
+                <option value="">{t('selectFlag')}</option>
+                {FLAGS.map((option) => (
+                  <option key={option} value={option}>
+                    {t(`flags.${option}`)}
+                  </option>
+                ))}
+              </select>
               {!locked && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => save(item)}
-                  disabled={!paid || busyId !== null || !dirty || (values[item.itemId] ?? '').trim() === ''}
+                  disabled={!paid || busyId !== null || !dirty || !ready}
                 >
                   {busyId === item.itemId ? t('saving') : t('save')}
                 </Button>

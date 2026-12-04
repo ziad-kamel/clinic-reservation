@@ -6,6 +6,9 @@ export const LAB_BOOKING_MAX_TESTS = 20;
 
 /** The gender a lab booking records (card 12.3). Required at every lab booking. */
 export const LAB_GENDERS = ['male', 'female'] as const;
+/** Whether a test's value is high, normal or low (card 12.6 follow-up). */
+export const LAB_RESULT_FLAGS = ['high', 'normal', 'low'] as const;
+export type LabResultFlag = (typeof LAB_RESULT_FLAGS)[number];
 export type LabGender = (typeof LAB_GENDERS)[number];
 
 /** Page size of the lab booked-tests list (card 12.3). */

@@ -480,6 +480,8 @@ model LabResult {
   clinicId            String   @map("clinic_id") @db.Uuid
   labBookingItemId    String   @unique @map("lab_booking_item_id") @db.Uuid
   value               String
+  /// Whether the value is high, normal or low (card 12.6 follow-up). Required before publishing.
+  flag                String?
   enteredByUserId     String   @map("entered_by_user_id") @db.Uuid
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

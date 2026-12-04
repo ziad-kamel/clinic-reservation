@@ -318,6 +318,12 @@
     "errors": {
       "signIn": "Please sign in to see your lab results.",
       "network": "Your lab results could not be loaded. Please try again."
+    },
+    "flag": "Flag",
+    "flags": {
+      "high": "High",
+      "normal": "Normal",
+      "low": "Low"
     }
   }
 }

@@ -144,7 +144,7 @@ export class LabStaffController {
     @Param('itemId', ParseUUIDPipe) itemId: string,
     @Body() dto: SaveLabResultDto,
   ) {
-    return this.lab.saveResult(actor, id, itemId, dto.value);
+    return this.lab.saveResult(actor, id, itemId, dto.value, dto.flag);
   }
 
   /** Publishes the results of a booking, once every test has a value (card 12.6, D-245). */

@@ -652,3 +652,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Card 12.6 follow-up: paid flag and separate results page (this PR)
 - The booked-tests list shows a Paid or Not paid flag and a Published flag on every booking card. The list response carries `paid` and `published`.
 - Entering results moved to its own page. The Enter results button is disabled until the booking is paid (D-246).
+
+### Card 12.6 follow-up 2: high, normal or low flag (this PR)
+- Each test's result needs a flag, chosen from a dropdown next to the value (D-247). Migration `20261204180000_lab_result_flag`.
+- Publishing needs every test to have a value and a flag. The patient sees the flag next to each value.
