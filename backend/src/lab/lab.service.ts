@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -7,11 +8,14 @@ import {
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizeEgyptianMobile } from '../auth/phone';
+import { hashPassword } from '../auth/password';
 import {
   biggestLabOffer,
   labTotal,
   pageCount,
   pageRange,
+  patientSearch,
   priceLabTest,
   uniqueTestIds,
   type LabGender,
@@ -22,7 +26,7 @@ import {
 const TESTS_NOT_AVAILABLE =
   'One or more of these tests is not available. Please refresh the list and try again.';
 
-export type LabBookingSource = 'desk' | 'patient';
+export type LabBookingSource = 'desk' | 'patient' | 'lab';
 
 /**
  * Lab test booking (card 12.2, D-235, D-236) and the lab staff's booked-tests list (card 12.3).
@@ -194,6 +198,62 @@ export class LabService {
         finalPrice: Number(item.finalPrice),
       })),
     };
+  }
+
+  /** Patients of the clinic for the lab's booking form, at most 10 (card 12.4). Name or phone. */
+  async searchPatients(clinicId: string, input: string) {
+    const search = patientSearch(input);
+    if (!search) return [];
+    const where =
+      search.by === 'phone'
+        ? { clinicId, phone: { contains: search.digits } }
+        : { clinicId, fullName: { contains: search.text, mode: 'insensitive' as const } };
+    return this.prisma.patient.findMany({
+      where,
+      orderBy: { fullName: 'asc' },
+      take: 10,
+      select: { id: true, fullName: true, phone: true, gender: true },
+    });
+  }
+
+  /**
+   * Registers a new patient from the lab booking form (card 12.4). The rules match the front desk (card 10.7):
+   * the phone number is the first password and the patient changes it on first sign-in.
+   */
+  async createPatient(actor: AuthUser, fullName: string, rawPhone: string) {
+    const phone = normalizeEgyptianMobile(rawPhone);
+    if (!phone) {
+      throw new BadRequestException('Enter a valid Egyptian mobile number.');
+    }
+    const defaultType = await this.prisma.patientType.findFirst({
+      where: { clinicId: actor.clinicId, code: 'normal' },
+      select: { id: true },
+    });
+    if (!defaultType) {
+      throw new NotFoundException('The default patient type is missing for this clinic.');
+    }
+    const taken = await this.prisma.patient.findUnique({
+      where: { clinicId_phone: { clinicId: actor.clinicId, phone } },
+      select: { id: true },
+    });
+    if (taken) {
+      throw new ConflictException('A patient with this phone number already exists.');
+    }
+    const local = `0${phone.slice(3)}`;
+    const patient = await this.prisma.patient.create({
+      data: {
+        clinicId: actor.clinicId,
+        patientTypeId: defaultType.id,
+        phone,
+        fullName: fullName.trim(),
+        consentWhatsapp: false,
+        passwordHash: await hashPassword(local),
+        mustChangePassword: true,
+      },
+      select: { id: true, fullName: true, phone: true },
+    });
+    await this.audit.record(actor, 'create', 'patients', patient.id);
+    return patient;
   }
 
   /** Prices the tests for a patient. `db` is the database or the transaction the booking runs in. */

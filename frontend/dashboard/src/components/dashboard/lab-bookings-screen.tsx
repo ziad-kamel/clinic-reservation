@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
+import { Link } from '@/i18n/navigation';
 
 type Gender = 'male' | 'female';
 type ListItem = {
@@ -93,6 +94,12 @@ export function LabBookingsScreen() {
       <div>
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
+        <Link
+          href="/lab/book"
+          className="mt-3 inline-flex rounded-md border px-3 py-2 text-sm hover:bg-muted"
+        >
+          {t('bookTests')}
+        </Link>
       </div>
 
       {error && (

@@ -7,9 +7,12 @@ import {
   IsIn,
   IsInt,
   IsOptional,
+  IsString,
   IsUUID,
   Max,
+  MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 import { LAB_BOOKING_MAX_TESTS, LAB_GENDERS, type LabGender } from '../lab.rules';
 
@@ -60,4 +63,28 @@ export class LabBookingsQueryDto {
   @Min(1)
   @Max(50)
   pageSize?: number;
+}
+
+/** The lab's patient search on the booking form: a name or a phone number (card 12.4). */
+export class LabPatientSearchQueryDto {
+  @ApiPropertyOptional({ minLength: 2, maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
+}
+
+/** A new patient registered from the lab booking form (card 12.4). */
+export class CreateLabPatientDto {
+  @ApiProperty({ minLength: 2, maxLength: 120 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  fullName!: string;
+
+  @ApiProperty({ description: 'An Egyptian mobile number, in any spelling' })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(20)
+  phone!: string;
 }

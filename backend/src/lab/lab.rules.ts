@@ -97,3 +97,19 @@ export function labTotal(lines: readonly LabPriceLine[]): number {
 export function pageCount(total: number, pageSize: number): number {
   return Math.max(1, Math.ceil(total / pageSize));
 }
+
+/** How the lab searches for a patient (card 12.4): by phone when the input is digits, otherwise by name. */
+export type PatientSearch = { by: 'phone'; digits: string } | { by: 'name'; text: string };
+
+export function patientSearch(input: string): PatientSearch | null {
+  const text = input.trim();
+  if (text.length < 2) return null;
+  if (/^[\d\s+()-]+$/.test(text)) {
+    let digits = text.replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.startsWith('20')) digits = digits.slice(2);
+    if (digits.startsWith('0')) digits = digits.slice(1);
+    return digits.length >= 2 ? { by: 'phone', digits } : null;
+  }
+  return { by: 'name', text };
+}

@@ -4,8 +4,10 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
 import {
+  CreateLabPatientDto,
   LabBookingsQueryDto,
   LabBookingTestsDto,
+  LabPatientSearchQueryDto,
   PatientLabBookDto,
   StaffLabBookDto,
   StaffLabBookingDto,
@@ -72,5 +74,31 @@ export class LabStaffController {
   @Get('bookings/:id')
   detail(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.lab.getBooking(actor.clinicId, id);
+  }
+
+  /** Booking from the lab's own screen (card 12.4). The same rules as the front desk. */
+  @Get('tests')
+  tests(@CurrentUser() actor: AuthUser) {
+    return this.lab.listTests(actor.clinicId);
+  }
+
+  @Get('patients')
+  patients(@CurrentUser() actor: AuthUser, @Query() query: LabPatientSearchQueryDto) {
+    return this.lab.searchPatients(actor.clinicId, query.q ?? '').then((items) => ({ items }));
+  }
+
+  @Post('patients')
+  createPatient(@CurrentUser() actor: AuthUser, @Body() dto: CreateLabPatientDto) {
+    return this.lab.createPatient(actor, dto.fullName, dto.phone);
+  }
+
+  @Post('bookings/preview')
+  preview(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookingDto) {
+    return this.lab.preview(actor.clinicId, dto.patientId, dto.testIds);
+  }
+
+  @Post('bookings')
+  book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
+    return this.lab.book(actor, dto.patientId, dto.testIds, 'lab', dto.gender);
   }
 }

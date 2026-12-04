@@ -627,3 +627,8 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Lab role: the Laboratory page lists every lab booking, with the patient's name, phone and gender, prices and the total. Opening a booking shows its tests (D-238).
 - Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend` so the local Prisma client includes the new column.
 - Card 12.3's checklist item "status" is not built: bookings have no status yet.
+
+### Card 12.4: lab staff book for a stored patient or register a new one (this PR)
+- Migration `20261204150000_lab_booking_source_lab` adds `lab` as a booking source (D-239).
+- Lab page "Book lab tests" (`/lab/book`): find a patient by name or phone, or register a new one, tick tests, choose gender, book. The same form as the front desk, with the lab's own routes.
+- Registration reuses the front desk rules (phone number as first password, default patient type).
