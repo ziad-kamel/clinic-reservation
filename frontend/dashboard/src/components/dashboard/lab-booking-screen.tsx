@@ -159,11 +159,10 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       setNewPhone('');
       pickPatient(created);
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 409
-          ? t('errors.phoneTaken')
-          : t('errors.register'),
-      );
+      // A duplicate number and a non-Egyptian number each get a plain message, not a raw error.
+      if (err instanceof ApiError && err.status === 409) setError(t('errors.phoneTaken'));
+      else if (err instanceof ApiError && err.status === 400) setError(t('errors.invalidPhone'));
+      else setError(t('errors.register'));
     } finally {
       setBusy(false);
     }
