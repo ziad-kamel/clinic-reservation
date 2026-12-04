@@ -96,14 +96,14 @@ export class LabService {
   }
 
   /** The patient's own booking. Only a signed-in patient can book for themselves. */
-  bookForPatient(actor: AuthUser, testIds: string[], gender: LabGender) {
+  async bookForPatient(actor: AuthUser, testIds: string[], gender: LabGender) {
     if (actor.subjectType !== 'patient') {
       throw new ForbiddenException('Only patients can book lab tests for themselves.');
     }
     return this.book(actor, actor.subjectId, testIds, 'patient', gender);
   }
 
-  previewForPatient(actor: AuthUser, testIds: string[]) {
+  async previewForPatient(actor: AuthUser, testIds: string[]) {
     if (actor.subjectType !== 'patient') {
       throw new ForbiddenException('Only patients can book lab tests for themselves.');
     }
