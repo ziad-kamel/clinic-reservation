@@ -258,6 +258,7 @@ async function main(): Promise<void> {
       data: ratingPlan.map((r) => ({
         clinicId: clinic.id,
         patientId: visits[r.index].patientId as string,
+        doctorId: visits[r.index].doctorId as string,
         appointmentId: visits[r.index].id as string,
         stars: r.stars,
       })),

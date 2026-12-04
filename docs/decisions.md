@@ -401,3 +401,10 @@ The SRS ([SRS.md](SRS.md)) references these decisions by requirement ID.
 | D-225 | 3 Dec 2026 | The doctor day list shows a yes or no paid flag and whether undo is allowed, with no amounts (FR-D2). Built with card 3: the day list and the visit editor show Complete and Undo only when the server allows them. | Claude |
 | D-226 | 3 Dec 2026 | Staff can record a payment after the visit's booked start time, on the same clinic day, while the visit is still confirmed. This changes D-207. Built with card 4: after the start time, payment needs a confirmed visit on its day, so a pending visit must be confirmed first (see D-227). | Ziad |
 | D-227 | 3 Dec 2026 | Staff can confirm a pending visit after its start time, on the same clinic day only. This changes D-161. Built with card 5. | Ziad |
+
+## Doctors page and ratings without a visit (4 Dec 2026)
+
+| ID | Date | Decision | Decided by |
+|---|---|---|---|
+| D-228 | 4 Dec 2026 | A logged-in patient can rate a doctor without a visit with that doctor. The rating is 1 to 5 stars, given once per patient and doctor, and it cannot be changed or deleted. It counts in the doctor's average and count like a visit rating. The doctor must be active and in the clinic. This replaces the rule that a rating needs a completed visit (BR-7, FR-P12, D-183) for this case only: visit ratings and the visit popup stay as they are. Built as `POST /ratings` with `doctorId` instead of `appointmentId` (exactly one of the two), migration `20261204100000_direct_ratings`. The rating table now stores the doctor on every rating. | Ziad (rating without a booking), Claude (one per doctor, the checks, the database rules) |
+| D-229 | 4 Dec 2026 | The doctors page shows the same doctor cards as the home page: photo, name, specialty, prices, Book, and the search by name and by specialty (D-209, D-210). Each card shows the doctor's rating (average and count) at its foot, with a Rate button for signed-in patients (D-228) and a sign-in link for visitors. The home page uses the same cards. | Ziad (same cards and search), Claude (rating at the foot of the card) |

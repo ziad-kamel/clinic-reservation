@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { DoctorCalendar } from './doctor-calendar';
-import type { Doctor } from './doctors-list';
+import type { Doctor } from './doctor-browse';
 
 // One doctor: name, specialty and the calendar of free days and times.
 export function DoctorPage({ id }: { id: string }) {

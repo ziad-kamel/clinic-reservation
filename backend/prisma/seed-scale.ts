@@ -236,12 +236,13 @@ async function main(): Promise<void> {
     const rated = appointmentIds.filter((a) => a.status === 'completed' && random() < 0.33);
     const appointments = await prisma.appointment.findMany({
       where: { id: { in: rated.map((r) => r.id) } },
-      select: { id: true, patientId: true, clinicId: true },
+      select: { id: true, patientId: true, clinicId: true, doctorId: true },
     });
     await prisma.rating.createMany({
       data: appointments.map((a) => ({
         clinicId: a.clinicId,
         patientId: a.patientId,
+        doctorId: a.doctorId,
         appointmentId: a.id,
         stars: 3 + Math.floor(random() * 3),
       })),
