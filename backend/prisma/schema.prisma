@@ -57,6 +57,7 @@ model Clinic {
   labTests               LabTest[]
   labBookings            LabBooking[]
   labPayments            LabPayment[]
+  labResults            LabResult[]
 
   @@map("clinics")
 }
@@ -457,6 +458,9 @@ model LabBooking {
   finalPrice Decimal  @map("final_price") @db.Decimal(10, 2)
   /// The patient gender as it was given at this booking (card 12.3). Kept so a later change does not alter it.
   patientGender String? @map("patient_gender")
+  /// When the results were published (card 12.6, D-245). Set once; a published booking's results are locked.
+  publishedAt         DateTime? @map("published_at") @db.Timestamptz(3)
+  publishedByUserId   String?   @map("published_by_user_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -468,6 +472,23 @@ model LabBooking {
   @@index([clinicId, createdAt])
   @@index([patientId, createdAt])
   @@map("lab_bookings")
+}
+
+/// The value the lab entered for one test of a booking (card 12.6, D-245). One row per test; saved on its own.
+model LabResult {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId            String   @map("clinic_id") @db.Uuid
+  labBookingItemId    String   @unique @map("lab_booking_item_id") @db.Uuid
+  value               String
+  enteredByUserId     String   @map("entered_by_user_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic      Clinic         @relation(fields: [clinicId], references: [id])
+  labBookingItem LabBookingItem @relation(fields: [labBookingItemId], references: [id])
+
+  @@index([clinicId])
+  @@map("lab_results")
 }
 
 /// One payment per lab booking, covering the full final price (card 12.5, D-240). Change is paid minus the price.
@@ -505,6 +526,7 @@ model LabBookingItem {
   booking LabBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   labTest LabTest    @relation(fields: [labTestId], references: [id])
   offer   Offer?     @relation(fields: [offerId], references: [id])
+  result  LabResult?
 
   @@index([bookingId])
   @@map("lab_booking_items")

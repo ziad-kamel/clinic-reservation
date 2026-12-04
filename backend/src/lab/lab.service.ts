@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
@@ -28,8 +29,15 @@ import {
 const TESTS_NOT_AVAILABLE =
   'One or more of these tests is not available. Please refresh the list and try again.';
 const ALREADY_PAID = 'This lab booking is already paid.';
+const NOT_PAID_FOR_RESULTS = 'Record the payment before entering results.';
+const RESULTS_LOCKED = 'These results are published and can no longer change.';
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
+
+/** Locks one lab booking's row for the rest of the transaction (card 12.6). */
+async function lockLabBooking(tx: Prisma.TransactionClient, bookingId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM lab_bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
+}
 
 /**
  * Lab test booking (card 12.2, D-235, D-236) and the lab staff's booked-tests list (card 12.3).
@@ -165,9 +173,12 @@ export class LabService {
         patientGender: true,
         finalPrice: true,
         patient: { select: { fullName: true, phone: true } },
+        payment: { select: { id: true } },
+        publishedAt: true,
         items: {
           orderBy: { nameEn: 'asc' },
           select: {
+            id: true,
             labTestId: true,
             nameAr: true,
             nameEn: true,
@@ -175,6 +186,7 @@ export class LabService {
             typeDiscountPercent: true,
             offerDiscountPercent: true,
             finalPrice: true,
+            result: { select: { value: true } },
           },
         },
       },
@@ -192,7 +204,11 @@ export class LabService {
         gender: row.patientGender,
       },
       finalPrice: Number(row.finalPrice),
+      paid: row.payment !== null,
+      publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
       items: row.items.map((item) => ({
+        itemId: item.id,
+        value: item.result?.value ?? null,
         labTestId: item.labTestId,
         nameAr: item.nameAr,
         nameEn: item.nameEn,
@@ -244,6 +260,121 @@ export class LabService {
       }
       throw err;
     }
+  }
+
+  /**
+   * Saves the value of one test (card 12.6, D-245). Each value is saved on its own. Needs a paid booking (D-243),
+   * and a published booking's results are locked. The booking row is locked while saving, so a publish cannot
+   * slip in between the check and the save.
+   */
+  async saveResult(actor: AuthUser, bookingId: string, itemId: string, rawValue: string) {
+    const value = rawValue.trim();
+    if (value.length === 0) {
+      throw new BadRequestException('Enter a result value.');
+    }
+    const saved = await this.prisma.$transaction(async (tx) => {
+      await lockLabBooking(tx, bookingId);
+      const booking = await tx.labBooking.findFirst({
+        where: { id: bookingId, clinicId: actor.clinicId },
+        select: {
+          publishedAt: true,
+          payment: { select: { id: true } },
+          items: { where: { id: itemId }, select: { id: true } },
+        },
+      });
+      if (!booking) {
+        throw new NotFoundException('Lab booking not found.');
+      }
+      if (booking.items.length === 0) {
+        throw new NotFoundException('This test is not on the booking.');
+      }
+      if (booking.publishedAt) {
+        throw new ConflictException(RESULTS_LOCKED);
+      }
+      if (!booking.payment) {
+        throw new ConflictException(NOT_PAID_FOR_RESULTS);
+      }
+      return tx.labResult.upsert({
+        where: { labBookingItemId: itemId },
+        create: {
+          clinicId: actor.clinicId,
+          labBookingItemId: itemId,
+          value,
+          enteredByUserId: actor.subjectId,
+        },
+        update: { value, enteredByUserId: actor.subjectId },
+        select: { id: true, value: true },
+      });
+    });
+    await this.audit.record(actor, 'update', 'lab_results', saved.id);
+    return { itemId, value: saved.value };
+  }
+
+  /**
+   * Publishes a booking's results (card 12.6, D-245). Every test must have a value, and the booking must be paid.
+   * Publishing sets the time once; a published booking's results can no longer change.
+   */
+  async publish(actor: AuthUser, bookingId: string) {
+    const publishedAt = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await lockLabBooking(tx, bookingId);
+      const booking = await tx.labBooking.findFirst({
+        where: { id: bookingId, clinicId: actor.clinicId },
+        select: {
+          publishedAt: true,
+          payment: { select: { id: true } },
+          items: { select: { result: { select: { id: true } } } },
+        },
+      });
+      if (!booking) {
+        throw new NotFoundException('Lab booking not found.');
+      }
+      if (booking.publishedAt) {
+        throw new ConflictException('These results are already published.');
+      }
+      if (!booking.payment) {
+        throw new ConflictException(NOT_PAID_FOR_RESULTS);
+      }
+      if (booking.items.some((item) => item.result === null)) {
+        throw new ConflictException('Enter a value for every test before publishing.');
+      }
+      await tx.labBooking.update({
+        where: { id: bookingId },
+        data: { publishedAt, publishedByUserId: actor.subjectId },
+      });
+    });
+    await this.audit.record(actor, 'update', 'lab_bookings', bookingId);
+    return { id: bookingId, publishedAt: publishedAt.toISOString() };
+  }
+
+  /** The patient's published results, newest first. Unpublished results are never returned (D-245). */
+  async resultsForPatient(actor: AuthUser) {
+    if (actor.subjectType !== 'patient') {
+      throw new ForbiddenException('Only patients can see their own lab results.');
+    }
+    const rows = await this.prisma.labBooking.findMany({
+      where: { clinicId: actor.clinicId, patientId: actor.subjectId, publishedAt: { not: null } },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        publishedAt: true,
+        items: {
+          orderBy: { nameEn: 'asc' },
+          select: { nameAr: true, nameEn: true, result: { select: { value: true } } },
+        },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+        tests: row.items.map((item) => ({
+          nameAr: item.nameAr,
+          nameEn: item.nameEn,
+          value: item.result?.value ?? '',
+        })),
+      })),
+    };
   }
 
   /**

@@ -1,0 +1,139 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import { apiFetch, ApiError } from '@/lib/api';
+
+export type ResultItem = {
+  itemId: string;
+  nameAr: string;
+  nameEn: string;
+  value: string | null;
+};
+
+// Result entry for one booking (card 12.6, D-245). Each test is saved on its own. Publishing needs every test filled in
+// and a paid booking. Once published, the values are locked and the patient can see them.
+export function LabResultsEditor({
+  bookingId,
+  items,
+  paid,
+  publishedAt,
+  onChanged,
+}: {
+  bookingId: string;
+  items: ResultItem[];
+  paid: boolean;
+  publishedAt: string | null;
+  onChanged: () => void;
+}) {
+  const t = useTranslations('labResults');
+  const locale = useLocale();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Show what is saved on the server whenever the booking reloads.
+  useEffect(() => {
+    setValues(Object.fromEntries(items.map((item) => [item.itemId, item.value ?? ''])));
+  }, [items]);
+
+  const locked = publishedAt !== null;
+  const name = (item: ResultItem) => (locale === 'ar' ? item.nameAr : item.nameEn);
+  const allFilled = items.every((item) => item.value !== null);
+  const when = publishedAt
+    ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        hour12: true,
+      }).format(new Date(publishedAt))
+    : '';
+
+  function refusedMessage(err: unknown): string {
+    if (err instanceof ApiError && err.status === 409) return t('errors.refused');
+    if (err instanceof ApiError && err.status === 400) return t('errors.empty');
+    return t('errors.network');
+  }
+
+  async function save(item: ResultItem) {
+    const value = (values[item.itemId] ?? '').trim();
+    setError(null);
+    setBusyId(item.itemId);
+    try {
+      await apiFetch(`/lab/bookings/${bookingId}/items/${item.itemId}/result`, {
+        method: 'PUT',
+        body: { value },
+      });
+      onChanged();
+    } catch (err) {
+      setError(refusedMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function publish() {
+    setError(null);
+    setPublishing(true);
+    try {
+      await apiFetch(`/lab/bookings/${bookingId}/publish`, { method: 'POST' });
+      onChanged();
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 409 ? t('errors.publishRefused') : t('errors.network'),
+      );
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3 border-t pt-3">
+      <h3 className="text-sm font-semibold">{t('title')}</h3>
+
+      {locked && <p className="text-sm">{t('published', { date: when })}</p>}
+      {!locked && !paid && <p className="text-sm text-muted-foreground">{t('payFirst')}</p>}
+
+      <ul className="flex flex-col gap-2">
+        {items.map((item) => {
+          const dirty = (values[item.itemId] ?? '').trim() !== (item.value ?? '');
+          return (
+            <li key={item.itemId} className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="min-w-40 flex-1">{name(item)}</span>
+              <input
+                aria-label={name(item)}
+                value={values[item.itemId] ?? ''}
+                onChange={(e) => setValues((prev) => ({ ...prev, [item.itemId]: e.target.value }))}
+                disabled={locked || !paid}
+                maxLength={500}
+                className="w-48 rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
+              />
+              {!locked && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => save(item)}
+                  disabled={!paid || busyId !== null || !dirty || (values[item.itemId] ?? '').trim() === ''}
+                >
+                  {busyId === item.itemId ? t('saving') : t('save')}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {!locked && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={publish} disabled={!paid || !allFilled || publishing}>
+            {publishing ? t('publishing') : t('publish')}
+          </Button>
+          {paid && !allFilled && <span className="text-xs text-muted-foreground">{t('incomplete')}</span>}
+        </div>
+      )}
+
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}

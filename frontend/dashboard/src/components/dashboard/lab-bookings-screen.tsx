@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { LabReceiptDialog } from './lab-receipt-dialog';
+import { LabResultsEditor, type ResultItem } from './lab-results-editor';
 import { Link } from '@/i18n/navigation';
 
 type Gender = 'male' | 'female';
@@ -31,7 +32,11 @@ type Detail = {
   source: 'desk' | 'patient';
   patient: { fullName: string; phone: string; gender: Gender | null };
   finalPrice: number;
+  paid: boolean;
+  publishedAt: string | null;
   items: {
+    itemId: string;
+    value: string | null;
     labTestId: string;
     nameAr: string;
     nameEn: string;
@@ -63,15 +68,20 @@ export function LabBookingsScreen() {
       .catch(() => setError(t('errors.load')));
   }, [page, t]);
 
+  const reloadDetail = useCallback(() => {
+    if (!selected) return;
+    apiFetch<Detail>(`/lab/bookings/${selected}`)
+      .then(setDetail)
+      .catch(() => setError(t('errors.detail')));
+  }, [selected, t]);
+
   useEffect(() => {
     if (!selected) {
       setDetail(null);
       return;
     }
-    apiFetch<Detail>(`/lab/bookings/${selected}`)
-      .then(setDetail)
-      .catch(() => setError(t('errors.detail')));
-  }, [selected, t]);
+    reloadDetail();
+  }, [selected, reloadDetail]);
 
   const money = useMemo(
     () =>
@@ -201,6 +211,20 @@ export function LabBookingsScreen() {
               {t('printReceipt')}
             </Button>
           </div>
+          <LabResultsEditor
+            bookingId={detail.id}
+            items={detail.items.map(
+              (item): ResultItem => ({
+                itemId: item.itemId,
+                nameAr: item.nameAr,
+                nameEn: item.nameEn,
+                value: item.value,
+              }),
+            )}
+            paid={detail.paid}
+            publishedAt={detail.publishedAt}
+            onChanged={reloadDetail}
+          />
         </div>
       )}
 

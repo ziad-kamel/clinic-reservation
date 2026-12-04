@@ -15,7 +15,8 @@
     "accountLabel": "Signed-in account",
     "patientType": "Patient",
     "prescriptions": "My prescriptions",
-    "offers": "Offers"
+    "offers": "Offers",
+    "labResults": "My lab results"
   },
   "footer": {
     "tagline": "Clinic reservations and scheduling",
@@ -304,6 +305,19 @@
       "wrongCurrent": "The current password is not right.",
       "signIn": "Please sign in again.",
       "network": "We could not reach the server. Please try again."
+    }
+  },
+  "myLabResults": {
+    "title": "My lab results",
+    "subtitle": "Results from your lab tests. A result appears here once the lab has published all its tests.",
+    "empty": "You have no published lab results yet.",
+    "loading": "Loading…",
+    "publishedOn": "Published {date}",
+    "test": "Test",
+    "value": "Result",
+    "errors": {
+      "signIn": "Please sign in to see your lab results.",
+      "network": "Your lab results could not be loaded. Please try again."
     }
   }
 }
