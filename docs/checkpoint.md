@@ -656,3 +656,23 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 ### Card 12.6 follow-up 2: high, normal or low flag (this PR)
 - Each test's result needs a flag, chosen from a dropdown next to the value (D-247). Migration `20261204180000_lab_result_flag`.
 - Publishing needs every test to have a value and a flag. The patient sees the flag next to each value.
+
+## Checkpoint: end of 4 Dec 2026
+
+### Merged today (PRs 108 to 121)
+- 108 to 110: doctors page uses the home cards, patients can rate without a visit (SRS note), offer types with "Book now" only on doctor visit offers.
+- 111 to 116: lab phase cards 12.1 to 12.4 (lab role and dashboard, lab booking at the front desk and on the main page, lab booked-tests list and patient gender, lab staff booking for a stored or new patient, plus the phone error fix).
+- 117 to 118: card 12.5, lab payment and receipt. Pay and print are two separate buttons. Lab visits count in manager reports (D-240, D-241, D-242, D-244).
+- 119 to 121: card 12.6, result entry and publishing. Paid and published flags on every lab card, results on their own page, High, Normal or Low dropdown per test (D-243, D-245, D-246, D-247).
+
+### Lab phase status
+- Cards 12.1 to 12.6: complete. Ziad tested each one and confirmed it passes. Trello checklists ticked and cards marked complete.
+- Card 12.7 (printable lab result report): plan posted, waiting for Ziad's go tomorrow. Nothing built yet.
+- Card 12.7 scope change: the normal-range column is left out of 12.7 and added in card 12.12 with the male and female ranges (Ziad's choice, D-248 to be logged when 12.7 starts).
+- Values entered before PR 121 have no flag. They must be re-entered before the booking can be published (told to Ziad).
+
+### Open items
+- Card 12.7: start only after Ziad says go.
+- Cards 12.8 to 12.12 still to plan: lab test management page (12.8), past lab test reports (12.9), test panels and calculated tests (12.10), lab-to-lab test report (12.11), male and female normal ranges and chronic disease fields (12.12).
+- Card 12.3 checklist: the "status" item was dropped (bookings have no status yet). Ziad may delete it on Trello by hand, since the Trello API cannot delete checklist items.
+- Still open from earlier: landing phrase wording before go-live, the 30% clinic-wide offer (left running), dev Supabase region (Frankfurt in the plan, Ireland in D-128), Phase 8 WhatsApp deferred (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
