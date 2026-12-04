@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
-import type { Doctor } from './doctors-list';
+import type { Doctor } from './doctor-browse';
 import { BookingPanel } from './booking-panel';
 
 type Slot = { startsAt: string; endsAt: string; free: boolean };

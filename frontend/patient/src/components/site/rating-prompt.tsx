@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StarPicker } from '@/components/site/star-picker';
 import { usePatientSession } from '@/components/site/use-patient-session';
 import { apiFetch, ApiError } from '@/lib/api';
 
 type Pending = { appointmentId: string; startsAt: string; doctorName: string };
 type PendingList = { timeZone: string; items: Pending[] };
-
-const STARS = [1, 2, 3, 4, 5];
 
 /**
  * Rating popup (card 5.1, FR-P11). When a patient signs in, it asks for a 1 to 5 star rating of each completed
@@ -74,7 +72,10 @@ export function RatingPrompt() {
     setBusy(true);
     setError(null);
     try {
-      await apiFetch('/ratings', { method: 'POST', body: { appointmentId: current.appointmentId, stars } });
+      await apiFetch('/ratings', {
+        method: 'POST',
+        body: { appointmentId: current.appointmentId, stars },
+      });
       advance();
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -106,30 +107,12 @@ export function RatingPrompt() {
           <h2 id="rating-title" className="text-lg font-semibold">
             {t('title')}
           </h2>
-          <p className="text-sm text-muted-foreground">{t('question', { doctor: current.doctorName, when })}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('question', { doctor: current.doctorName, when })}
+          </p>
         </div>
 
-        <div className="flex justify-center gap-2" role="radiogroup" aria-label={t('title')}>
-          {STARS.map((value) => {
-            const selected = stars !== null && value <= stars;
-            return (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={stars === value}
-                aria-label={t('starsLabel', { count: value })}
-                onClick={() => setStars(value)}
-                className="rounded p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Star
-                  className={selected ? 'size-9 fill-amber-400 text-amber-400' : 'size-9 text-muted-foreground'}
-                  aria-hidden="true"
-                />
-              </button>
-            );
-          })}
-        </div>
+        <StarPicker value={stars} onChange={setStars} label={t('title')} />
 
         {error && (
           <p role="alert" className="text-sm text-destructive">

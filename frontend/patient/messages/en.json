@@ -36,17 +36,26 @@
   },
   "landing": {
     "phrase": "We have a cure for all your problems.",
-    "welcomeBack": "Welcome back, {name}.",
+    "welcomeBack": "Welcome back, {name}."
+  },
+  "doctorCards": {
     "searchName": "Search by doctor name",
     "searchSpecialty": "Search by specialty",
+    "allSpecialties": "All specialties",
     "appointmentPrice": "Appointment price",
     "consultationPrice": "Consultation price",
     "notBookable": "Not taking bookings yet",
     "book": "Book",
+    "signInAndBook": "Sign in and book",
     "loading": "Loading…",
-    "allSpecialties": "All specialties",
     "noMatch": "No doctor matches your search.",
-    "signInAndBook": "Sign in and book"
+    "ratingLabel": "{average} out of 5 ({count} ratings)",
+    "noRatings": "No ratings yet",
+    "rateDoctor": "Rate this doctor",
+    "signInToRate": "Sign in to rate",
+    "thanks": "Thank you. Your rating of {doctor} is saved.",
+    "loadError": "We could not load the doctors. Please try again.",
+    "configError": "This site is not set up yet. The clinic ID is missing."
   },
   "login": {
     "title": "Patient sign in",
@@ -110,12 +119,7 @@
   "doctors": {
     "title": "Our doctors",
     "subtitle": "Choose a doctor, then pick a free day and time.",
-    "all": "All specialties",
-    "filter": "Specialty",
-    "price": "Visit price",
-    "slot": "{minutes} minutes per visit",
     "notBookable": "Not taking bookings yet",
-    "empty": "No doctors are listed yet.",
     "loading": "Loading…",
     "back": "All doctors",
     "pickDate": "Pick a day",
@@ -139,9 +143,7 @@
       "notFound": "This doctor is not available.",
       "network": "We could not reach the server. Please try again.",
       "config": "This site is not set up yet. The clinic ID is missing."
-    },
-    "ratingLabel": "{average} out of 5 ({count} ratings)",
-    "noRatings": "No ratings yet"
+    }
   },
   "booking": {
     "title": "Book this visit",
@@ -240,7 +242,12 @@
     "submit": "Submit rating",
     "submitting": "Submitting…",
     "later": "Later",
-    "error": "Your rating could not be saved. Please try again."
+    "error": "Your rating could not be saved. Please try again.",
+    "doctorTitle": "Rate {doctor}",
+    "doctorHint": "Tap the stars to rate this doctor. You can rate each doctor once.",
+    "doctorAlreadyRated": "You have already rated this doctor.",
+    "signInAgain": "Please sign in as a patient to rate.",
+    "cancel": "Cancel"
   },
   "offers": {
     "title": "Offers",
