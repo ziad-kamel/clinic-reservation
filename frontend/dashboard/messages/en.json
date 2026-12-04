@@ -123,7 +123,12 @@
     },
     "bookTests": "Book lab tests",
     "recordPayment": "Record payment",
-    "printReceipt": "Print receipt"
+    "printReceipt": "Print receipt",
+    "paid": "Paid",
+    "notPaid": "Not paid",
+    "published": "Published",
+    "enterResults": "Enter results",
+    "payFirst": "Record the payment first to enter results."
   },
   "login": {
     "title": "Staff sign in",
@@ -834,7 +839,11 @@
       "refused": "This could not be saved. The results may be published already, or the booking unpaid.",
       "empty": "Enter a result value.",
       "publishRefused": "The results could not be published. Check that every test has a value and the booking is paid.",
-      "network": "Something went wrong. Please try again."
-    }
+      "network": "Something went wrong. Please try again.",
+      "load": "This booking could not be loaded. Please refresh the page."
+    },
+    "screenTitle": "Enter results",
+    "back": "Back to booked tests",
+    "loading": "Loading…"
   }
 }

@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { LabReceiptDialog } from './lab-receipt-dialog';
-import { LabResultsEditor, type ResultItem } from './lab-results-editor';
 import { Link } from '@/i18n/navigation';
 
 type Gender = 'male' | 'female';
@@ -18,6 +17,8 @@ type ListItem = {
   patientGender: Gender | null;
   testCount: number;
   finalPrice: number;
+  paid: boolean;
+  published: boolean;
 };
 type ListResponse = {
   items: ListItem[];
@@ -129,12 +130,12 @@ export function LabBookingsScreen() {
         <>
           <ul className="flex flex-col gap-2">
             {list.items.map((b) => (
-              <li key={b.id}>
+              <li key={b.id} className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
                 <button
                   type="button"
                   onClick={() => setSelected(b.id)}
                   aria-pressed={selected === b.id}
-                  className={`flex w-full flex-wrap justify-between gap-2 rounded-md border px-4 py-3 text-start text-sm hover:bg-muted ${selected === b.id ? 'border-primary bg-muted' : 'bg-card'}`}
+                  className={`flex flex-1 flex-wrap justify-between gap-2 rounded-md border px-4 py-3 text-start text-sm hover:bg-muted ${selected === b.id ? 'border-primary bg-muted' : 'bg-card'}`}
                 >
                   <span className="flex flex-col">
                     <span className="font-medium">{b.patientName}</span>
@@ -148,8 +149,35 @@ export function LabBookingsScreen() {
                       {t('testCount', { count: b.testCount })} ·{' '}
                       {when.format(new Date(b.createdAt))} · {t(`source.${b.source}`)}
                     </span>
+                    <span className="mt-1 flex gap-2">
+                      <span
+                        className={`rounded px-2 py-0.5 text-xs ${b.paid ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}
+                      >
+                        {b.paid ? t('paid') : t('notPaid')}
+                      </span>
+                      {b.published && (
+                        <span className="rounded bg-muted px-2 py-0.5 text-xs">{t('published')}</span>
+                      )}
+                    </span>
                   </span>
                 </button>
+                {b.paid ? (
+                  <Link
+                    href={`/lab/results/${b.id}`}
+                    className="inline-flex items-center justify-center rounded-md border px-4 py-3 text-sm hover:bg-muted"
+                  >
+                    {t('enterResults')}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title={t('payFirst')}
+                    className="inline-flex cursor-not-allowed items-center justify-center rounded-md border px-4 py-3 text-sm opacity-50"
+                  >
+                    {t('enterResults')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -211,20 +239,26 @@ export function LabBookingsScreen() {
               {t('printReceipt')}
             </Button>
           </div>
-          <LabResultsEditor
-            bookingId={detail.id}
-            items={detail.items.map(
-              (item): ResultItem => ({
-                itemId: item.itemId,
-                nameAr: item.nameAr,
-                nameEn: item.nameEn,
-                value: item.value,
-              }),
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-3">
+            {!detail.paid && <span className="text-xs text-muted-foreground">{t('payFirst')}</span>}
+            {detail.paid ? (
+              <Link
+                href={`/lab/results/${detail.id}`}
+                className="inline-flex items-center justify-center rounded-md border px-4 py-2 text-sm hover:bg-muted"
+              >
+                {t('enterResults')}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                title={t('payFirst')}
+                className="inline-flex cursor-not-allowed items-center justify-center rounded-md border px-4 py-2 text-sm opacity-50"
+              >
+                {t('enterResults')}
+              </button>
             )}
-            paid={detail.paid}
-            publishedAt={detail.publishedAt}
-            onChanged={reloadDetail}
-          />
+          </div>
         </div>
       )}
 
