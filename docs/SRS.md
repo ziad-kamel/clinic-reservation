@@ -111,7 +111,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-P9** Patients can view their own appointments and their own past prescriptions.
 - **FR-P10** Patients can see the list of doctors ordered by average rating, from highest to lowest, when choosing a doctor.
 - **FR-P11** After a completed appointment, the patient sees a popup on the first login after completion, showing the doctor they visited and a 1 to 5 star rating control. The popup keeps appearing on later logins until the patient rates the visit. There is no expiry.
-- **FR-P12** Each completed appointment can be rated once. Ratings cannot be edited after submission. (assumed)
+- **FR-P12** Each completed appointment can be rated once. A signed-in patient can also rate a doctor without a visit, once per doctor (D-228). Ratings cannot be edited after submission. (assumed)
 - **FR-P13** A patient who forgets the password requests a reset link, which is sent by WhatsApp. The link expires after 15 minutes and can be used once. Until the WhatsApp Cloud API is live, staff reset a patient's password from the staff dashboard instead (see FR-S7).
 - **FR-P14** Before confirming a booking, the patient sees the price breakdown: doctor price, patient-type discount, offer discount (if any), and final price.
 
@@ -196,7 +196,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
   - Completed back to Confirmed (doctor, same clinic day, only if the patient has not rated; D-224)
   - Confirmed to No-show (staff, after the appointment time)
   - Completed, Cancelled, and No-show are final
-- **BR-7** A rating is allowed only after the appointment is Completed. Each appointment can be rated once.
+- **BR-7** A rating of a visit is allowed only after the appointment is Completed. Each appointment can be rated once. A rating of a doctor needs no visit: a signed-in patient can rate an active doctor of the clinic once (D-228).
 - **BR-8** A doctor's ranking is the raw average of all star ratings received, with rating count as tie-break. A new doctor with one 5-star rating ranks above an established doctor with a lower average (accepted trade-off; see R-2).
 - **BR-9** The financial report counts Completed appointments only. It uses the price, type discount, and offer discount snapshots stored on the appointment, so later price or offer changes do not alter past revenue.
 - **BR-10** A prescription can be corrected by its author within 24 hours of saving. After that it is locked.
@@ -229,7 +229,7 @@ All tables have `id` (UUID), `created_at`, and `updated_at`. Times are `timestam
 | test_results | id, clinic_id, patient_id, appointment_id, file_path, uploaded_by, uploaded_at | Files in the private Storage bucket |
 | prescriptions | id, clinic_id, appointment_id, patient_id, doctor_id, created_at, locked_at | Read-only after 24 hours |
 | prescription_items | id, prescription_id, position, entry_type, name, dose, frequency, duration, free_text | entry_type is structured or free_text |
-| ratings | id, clinic_id, appointment_id (unique), stars (1 to 5), created_at | One per appointment |
+| ratings | id, clinic_id, patient_id, doctor_id, appointment_id (nullable, unique), stars (1 to 5), created_at | One per appointment; or, with no appointment, one per patient and doctor (D-228) |
 | refresh_tokens | id, subject_type, subject_id, token_hash, expires_at, revoked_at | For session renewal and logout |
 | password_reset_tokens | id, patient_id, token_hash, expires_at, used_at | 15 minutes, single use |
 | notifications | id, clinic_id, appointment_id, kind (reminder_24h, reminder_2h, password_reset), scheduled_for, sent_at, status, retry_count, last_error | Drives WhatsApp messages |
@@ -308,7 +308,7 @@ clinic-reservation/
 
 ### 7.8 Ratings and Ranking
 
-- A database view computes each doctor's average stars and rating count from the ratings table.
+- A database view computes each doctor's average stars and rating count from the ratings table. Visit ratings and doctor ratings (no visit) both count (D-228).
 - Doctor lists are ordered by average stars descending, then by rating count descending as a tie-break.
 - After login, the patient site asks the API for completed appointments with no rating, and shows the popup until a rating is saved.
 
@@ -360,7 +360,7 @@ clinic-reservation/
 | GET | /me/prescriptions | Patient | Own prescriptions |
 | GET, PUT | /me/medical-history | Patient | Read or update own medical history |
 | GET | /me/pending-ratings | Patient | Completed visits not yet rated |
-| POST | /ratings | Patient | Rate a completed appointment |
+| POST | /ratings | Patient | Rate a completed appointment (`appointmentId`) or a doctor without a visit (`doctorId`, D-228). Send exactly one |
 | GET | /doctor/appointments?date= | Doctor | Booked patients for a date |
 | GET | /doctor/patients/:id | Doctor | Patient history, complaints, tests, prescriptions |
 | POST, PUT | /doctor/appointments/:id/prescription | Doctor | Create or correct a prescription |
