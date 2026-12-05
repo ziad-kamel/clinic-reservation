@@ -4,7 +4,33 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Card, CardDescription } from '@/components/ui/card';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
+
+/** Visits per patient type as horizontal bars (shadcn chart on recharts). The list below keeps the shares. */
+function ByTypeChart({ rows }: { rows: { name: string; visits: number }[] }) {
+  const t = useTranslations('reports');
+  const config = {
+    visits: { label: t('columns.visits'), color: 'var(--primary)' },
+  } satisfies ChartConfig;
+  return (
+    <ChartContainer config={config} className="mt-4 h-56">
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 16 }}>
+        <CartesianGrid horizontal={false} />
+        <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
+        <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} />
+        <ChartTooltip content={<ChartTooltipContent config={config} />} />
+        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
 
 // Manager dashboard (card 7.1, FR-M1 to FR-M3). Figures count completed visits only (BR-9).
 type PatientTypeStat = {
@@ -151,25 +177,33 @@ export function ReportsDashboardScreen() {
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
             ) : (
-              <ul className="mt-4 flex flex-col gap-4">
-                {data.byPatientType.map((stat) => (
-                  <li key={stat.patientTypeId} className="flex flex-col gap-1">
-                    <div className="flex justify-between gap-4 text-sm">
-                      <span>{typeName(stat)}</span>
-                      <span className="tabular-nums">
-                        {t('byType.visits', { count: stat.visits })} ·{' '}
-                        {numbers.format(stat.sharePercent)}%
-                      </span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{ width: `${stat.sharePercent}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ByTypeChart
+                  rows={data.byPatientType.map((stat) => ({
+                    name: typeName(stat),
+                    visits: stat.visits,
+                  }))}
+                />
+                <ul className="mt-4 flex flex-col gap-4">
+                  {data.byPatientType.map((stat) => (
+                    <li key={stat.patientTypeId} className="flex flex-col gap-1">
+                      <div className="flex justify-between gap-4 text-sm">
+                        <span>{typeName(stat)}</span>
+                        <span className="tabular-nums">
+                          {t('byType.visits', { count: stat.visits })} ·{' '}
+                          {numbers.format(stat.sharePercent)}%
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${stat.sharePercent}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </Card>
 

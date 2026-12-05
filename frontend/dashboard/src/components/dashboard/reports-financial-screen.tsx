@@ -4,8 +4,22 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { apiDownload, apiFetch, apiPrint, ApiError } from '@/lib/api';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
 // Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
 type Money = {
@@ -202,7 +216,9 @@ export function DailyReportScreen() {
                       <TableCell>{visit.organizationName ?? '-'}</TableCell>
                       <TableCell>{visit.doctorName || '—'}</TableCell>
                       <TableCell className="text-end tabular-nums">{money(visit.gross)}</TableCell>
-                      <TableCell className="text-end tabular-nums">{money(visit.typeDiscount)}</TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {money(visit.typeDiscount)}
+                      </TableCell>
                       <TableCell className="text-end tabular-nums">
                         {money(visit.offerDiscount)}
                         {visit.offerTitleEn || visit.offerTitleAr ? (
@@ -211,7 +227,9 @@ export function DailyReportScreen() {
                           </span>
                         ) : null}
                       </TableCell>
-                      <TableCell className="text-end font-medium tabular-nums">{money(visit.net)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">
+                        {money(visit.net)}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -261,6 +279,9 @@ export function MonthlyReportScreen() {
           <MoneySummary totals={data.totals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
+          <Card className="gap-0 p-5">
+            <MonthlyNetChart days={data.days} money={money} />
+          </Card>
           <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
             <Table>
               <TableHeader>
@@ -279,9 +300,15 @@ export function MonthlyReportScreen() {
                     <TableCell className="tabular-nums">{formatDay(day.date, locale)}</TableCell>
                     <TableCell className="text-end tabular-nums">{day.visits}</TableCell>
                     <TableCell className="text-end tabular-nums">{money(day.gross)}</TableCell>
-                    <TableCell className="text-end tabular-nums">{money(day.typeDiscount)}</TableCell>
-                    <TableCell className="text-end tabular-nums">{money(day.offerDiscount)}</TableCell>
-                    <TableCell className="text-end font-medium tabular-nums">{money(day.net)}</TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {money(day.typeDiscount)}
+                    </TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {money(day.offerDiscount)}
+                    </TableCell>
+                    <TableCell className="text-end font-medium tabular-nums">
+                      {money(day.net)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -303,7 +330,9 @@ export function MonthlyReportScreen() {
                       <TableHead className="text-start">{t('monthly.columns.day')}</TableHead>
                       <TableHead className="text-start">{t('daily.columns.time')}</TableHead>
                       <TableHead className="text-start">{t('daily.columns.patient')}</TableHead>
-                      <TableHead className="text-start">{t('daily.columns.organization')}</TableHead>
+                      <TableHead className="text-start">
+                        {t('daily.columns.organization')}
+                      </TableHead>
                       <TableHead className="text-start">{t('daily.columns.doctor')}</TableHead>
                       <TableHead className="text-end">{t('columns.gross')}</TableHead>
                       <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
@@ -314,17 +343,27 @@ export function MonthlyReportScreen() {
                   <TableBody>
                     {data.organizationVisits.map((visit) => (
                       <TableRow key={visit.id}>
-                        <TableCell className="tabular-nums">{formatDay(visit.date, locale)}</TableCell>
+                        <TableCell className="tabular-nums">
+                          {formatDay(visit.date, locale)}
+                        </TableCell>
                         <TableCell className="tabular-nums">
                           {formatTime(visit.startsAt, data.timeZone, locale)}
                         </TableCell>
                         <TableCell>{visit.patientName}</TableCell>
                         <TableCell>{visit.organizationName}</TableCell>
                         <TableCell>{visit.doctorName || '—'}</TableCell>
-                        <TableCell className="text-end tabular-nums">{money(visit.gross)}</TableCell>
-                        <TableCell className="text-end tabular-nums">{money(visit.typeDiscount)}</TableCell>
-                        <TableCell className="text-end tabular-nums">{money(visit.offerDiscount)}</TableCell>
-                        <TableCell className="text-end font-medium tabular-nums">{money(visit.net)}</TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {money(visit.gross)}
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {money(visit.typeDiscount)}
+                        </TableCell>
+                        <TableCell className="text-end tabular-nums">
+                          {money(visit.offerDiscount)}
+                        </TableCell>
+                        <TableCell className="text-end font-medium tabular-nums">
+                          {money(visit.net)}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -370,6 +409,39 @@ function StatusLine({ error, loading }: { error: string | null; loading: boolean
   return loading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null;
 }
 
+/** Net per day for the month, as bars (shadcn chart on recharts). The table below keeps the exact figures. */
+function MonthlyNetChart({
+  days,
+  money,
+}: {
+  days: MonthlyDay[];
+  money: (value: number) => string;
+}) {
+  const t = useTranslations('reports');
+  const locale = useLocale();
+  const config = {
+    net: { label: t('columns.net'), color: 'var(--primary)' },
+  } satisfies ChartConfig;
+  if (days.length === 0) return null;
+  const data = days.map((day) => ({ day: formatDay(day.date, locale), net: day.net }));
+  return (
+    <ChartContainer config={config}>
+      <BarChart data={data} accessibilityLayer>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
+        <YAxis
+          tickLine={false}
+          axisLine={false}
+          width={80}
+          tickFormatter={(value: number) => money(value)}
+        />
+        <ChartTooltip content={<ChartTooltipContent config={config} valueFormatter={money} />} />
+        <Bar dataKey="net" fill="var(--color-net)" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+
 function MoneySummary({ totals, money }: { totals: Money; money: (value: number) => string }) {
   const t = useTranslations('reports');
   const items: { label: string; value: ReactNode }[] = [
@@ -392,7 +464,13 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
 }
 
 /** Revenue per company (D-220): visits, money and net for each organization, and the visits without one last. */
-function OrganizationSummary({ rows, money }: { rows: ByOrganization[]; money: (value: number) => string }) {
+function OrganizationSummary({
+  rows,
+  money,
+}: {
+  rows: ByOrganization[];
+  money: (value: number) => string;
+}) {
   const t = useTranslations('reports');
   if (rows.length === 0) return null;
   return (
@@ -420,7 +498,9 @@ function OrganizationSummary({ rows, money }: { rows: ByOrganization[]; money: (
                 <TableCell className="text-end tabular-nums">{money(row.gross)}</TableCell>
                 <TableCell className="text-end tabular-nums">{money(row.typeDiscount)}</TableCell>
                 <TableCell className="text-end tabular-nums">{money(row.offerDiscount)}</TableCell>
-                <TableCell className="text-end font-medium tabular-nums">{money(row.net)}</TableCell>
+                <TableCell className="text-end font-medium tabular-nums">
+                  {money(row.net)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -465,7 +545,8 @@ function useMoneyFormat(locale: string) {
 function formatTime(iso: string, timeZone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone,
-    hour: '2-digit', hour12: true,
+    hour: '2-digit',
+    hour12: true,
     minute: '2-digit',
   }).format(new Date(iso));
 }
@@ -536,7 +617,10 @@ export function OffersReportScreen() {
       <ExportButtons type="offers" query={`from=${range.from}&to=${range.to}`} />
       <StatusLine error={error} loading={loading && !data} />
       {data ? (
-        <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5" aria-busy={loading}>
+        <div
+          className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5"
+          aria-busy={loading}
+        >
           {data.offers.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">{t('offers.empty')}</p>
           ) : (
