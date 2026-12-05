@@ -117,12 +117,12 @@ export function BookingPanel({
 
   if (booked) {
     return (
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-5 text-sm">
-        <h3 className="font-medium">{t('done.title')}</h3>
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-6 text-sm shadow-sm shadow-navy/5">
+        <h3 className="text-lg font-semibold text-navy">{t('done.title')}</h3>
         <p>{t('when', { when })}</p>
         <p>{t(`kind.${booked.kind}`)}</p>
         {booked.queueNumber !== null && (
-          <p className="text-lg font-medium">{t('done.queue', { number: booked.queueNumber })}</p>
+          <p className="rounded-xl bg-accent p-4 text-lg font-semibold text-accent-foreground">{t('done.queue', { number: booked.queueNumber })}</p>
         )}
         <p className="text-xs text-muted-foreground">{t('done.queueHint')}</p>
         <a href={booked.whatsappUrl} className={cn(buttonVariants(), 'w-fit')}>
@@ -133,25 +133,25 @@ export function BookingPanel({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-5">
-      <h3 className="font-medium">{t('title')}</h3>
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+      <h3 className="text-lg font-semibold text-navy">{t('title')}</h3>
       <p className="text-sm">{t('when', { when })}</p>
 
       <fieldset className="flex flex-col gap-2 text-sm">
-        <legend className="mb-1">{t('kind.label')}</legend>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="kind" value="appointment" checked={kind === 'appointment'} onChange={() => setKind('appointment')} />
+        <legend className="mb-1 font-medium">{t('kind.label')}</legend>
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-accent">
+          <input type="radio" name="kind" value="appointment" className="accent-primary" checked={kind === 'appointment'} onChange={() => setKind('appointment')} />
           {t('kind.appointment')}
         </label>
-        <label className="flex items-center gap-2">
-          <input type="radio" name="kind" value="consultation" checked={kind === 'consultation'} onChange={() => setKind('consultation')} />
+        <label className="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-accent">
+          <input type="radio" name="kind" value="consultation" className="accent-primary" checked={kind === 'consultation'} onChange={() => setKind('consultation')} />
           {t('kind.consultation')}
         </label>
         {kind === 'consultation' && <span className="text-xs text-muted-foreground">{t('kind.consultationNote')}</span>}
       </fieldset>
 
       {preview && (
-        <dl className="grid grid-cols-2 gap-1 text-sm">
+        <dl className="grid grid-cols-2 gap-2 rounded-xl bg-muted/60 p-4 text-sm">
           <dt className="text-muted-foreground">{t('doctorPrice')}</dt>
           <dd>{preview.doctorPrice.toFixed(2)}</dd>
           {preview.typeDiscountPercent > 0 && (
@@ -173,15 +173,15 @@ export function BookingPanel({
               <dd>-{preview.offerDiscountAmount.toFixed(2)}</dd>
             </>
           )}
-          <dt className="font-medium">{t('finalPrice')}</dt>
-          <dd className="font-medium">{preview.finalPrice.toFixed(2)}</dd>
+          <dt className="mt-1 border-t pt-2 font-semibold text-navy">{t('finalPrice')}</dt>
+          <dd className="mt-1 border-t pt-2 text-lg font-bold text-navy">{preview.finalPrice.toFixed(2)}</dd>
         </dl>
       )}
 
       {kind === 'appointment' && (
         <label className="flex flex-col gap-1 text-sm">
           {t('complaint')}
-          <textarea name="complaint" required minLength={2} maxLength={1000} rows={3} className="rounded-md border border-input bg-background px-3 py-2" />
+          <textarea name="complaint" required minLength={2} maxLength={1000} rows={3} className="rounded-xl border border-input bg-background px-3 py-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           <span className="text-xs text-muted-foreground">{t('complaintHint')}</span>
         </label>
       )}
