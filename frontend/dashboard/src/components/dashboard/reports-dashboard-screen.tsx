@@ -10,22 +10,18 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
 
 /** Visits per patient type as horizontal bars (shadcn chart on recharts). Hover shows the share. */
-function ByTypeChart({
-  rows,
-}: {
-  rows: { name: string; visits: number; share: string; label: string }[];
-}) {
+function ByTypeChart({ rows }: { rows: { name: string; visits: number; share: string }[] }) {
   const t = useTranslations('reports');
   const config = {
     visits: { label: t('columns.visits'), color: 'var(--primary)' },
   } satisfies ChartConfig;
   return (
     <ChartContainer config={config} className="mt-4 h-56">
-      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 120 }}>
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 16 }}>
         <CartesianGrid horizontal={false} />
         <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
         <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} />
@@ -34,9 +30,7 @@ function ByTypeChart({
             <ChartTooltipContent config={config} details={(row) => `${String(row.share)}%`} />
           }
         />
-        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]}>
-          <LabelList dataKey="label" position="right" className="fill-foreground" fontSize={12} />
-        </Bar>
+        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]}></Bar>
       </BarChart>
     </ChartContainer>
   );
@@ -192,7 +186,6 @@ export function ReportsDashboardScreen() {
                   name: typeName(stat),
                   visits: stat.visits,
                   share: numbers.format(stat.sharePercent),
-                  label: `${t('byType.visits', { count: stat.visits })} · ${numbers.format(stat.sharePercent)}%`,
                 }))}
               />
             )}
