@@ -147,7 +147,7 @@ export function DailyReportScreen() {
     <section className="flex flex-col gap-6">
       <Header title={t('daily.title')} subtitle={t('daily.subtitle')} active="daily" />
       <form
-        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        className="flex flex-wrap items-end gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="flex flex-col gap-1 text-sm">
@@ -157,7 +157,7 @@ export function DailyReportScreen() {
             dir="ltr"
             value={date}
             onChange={(e) => e.target.value && setDate(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
       </form>
@@ -171,7 +171,7 @@ export function DailyReportScreen() {
           <MoneySummary totals={data.totals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
             {data.visits.length === 0 ? (
               <p className="p-6 text-sm text-muted-foreground">{t('daily.empty')}</p>
             ) : (
@@ -235,7 +235,7 @@ export function MonthlyReportScreen() {
     <section className="flex flex-col gap-6">
       <Header title={t('monthly.title')} subtitle={t('monthly.subtitle')} active="monthly" />
       <form
-        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        className="flex flex-wrap items-end gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="flex flex-col gap-1 text-sm">
@@ -245,7 +245,7 @@ export function MonthlyReportScreen() {
             dir="ltr"
             value={month}
             onChange={(e) => e.target.value && setMonth(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
       </form>
@@ -259,7 +259,7 @@ export function MonthlyReportScreen() {
           <MoneySummary totals={data.totals} money={money} />
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
-          <div className="overflow-x-auto rounded-lg border bg-card">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
             <table className="w-full text-sm">
               <thead className="bg-muted/50">
                 <tr>
@@ -286,10 +286,10 @@ export function MonthlyReportScreen() {
             </table>
           </div>
           <section aria-labelledby="org-visits" className="flex flex-col gap-3">
-            <h2 id="org-visits" className="text-lg font-medium">
+            <h2 id="org-visits" className="text-lg font-semibold text-navy">
               {t('monthly.organizationVisits.title')}
             </h2>
-            <div className="overflow-x-auto rounded-lg border bg-card">
+            <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
               {data.organizationVisits.length === 0 ? (
                 <p className="p-6 text-sm text-muted-foreground">
                   {t('monthly.organizationVisits.empty')}
@@ -348,7 +348,7 @@ function Header({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">{title}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{title}</h1>
         <p className="text-muted-foreground">{subtitle}</p>
       </div>
       <ReportsTabs active={active} />
@@ -380,7 +380,7 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
   return (
     <div className="grid gap-4 sm:grid-cols-5">
       {items.map((item) => (
-        <div key={item.label} className="rounded-lg border bg-card p-4">
+        <div key={item.label} className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
           <p className="text-xs text-muted-foreground">{item.label}</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
         </div>
@@ -395,10 +395,10 @@ function OrganizationSummary({ rows, money }: { rows: ByOrganization[]; money: (
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="by-organization" className="flex flex-col gap-3">
-      <h2 id="by-organization" className="text-lg font-medium">
+      <h2 id="by-organization" className="text-lg font-semibold text-navy">
         {t('byOrganization.title')}
       </h2>
-      <div className="overflow-x-auto rounded-lg border bg-card">
+      <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
         <table className="w-full text-sm">
           <thead className="bg-muted/50">
             <tr>
@@ -434,7 +434,7 @@ function KindSummary({ byKind, money }: { byKind: ByKind; money: (value: number)
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {(['appointment', 'consultation', 'lab'] as const).map((kind) => (
-        <div key={kind} className="rounded-lg border bg-card p-4">
+        <div key={kind} className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
           <p className="text-xs text-muted-foreground">
             {t(`kind.${kind}`)} · {t('columns.visits')}: {byKind[kind].visits}
           </p>
@@ -505,7 +505,7 @@ export function OffersReportScreen() {
     <section className="flex flex-col gap-6">
       <Header title={t('offers.title')} subtitle={t('offers.subtitle')} active="offers" />
       <form
-        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        className="flex flex-wrap items-end gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="flex flex-col gap-1 text-sm">
@@ -516,7 +516,7 @@ export function OffersReportScreen() {
             value={range.from}
             max={range.to}
             onChange={(e) => e.target.value && setRange((r) => ({ ...r, from: e.target.value }))}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -527,14 +527,14 @@ export function OffersReportScreen() {
             value={range.to}
             min={range.from}
             onChange={(e) => e.target.value && setRange((r) => ({ ...r, to: e.target.value }))}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
       </form>
       <ExportButtons type="offers" query={`from=${range.from}&to=${range.to}`} />
       <StatusLine error={error} loading={loading && !data} />
       {data ? (
-        <div className="overflow-x-auto rounded-lg border bg-card" aria-busy={loading}>
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5" aria-busy={loading}>
           {data.offers.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">{t('offers.empty')}</p>
           ) : (
