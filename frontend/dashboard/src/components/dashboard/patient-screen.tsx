@@ -127,7 +127,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{patient.fullName}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{patient.fullName}</h1>
         <p className="text-muted-foreground" dir="ltr">
           {patient.phone}
         </p>
@@ -151,9 +151,9 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
 
       <section
         aria-labelledby="type-title"
-        className="flex flex-col gap-4 rounded-lg border bg-card p-6"
+        className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5"
       >
-        <h2 id="type-title" className="text-lg font-medium">
+        <h2 id="type-title" className="text-lg font-semibold text-navy">
           {t('type.title')}
         </h2>
         <p className="text-sm text-muted-foreground">{t('type.hint')}</p>
@@ -163,7 +163,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="rounded-md border border-input bg-background px-3 py-2"
+              className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
             >
               {types.map((type) => (
                 <option key={type.id} value={type.id}>
@@ -181,7 +181,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
                 required
                 maxLength={120}
                 aria-invalid={organizationMissing}
-                className="rounded-md border border-input bg-background px-3 py-2"
+                className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
               />
               <span className="text-xs text-muted-foreground">{t('organization.hint')}</span>
             </label>
@@ -196,16 +196,16 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
       </section>
       <section
         aria-labelledby="password-title"
-        className="flex flex-col gap-4 rounded-lg border bg-card p-6"
+        className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5"
       >
-        <h2 id="password-title" className="text-lg font-medium">
+        <h2 id="password-title" className="text-lg font-semibold text-navy">
           {t('password.title')}
         </h2>
         <p className="text-sm text-muted-foreground">{t('password.hint')}</p>
         {issuedPassword && (
           <div
             role="status"
-            className="flex flex-col gap-2 rounded-md border border-primary/40 p-4 text-sm"
+            className="flex flex-col gap-2 rounded-xl border border-primary/40 bg-accent p-4 text-sm"
           >
             <p className="font-medium">{t('password.issued')}</p>
             <p>
