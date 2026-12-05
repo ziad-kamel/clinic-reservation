@@ -44,6 +44,14 @@ export class StaffLabBookDto extends StaffLabBookingDto {
   @ApiProperty({ enum: LAB_GENDERS })
   @IsIn(LAB_GENDERS)
   gender!: LabGender;
+
+  /** The chronic diseases the patient has, picked from the lab's list (card 12.12). Optional. */
+  @ApiPropertyOptional({ type: [String], format: 'uuid', maxItems: 20 })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  chronicDiseaseIds?: string[];
 }
 
 /** A lab booking made by the patient on the main page. Gender is required (card 12.3). */

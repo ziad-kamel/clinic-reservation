@@ -714,3 +714,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Booked lab-to-lab tests keep the mark. The lab-to-lab sheet (`/lab/outside`) lists them for a chosen day, grouped by test name, with a note per patient that saves on its own. It prints or saves as PDF in Arabic or English, to send with the blood.
 - Migration `20261205140000_lab_to_lab_tests`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-outside.spec.ts` (grouping by test name and day, notes saved per patient, PDF template, panel refused as a lab-to-lab test).
+
+## 5 Dec 2026: card 12.12, normal ranges by gender and chronic diseases (this PR)
+- The printed report shows the normal range for the patient's gender (D-253). Each booked test keeps the male and female range it had when it was booked.
+- The lab keeps a list of chronic diseases (`/lab/chronic-diseases`). Removing one keeps it on past bookings. The booking form picks from the list, and the booking and results pages show them. They are not printed on the report.
+- Migration `20261205150000_lab_chronic_diseases_and_ranges`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Tests: `lab-chronic.spec.ts` (list names, removal and restore, booking keeps picked diseases and their ranges), and `lab-report.spec.ts` (range for the patient's gender only).

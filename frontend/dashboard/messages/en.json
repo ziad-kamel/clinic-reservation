@@ -131,7 +131,8 @@
     "payFirst": "Record the payment first to enter results.",
     "manageTests": "Manage tests",
     "pastReports": "Past reports",
-    "labToLabSheet": "Lab-to-lab sheet"
+    "labToLabSheet": "Lab-to-lab sheet",
+    "chronicDiseases": "Chronic diseases"
   },
   "login": {
     "title": "Staff sign in",
@@ -863,7 +864,8 @@
     "printing": "Opening…",
     "printFirst": "Publish the results to print them.",
     "calculated": "Worked out from other tests",
-    "calculatedWaiting": "Waiting for the other tests"
+    "calculatedWaiting": "Waiting for the other tests",
+    "chronicLabel": "Chronic diseases"
   },
   "labTests": {
     "title": "Lab tests",
@@ -971,5 +973,27 @@
     "male": "Male",
     "female": "Female",
     "loading": "Loading…"
+  },
+  "labChronic": {
+    "chronicTitle": "Chronic diseases",
+    "chronicHint": "Tick any chronic disease the patient has. Lab staff keep it in mind when they enter results.",
+    "pageTitle": "Chronic diseases",
+    "pageHint": "The list a booking picks from. Removing a disease keeps it on past bookings.",
+    "back": "Back to lab",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "add": "Add disease",
+    "save": "Save",
+    "saving": "Saving…",
+    "remove": "Remove",
+    "restore": "Put back",
+    "removed": "Removed",
+    "empty": "No chronic diseases on the list yet.",
+    "loading": "Loading…",
+    "errors": {
+      "save": "The disease could not be saved. Check both names.",
+      "duplicate": "A disease with this English name is already on the list.",
+      "load": "The list could not be loaded."
+    }
   }
 }

@@ -3,7 +3,7 @@ import type { LabGender, LabResultFlag } from './lab.rules';
 
 /**
  * The printable lab results report (card 12.7). Plain HTML with its own styles, like the prescription (card 4.3).
- * It shows each test with its value and flag. The normal ranges come with card 12.12, so they are not on this report.
+ * It shows each test with its value, its normal range for the patient's gender (card 12.12) and its flag.
  * Every value is escaped. Arabic gets right-to-left layout and an Arabic font.
  */
 
@@ -12,6 +12,8 @@ export interface LabReportTest {
   nameEn: string;
   value: string;
   flag: LabResultFlag | null;
+  /** The normal range for the patient's gender (card 12.12). Null when none is set. */
+  normalRange: string | null;
 }
 
 export interface LabReportData {
@@ -35,6 +37,7 @@ const LABELS = {
     resultsOn: 'Results published',
     test: 'Test',
     result: 'Result',
+    range: 'Normal range',
     flag: 'Flag',
     male: 'Male',
     female: 'Female',
@@ -49,6 +52,7 @@ const LABELS = {
     resultsOn: 'تاريخ نشر النتائج',
     test: 'التحليل',
     result: 'النتيجة',
+    range: 'المدى الطبيعي',
     flag: 'الدلالة',
     male: 'ذكر',
     female: 'أنثى',
@@ -73,6 +77,7 @@ export function renderLabReportHtml(data: LabReportData): string {
       return `<tr>
         <td class="name">${escapeHtml(name)}</td>
         <td class="value">${test.value ? `<span dir="ltr">${escapeHtml(test.value)}</span>` : dash}</td>
+        <td class="range">${test.normalRange ? `<span dir="ltr">${escapeHtml(test.normalRange)}</span>` : dash}</td>
         <td class="flagcell">${flag}</td>
       </tr>`;
     })
@@ -97,6 +102,7 @@ export function renderLabReportHtml(data: LabReportData): string {
   td { border-bottom: 1px solid #ddd; padding: 8px; vertical-align: top; }
   .name { font-weight: 700; }
   .value { white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  .range { color: #555; white-space: pre-wrap; }
   .flag { font-weight: 700; }
   .flag.high { color: #b91c1c; }
   .flag.low { color: #1d4ed8; }
@@ -119,7 +125,7 @@ export function renderLabReportHtml(data: LabReportData): string {
 </dl>
 <table>
   <thead>
-    <tr><th>${t.test}</th><th>${t.result}</th><th>${t.flag}</th></tr>
+    <tr><th>${t.test}</th><th>${t.result}</th><th>${t.range}</th><th>${t.flag}</th></tr>
   </thead>
   <tbody>
 ${rows}

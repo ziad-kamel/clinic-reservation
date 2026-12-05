@@ -8,6 +8,7 @@ import { LabReceiptDialog } from './lab-receipt-dialog';
 
 type Found = { id: string; fullName: string; phone: string };
 type Test = { id: string; nameAr: string; nameEn: string; price: number; outsourced?: boolean };
+type Chronic = { id: string; nameAr: string; nameEn: string };
 type Line = {
   labTestId: string;
   nameAr: string;
@@ -33,6 +34,8 @@ export interface LabBookingPaths {
   bookings: string;
   /** Adds a lab-to-lab test from the form, the "Other" button (card 12.11). */
   outsideTests: string;
+  /** The lab's chronic disease list, to pick from on a booking (card 12.12). */
+  chronicDiseases: string;
 }
 
 export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -42,6 +45,7 @@ export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
   book: '/staff/lab-bookings',
   bookings: '/staff/lab-bookings',
   outsideTests: '/staff/lab-tests/outside',
+  chronicDiseases: '/staff/lab-chronic-diseases',
 };
 
 export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -52,6 +56,7 @@ export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
   book: '/lab/bookings',
   bookings: '/lab/bookings',
   outsideTests: '/lab/tests/outside',
+  chronicDiseases: '/lab/chronic-diseases',
 };
 
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
@@ -78,18 +83,28 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [busy, setBusy] = useState(false);
   // The "Other" form for a test the clinic lab cannot run (card 12.11).
   const to = useTranslations('labOutside');
+  const tc = useTranslations('labChronic');
   const [otherOpen, setOtherOpen] = useState(false);
   const [otherEn, setOtherEn] = useState('');
   const [otherAr, setOtherAr] = useState('');
   const [otherPrice, setOtherPrice] = useState('');
   const [otherBusy, setOtherBusy] = useState(false);
   const [otherError, setOtherError] = useState<string | null>(null);
+  // The chronic diseases the patient has, picked from the lab's list (card 12.12).
+  const [chronicList, setChronicList] = useState<Chronic[]>([]);
+  const [chronicPicked, setChronicPicked] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     apiFetch<Test[]>(paths.tests)
       .then(setTests)
       .catch(() => setError(t('errors.load')));
   }, [paths.tests, t]);
+
+  useEffect(() => {
+    apiFetch<{ items: Chronic[] }>(paths.chronicDiseases)
+      .then((res) => setChronicList(res.items))
+      .catch(() => setChronicList([]));
+  }, [paths.chronicDiseases]);
 
   // Patient search: at least two characters, by name or phone.
   useEffect(() => {
@@ -184,6 +199,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
     setError(null);
     setBooked(null);
     setPatient(p);
+    setChronicPicked(new Set());
     setQuery('');
     setFound([]);
     setSearched(false);
@@ -220,13 +236,19 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
     try {
       const result = await apiFetch<Booked>(paths.book, {
         method: 'POST',
-        body: { patientId: patient.id, testIds: [...picked], gender },
+        body: {
+          patientId: patient.id,
+          testIds: [...picked],
+          gender,
+          chronicDiseaseIds: [...chronicPicked],
+        },
       });
       setBooked(result);
       setPicked(new Set());
       setGender(null);
       setQuote(null);
       setPatient(null);
+      setChronicPicked(new Set());
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400 ? t('errors.unavailable') : t('errors.book'),
@@ -444,6 +466,34 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
           </form>
         )}
       </div>
+
+      {chronicList.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h2 className="text-lg font-medium">{tc('chronicTitle')}</h2>
+          <p className="text-sm text-muted-foreground">{tc('chronicHint')}</p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {chronicList.map((disease) => (
+              <li key={disease.id}>
+                <label className="flex cursor-pointer items-center gap-3 rounded-md border bg-card px-4 py-2 text-sm hover:bg-muted">
+                  <input
+                    type="checkbox"
+                    checked={chronicPicked.has(disease.id)}
+                    onChange={() =>
+                      setChronicPicked((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(disease.id)) next.delete(disease.id);
+                        else next.add(disease.id);
+                        return next;
+                      })
+                    }
+                  />
+                  {name(disease)}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {quote && patient && (
         <div className="flex flex-col gap-2 rounded-md border bg-card p-4 text-sm">

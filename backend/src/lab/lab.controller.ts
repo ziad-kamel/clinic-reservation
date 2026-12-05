@@ -34,6 +34,8 @@ import {
   SaveOutsideNoteDto,
 } from './dto/lab-outside.dto';
 import { LabOutsideService } from './lab-outside.service';
+import { LabChronicDiseasesService } from './lab-chronic.service';
+import { ChronicDiseaseDto } from './dto/lab-chronic.dto';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
 import { LabTestsService } from './lab-tests.service';
@@ -57,7 +59,14 @@ export class StaffLabController {
   constructor(
     private readonly lab: LabService,
     private readonly manage: LabTestsService,
+    private readonly chronic: LabChronicDiseasesService,
   ) {}
+
+  /** The chronic diseases a booking can pick (card 12.12). */
+  @Get('lab-chronic-diseases')
+  chronicDiseases(@CurrentUser() actor: AuthUser) {
+    return this.chronic.activeList(actor.clinicId).then((items) => ({ items }));
+  }
 
   /** Adds a lab-to-lab test from the front-desk booking screen (card 12.11). */
   @Post('lab-tests/outside')
@@ -77,7 +86,14 @@ export class StaffLabController {
 
   @Post('lab-bookings')
   book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
-    return this.lab.book(actor, dto.patientId, dto.testIds, 'desk', dto.gender);
+    return this.lab.book(
+      actor,
+      dto.patientId,
+      dto.testIds,
+      'desk',
+      dto.gender,
+      dto.chronicDiseaseIds ?? [],
+    );
   }
 
   /** Records the full payment for a lab booking at the front desk (card 12.5, D-240). */
@@ -150,7 +166,44 @@ export class LabStaffController {
     private readonly reports: LabReportService,
     private readonly manage: LabTestsService,
     private readonly outside: LabOutsideService,
+    private readonly chronic: LabChronicDiseasesService,
   ) {}
+
+  /** Every chronic disease on the lab's list, the removed ones too (card 12.12). */
+  @Get('chronic-diseases/manage')
+  manageChronicDiseases(@CurrentUser() actor: AuthUser) {
+    return this.chronic.list(actor.clinicId).then((items) => ({ items }));
+  }
+
+  /** The chronic diseases a booking can pick (card 12.12). */
+  @Get('chronic-diseases')
+  chronicDiseases(@CurrentUser() actor: AuthUser) {
+    return this.chronic.activeList(actor.clinicId).then((items) => ({ items }));
+  }
+
+  @Post('chronic-diseases')
+  createChronicDisease(@CurrentUser() actor: AuthUser, @Body() dto: ChronicDiseaseDto) {
+    return this.chronic.create(actor, dto);
+  }
+
+  @Put('chronic-diseases/:id')
+  updateChronicDisease(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChronicDiseaseDto,
+  ) {
+    return this.chronic.update(actor, id, dto);
+  }
+
+  @Delete('chronic-diseases/:id')
+  removeChronicDisease(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.chronic.remove(actor, id);
+  }
+
+  @Post('chronic-diseases/:id/restore')
+  restoreChronicDisease(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.chronic.restore(actor, id);
+  }
 
   /** Adds a lab-to-lab test from the booking screen (card 12.11). */
   @Post('tests/outside')
@@ -255,7 +308,14 @@ export class LabStaffController {
 
   @Post('bookings')
   book(@CurrentUser() actor: AuthUser, @Body() dto: StaffLabBookDto) {
-    return this.lab.book(actor, dto.patientId, dto.testIds, 'lab', dto.gender);
+    return this.lab.book(
+      actor,
+      dto.patientId,
+      dto.testIds,
+      'lab',
+      dto.gender,
+      dto.chronicDiseaseIds ?? [],
+    );
   }
 
   /** Records the full payment for a lab booking on the lab screen (card 12.5, D-240). */

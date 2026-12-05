@@ -13,6 +13,7 @@ type Detail = {
   patient: { fullName: string; phone: string; gender: Gender | null };
   paid: boolean;
   publishedAt: string | null;
+  chronicDiseases: { id: string; nameAr: string; nameEn: string }[];
   items: {
     itemId: string;
     nameAr: string;
@@ -116,6 +117,14 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
         {detail && (
           <p className="text-sm">
             {detail.patient.fullName} · <span dir="ltr">{detail.patient.phone}</span>
+          </p>
+        )}
+        {detail && detail.chronicDiseases.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {t('chronicLabel')}:{' '}
+            {detail.chronicDiseases
+              .map((disease) => (locale === 'ar' ? disease.nameAr : disease.nameEn))
+              .join(', ')}
           </p>
         )}
       </div>

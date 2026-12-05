@@ -55,6 +55,8 @@ model Clinic {
   offers                 Offer[]
   payments               Payment[]
   labTests               LabTest[]
+  labChronicDiseases     LabChronicDisease[]
+  labBookingChronicDiseases LabBookingChronicDisease[]
   labBookings            LabBooking[]
   labPayments            LabPayment[]
   labResults            LabResult[]
@@ -505,6 +507,7 @@ model LabBooking {
   patient  Patient           @relation(fields: [patientId], references: [id])
   items    LabBookingItem[]
   payment  LabPayment?
+  chronicDiseases LabBookingChronicDisease[]
 
   @@index([clinicId, createdAt])
   @@index([patientId, createdAt])
@@ -561,6 +564,9 @@ model LabBookingItem {
   offerId              String?  @map("offer_id") @db.Uuid
   offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
   finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
+  /// The normal range for a male and for a female patient, as it was when the test was booked (card 12.12).
+  normalRangeMale   String? @map("normal_range_male")
+  normalRangeFemale String? @map("normal_range_female")
   /// The kind and formula of the test when it was booked (card 12.10). Kept so a later change does not alter it.
   kind                 String   @default("single")
   formula              String?
@@ -576,4 +582,40 @@ model LabBookingItem {
 
   @@index([bookingId])
   @@map("lab_booking_items")
+}
+
+/// A chronic disease the lab keeps a list of, picked on a lab booking (card 12.12). Removing one keeps past bookings.
+model LabChronicDisease {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  nameAr    String   @map("name_ar")
+  nameEn    String   @map("name_en")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic   Clinic                      @relation(fields: [clinicId], references: [id])
+  bookings LabBookingChronicDisease[]
+
+  @@index([clinicId, active])
+  @@map("lab_chronic_diseases")
+}
+
+/// The chronic diseases picked on one lab booking, with their names as they were picked (card 12.12).
+model LabBookingChronicDisease {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId         String   @map("clinic_id") @db.Uuid
+  labBookingId     String   @map("lab_booking_id") @db.Uuid
+  chronicDiseaseId String   @map("chronic_disease_id") @db.Uuid
+  nameAr           String   @map("name_ar")
+  nameEn           String   @map("name_en")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic       Clinic           @relation(fields: [clinicId], references: [id])
+  booking      LabBooking       @relation(fields: [labBookingId], references: [id], onDelete: Cascade)
+  chronicDisease LabChronicDisease @relation(fields: [chronicDiseaseId], references: [id])
+
+  @@unique([labBookingId, chronicDiseaseId])
+  @@index([clinicId])
+  @@map("lab_booking_chronic_diseases")
 }

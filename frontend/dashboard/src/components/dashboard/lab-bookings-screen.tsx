@@ -132,6 +132,12 @@ export function LabBookingsScreen() {
         >
           {t('labToLabSheet')}
         </Link>
+        <Link
+          href="/lab/chronic-diseases"
+          className="mt-3 ms-2 inline-flex rounded-md border px-3 py-2 text-sm hover:bg-muted"
+        >
+          {t('chronicDiseases')}
+        </Link>
       </div>
 
       {error && (

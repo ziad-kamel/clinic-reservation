@@ -22,8 +22,20 @@ const booking = (overrides: Record<string, unknown> = {}) => ({
   patientGender: 'female',
   patient: { fullName: 'Layla <b>Test</b>', phone: '+201001234567' },
   items: [
-    { nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', result: { value: '13.2 g/dL', flag: 'high' } },
-    { nameAr: 'سكر', nameEn: 'Glucose', result: { value: '92', flag: 'normal' } },
+    {
+      nameAr: 'هيموجلوبين',
+      nameEn: 'Hemoglobin',
+      normalRangeMale: '13.5 - 17.5 g/dL',
+      normalRangeFemale: '12.0 - 15.5 g/dL',
+      result: { value: '13.2 g/dL', flag: 'high' },
+    },
+    {
+      nameAr: 'سكر',
+      nameEn: 'Glucose',
+      normalRangeMale: null,
+      normalRangeFemale: null,
+      result: { value: '92', flag: 'normal' },
+    },
   ],
   ...overrides,
 });
@@ -51,6 +63,14 @@ describe('LabReportService (card 12.7)', () => {
     );
     expect(renderer.render).toHaveBeenCalledWith(expect.stringContaining('Hemoglobin'));
     expect(audit.recordView).toHaveBeenCalledWith(staff, 'lab_bookings', 'booking-1');
+  });
+
+  it("prints the normal range for the patient's gender only", async () => {
+    const { reports, renderer } = setup(booking({ patientGender: 'male' }));
+    await reports.forStaff(staff, 'booking-1', 'en');
+    const html = renderer.render.mock.calls[0][0] as string;
+    expect(html).toContain('13.5 - 17.5 g/dL');
+    expect(html).not.toContain('12.0 - 15.5 g/dL');
   });
 
   it('refuses to print a booking the lab has not published', async () => {
@@ -111,8 +131,14 @@ describe('renderLabReportHtml (card 12.7)', () => {
     bookingDate: '4 Dec 2026',
     resultsDate: '4 Dec 2026',
     tests: [
-      { nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', value: '13.2 g/dL', flag: 'high' },
-      { nameAr: 'سكر', nameEn: 'Glucose', value: '92', flag: null },
+      {
+        nameAr: 'هيموجلوبين',
+        nameEn: 'Hemoglobin',
+        value: '13.2 g/dL',
+        flag: 'high',
+        normalRange: '12.0 - 15.5 g/dL',
+      },
+      { nameAr: 'سكر', nameEn: 'Glucose', value: '92', flag: null, normalRange: null },
     ],
   };
 
@@ -127,10 +153,11 @@ describe('renderLabReportHtml (card 12.7)', () => {
     expect(html).toContain('Female');
   });
 
-  it('leaves out the normal range column until card 12.12', () => {
+  it('shows the normal range column with the range it is given', () => {
     const html = renderLabReportHtml(data);
-    expect(html).not.toMatch(/range/i);
-    expect(html).not.toMatch(/المدى|نطاق/);
+    expect(html).toContain('Normal range');
+    expect(html).toContain('<span dir="ltr">12.0 - 15.5 g/dL</span>');
+    expect(html).toContain('<td class="range">—</td>');
   });
 
   it('switches to right-to-left Arabic with Arabic test names and labels', () => {
