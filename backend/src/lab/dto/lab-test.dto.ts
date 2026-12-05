@@ -1,5 +1,20 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import { LAB_FORMULA_KEYS, type LabFormula } from '../lab-formulas';
+
+export const LAB_TEST_KINDS = ['single', 'panel', 'calculated'] as const;
 
 /** One lab test in the management page (card 12.8). Text is trimmed in the service. */
 export class LabTestDto {
@@ -38,4 +53,32 @@ export class LabTestDto {
   @IsString()
   @MaxLength(100)
   normalRangeFemale?: string | null;
+
+  @ApiPropertyOptional({ enum: LAB_TEST_KINDS, default: 'single' })
+  @IsOptional()
+  @IsIn(LAB_TEST_KINDS)
+  kind?: (typeof LAB_TEST_KINDS)[number];
+
+  @ApiPropertyOptional({ enum: LAB_FORMULA_KEYS, description: 'Only for a calculated test' })
+  @IsOptional()
+  @IsIn(LAB_FORMULA_KEYS)
+  formula?: LabFormula | null;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid', description: 'Only for a panel' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsUUID('all', { each: true })
+  panelTestIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description: 'Only for a calculated test, in the order its formula uses them',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3)
+  @IsUUID('all', { each: true })
+  sourceTestIds?: string[];
 }

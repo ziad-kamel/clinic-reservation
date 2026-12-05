@@ -860,7 +860,9 @@
     },
     "printResults": "Print results",
     "printing": "Opening…",
-    "printFirst": "Publish the results to print them."
+    "printFirst": "Publish the results to print them.",
+    "calculated": "Worked out from other tests",
+    "calculatedWaiting": "Waiting for the other tests"
   },
   "labTests": {
     "title": "Lab tests",
@@ -892,6 +894,26 @@
       "nameTaken": "An active test already has this English name. Use a different name.",
       "check": "Check the name, price and text lengths, then try again.",
       "network": "Something went wrong. Please try again."
+    },
+    "kind": "Kind",
+    "kindSingle": "Single test",
+    "kindPanel": "Panel (several tests)",
+    "kindCalculated": "Calculated from other tests",
+    "kindPanelWith": "Panel, {count} tests",
+    "kindCalculatedWith": "Calculated: {formula}",
+    "panelTests": "Tests under this panel",
+    "noSingles": "No single tests to choose from yet. Add them first.",
+    "formula": "Formula",
+    "formulaPick": "Choose a formula",
+    "sourceSlot": "Source test {number}",
+    "sourcePick": "Choose a test",
+    "formulas": {
+      "sum": "Sum (first + second)",
+      "difference": "Difference (first − second)",
+      "ratio": "Ratio (first ÷ second)",
+      "average": "Average (first and second)",
+      "anion_gap": "Anion gap (sodium − (chloride + bicarbonate))",
+      "ldl": "LDL (total − HDL − triglycerides ÷ 5)"
     }
   },
   "labReports": {

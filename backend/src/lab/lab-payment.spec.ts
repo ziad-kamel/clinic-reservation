@@ -3,7 +3,11 @@ import type { AuthUser } from '../auth/auth.types';
 import { labBookingMoney, totalsByKind } from '../reports/financial-report';
 import { LabService } from './lab.service';
 
-const actor = { clinicId: 'clinic-1', subjectId: 'user-1', subjectType: 'user' } as never as AuthUser;
+const actor = {
+  clinicId: 'clinic-1',
+  subjectId: 'user-1',
+  subjectType: 'user',
+} as never as AuthUser;
 
 function setup(booking: { id: string; finalPrice: number; payment: { id: string } | null } | null) {
   const prisma = {
@@ -32,7 +36,12 @@ describe('LabService.recordPayment (card 12.5, D-240)', () => {
       select: { id: true },
     });
     expect(audit.record).toHaveBeenCalledWith(actor, 'create', 'lab_payments', 'pay-1');
-    expect(result).toEqual({ bookingId: 'booking-1', finalPrice: 72, amountPaid: 80, changeGiven: 8 });
+    expect(result).toEqual({
+      bookingId: 'booking-1',
+      finalPrice: 72,
+      amountPaid: 80,
+      changeGiven: 8,
+    });
   });
 
   it('accepts exactly the price, with no change', async () => {
@@ -43,20 +52,26 @@ describe('LabService.recordPayment (card 12.5, D-240)', () => {
 
   it('refuses a partial payment', async () => {
     const { lab, prisma } = setup(unpaid);
-    await expect(lab.recordPayment(actor, 'booking-1', 50)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(lab.recordPayment(actor, 'booking-1', 50)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(prisma.labPayment.create).not.toHaveBeenCalled();
   });
 
   it('refuses a second payment for the same booking', async () => {
     const { lab, prisma } = setup({ ...unpaid, payment: { id: 'pay-0' } });
-    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(ConflictException);
+    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(prisma.labPayment.create).not.toHaveBeenCalled();
   });
 
   it('turns a racing duplicate (unique violation) into the same conflict', async () => {
     const { lab, prisma } = setup(unpaid);
     prisma.labPayment.create.mockRejectedValue({ code: 'P2002' });
-    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(ConflictException);
+    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
   });
 
   it('reports a booking that is not in this clinic as not found', async () => {

@@ -1,6 +1,8 @@
+// The mocks below are loosely typed on purpose: each test replaces the methods it needs.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
-import { LabTestsService, testFields } from './lab-tests.service';
+import { LabTestsService, structureOf, testFields } from './lab-tests.service';
 import type { LabTestDto } from './dto/lab-test.dto';
 
 const staff = {
@@ -32,7 +34,7 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 });
 
 function setup(options: { existing?: unknown; clash?: unknown; updated?: unknown } = {}) {
-  const prisma = {
+  const prisma: Record<string, any> = {
     labTest: {
       findMany: jest.fn().mockResolvedValue(options.existing ? [options.existing] : []),
       findFirst: jest
@@ -44,6 +46,22 @@ function setup(options: { existing?: unknown; clash?: unknown; updated?: unknown
       update: jest.fn().mockResolvedValue(options.updated ?? row()),
     },
   };
+  const extended = Object.assign(prisma, {
+    $transaction: jest.fn((fn: (client: unknown) => unknown) => fn(prisma)),
+  });
+  Object.assign(extended.labTest, { count: jest.fn().mockResolvedValue(0) });
+  Object.assign(extended, {
+    labPanelItem: {
+      findMany: jest.fn().mockResolvedValue([]),
+      createMany: jest.fn().mockResolvedValue({ count: 0 }),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+    labFormulaInput: {
+      findMany: jest.fn().mockResolvedValue([]),
+      createMany: jest.fn().mockResolvedValue({ count: 0 }),
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+  });
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
   const tests = new LabTestsService(prisma as never, audit as never);
   return { tests, prisma, audit };
@@ -164,6 +182,125 @@ describe('LabTestsService (card 12.8)', () => {
     );
     expect(list[0]).toEqual(
       expect.objectContaining({ active: false, normalRangeMale: '13.5 - 17.5', price: 120 }),
+    );
+  });
+});
+
+describe('structureOf (card 12.10)', () => {
+  const base = { nameAr: 'ا', nameEn: 'A', price: 10 };
+  const A = '11111111-1111-4111-8111-111111111111';
+  const B = '22222222-2222-4222-8222-222222222222';
+  const C = '33333333-3333-4333-8333-333333333333';
+
+  it('accepts a single test with nothing under it', () => {
+    expect(structureOf({ ...base }).kind).toBe('single');
+  });
+
+  it('needs at least one test for a panel and no formula', () => {
+    expect(() => structureOf({ ...base, kind: 'panel', panelTestIds: [] })).toThrow(
+      BadRequestException,
+    );
+    expect(structureOf({ ...base, kind: 'panel', panelTestIds: [A, B] }).panelTestIds).toEqual([
+      A,
+      B,
+    ]);
+    expect(() =>
+      structureOf({ ...base, kind: 'panel', panelTestIds: [A], formula: 'sum' }),
+    ).toThrow(BadRequestException);
+  });
+
+  it('needs one fixed formula and exactly its number of source tests', () => {
+    expect(() => structureOf({ ...base, kind: 'calculated', sourceTestIds: [A, B] })).toThrow(
+      BadRequestException,
+    );
+    expect(() =>
+      structureOf({ ...base, kind: 'calculated', formula: 'ldl', sourceTestIds: [A, B] }),
+    ).toThrow(BadRequestException);
+    const ok = structureOf({
+      ...base,
+      kind: 'calculated',
+      formula: 'ldl',
+      sourceTestIds: [A, B, C],
+    });
+    expect(ok).toEqual({
+      kind: 'calculated',
+      formula: 'ldl',
+      panelTestIds: [],
+      sourceTestIds: [A, B, C],
+    });
+  });
+
+  it('refuses the same source test twice', () => {
+    expect(() =>
+      structureOf({ ...base, kind: 'calculated', formula: 'sum', sourceTestIds: [A, A] }),
+    ).toThrow(BadRequestException);
+  });
+
+  it('refuses panel tests on a single test', () => {
+    expect(() => structureOf({ ...base, kind: 'single', panelTestIds: [A] })).toThrow(
+      BadRequestException,
+    );
+  });
+});
+
+describe('LabTestsService panels and calculated tests (card 12.10)', () => {
+  const A = '11111111-1111-4111-8111-111111111111';
+  const B = '22222222-2222-4222-8222-222222222222';
+
+  it('refuses a panel that points to a test that is not active and single', async () => {
+    const { tests, prisma } = setup({ existing: null });
+    prisma.labTest.findMany = jest.fn().mockResolvedValue([{ id: A }]);
+    await expect(
+      tests.create(staff, form({ kind: 'panel', panelTestIds: [A, B] })),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.labTest.create).not.toHaveBeenCalled();
+  });
+
+  it('saves a panel with its tests in the panel table', async () => {
+    const { tests, prisma } = setup({ existing: null, updated: row({ kind: 'panel' }) });
+    prisma.labTest.findMany = jest.fn().mockResolvedValue([{ id: A }, { id: B }]);
+    await tests.create(staff, form({ kind: 'panel', panelTestIds: [A, B] }));
+    expect(prisma.labPanelItem.createMany).toHaveBeenCalledWith({
+      data: [
+        { clinicId: 'clinic-1', panelId: 'test-1', testId: A },
+        { clinicId: 'clinic-1', panelId: 'test-1', testId: B },
+      ],
+    });
+  });
+
+  it('saves a calculated test with its sources in order', async () => {
+    const { tests, prisma } = setup({
+      existing: null,
+      updated: row({ kind: 'calculated', formula: 'ratio' }),
+    });
+    prisma.labTest.findMany = jest.fn().mockResolvedValue([{ id: A }, { id: B }]);
+    await tests.create(
+      staff,
+      form({ kind: 'calculated', formula: 'ratio', sourceTestIds: [B, A] }),
+    );
+    expect(prisma.labFormulaInput.createMany).toHaveBeenCalledWith({
+      data: [
+        { clinicId: 'clinic-1', calculatedTestId: 'test-1', sourceTestId: B, position: 0 },
+        { clinicId: 'clinic-1', calculatedTestId: 'test-1', sourceTestId: A, position: 1 },
+      ],
+    });
+  });
+
+  it('refuses to remove a test that an active calculated test uses', async () => {
+    const { tests, prisma } = setup({ existing: row() });
+    prisma.labFormulaInput.findMany = jest.fn().mockResolvedValue([{ calculatedTestId: 'calc-1' }]);
+    prisma.labTest.count = jest.fn().mockResolvedValue(1);
+    await expect(tests.remove(staff, 'test-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(prisma.labTest.update).not.toHaveBeenCalled();
+  });
+
+  it('removes a test that no active calculated test uses', async () => {
+    const { tests, prisma } = setup({ existing: row() });
+    prisma.labFormulaInput.findMany = jest.fn().mockResolvedValue([{ calculatedTestId: 'calc-1' }]);
+    prisma.labTest.count = jest.fn().mockResolvedValue(0);
+    await tests.remove(staff, 'test-1');
+    expect(prisma.labTest.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { active: false } }),
     );
   });
 });

@@ -14,6 +14,8 @@ export type ResultItem = {
   nameEn: string;
   value: string | null;
   flag: ResultFlag | null;
+  /** A calculated test (card 12.10): its value is worked out from other tests, so only the flag is chosen. */
+  calculated?: boolean;
 };
 
 // Result entry for one booking (card 12.6, D-245). Each test is saved on its own. Publishing needs every test filled in
@@ -63,6 +65,7 @@ export function LabResultsEditor({
   }
 
   async function save(item: ResultItem) {
+    // A calculated value is sent as it is shown; the server works it out again and keeps its own figure.
     const value = (values[item.itemId] ?? '').trim();
     const flag = flags[item.itemId] || null;
     setError(null);
@@ -107,15 +110,23 @@ export function LabResultsEditor({
           const value = (values[item.itemId] ?? '').trim();
           const flag = flags[item.itemId] || '';
           const dirty = value !== (item.value ?? '') || flag !== (item.flag ?? '');
-          const ready = value !== '' && flag !== '';
+          const calculated = item.calculated === true;
+          const ready = (calculated ? item.value !== null : value !== '') && flag !== '';
           return (
             <li key={item.itemId} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-40 flex-1">{name(item)}</span>
+              <span className="min-w-40 flex-1">
+                {name(item)}
+                {calculated && (
+                  <span className="ms-2 text-xs text-muted-foreground">
+                    {item.value === null ? t('calculatedWaiting') : t('calculated')}
+                  </span>
+                )}
+              </span>
               <input
                 aria-label={name(item)}
                 value={values[item.itemId] ?? ''}
                 onChange={(e) => setValues((prev) => ({ ...prev, [item.itemId]: e.target.value }))}
-                disabled={locked || !paid}
+                disabled={locked || !paid || calculated}
                 maxLength={500}
                 className="w-40 rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
               />

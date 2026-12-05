@@ -9,6 +9,7 @@ import { Prisma } from '../generated/prisma/client';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { calculateValue, isLabFormula } from './lab-formulas';
 import { normalizeEgyptianMobile } from '../auth/phone';
 import { hashPassword } from '../auth/password';
 import { snapshotOf, visitMoney } from '../reports/financial-report';
@@ -32,6 +33,16 @@ const TESTS_NOT_AVAILABLE =
 const ALREADY_PAID = 'This lab booking is already paid.';
 const NOT_PAID_FOR_RESULTS = 'Record the payment before entering results.';
 const RESULTS_LOCKED = 'These results are published and can no longer change.';
+const CALCULATED_NOT_READY =
+  'This value is worked out from other tests. Enter those tests first, then choose the flag.';
+const TEST_FIELDS_FOR_BOOKING = {
+  id: true,
+  nameAr: true,
+  nameEn: true,
+  price: true,
+  kind: true,
+  formula: true,
+} as const;
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
 
@@ -97,6 +108,8 @@ export class LabService {
               offerId: line.offerId,
               offerDiscountPercent: line.offerDiscountPercent,
               finalPrice: line.finalPrice,
+              kind: line.kind,
+              formula: line.formula,
             })),
           },
         },
@@ -189,6 +202,8 @@ export class LabService {
             typeDiscountPercent: true,
             offerDiscountPercent: true,
             finalPrice: true,
+            kind: true,
+            formula: true,
             result: { select: { value: true, flag: true } },
           },
         },
@@ -221,6 +236,9 @@ export class LabService {
         offerDiscountPercent:
           item.offerDiscountPercent === null ? null : Number(item.offerDiscountPercent),
         finalPrice: Number(item.finalPrice),
+        kind: item.kind,
+        formula: item.formula,
+        calculated: item.kind === 'calculated',
       })),
     };
   }
@@ -278,13 +296,10 @@ export class LabService {
     rawValue: string,
     flag: string,
   ) {
-    const value = rawValue.trim();
-    if (value.length === 0) {
-      throw new BadRequestException('Enter a result value.');
-    }
     if (!(LAB_RESULT_FLAGS as readonly string[]).includes(flag)) {
       throw new BadRequestException('Choose high, normal or low.');
     }
+    const value = rawValue.trim();
     const saved = await this.prisma.$transaction(async (tx) => {
       await lockLabBooking(tx, bookingId);
       const booking = await tx.labBooking.findFirst({
@@ -292,13 +307,14 @@ export class LabService {
         select: {
           publishedAt: true,
           payment: { select: { id: true } },
-          items: { where: { id: itemId }, select: { id: true } },
+          items: { select: { id: true, labTestId: true, kind: true, formula: true } },
         },
       });
       if (!booking) {
         throw new NotFoundException('Lab booking not found.');
       }
-      if (booking.items.length === 0) {
+      const item = booking.items.find((row) => row.id === itemId);
+      if (!item) {
         throw new NotFoundException('This test is not on the booking.');
       }
       if (booking.publishedAt) {
@@ -307,21 +323,103 @@ export class LabService {
       if (!booking.payment) {
         throw new ConflictException(NOT_PAID_FOR_RESULTS);
       }
-      return tx.labResult.upsert({
+      const calculated = item.kind === 'calculated';
+      if (!calculated && value.length === 0) {
+        throw new BadRequestException('Enter a result value.');
+      }
+      let savedValue = value;
+      if (calculated) {
+        // A calculated value is worked out from the other tests, so only its flag is chosen (card 12.10).
+        const computed = await this.calculatedValueFor(tx, actor.clinicId, bookingId, item.id);
+        if (computed === null) {
+          throw new ConflictException(CALCULATED_NOT_READY);
+        }
+        savedValue = computed;
+      }
+      const result = await tx.labResult.upsert({
         where: { labBookingItemId: itemId },
         create: {
           clinicId: actor.clinicId,
           labBookingItemId: itemId,
-          value,
+          value: savedValue,
           flag,
           enteredByUserId: actor.subjectId,
         },
-        update: { value, flag, enteredByUserId: actor.subjectId },
+        update: { value: savedValue, flag, enteredByUserId: actor.subjectId },
         select: { id: true, value: true, flag: true },
       });
+      if (!calculated && booking.items.some((row) => row.kind === 'calculated')) {
+        await this.refreshCalculated(tx, actor, bookingId);
+      }
+      return result;
     });
     await this.audit.record(actor, 'update', 'lab_results', saved.id);
     return { itemId, value: saved.value, flag: saved.flag };
+  }
+
+  /** The value a calculated test gets now from its source results, or null when one of them is missing. */
+  private async calculatedValueFor(
+    tx: Prisma.TransactionClient,
+    clinicId: string,
+    bookingId: string,
+    itemId: string,
+  ): Promise<string | null> {
+    const items = await tx.labBookingItem.findMany({
+      where: { bookingId },
+      select: { id: true, labTestId: true, formula: true, result: { select: { value: true } } },
+    });
+    const item = items.find((row) => row.id === itemId);
+    if (!item || !isLabFormula(item.formula)) return null;
+    const inputs = await tx.labFormulaInput.findMany({
+      where: { clinicId, calculatedTestId: item.labTestId },
+      orderBy: { position: 'asc' },
+      select: { sourceTestId: true },
+    });
+    const values = inputs.map((input) => {
+      const source = items.find((row) => row.labTestId === input.sourceTestId);
+      return source?.result?.value ?? null;
+    });
+    if (values.some((value) => value === null)) return null;
+    return calculateValue(item.formula, values as string[]);
+  }
+
+  /**
+   * Works out every calculated test of a booking again from its source results. A calculated test that cannot be
+   * worked out yet has its value removed, so publishing still needs it filled in (card 12.10).
+   */
+  private async refreshCalculated(
+    tx: Prisma.TransactionClient,
+    actor: AuthUser,
+    bookingId: string,
+  ): Promise<void> {
+    const items = await tx.labBookingItem.findMany({
+      where: { bookingId },
+      select: {
+        id: true,
+        labTestId: true,
+        kind: true,
+        formula: true,
+        result: { select: { value: true } },
+      },
+    });
+    for (const item of items.filter((row) => row.kind === 'calculated')) {
+      const computed = await this.calculatedValueFor(tx, actor.clinicId, bookingId, item.id);
+      if (computed === null) {
+        await tx.labResult.deleteMany({ where: { labBookingItemId: item.id } });
+        continue;
+      }
+      await tx.labResult.upsert({
+        where: { labBookingItemId: item.id },
+        create: {
+          clinicId: actor.clinicId,
+          labBookingItemId: item.id,
+          value: computed,
+          enteredByUserId: actor.subjectId,
+        },
+        update: { value: computed },
+        select: { id: true },
+      });
+    }
   }
 
   /**
@@ -512,13 +610,13 @@ export class LabService {
 
   /** Prices the tests for a patient. `db` is the database or the transaction the booking runs in. */
   private async quote(
-    db: Pick<PrismaService, 'patient' | 'labTest' | 'offer'>,
+    db: Pick<PrismaService, 'patient' | 'labTest' | 'offer' | 'labPanelItem' | 'labFormulaInput'>,
     clinicId: string,
     patientId: string,
     testIds: string[],
     now: Date,
   ): Promise<{
-    lines: LabPriceLine[];
+    lines: (LabPriceLine & { kind: string; formula: string | null })[];
     total: number;
     patientType: { nameAr: string; nameEn: string };
   }> {
@@ -533,25 +631,69 @@ export class LabService {
     if (!patient) {
       throw new NotFoundException('Patient not found.');
     }
-    const tests = await db.labTest.findMany({
+    const selected = await db.labTest.findMany({
       where: { id: { in: ids }, clinicId, active: true },
-      select: { id: true, nameAr: true, nameEn: true, price: true },
+      select: TEST_FIELDS_FOR_BOOKING,
     });
-    if (tests.length !== ids.length) {
+    if (selected.length !== ids.length) {
+      throw new BadRequestException(TESTS_NOT_AVAILABLE);
+    }
+    // A panel brings its tests, and a calculated test brings the tests it takes values from (card 12.10).
+    const panelIds = selected.filter((t) => t.kind === 'panel').map((t) => t.id);
+    const calculatedIds = selected.filter((t) => t.kind === 'calculated').map((t) => t.id);
+    const members = panelIds.length
+      ? await db.labPanelItem.findMany({
+          where: { clinicId, panelId: { in: panelIds } },
+          select: { testId: true },
+        })
+      : [];
+    const inputs = calculatedIds.length
+      ? await db.labFormulaInput.findMany({
+          where: { clinicId, calculatedTestId: { in: calculatedIds } },
+          select: { sourceTestId: true },
+        })
+      : [];
+    // A source test is priced like any test. A panel's test is booked with the panel at no charge.
+    const sourceIds = uniqueTestIds(inputs.map((row) => row.sourceTestId)).filter(
+      (id) => !ids.includes(id),
+    );
+    const memberIds = uniqueTestIds(members.map((row) => row.testId)).filter(
+      (id) => !ids.includes(id) && !sourceIds.includes(id),
+    );
+    const extraIds = [...sourceIds, ...memberIds];
+    const extra = extraIds.length
+      ? await db.labTest.findMany({
+          where: { id: { in: extraIds }, clinicId, active: true },
+          select: TEST_FIELDS_FOR_BOOKING,
+        })
+      : [];
+    // A calculated test cannot be booked without the tests it takes values from.
+    if (sourceIds.some((id) => !extra.some((test) => test.id === id))) {
       throw new BadRequestException(TESTS_NOT_AVAILABLE);
     }
     const offers = await this.activeLabOffers(db, clinicId, now);
     const offer: LabOffer | null = biggestLabOffer(offers);
     const typeDiscount = Number(patient.patientType.discountPercent);
-    const byId = new Map(tests.map((t) => [t.id, t]));
-    const lines = ids.map((id) => {
+    const byId = new Map([...selected, ...extra].map((test) => [test.id, test]));
+    const priced = (id: string, charged: boolean) => {
       const test = byId.get(id)!;
-      return priceLabTest(
-        { id: test.id, nameAr: test.nameAr, nameEn: test.nameEn, price: Number(test.price) },
+      const line = priceLabTest(
+        {
+          id: test.id,
+          nameAr: test.nameAr,
+          nameEn: test.nameEn,
+          price: charged ? Number(test.price) : 0,
+        },
         typeDiscount,
         offer,
       );
-    });
+      return { ...line, kind: test.kind, formula: test.formula };
+    };
+    const lines = [
+      ...ids.map((id) => priced(id, true)),
+      ...sourceIds.map((id) => priced(id, true)),
+      ...memberIds.filter((id) => byId.has(id)).map((id) => priced(id, false)),
+    ];
     return {
       lines,
       total: labTotal(lines),
