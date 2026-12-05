@@ -56,7 +56,8 @@
       "male": "Male",
       "female": "Female"
     },
-    "genderRequired": "Choose your gender to book. It is saved on your profile."
+    "genderRequired": "Choose your gender to book. It is saved on your profile.",
+    "close": "Close"
   },
   "landing": {
     "phrase": "We have a cure for all your problems.",
