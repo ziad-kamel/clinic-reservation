@@ -102,7 +102,7 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
           {t('back')}
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">{t('screenTitle')}</h1>
+          <h1 className="text-2xl font-semibold text-navy">{t('screenTitle')}</h1>
           {detail && (
             <div className="flex flex-col items-end gap-1">
               <Button variant="outline" onClick={print} disabled={!detail.publishedAt || printing}>
@@ -142,7 +142,7 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
       {!detail && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
 
       {detail && items && (
-        <div className="rounded-md border bg-card p-4">
+        <div className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
           <LabResultsEditor
             bookingId={detail.id}
             items={items}

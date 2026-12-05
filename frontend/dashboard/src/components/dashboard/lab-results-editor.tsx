@@ -144,7 +144,7 @@ export function LabResultsEditor({
                 onChange={(e) => setValues((prev) => ({ ...prev, [item.itemId]: e.target.value }))}
                 disabled={locked || !paid || calculated}
                 maxLength={500}
-                className="w-40 rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
+                className="w-40 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60"
               />
               <select
                 aria-label={`${name(item)} · ${t('flagLabel')}`}
@@ -153,7 +153,7 @@ export function LabResultsEditor({
                   setFlags((prev) => ({ ...prev, [item.itemId]: e.target.value as ResultFlag | '' }))
                 }
                 disabled={locked || !paid}
-                className="rounded-md border border-input bg-background px-3 py-1.5 disabled:opacity-60"
+                className="h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:opacity-60"
               >
                 <option value="">{t('selectFlag')}</option>
                 {FLAGS.map((option) => (

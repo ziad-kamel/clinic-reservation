@@ -91,7 +91,7 @@ export function LabChronicDiseasesScreen() {
         <Link href="/lab" className="text-sm text-muted-foreground hover:underline">
           {t('back')}
         </Link>
-        <h1 className="text-2xl font-semibold">{t('pageTitle')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('pageTitle')}</h1>
         <p className="text-sm text-muted-foreground">{t('pageHint')}</p>
       </div>
 
@@ -111,7 +111,7 @@ export function LabChronicDiseasesScreen() {
             return (
               <li
                 key={disease.id}
-                className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-3 text-sm"
+                className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 text-sm"
               >
                 <input
                   aria-label={t('nameEn')}
@@ -119,7 +119,7 @@ export function LabChronicDiseasesScreen() {
                   onChange={(e) =>
                     setDrafts((prev) => ({ ...prev, [disease.id]: { ...draft, nameEn: e.target.value } }))
                   }
-                  className="w-48 rounded-md border border-input bg-background px-3 py-1.5"
+                  className="w-48 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                 />
                 <input
                   aria-label={t('nameAr')}
@@ -127,7 +127,7 @@ export function LabChronicDiseasesScreen() {
                   onChange={(e) =>
                     setDrafts((prev) => ({ ...prev, [disease.id]: { ...draft, nameAr: e.target.value } }))
                   }
-                  className="w-48 rounded-md border border-input bg-background px-3 py-1.5"
+                  className="w-48 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                 />
                 {disease.active ? (
                   <>
@@ -175,7 +175,7 @@ export function LabChronicDiseasesScreen() {
         </ul>
       )}
 
-      <form onSubmit={add} className="flex flex-wrap items-end gap-3 rounded-md border bg-card p-4 text-sm">
+      <form onSubmit={add} className="flex flex-wrap items-end gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5 text-sm">
         <label className="flex flex-col gap-1">
           {t('nameEn')}
           <input
@@ -183,7 +183,7 @@ export function LabChronicDiseasesScreen() {
             value={nameEn}
             onChange={(e) => setNameEn(e.target.value)}
             maxLength={100}
-            className="w-48 rounded-md border border-input bg-background px-3 py-1.5"
+            className="w-48 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -193,7 +193,7 @@ export function LabChronicDiseasesScreen() {
             value={nameAr}
             onChange={(e) => setNameAr(e.target.value)}
             maxLength={100}
-            className="w-48 rounded-md border border-input bg-background px-3 py-1.5"
+            className="w-48 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <Button type="submit" disabled={adding}>
