@@ -93,19 +93,19 @@ export function SpecialtiesScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <form onSubmit={onCreate} className="grid gap-4 rounded-lg border bg-card p-6 sm:grid-cols-2">
-        <h2 className="text-lg font-medium sm:col-span-2">{t('newTitle')}</h2>
+      <form onSubmit={onCreate} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
+        <h2 className="text-lg font-semibold text-navy sm:col-span-2">{t('newTitle')}</h2>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.nameEn')}
-          <input name="nameEn" dir="ltr" required minLength={2} maxLength={120} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input name="nameEn" dir="ltr" required minLength={2} maxLength={120} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.nameAr')}
-          <input name="nameAr" required minLength={2} maxLength={120} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input name="nameAr" required minLength={2} maxLength={120} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <div className="sm:col-span-2">
           <Button type="submit" disabled={busy === 'create'}>
@@ -129,7 +129,7 @@ export function SpecialtiesScreen() {
       {items && items.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 
       {items && items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
           <table className="w-full min-w-[32rem] text-sm">
             <thead className="border-b text-muted-foreground">
               <tr>
@@ -147,7 +147,7 @@ export function SpecialtiesScreen() {
                         value={draft.nameEn}
                         dir="ltr"
                         onChange={(e) => setDraft({ ...draft, nameEn: e.target.value })}
-                        className="w-full rounded-md border border-input bg-background px-2 py-1"
+                        className="w-full h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                         aria-label={t('fields.nameEn')}
                       />
                     </td>
@@ -155,7 +155,7 @@ export function SpecialtiesScreen() {
                       <input
                         value={draft.nameAr}
                         onChange={(e) => setDraft({ ...draft, nameAr: e.target.value })}
-                        className="w-full rounded-md border border-input bg-background px-2 py-1"
+                        className="w-full h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                         aria-label={t('fields.nameAr')}
                       />
                     </td>

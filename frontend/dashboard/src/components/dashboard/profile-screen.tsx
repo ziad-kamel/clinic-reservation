@@ -122,11 +122,11 @@ export function ProfileScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <dl className="grid gap-4 rounded-lg border bg-card p-6 text-sm sm:grid-cols-2">
+      <dl className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-muted-foreground">{t('fields.fullName')}</dt>
           <dd>{profile.fullName}</dd>
@@ -137,8 +137,8 @@ export function ProfileScreen() {
         </div>
       </dl>
 
-      <form onSubmit={onSave} className="grid gap-4 rounded-lg border bg-card p-6 sm:grid-cols-2">
-        <h2 className="text-lg font-medium sm:col-span-2">{t('pricingTitle')}</h2>
+      <form onSubmit={onSave} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
+        <h2 className="text-lg font-semibold text-navy sm:col-span-2">{t('pricingTitle')}</h2>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.price')}
           <input
@@ -149,7 +149,7 @@ export function ProfileScreen() {
             step="0.01"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -161,7 +161,7 @@ export function ProfileScreen() {
             step="0.01"
             value={consultation}
             onChange={(e) => setConsultation(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
           <span className="text-xs text-muted-foreground">{t('consultationHint')}</span>
         </label>
@@ -176,7 +176,7 @@ export function ProfileScreen() {
             step={1}
             value={slot}
             onChange={(e) => setSlot(e.target.value)}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
           <span className="text-xs text-muted-foreground">{t('slotHint')}</span>
         </label>
@@ -197,8 +197,8 @@ export function ProfileScreen() {
         </div>
       </form>
 
-      <form onSubmit={onUploadPhoto} className="grid gap-4 rounded-lg border bg-card p-6">
-        <h2 className="text-lg font-medium">{t('photoTitle')}</h2>
+      <form onSubmit={onUploadPhoto} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+        <h2 className="text-lg font-semibold text-navy">{t('photoTitle')}</h2>
         {profile.photoUrl && (
           <img src={profile.photoUrl} alt="" className="h-24 w-24 rounded-full object-cover" />
         )}
