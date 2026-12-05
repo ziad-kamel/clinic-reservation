@@ -56,6 +56,7 @@ model Clinic {
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
+  offerLabTests          OfferLabTest[]
   labBookingChronicDiseases LabBookingChronicDisease[]
   labBookings            LabBooking[]
   labPayments            LabPayment[]
@@ -401,6 +402,8 @@ model Offer {
   discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
   /// What the offer is for: appointment (doctor visit), lab_test or medicine (D-231). Only appointment offers apply to a booking (D-233).
   targetType      String    @default("appointment") @map("target_type")
+  /// Lab offers only: true covers every lab test, false covers the tests listed in offer_lab_tests (card 12.13).
+  allLabTests     Boolean   @default(true) @map("all_lab_tests")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
   endsAt          DateTime  @map("ends_at") @db.Timestamptz(3)
   removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)
@@ -411,6 +414,7 @@ model Offer {
   clinic       Clinic        @relation(fields: [clinicId], references: [id])
   appointments Appointment[]
   labBookingItems LabBookingItem[]
+  labTests        OfferLabTest[]
 
   @@index([clinicId, startsAt])
   @@map("offers")
@@ -457,6 +461,7 @@ model LabTest {
 
   clinic       Clinic           @relation(fields: [clinicId], references: [id])
   bookingItems LabBookingItem[]
+  offerLabTests OfferLabTest[]
 
   @@index([clinicId, active])
   @@map("lab_tests")
@@ -618,4 +623,21 @@ model LabBookingChronicDisease {
   @@unique([labBookingId, chronicDiseaseId])
   @@index([clinicId])
   @@map("lab_booking_chronic_diseases")
+}
+
+/// The lab tests a lab offer covers, when the offer does not cover every lab test (card 12.13).
+model OfferLabTest {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  offerId   String   @map("offer_id") @db.Uuid
+  labTestId String   @map("lab_test_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic   @relation(fields: [clinicId], references: [id])
+  offer   Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  labTest LabTest  @relation(fields: [labTestId], references: [id])
+
+  @@unique([offerId, labTestId])
+  @@index([clinicId])
+  @@map("offer_lab_tests")
 }

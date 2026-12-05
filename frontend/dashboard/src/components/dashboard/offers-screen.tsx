@@ -11,9 +11,14 @@ type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 type OfferTargetType = 'appointment' | 'lab_test' | 'medicine';
 const TARGET_TYPES: OfferTargetType[] = ['appointment', 'lab_test', 'medicine'];
 
+type LabTestOption = { id: string; nameAr: string; nameEn: string };
+
 type Offer = {
   id: string;
   targetType: OfferTargetType;
+  /** Lab offers: false when the offer covers only the tests in labTestIds (card 12.13). */
+  allLabTests?: boolean;
+  labTestIds?: string[];
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -43,6 +48,8 @@ function formatWhen(iso: string, locale: string): string {
 
 type Draft = {
   targetType: OfferTargetType;
+  allLabTests: boolean;
+  labTestIds: string[];
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -55,6 +62,8 @@ type Draft = {
 // New offers default to a doctor appointment, the type every offer had before (D-231).
 const EMPTY_DRAFT: Draft = {
   targetType: 'appointment',
+  allLabTests: true,
+  labTestIds: [],
   titleAr: '',
   titleEn: '',
   descriptionAr: '',
@@ -77,6 +86,7 @@ export function OffersScreen() {
   const [image, setImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [labTests, setLabTests] = useState<LabTestOption[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -90,6 +100,13 @@ export function OffersScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The lab tests a lab offer can cover (card 12.13).
+  useEffect(() => {
+    apiFetch<{ items: LabTestOption[] }>('/marketer/offers/lab-tests')
+      .then((res) => setLabTests(res.items))
+      .catch(() => setLabTests([]));
+  }, []);
 
   // The preview is a local object URL; it is released when the image changes or the screen closes.
   useEffect(() => {
@@ -123,6 +140,8 @@ export function OffersScreen() {
     setFormKey((k) => k + 1);
     setDraft({
       targetType: offer.targetType,
+      allLabTests: offer.allLabTests ?? true,
+      labTestIds: offer.labTestIds ?? [],
       titleAr: offer.titleAr,
       titleEn: offer.titleEn,
       descriptionAr: offer.descriptionAr,
@@ -175,6 +194,8 @@ export function OffersScreen() {
     }
     const body = new FormData();
     body.append('targetType', draft.targetType);
+    body.append('allLabTests', draft.allLabTests ? 'true' : 'false');
+    body.append('labTestIds', JSON.stringify(draft.labTestIds));
     body.append('titleAr', draft.titleAr.trim());
     body.append('titleEn', draft.titleEn.trim());
     body.append('descriptionAr', draft.descriptionAr.trim());
@@ -244,6 +265,45 @@ export function OffersScreen() {
           </select>
           <span className="text-xs text-muted-foreground">{t('targetTypeHint')}</span>
         </label>
+        {draft.targetType === 'lab_test' && (
+          <fieldset className="flex flex-col gap-2 rounded-md border p-3 text-sm sm:col-span-2">
+            <legend className="px-1">{t('labScope.title')}</legend>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={draft.allLabTests}
+                onChange={(e) => setDraft({ ...draft, allLabTests: e.target.checked, labTestIds: [] })}
+              />
+              {t('labScope.all')}
+            </label>
+            {!draft.allLabTests &&
+              (labTests.length === 0 ? (
+                <p className="text-muted-foreground">{t('labScope.none')}</p>
+              ) : (
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {labTests.map((test) => (
+                    <li key={test.id}>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={draft.labTestIds.includes(test.id)}
+                          onChange={() =>
+                            setDraft({
+                              ...draft,
+                              labTestIds: draft.labTestIds.includes(test.id)
+                                ? draft.labTestIds.filter((id) => id !== test.id)
+                                : [...draft.labTestIds, test.id],
+                            })
+                          }
+                        />
+                        {locale === 'ar' ? test.nameAr : test.nameEn}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+          </fieldset>
+        )}
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.titleEn')}
           <input required dir="ltr" maxLength={120} value={draft.titleEn} onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />

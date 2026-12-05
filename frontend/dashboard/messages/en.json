@@ -619,6 +619,12 @@
       "imageType": "Only JPEG, PNG and WebP images can be used.",
       "imageSize": "The image is larger than 2 MB.",
       "saveMissing": "The request did not reach the offers service. Check that the API is running the latest version, then try again."
+    },
+    "labScope": {
+      "title": "Which lab tests",
+      "all": "All lab tests",
+      "none": "No lab tests yet. Add them on the lab test page first.",
+      "hint": "Pick the tests this offer covers, or choose all lab tests."
     }
   },
   "reports": {

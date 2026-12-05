@@ -26,7 +26,10 @@ export class SupabaseOfferImageStore implements OfferImageStore {
   }
 
   async upload(path: string, bytes: Uint8Array, mimeType: string): Promise<void> {
-    const { error } = await this.files().upload(path, bytes, { contentType: mimeType, upsert: false });
+    const { error } = await this.files().upload(path, bytes, {
+      contentType: mimeType,
+      upsert: false,
+    });
     if (error) {
       throw new ServiceUnavailableException('The image could not be stored. Try again.');
     }

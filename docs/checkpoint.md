@@ -720,3 +720,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - The lab keeps a list of chronic diseases (`/lab/chronic-diseases`). Removing one keeps it on past bookings. The booking form picks from the list, and the booking and results pages show them. They are not printed on the report.
 - Migration `20261205150000_lab_chronic_diseases_and_ranges`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-chronic.spec.ts` (list names, removal and restore, booking keeps picked diseases and their ranges), and `lab-report.spec.ts` (range for the patient's gender only).
+
+## 5 Dec 2026: card 12.13, offers on lab tests (this PR)
+- A lab offer covers one, several or all lab tests (D-254). The offer form shows a picker when the offer is for lab tests. Existing lab offers keep covering all lab tests.
+- Each lab test takes the biggest offer that covers it. Lab-to-lab and calculated tests are covered. The patient-type discount stacks with the offer.
+- Migration `20261205160000_offer_lab_tests`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Tests: `lab-offer-scope.spec.ts` in the lab folder (which offer covers which test, and the price with a partial offer) and in the offers folder (the scope rules).

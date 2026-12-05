@@ -4,7 +4,12 @@ import { OffersService } from './offers.service';
 
 const NOW = new Date('2026-12-10T12:00:00.000Z');
 const hours = (h: number) => new Date(NOW.getTime() + h * 3_600_000);
-const actor: AuthUser = { subjectType: 'staff', subjectId: 'u1', clinicId: 'c1', role: 'marketer' } as AuthUser;
+const actor: AuthUser = {
+  subjectType: 'staff',
+  subjectId: 'u1',
+  clinicId: 'c1',
+  role: 'marketer',
+} as AuthUser;
 
 function row(overrides: Partial<Record<string, unknown>> = {}) {
   return {
@@ -18,6 +23,8 @@ function row(overrides: Partial<Record<string, unknown>> = {}) {
     startsAt: hours(2),
     endsAt: hours(5),
     removedAt: null,
+    allLabTests: true,
+    labTests: [],
     ...overrides,
   };
 }
@@ -28,6 +35,10 @@ function build(current: Record<string, unknown>) {
       findFirst: jest.fn().mockResolvedValue(current),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       findMany: jest.fn().mockResolvedValue([]),
+    },
+    offerLabTest: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      createMany: jest.fn().mockResolvedValue({ count: 0 }),
     },
   };
   const audit = { record: jest.fn().mockResolvedValue(undefined) };
@@ -53,7 +64,9 @@ const fields = {
 describe('OffersService', () => {
   it('refuses an edit once the offer has started, without touching the row', async () => {
     const { service, prisma } = build(row({ startsAt: hours(-1), endsAt: hours(3) }));
-    await expect(service.update(actor, 'o1', fields, undefined, NOW)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.update(actor, 'o1', fields, undefined, NOW)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
     expect(prisma.offer.updateMany).not.toHaveBeenCalled();
   });
 
@@ -62,7 +75,12 @@ describe('OffersService', () => {
     await service.update(actor, 'o1', fields, undefined, NOW);
     expect(prisma.offer.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ id: 'o1', clinicId: 'c1', removedAt: null, startsAt: { gt: NOW } }),
+        where: expect.objectContaining({
+          id: 'o1',
+          clinicId: 'c1',
+          removedAt: null,
+          startsAt: { gt: NOW },
+        }),
       }),
     );
   });
@@ -105,7 +123,9 @@ describe('OffersService.listActive', () => {
 
   it('returns only public fields, without the storage path or the creator', async () => {
     const { service, prisma } = build(row());
-    prisma.offer.findMany = jest.fn().mockResolvedValue([row({ startsAt: hours(-1), endsAt: hours(3) })]);
+    prisma.offer.findMany = jest
+      .fn()
+      .mockResolvedValue([row({ startsAt: hours(-1), endsAt: hours(3) })]);
     const [offer] = await service.listActive('c1', NOW);
     expect(offer).toEqual({
       id: 'o1',

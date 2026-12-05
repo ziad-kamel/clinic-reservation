@@ -35,6 +35,10 @@ export interface LabOffer {
   titleEn: string;
   discountPercent: number;
   endsAt: Date;
+  /** Covers every lab test, unless false (card 12.13). Missing means every lab test. */
+  allLabTests?: boolean;
+  /** The tests an offer covers when allLabTests is false (card 12.13). */
+  labTestIds?: string[];
 }
 
 export interface LabTestPrice {
@@ -64,6 +68,15 @@ export function uniqueTestIds(ids: readonly string[]): string[] {
 /** The biggest lab offer that runs now, or null when none does. */
 export function biggestLabOffer(offers: readonly LabOffer[]): LabOffer | null {
   return pickBiggestOffer(offers);
+}
+
+/** The biggest offer that covers this lab test (card 12.13). One offer per test, as before. */
+export function offerForTest(offers: readonly LabOffer[], testId: string): LabOffer | null {
+  return biggestLabOffer(
+    offers.filter(
+      (offer) => offer.allLabTests !== false || (offer.labTestIds ?? []).includes(testId),
+    ),
+  );
 }
 
 /**
