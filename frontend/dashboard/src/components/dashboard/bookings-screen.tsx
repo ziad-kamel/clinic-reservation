@@ -154,7 +154,7 @@ export function BookingsScreen() {
         />
       )}
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
@@ -170,14 +170,14 @@ export function BookingsScreen() {
       )}
 
       <section aria-labelledby="pending-title" className="flex flex-col gap-3">
-        <h2 id="pending-title" className="text-lg font-medium">
+        <h2 id="pending-title" className="text-lg font-semibold text-navy">
           {t('pending.title')}
         </h2>
         {pending && pending.items.length === 0 && (
           <p className="text-muted-foreground">{t('pending.empty')}</p>
         )}
         {pending && pending.items.length > 0 && (
-          <ul className="flex flex-col divide-y rounded-lg border bg-card">
+          <ul className="flex flex-col divide-y rounded-2xl border bg-card shadow-sm shadow-navy/5">
             {pending.items.map((item) => (
               <li
                 key={item.id}
@@ -211,7 +211,7 @@ export function BookingsScreen() {
 
       <section aria-labelledby="day-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="day-title" className="text-lg font-medium">
+          <h2 id="day-title" className="text-lg font-semibold text-navy">
             {t('day.title')}
           </h2>
           <label className="flex flex-col gap-1 text-sm">
@@ -221,7 +221,7 @@ export function BookingsScreen() {
               dir="ltr"
               value={date}
               onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="rounded-md border border-input bg-background px-3 py-2"
+              className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
             />
           </label>
         </div>
@@ -230,8 +230,8 @@ export function BookingsScreen() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           {byDoctor.map(([doctorId, group]) => (
-            <article key={doctorId} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
-              <h3 className="font-medium">{group.name}</h3>
+            <article key={doctorId} className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
+              <h3 className="font-semibold text-navy">{group.name}</h3>
               <ul className="flex flex-col divide-y text-sm">
                 {group.items.map((item) => (
                   <li key={item.id} className="flex flex-col gap-2 py-3">
@@ -239,7 +239,7 @@ export function BookingsScreen() {
                       <span dir="ltr" className="font-mono">
                         {timeFormat(day!.timeZone).format(new Date(item.startsAt))}
                       </span>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                      <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
                         {statusLabel(item.status)}
                       </span>
                     </div>

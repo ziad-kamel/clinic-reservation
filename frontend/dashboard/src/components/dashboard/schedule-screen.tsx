@@ -168,17 +168,17 @@ export function ScheduleScreen() {
     return <p className="text-muted-foreground">{t('loading')}</p>;
   }
 
-  const inputClass = 'rounded-md border border-input bg-background px-2 py-1';
+  const inputClass = 'h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
 
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <form onSubmit={onSaveSchedule} className="flex flex-col gap-4 rounded-lg border bg-card p-6">
-        <h2 className="text-lg font-medium">{t('weeklyTitle')}</h2>
+      <form onSubmit={onSaveSchedule} className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+        <h2 className="text-lg font-semibold text-navy">{t('weeklyTitle')}</h2>
         <ul className="flex flex-col gap-4">
           {dayNames.map((dayName, weekday) => {
             const dayWindows = windows.filter((w) => w.weekday === weekday);
@@ -229,9 +229,9 @@ export function ScheduleScreen() {
       </form>
 
       <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">{t('timeOffTitle')}</h2>
+        <h2 className="text-lg font-semibold text-navy">{t('timeOffTitle')}</h2>
 
-        <form onSubmit={onAddTimeOff} className="grid gap-4 rounded-lg border bg-card p-6 sm:grid-cols-2">
+        <form onSubmit={onAddTimeOff} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
           <h3 className="font-medium sm:col-span-2">{t('timeOffNew')}</h3>
           <label className="flex flex-col gap-1 text-sm">
             {t('date')}
@@ -273,7 +273,7 @@ export function ScheduleScreen() {
         {timeOff.items.length === 0 ? (
           <p className="text-muted-foreground">{t('empty')}</p>
         ) : (
-          <ul className="flex flex-col divide-y rounded-lg border bg-card">
+          <ul className="flex flex-col divide-y rounded-2xl border bg-card shadow-sm shadow-navy/5">
             {timeOff.items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div className="flex flex-col">
