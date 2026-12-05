@@ -7,7 +7,7 @@ import { apiFetch, ApiError } from '@/lib/api';
 import { LabReceiptDialog } from './lab-receipt-dialog';
 
 type Found = { id: string; fullName: string; phone: string };
-type Test = { id: string; nameAr: string; nameEn: string; price: number };
+type Test = { id: string; nameAr: string; nameEn: string; price: number; outsourced?: boolean };
 type Line = {
   labTestId: string;
   nameAr: string;
@@ -31,6 +31,8 @@ export interface LabBookingPaths {
   book: string;
   /** The booking routes: `${bookings}/:id/receipt` and `${bookings}/:id/payment` (card 12.5). */
   bookings: string;
+  /** Adds a lab-to-lab test from the form, the "Other" button (card 12.11). */
+  outsideTests: string;
 }
 
 export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -39,6 +41,7 @@ export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
   preview: '/staff/lab-bookings/preview',
   book: '/staff/lab-bookings',
   bookings: '/staff/lab-bookings',
+  outsideTests: '/staff/lab-tests/outside',
 };
 
 export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -48,6 +51,7 @@ export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
   preview: '/lab/bookings/preview',
   book: '/lab/bookings',
   bookings: '/lab/bookings',
+  outsideTests: '/lab/tests/outside',
 };
 
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
@@ -72,6 +76,14 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [newPhone, setNewPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The "Other" form for a test the clinic lab cannot run (card 12.11).
+  const to = useTranslations('labOutside');
+  const [otherOpen, setOtherOpen] = useState(false);
+  const [otherEn, setOtherEn] = useState('');
+  const [otherAr, setOtherAr] = useState('');
+  const [otherPrice, setOtherPrice] = useState('');
+  const [otherBusy, setOtherBusy] = useState(false);
+  const [otherError, setOtherError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<Test[]>(paths.tests)
@@ -131,6 +143,32 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       }),
     [locale],
   );
+
+  // Saves the test as a lab-to-lab test and ticks it, so it is booked with the others (card 12.11).
+  async function addOther(e: FormEvent) {
+    e.preventDefault();
+    setOtherError(null);
+    setOtherBusy(true);
+    try {
+      const created = await apiFetch<Test>(paths.outsideTests, {
+        method: 'POST',
+        body: { nameEn: otherEn.trim(), nameAr: otherAr.trim(), price: Number(otherPrice) },
+      });
+      setTests(await apiFetch<Test[]>(paths.tests));
+      setBooked(null);
+      setPicked((prev) => new Set(prev).add(created.id));
+      setOtherEn('');
+      setOtherAr('');
+      setOtherPrice('');
+      setOtherOpen(false);
+    } catch (err) {
+      setOtherError(
+        err instanceof ApiError && err.status === 409 ? to('errors.duplicate') : to('errors.save'),
+      );
+    } finally {
+      setOtherBusy(false);
+    }
+  }
 
   const toggle = (id: string) => {
     setBooked(null);
@@ -324,12 +362,86 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
                       onChange={() => toggle(test.id)}
                     />
                     {name(test)}
+                    {test.outsourced && (
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                        {to('badge')}
+                      </span>
+                    )}
                   </span>
                   <span className="text-muted-foreground">{money.format(test.price)}</span>
                 </label>
               </li>
             ))}
           </ul>
+        )}
+        {!otherOpen ? (
+          <div>
+            <Button variant="outline" size="sm" onClick={() => setOtherOpen(true)}>
+              {to('other')}
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={addOther} className="flex flex-col gap-3 rounded-md border bg-card p-4 text-sm">
+            <div>
+              <p className="font-medium">{to('addTitle')}</p>
+              <p className="text-muted-foreground">{to('addHint')}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="flex flex-col gap-1">
+                {to('nameEn')}
+                <input
+                  required
+                  value={otherEn}
+                  onChange={(e) => setOtherEn(e.target.value)}
+                  maxLength={100}
+                  className="rounded-md border border-input bg-background px-3 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                {to('nameAr')}
+                <input
+                  required
+                  value={otherAr}
+                  onChange={(e) => setOtherAr(e.target.value)}
+                  maxLength={100}
+                  className="rounded-md border border-input bg-background px-3 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                {to('price')}
+                <input
+                  required
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={otherPrice}
+                  onChange={(e) => setOtherPrice(e.target.value)}
+                  className="rounded-md border border-input bg-background px-3 py-1.5"
+                />
+              </label>
+            </div>
+            {otherError && (
+              <p role="alert" className="text-destructive">
+                {otherError}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" size="sm" disabled={otherBusy}>
+                {otherBusy ? to('saving') : to('save')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setOtherOpen(false);
+                  setOtherError(null);
+                }}
+              >
+                {to('cancel')}
+              </Button>
+            </div>
+          </form>
         )}
       </div>
 

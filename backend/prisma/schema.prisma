@@ -447,6 +447,8 @@ model LabTest {
   kind      String   @default("single")
   /// The fixed formula of a calculated test, such as sum or ldl (card 12.10). Null otherwise.
   formula   String?
+  /// A test the clinic lab cannot run; it is sent to another lab (card 12.11). Shown on the lab-to-lab sheet.
+  outsourced Boolean @default(false)
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -562,6 +564,10 @@ model LabBookingItem {
   /// The kind and formula of the test when it was booked (card 12.10). Kept so a later change does not alter it.
   kind                 String   @default("single")
   formula              String?
+  /// Whether the test was a lab-to-lab test when it was booked (card 12.11).
+  outsourced           Boolean  @default(false)
+  /// The note for this patient on the lab-to-lab sheet (card 12.11). Optional.
+  labNote              String?  @map("lab_note") @db.VarChar(500)
 
   booking LabBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   labTest LabTest    @relation(fields: [labTestId], references: [id])

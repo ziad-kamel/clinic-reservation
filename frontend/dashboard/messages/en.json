@@ -130,7 +130,8 @@
     "enterResults": "Enter results",
     "payFirst": "Record the payment first to enter results.",
     "manageTests": "Manage tests",
-    "pastReports": "Past reports"
+    "pastReports": "Past reports",
+    "labToLabSheet": "Lab-to-lab sheet"
   },
   "login": {
     "title": "Staff sign in",
@@ -932,5 +933,43 @@
       "print": "The report could not be printed. Please try again.",
       "printUnavailable": "Printing is not available on this server right now."
     }
+  },
+  "labOutside": {
+    "title": "Lab-to-lab tests",
+    "hint": "Tests the clinic lab cannot run. The blood goes to another lab, which sends the results back.",
+    "badge": "Lab-to-lab",
+    "other": "Other",
+    "addTitle": "Add a lab-to-lab test",
+    "addHint": "It is saved to the test list, so it can be booked again later.",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "price": "Price",
+    "save": "Save test",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "errors": {
+      "save": "The test could not be saved. Check the names and the price.",
+      "duplicate": "A test with this English name already exists. Pick it from the list."
+    },
+    "pageTitle": "Lab-to-lab sheet",
+    "pageHint": "The tests booked on the chosen day that go to another lab. Print the sheet and send it with the blood.",
+    "day": "Day",
+    "print": "Print / PDF",
+    "printing": "Preparing…",
+    "printError": "The sheet could not be printed.",
+    "empty": "No lab-to-lab tests were booked on this day.",
+    "patient": "Patient",
+    "phone": "Phone",
+    "gender": "Gender",
+    "note": "Note",
+    "notePlaceholder": "Note for this patient",
+    "saveNote": "Save note",
+    "savedNote": "Saved",
+    "noteError": "The note could not be saved.",
+    "loadError": "The sheet could not be loaded.",
+    "back": "Back to lab",
+    "male": "Male",
+    "female": "Female",
+    "loading": "Loading…"
   }
 }
