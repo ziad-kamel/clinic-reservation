@@ -246,17 +246,17 @@ export function OffersScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      <form key={formKey} onSubmit={onSubmit} className="grid gap-4 rounded-lg border bg-card p-6 sm:grid-cols-2">
-        <h2 className="text-lg font-medium sm:col-span-2">{editing ? t('editTitle') : t('newTitle')}</h2>
+      <form key={formKey} onSubmit={onSubmit} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
+        <h2 className="text-lg font-semibold text-navy sm:col-span-2">{editing ? t('editTitle') : t('newTitle')}</h2>
         {editing && <p className="text-sm text-muted-foreground sm:col-span-2">{t('editHint')}</p>}
 
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
           {t('fields.targetType')}
-          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType })} className="rounded-md border border-input bg-background px-3 py-2">
+          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
             {TARGET_TYPES.map((type) => (
               <option key={type} value={type}>
                 {t(`types.${type}`)}
@@ -266,7 +266,7 @@ export function OffersScreen() {
           <span className="text-xs text-muted-foreground">{t('targetTypeHint')}</span>
         </label>
         {draft.targetType === 'lab_test' && (
-          <fieldset className="flex flex-col gap-2 rounded-md border p-3 text-sm sm:col-span-2">
+          <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
             <legend className="px-1">{t('labScope.title')}</legend>
             <label className="flex items-center gap-2">
               <input
@@ -306,32 +306,32 @@ export function OffersScreen() {
         )}
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.titleEn')}
-          <input required dir="ltr" maxLength={120} value={draft.titleEn} onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input required dir="ltr" maxLength={120} value={draft.titleEn} onChange={(e) => setDraft({ ...draft, titleEn: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.titleAr')}
-          <input required maxLength={120} value={draft.titleAr} onChange={(e) => setDraft({ ...draft, titleAr: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input required maxLength={120} value={draft.titleAr} onChange={(e) => setDraft({ ...draft, titleAr: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.descriptionEn')}
-          <textarea required dir="ltr" rows={3} maxLength={500} value={draft.descriptionEn} onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+          <textarea required dir="ltr" rows={3} maxLength={500} value={draft.descriptionEn} onChange={(e) => setDraft({ ...draft, descriptionEn: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.descriptionAr')}
-          <textarea required rows={3} maxLength={500} value={draft.descriptionAr} onChange={(e) => setDraft({ ...draft, descriptionAr: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+          <textarea required rows={3} maxLength={500} value={draft.descriptionAr} onChange={(e) => setDraft({ ...draft, descriptionAr: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('fields.discount')}
-          <input required type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+          <input required type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
         <div className="grid gap-4 sm:grid-cols-2 sm:col-span-1">
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.startsAt')}
-            <input required type="datetime-local" dir="ltr" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+            <input required type="datetime-local" dir="ltr" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.endsAt')}
-            <input required type="datetime-local" dir="ltr" value={draft.endsAt} onChange={(e) => setDraft({ ...draft, endsAt: e.target.value })} className="rounded-md border border-input bg-background px-3 py-2" />
+            <input required type="datetime-local" dir="ltr" value={draft.endsAt} onChange={(e) => setDraft({ ...draft, endsAt: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           </label>
         </div>
 
@@ -376,10 +376,10 @@ export function OffersScreen() {
           .filter((group) => group.offers.length > 0)
           .map((group) => (
             <div key={group.status} className="flex flex-col gap-3">
-              <h2 className="text-lg font-medium">{t(`status.${group.status}`)}</h2>
+              <h2 className="text-lg font-semibold text-navy">{t(`status.${group.status}`)}</h2>
               <ul className="grid gap-3">
                 {group.offers.map((offer) => (
-                  <li key={offer.id} className="flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4">
+                  <li key={offer.id} className="flex flex-wrap items-center gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
                     {offer.imageUrl && (
                       <img src={offer.imageUrl} alt="" className="h-16 w-16 rounded-md object-cover" />
                     )}
