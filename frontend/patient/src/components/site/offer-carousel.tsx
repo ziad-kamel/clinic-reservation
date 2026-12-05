@@ -84,8 +84,9 @@ export function OfferCarousel() {
         <CarouselContent>
           {offers.map((offer) => (
             <CarouselItem key={offer.id}>
-              {/* Fixed-size card: the image is scaled to fit its frame, so a large photo never changes the card's size. */}
-              <div className="flex h-44 flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:h-40 sm:flex-row">
+              {/* Desktop: a fixed-height row with the image scaled to its frame. Mobile: the card grows with its text,
+                  so nothing is cut off. */}
+              <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:h-40 sm:flex-row">
                 {offer.imageUrl && (
                   <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-full sm:w-44">
                     {/* The image comes from the public bucket, so a plain img tag is enough. */}
@@ -97,7 +98,7 @@ export function OfferCarousel() {
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
                         {t('percentOff', { percent: offer.discountPercent })}
