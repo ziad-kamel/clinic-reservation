@@ -289,7 +289,9 @@
     "errors": {
       "load": "Could not load offers. Please try again.",
       "config": "The clinic is not set up for the site yet."
-    }
+    },
+    "previous": "Previous offer",
+    "next": "Next offer"
   },
   "password": {
     "title": "Change your password",

@@ -3,7 +3,38 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
+import { Card, CardDescription } from '@/components/ui/card';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
+
+/** Visits per patient type as horizontal bars (shadcn chart on recharts). Hover shows the share. */
+function ByTypeChart({ rows }: { rows: { name: string; visits: number; share: string }[] }) {
+  const t = useTranslations('reports');
+  const config = {
+    visits: { label: t('columns.visits'), color: 'var(--primary)' },
+  } satisfies ChartConfig;
+  return (
+    <ChartContainer config={config} className="mt-4 h-56">
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 16 }}>
+        <CartesianGrid horizontal={false} />
+        <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
+        <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent config={config} details={(row) => `${String(row.share)}%`} />
+          }
+        />
+        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]}></Bar>
+      </BarChart>
+    </ChartContainer>
+  );
+}
 
 // Manager dashboard (card 7.1, FR-M1 to FR-M3). Figures count completed visits only (BR-9).
 type PatientTypeStat = {
@@ -131,48 +162,36 @@ export function ReportsDashboardScreen() {
           aria-busy={loading}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('stats.visits')}</p>
+            <Card className="gap-0 p-6">
+              <CardDescription>{t('stats.visits')}</CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.visits)}
               </p>
-            </div>
-            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('stats.patients')}</p>
+            </Card>
+            <Card className="gap-0 p-6">
+              <CardDescription>{t('stats.patients')}</CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.patients)}
               </p>
-            </div>
+            </Card>
           </div>
 
-          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+          <Card className="gap-0 p-6">
             <h2 className="text-lg font-semibold text-navy">{t('byType.title')}</h2>
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
             ) : (
-              <ul className="mt-4 flex flex-col gap-4">
-                {data.byPatientType.map((stat) => (
-                  <li key={stat.patientTypeId} className="flex flex-col gap-1">
-                    <div className="flex justify-between gap-4 text-sm">
-                      <span>{typeName(stat)}</span>
-                      <span className="tabular-nums">
-                        {t('byType.visits', { count: stat.visits })} ·{' '}
-                        {numbers.format(stat.sharePercent)}%
-                      </span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{ width: `${stat.sharePercent}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <ByTypeChart
+                rows={data.byPatientType.map((stat) => ({
+                  name: typeName(stat),
+                  visits: stat.visits,
+                  share: numbers.format(stat.sharePercent),
+                }))}
+              />
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+          <Card className="gap-0 p-6">
             <h2 className="text-lg font-semibold text-navy">{t('topDoctors.title')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('topDoctors.hint')}</p>
             <ul className="mt-4 divide-y">
@@ -198,7 +217,7 @@ export function ReportsDashboardScreen() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </div>
       ) : null}
     </section>

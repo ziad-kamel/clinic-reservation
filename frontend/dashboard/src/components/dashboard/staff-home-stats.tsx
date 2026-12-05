@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
+import { Card, CardDescription } from '@/components/ui/card';
 
 // Shape returned by GET /staff/home/today (card 10.6, D-208). Money is in the clinic's currency.
 type TodayFigures = {
@@ -51,9 +52,11 @@ export function StaffHomeStats() {
       <p className="text-sm text-muted-foreground">{t('today', { day })}</p>
       <ul className="grid gap-3 sm:grid-cols-3">
         {tiles.map((tile) => (
-          <li key={tile.key} className="flex flex-col gap-1 rounded-2xl border bg-card px-5 py-4 shadow-sm shadow-navy/5">
-            <span className="text-sm text-muted-foreground">{tile.label}</span>
-            <span className="text-3xl font-bold text-navy">{tile.value}</span>
+          <li key={tile.key}>
+            <Card className="gap-1 px-5 py-4">
+              <CardDescription>{tile.label}</CardDescription>
+              <span className="text-3xl font-bold text-navy">{tile.value}</span>
+            </Card>
           </li>
         ))}
       </ul>
