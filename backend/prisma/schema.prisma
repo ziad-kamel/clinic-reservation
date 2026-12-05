@@ -443,6 +443,10 @@ model LabTest {
   /// The normal range for a male or a female patient, as text (card 12.8). Optional.
   normalRangeMale   String? @map("normal_range_male")
   normalRangeFemale String? @map("normal_range_female")
+  /// single, panel (holds other tests) or calculated (filled from other tests by a fixed formula) (card 12.10).
+  kind      String   @default("single")
+  /// The fixed formula of a calculated test, such as sum or ldl (card 12.10). Null otherwise.
+  formula   String?
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -452,6 +456,32 @@ model LabTest {
 
   @@index([clinicId, active])
   @@map("lab_tests")
+}
+
+/// The tests under a panel (card 12.10). A panel's tests are all booked with it.
+model LabPanelItem {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String   @map("clinic_id") @db.Uuid
+  panelId   String   @map("panel_id") @db.Uuid
+  testId    String   @map("test_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([panelId, testId])
+  @@map("lab_panel_items")
+}
+
+/// The tests a calculated test takes its values from, in the order the formula uses them (card 12.10).
+model LabFormulaInput {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId         String   @map("clinic_id") @db.Uuid
+  calculatedTestId String   @map("calculated_test_id") @db.Uuid
+  sourceTestId     String   @map("source_test_id") @db.Uuid
+  position         Int
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([calculatedTestId, sourceTestId])
+  @@unique([calculatedTestId, position])
+  @@map("lab_formula_inputs")
 }
 
 /// One lab booking for a patient: the tests booked together (card 12.2, D-236). `source` is desk or patient.
@@ -529,6 +559,9 @@ model LabBookingItem {
   offerId              String?  @map("offer_id") @db.Uuid
   offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
   finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
+  /// The kind and formula of the test when it was booked (card 12.10). Kept so a later change does not alter it.
+  kind                 String   @default("single")
+  formula              String?
 
   booking LabBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   labTest LabTest    @relation(fields: [labTestId], references: [id])

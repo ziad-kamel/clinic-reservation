@@ -700,3 +700,11 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Unpublished bookings are never listed. A patient from another clinic is not found.
 - No migration. Ziad does not need to run any database command for this card.
 - Tests: `lab-report.spec.ts` (published only, removed tests kept as booked, another clinic not found). Backend suite 501 passing.
+
+## 5 Dec 2026: card 12.10, test panels and calculated tests (this PR)
+- Lab tests are single, panels or calculated (D-251). Lab staff set this on the test management page: a panel takes its tests, a calculated test takes one fixed formula and its source tests.
+- Booking a panel books its tests too, at no charge of their own. Booking a calculated test books its source tests, priced like any test.
+- A calculated test's value is worked out from the source results and kept with the booking. Staff choose only its flag. It is refused until its sources have values, and it is worked out again whenever a source value is saved, until the results are published.
+- A test that a calculated test uses cannot be removed until that calculated test changes.
+- Migration `20261205130000_lab_panels_and_calculated`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Tests: `lab-formulas.spec.ts` (each formula and its missing input), `lab-panel-booking.spec.ts` (panel at no charge, calculated with sources), calculated results and structure checks in the existing lab specs. Backend suite 526 passing.

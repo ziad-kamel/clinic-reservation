@@ -6,6 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 
+type Kind = 'single' | 'panel' | 'calculated';
+type Formula = 'sum' | 'difference' | 'ratio' | 'average' | 'anion_gap' | 'ldl';
+
+// How many source tests each fixed formula takes, in order (card 12.10). Matches the server.
+const FORMULA_INPUTS: Record<Formula, number> = {
+  sum: 2,
+  difference: 2,
+  ratio: 2,
+  average: 2,
+  anion_gap: 3,
+  ldl: 3,
+};
+const FORMULA_KEYS = Object.keys(FORMULA_INPUTS) as Formula[];
+
 type ManagedTest = {
   id: string;
   nameAr: string;
@@ -14,6 +28,10 @@ type ManagedTest = {
   unit: string | null;
   normalRangeMale: string | null;
   normalRangeFemale: string | null;
+  kind: Kind;
+  formula: Formula | null;
+  panelTestIds: string[];
+  sourceTestIds: string[];
   active: boolean;
 };
 
@@ -24,12 +42,27 @@ type Form = {
   unit: string;
   normalRangeMale: string;
   normalRangeFemale: string;
+  kind: Kind;
+  formula: Formula | '';
+  panelTestIds: string[];
+  sourceTestIds: string[];
 };
 
-const EMPTY: Form = { nameAr: '', nameEn: '', price: '', unit: '', normalRangeMale: '', normalRangeFemale: '' };
+const EMPTY: Form = {
+  nameAr: '',
+  nameEn: '',
+  price: '',
+  unit: '',
+  normalRangeMale: '',
+  normalRangeFemale: '',
+  kind: 'single',
+  formula: '',
+  panelTestIds: [],
+  sourceTestIds: [],
+};
 
-// The lab's test management page (card 12.8). Lab staff add, change, remove and restore tests. A removed test is not
-// offered for new bookings, but past bookings and reports keep it as it was booked.
+// The lab's test management page (card 12.8), with panels and calculated tests (card 12.10). Lab staff add, change,
+// remove and restore tests. A removed test is not offered for new bookings, but past bookings and reports keep it.
 export function LabTestsScreen() {
   const t = useTranslations('labTests');
   const locale = useLocale();
@@ -56,6 +89,8 @@ export function LabTestsScreen() {
   }, [load]);
 
   const name = (x: { nameAr: string; nameEn: string }) => (locale === 'ar' ? x.nameAr : x.nameEn);
+  // Only single tests can go under a panel or feed a formula (card 12.10).
+  const singles = (items ?? []).filter((x) => x.active && x.kind === 'single' && x.id !== editingId);
 
   function startEdit(test: ManagedTest) {
     setEditingId(test.id);
@@ -67,6 +102,10 @@ export function LabTestsScreen() {
       unit: test.unit ?? '',
       normalRangeMale: test.normalRangeMale ?? '',
       normalRangeFemale: test.normalRangeFemale ?? '',
+      kind: test.kind,
+      formula: test.formula ?? '',
+      panelTestIds: test.panelTestIds,
+      sourceTestIds: test.sourceTestIds,
     });
   }
 
@@ -78,10 +117,27 @@ export function LabTestsScreen() {
 
   function errorFor(err: unknown): string {
     if (err instanceof ApiError) {
-      if (err.status === 409) return t('errors.nameTaken');
-      if (err.status === 400) return t('errors.check');
+      if (err.status === 409) return err.serverMessage || t('errors.nameTaken');
+      if (err.status === 400) return err.serverMessage || t('errors.check');
     }
     return t('errors.network');
+  }
+
+  function togglePanelTest(id: string) {
+    setForm((prev) => ({
+      ...prev,
+      panelTestIds: prev.panelTestIds.includes(id)
+        ? prev.panelTestIds.filter((x) => x !== id)
+        : [...prev.panelTestIds, id],
+    }));
+  }
+
+  function setSource(position: number, id: string) {
+    setForm((prev) => {
+      const next = [...prev.sourceTestIds];
+      next[position] = id;
+      return { ...prev, sourceTestIds: next.filter(Boolean) };
+    });
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -95,6 +151,10 @@ export function LabTestsScreen() {
       unit: form.unit.trim() || null,
       normalRangeMale: form.normalRangeMale.trim() || null,
       normalRangeFemale: form.normalRangeFemale.trim() || null,
+      kind: form.kind,
+      formula: form.kind === 'calculated' ? form.formula || null : null,
+      panelTestIds: form.kind === 'panel' ? form.panelTestIds : [],
+      sourceTestIds: form.kind === 'calculated' ? form.sourceTestIds : [],
     };
     try {
       if (editingId) {
@@ -120,13 +180,27 @@ export function LabTestsScreen() {
       });
       load();
     } catch (err) {
-      setRowError(err instanceof ApiError && err.status === 409 ? t('errors.nameTaken') : t('errors.network'));
+      setRowError(
+        err instanceof ApiError && (err.status === 409 || err.status === 400)
+          ? err.serverMessage || t('errors.nameTaken')
+          : t('errors.network'),
+      );
     } finally {
       setRowBusy(null);
     }
   }
 
-  const field = (key: keyof Form, label: string, props: { type?: string; required?: boolean; maxLength?: number } = {}) => (
+  const kindLabel = (test: ManagedTest) => {
+    if (test.kind === 'panel') return t('kindPanelWith', { count: test.panelTestIds.length });
+    if (test.kind === 'calculated') return t('kindCalculatedWith', { formula: t(`formulas.${test.formula}`) });
+    return t('kindSingle');
+  };
+
+  const field = (
+    key: 'nameAr' | 'nameEn' | 'unit' | 'normalRangeMale' | 'normalRangeFemale',
+    label: string,
+    props: { required?: boolean; maxLength?: number } = {},
+  ) => (
     <label className="flex flex-col gap-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
       <input
@@ -137,6 +211,8 @@ export function LabTestsScreen() {
       />
     </label>
   );
+
+  const formulaInputs = form.formula ? FORMULA_INPUTS[form.formula] : 0;
 
   return (
     <section className="flex flex-col gap-6">
@@ -149,9 +225,7 @@ export function LabTestsScreen() {
       </div>
 
       <form onSubmit={save} className="grid gap-3 rounded-md border bg-card p-4 sm:grid-cols-2">
-        <h2 className="text-sm font-medium sm:col-span-2">
-          {editingId ? t('editTitle') : t('addTitle')}
-        </h2>
+        <h2 className="text-sm font-medium sm:col-span-2">{editingId ? t('editTitle') : t('addTitle')}</h2>
         {field('nameEn', t('nameEn'), { required: true, maxLength: 100 })}
         {field('nameAr', t('nameAr'), { required: true, maxLength: 100 })}
         <label className="flex flex-col gap-1 text-sm">
@@ -169,6 +243,86 @@ export function LabTestsScreen() {
         {field('unit', t('unit'), { maxLength: 30 })}
         {field('normalRangeMale', t('normalRangeMale'), { maxLength: 100 })}
         {field('normalRangeFemale', t('normalRangeFemale'), { maxLength: 100 })}
+
+        <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+          <span className="text-muted-foreground">{t('kind')}</span>
+          <select
+            value={form.kind}
+            onChange={(e) => setForm({ ...form, kind: e.target.value as Kind })}
+            className="rounded-md border bg-background px-3 py-2 text-sm"
+          >
+            <option value="single">{t('kindSingle')}</option>
+            <option value="panel">{t('kindPanel')}</option>
+            <option value="calculated">{t('kindCalculated')}</option>
+          </select>
+        </label>
+
+        {form.kind === 'panel' && (
+          <fieldset className="flex flex-col gap-2 text-sm sm:col-span-2">
+            <legend className="text-muted-foreground">{t('panelTests')}</legend>
+            {singles.length === 0 && <p className="text-muted-foreground">{t('noSingles')}</p>}
+            {singles.map((test) => (
+              <label key={test.id} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={form.panelTestIds.includes(test.id)}
+                  onChange={() => togglePanelTest(test.id)}
+                />
+                {name(test)}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {form.kind === 'calculated' && (
+          <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+              <span className="text-muted-foreground">{t('formula')}</span>
+              <select
+                value={form.formula}
+                onChange={(e) =>
+                  setForm({ ...form, formula: e.target.value as Formula | '', sourceTestIds: [] })
+                }
+                className="rounded-md border bg-background px-3 py-2 text-sm"
+                required
+              >
+                <option value="">{t('formulaPick')}</option>
+                {FORMULA_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {t(`formulas.${key}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {Array.from({ length: formulaInputs }, (_, position) => (
+              <label key={position} className="flex flex-col gap-1 text-sm">
+                <span className="text-muted-foreground">
+                  {t('sourceSlot', { number: position + 1 })}
+                </span>
+                <select
+                  value={form.sourceTestIds[position] ?? ''}
+                  onChange={(e) => setSource(position, e.target.value)}
+                  required
+                  className="rounded-md border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="">{t('sourcePick')}</option>
+                  {singles
+                    .filter(
+                      (test) =>
+                        test.id === form.sourceTestIds[position] ||
+                        !form.sourceTestIds.includes(test.id),
+                    )
+                    .map((test) => (
+                      <option key={test.id} value={test.id}>
+                        {name(test)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
+
         {formError && (
           <p role="alert" className="text-sm text-destructive sm:col-span-2">
             {formError}
@@ -205,6 +359,7 @@ export function LabTestsScreen() {
             <thead className="text-start text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-start font-medium">{t('test')}</th>
+                <th className="px-3 py-2 text-start font-medium">{t('kind')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('unit')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('price')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('normalRangeMale')}</th>
@@ -217,6 +372,7 @@ export function LabTestsScreen() {
               {items.map((test) => (
                 <tr key={test.id} className="border-t align-top">
                   <td className="px-3 py-2 font-medium">{name(test)}</td>
+                  <td className="px-3 py-2">{kindLabel(test)}</td>
                   <td className="px-3 py-2">{test.unit ?? '—'}</td>
                   <td className="px-3 py-2 tabular-nums">{test.price.toFixed(2)}</td>
                   <td className="px-3 py-2">{test.normalRangeMale ?? '—'}</td>
