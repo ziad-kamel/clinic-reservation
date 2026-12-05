@@ -63,6 +63,27 @@ export interface OfferInput {
   startsAt: Date;
   endsAt: Date;
   targetType: OfferTargetType;
+  /** Lab offers: every lab test, or only the tests in labTestIds (card 12.13). */
+  allLabTests?: boolean;
+  labTestIds?: string[];
+}
+
+export const LAB_OFFER_NEEDS_TESTS =
+  'Choose the lab tests this offer covers, or choose all lab tests.';
+
+/**
+ * The lab tests a lab offer covers (card 12.13). Only a lab offer can name tests. It covers every lab test unless it
+ * names some, and a repeated id is kept once.
+ */
+export function labTestScope(
+  targetType: string,
+  allLabTests: boolean | undefined,
+  labTestIds: readonly string[] | undefined,
+): { allLabTests: boolean; labTestIds: string[] } {
+  if (targetType !== 'lab_test' || allLabTests !== false) {
+    return { allLabTests: true, labTestIds: [] };
+  }
+  return { allLabTests: false, labTestIds: [...new Set(labTestIds ?? [])] };
 }
 
 export type OfferCheck = { ok: true } | { ok: false; reason: string };
@@ -73,16 +94,31 @@ export type OfferCheck = { ok: true } | { ok: false; reason: string };
  */
 export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
   if (!isText(input.titleAr, 2, OFFER_TITLE_MAX) || !isText(input.titleEn, 2, OFFER_TITLE_MAX)) {
-    return { ok: false, reason: `Titles must be 2 to ${OFFER_TITLE_MAX} characters, in Arabic and English.` };
+    return {
+      ok: false,
+      reason: `Titles must be 2 to ${OFFER_TITLE_MAX} characters, in Arabic and English.`,
+    };
   }
-  if (!isText(input.descriptionAr, 1, OFFER_DESCRIPTION_MAX) || !isText(input.descriptionEn, 1, OFFER_DESCRIPTION_MAX)) {
-    return { ok: false, reason: `Descriptions must be 1 to ${OFFER_DESCRIPTION_MAX} characters, in Arabic and English.` };
+  if (
+    !isText(input.descriptionAr, 1, OFFER_DESCRIPTION_MAX) ||
+    !isText(input.descriptionEn, 1, OFFER_DESCRIPTION_MAX)
+  ) {
+    return {
+      ok: false,
+      reason: `Descriptions must be 1 to ${OFFER_DESCRIPTION_MAX} characters, in Arabic and English.`,
+    };
   }
   if (!isOfferTargetType(input.targetType)) {
-    return { ok: false, reason: 'Choose what the offer is for: a doctor visit, a lab test or a medicine.' };
+    return {
+      ok: false,
+      reason: 'Choose what the offer is for: a doctor visit, a lab test or a medicine.',
+    };
   }
   if (!isPercent(input.discountPercent)) {
-    return { ok: false, reason: `The discount must be between ${OFFER_MIN_PERCENT} and ${OFFER_MAX_PERCENT} percent, with at most 2 decimals.` };
+    return {
+      ok: false,
+      reason: `The discount must be between ${OFFER_MIN_PERCENT} and ${OFFER_MAX_PERCENT} percent, with at most 2 decimals.`,
+    };
   }
   if (Number.isNaN(input.startsAt.getTime()) || Number.isNaN(input.endsAt.getTime())) {
     return { ok: false, reason: 'Choose a valid start and end.' };
@@ -108,7 +144,8 @@ function isText(value: string, min: number, max: number): boolean {
   return length >= min && length <= max;
 }
 
-export type ImageCheck = { ok: true; extension: 'jpg' | 'png' | 'webp' } | { ok: false; reason: string };
+export type ImageCheck =
+  { ok: true; extension: 'jpg' | 'png' | 'webp' } | { ok: false; reason: string };
 
 /**
  * Offer images: JPEG, PNG or WebP up to 2 MB (D-71). The type comes from the file's leading bytes,
@@ -121,11 +158,14 @@ export function checkOfferImage(bytes: Uint8Array): ImageCheck {
   if (bytes.length > OFFER_IMAGE_MAX_BYTES) {
     return { ok: false, reason: 'The image is larger than 2 MB.' };
   }
-  const starts = (signature: number[], offset = 0) => signature.every((byte, i) => bytes[offset + i] === byte);
+  const starts = (signature: number[], offset = 0) =>
+    signature.every((byte, i) => bytes[offset + i] === byte);
   if (starts([0xff, 0xd8, 0xff])) return { ok: true, extension: 'jpg' };
-  if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { ok: true, extension: 'png' };
+  if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    return { ok: true, extension: 'png' };
   // WebP: "RIFF", 4 size bytes, then "WEBP".
-  if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8)) return { ok: true, extension: 'webp' };
+  if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8))
+    return { ok: true, extension: 'webp' };
   return { ok: false, reason: 'Only JPEG, PNG and WebP images can be uploaded.' };
 }
 
@@ -139,7 +179,9 @@ export function offerImagePath(clinicId: string, offerId: string, extension: str
  * is credited (the price is the same either way; this only decides which offer the reports count, D-68).
  * The caller passes only offers that are active at the moment of booking (BR-16).
  */
-export function pickBiggestOffer<T extends { discountPercent: number; endsAt: Date }>(offers: readonly T[]): T | null {
+export function pickBiggestOffer<T extends { discountPercent: number; endsAt: Date }>(
+  offers: readonly T[],
+): T | null {
   let best: T | null = null;
   for (const offer of offers) {
     if (

@@ -15,7 +15,7 @@ import { hashPassword } from '../auth/password';
 import { snapshotOf, visitMoney } from '../reports/financial-report';
 import { changeFor } from '../staff/payment.rules';
 import {
-  biggestLabOffer,
+  offerForTest,
   LAB_RESULT_FLAGS,
   labTotal,
   pageCount,
@@ -724,7 +724,6 @@ export class LabService {
       throw new BadRequestException(TESTS_NOT_AVAILABLE);
     }
     const offers = await this.activeLabOffers(db, clinicId, now);
-    const offer: LabOffer | null = biggestLabOffer(offers);
     const typeDiscount = Number(patient.patientType.discountPercent);
     const byId = new Map([...selected, ...extra].map((test) => [test.id, test]));
     const priced = (id: string, charged: boolean) => {
@@ -737,7 +736,8 @@ export class LabService {
           price: charged ? Number(test.price) : 0,
         },
         typeDiscount,
-        offer,
+        // The biggest offer that covers this test (card 12.13).
+        offerForTest(offers, id),
       );
       return {
         ...line,
@@ -792,9 +792,25 @@ export class LabService {
         startsAt: { lte: now },
         endsAt: { gt: now },
       },
-      select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
+      select: {
+        id: true,
+        titleAr: true,
+        titleEn: true,
+        discountPercent: true,
+        endsAt: true,
+        allLabTests: true,
+        labTests: { select: { labTestId: true } },
+      },
       orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
     });
-    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent.toString()) }));
+    return rows.map((row) => ({
+      id: row.id,
+      titleAr: row.titleAr,
+      titleEn: row.titleEn,
+      endsAt: row.endsAt,
+      discountPercent: Number(row.discountPercent.toString()),
+      allLabTests: row.allLabTests,
+      labTestIds: row.labTests.map((link) => link.labTestId),
+    }));
   }
 }

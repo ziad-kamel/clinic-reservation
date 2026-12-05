@@ -113,7 +113,15 @@ describe('lab booking for a stored or new patient (card 12.4)', () => {
       { id: 't1', nameAr: 'دم', nameEn: 'CBC', price: 100 },
     ]);
     f.prisma.offer.findMany.mockResolvedValue([
-      { id: 'o1', titleAr: 'عرض', titleEn: 'Offer', discountPercent: 20, endsAt: future },
+      {
+        id: 'o1',
+        titleAr: 'عرض',
+        titleEn: 'Offer',
+        discountPercent: 20,
+        endsAt: future,
+        allLabTests: true,
+        labTests: [],
+      },
     ]);
     f.prisma.labBooking.create.mockResolvedValue({ id: 'b1', finalPrice: 72, createdAt: future });
     return f;

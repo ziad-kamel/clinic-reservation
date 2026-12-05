@@ -42,4 +42,21 @@ export class OfferFieldsDto {
   @IsOptional()
   @IsString()
   targetType?: string;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'Lab offers: "false" when the offer covers only the tests in labTestIds (card 12.13). Missing means all lab tests.',
+  })
+  @IsOptional()
+  @IsString()
+  allLabTests?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'Lab offers: a JSON list of the lab test ids the offer covers (card 12.13).',
+  })
+  @IsOptional()
+  @IsString()
+  labTestIds?: string;
 }

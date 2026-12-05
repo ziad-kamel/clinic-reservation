@@ -16,6 +16,8 @@ import {
   checkOfferImage,
   checkOfferInput,
   DEFAULT_OFFER_TARGET_TYPE,
+  LAB_OFFER_NEEDS_TESTS,
+  labTestScope,
   offerImagePath,
   offerStatus,
   type OfferInput,
@@ -30,6 +32,17 @@ export interface UploadedOfferImage {
   mimetype: string;
 }
 
+/** A JSON list of ids from a form field. Anything else is no ids. */
+function parseIds(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 const OFFER_SELECT = {
   id: true,
   titleAr: true,
@@ -39,6 +52,8 @@ const OFFER_SELECT = {
   imagePath: true,
   discountPercent: true,
   targetType: true,
+  allLabTests: true,
+  labTests: { select: { labTestId: true } },
   startsAt: true,
   endsAt: true,
   removedAt: true,
@@ -53,6 +68,8 @@ type OfferRow = {
   imagePath: string;
   discountPercent: { toString(): string };
   targetType: string;
+  allLabTests: boolean;
+  labTests: { labTestId: string }[];
   startsAt: Date;
   endsAt: Date;
   removedAt: Date | null;
@@ -110,10 +127,16 @@ export class OffersService {
     });
   }
 
-  async create(actor: AuthUser, fields: OfferFieldsDto, image: UploadedOfferImage | undefined, now = new Date()) {
+  async create(
+    actor: AuthUser,
+    fields: OfferFieldsDto,
+    image: UploadedOfferImage | undefined,
+    now = new Date(),
+  ) {
     const input = this.parseFields(fields);
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
+    const scope = await this.checkLabTests(actor.clinicId, input);
     if (!image) throw new BadRequestException('Choose an image for the offer.');
     const imageCheck = checkOfferImage(image.buffer);
     if (!imageCheck.ok) throw new BadRequestException(imageCheck.reason);
@@ -135,6 +158,10 @@ export class OffersService {
           imagePath,
           discountPercent: input.discountPercent,
           targetType: input.targetType,
+          allLabTests: scope.allLabTests,
+          labTests: {
+            create: scope.labTestIds.map((labTestId) => ({ clinicId: actor.clinicId, labTestId })),
+          },
           startsAt: input.startsAt,
           endsAt: input.endsAt,
           createdByUserId: actor.subjectId,
@@ -159,11 +186,14 @@ export class OffersService {
   ) {
     const current = await this.loadOffer(actor, id);
     if (!canEditOffer(current, now)) {
-      throw new ConflictException('This offer has started, so it can no longer be edited. You can end it or remove it.');
+      throw new ConflictException(
+        'This offer has started, so it can no longer be edited. You can end it or remove it.',
+      );
     }
     const input = this.parseFields(fields);
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
+    const scope = await this.checkLabTests(actor.clinicId, input);
 
     let imagePath: string | undefined;
     if (image) {
@@ -182,6 +212,7 @@ export class OffersService {
         descriptionEn: input.descriptionEn.trim(),
         discountPercent: input.discountPercent,
         targetType: input.targetType,
+        allLabTests: scope.allLabTests,
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         ...(imagePath ? { imagePath } : {}),
@@ -189,7 +220,20 @@ export class OffersService {
     });
     if (result.count === 0) {
       if (imagePath) await this.images.remove(imagePath).catch(() => undefined);
-      throw new ConflictException('This offer has started, so it can no longer be edited. You can end it or remove it.');
+      throw new ConflictException(
+        'This offer has started, so it can no longer be edited. You can end it or remove it.',
+      );
+    }
+    // The lab tests the offer covers are replaced with the ones the form sent (card 12.13).
+    await this.prisma.offerLabTest.deleteMany({ where: { offerId: id, clinicId: actor.clinicId } });
+    if (scope.labTestIds.length > 0) {
+      await this.prisma.offerLabTest.createMany({
+        data: scope.labTestIds.map((labTestId) => ({
+          clinicId: actor.clinicId,
+          offerId: id,
+          labTestId,
+        })),
+      });
     }
     if (imagePath && imagePath !== current.imagePath) {
       await this.images.remove(current.imagePath).catch(() => undefined);
@@ -205,7 +249,13 @@ export class OffersService {
       throw new ConflictException('Only an offer that is running now can be ended.');
     }
     const result = await this.prisma.offer.updateMany({
-      where: { id, clinicId: actor.clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
+      where: {
+        id,
+        clinicId: actor.clinicId,
+        removedAt: null,
+        startsAt: { lte: now },
+        endsAt: { gt: now },
+      },
       data: { endsAt: now },
     });
     if (result.count === 0) {
@@ -239,12 +289,43 @@ export class OffersService {
       titleEn: fields.titleEn,
       descriptionAr: fields.descriptionAr,
       descriptionEn: fields.descriptionEn,
-      discountPercent: Number.isFinite(discountPercent) && fields.discountPercent.trim() !== '' ? discountPercent : Number.NaN,
+      discountPercent:
+        Number.isFinite(discountPercent) && fields.discountPercent.trim() !== ''
+          ? discountPercent
+          : Number.NaN,
       // A form without a type is an appointment offer, as every offer was before D-231. A wrong value is refused by checkOfferInput.
       targetType: (fields.targetType?.trim() || DEFAULT_OFFER_TARGET_TYPE) as OfferTargetType,
       startsAt: new Date(fields.startsAt),
       endsAt: new Date(fields.endsAt),
+      allLabTests: fields.allLabTests !== 'false',
+      labTestIds: parseIds(fields.labTestIds),
     };
+  }
+
+  /** The active lab tests a lab offer names must all exist in this clinic (card 12.13). */
+  private async checkLabTests(
+    clinicId: string,
+    input: OfferInput,
+  ): Promise<{ allLabTests: boolean; labTestIds: string[] }> {
+    const scope = labTestScope(input.targetType, input.allLabTests, input.labTestIds);
+    if (scope.allLabTests) return scope;
+    if (scope.labTestIds.length === 0) throw new BadRequestException(LAB_OFFER_NEEDS_TESTS);
+    const found = await this.prisma.labTest.count({
+      where: { clinicId, active: true, id: { in: scope.labTestIds } },
+    });
+    if (found !== scope.labTestIds.length)
+      throw new BadRequestException('Choose lab tests from the list.');
+    return scope;
+  }
+
+  /** The active lab tests of the clinic, for the offer form (card 12.13). */
+  async labTestOptions(actor: AuthUser) {
+    const items = await this.prisma.labTest.findMany({
+      where: { clinicId: actor.clinicId, active: true },
+      orderBy: { nameEn: 'asc' },
+      select: { id: true, nameAr: true, nameEn: true },
+    });
+    return { items };
   }
 
   private async loadOffer(actor: AuthUser, id: string): Promise<OfferRow> {
@@ -267,6 +348,8 @@ export class OffersService {
       imageUrl: this.images.publicUrl(row.imagePath),
       discountPercent: Number(row.discountPercent.toString()),
       targetType: row.targetType,
+      allLabTests: row.allLabTests,
+      labTestIds: row.labTests.map((link) => link.labTestId),
       startsAt: row.startsAt.toISOString(),
       endsAt: row.endsAt.toISOString(),
       removedAt: row.removedAt ? row.removedAt.toISOString() : null,

@@ -42,13 +42,21 @@ const IMAGE_BODY = {
 export class OffersController {
   constructor(private readonly offers: OffersService) {}
 
+  /** The lab tests a lab offer can cover (card 12.13). */
+  @Get('lab-tests')
+  labTests(@CurrentUser() actor: AuthUser) {
+    return this.offers.labTestOptions(actor);
+  }
+
   @Get()
   list(@CurrentUser() actor: AuthUser) {
     return this.offers.list(actor);
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }))
+  @UseInterceptors(
+    FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }),
+  )
   @ApiConsumes('multipart/form-data')
   @ApiBody(IMAGE_BODY)
   create(
@@ -60,7 +68,9 @@ export class OffersController {
   }
 
   @Put(':id')
-  @UseInterceptors(FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }))
+  @UseInterceptors(
+    FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }),
+  )
   @ApiConsumes('multipart/form-data')
   @ApiBody(IMAGE_BODY)
   @ApiConflictResponse({ description: 'The offer has started or is removed' })
@@ -85,4 +95,3 @@ export class OffersController {
     return this.offers.remove(actor, id);
   }
 }
-
