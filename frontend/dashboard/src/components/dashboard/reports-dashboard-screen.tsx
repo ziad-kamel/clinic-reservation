@@ -10,23 +10,25 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
 
 /** Visits per patient type as horizontal bars (shadcn chart on recharts). The list below keeps the shares. */
-function ByTypeChart({ rows }: { rows: { name: string; visits: number }[] }) {
+function ByTypeChart({ rows }: { rows: { name: string; visits: number; label: string }[] }) {
   const t = useTranslations('reports');
   const config = {
     visits: { label: t('columns.visits'), color: 'var(--primary)' },
   } satisfies ChartConfig;
   return (
     <ChartContainer config={config} className="mt-4 h-56">
-      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 16 }}>
+      <BarChart data={rows} layout="vertical" accessibilityLayer margin={{ left: 8, right: 120 }}>
         <CartesianGrid horizontal={false} />
         <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
         <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} />
         <ChartTooltip content={<ChartTooltipContent config={config} />} />
-        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]} />
+        <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]}>
+          <LabelList dataKey="label" position="right" className="fill-foreground" fontSize={12} />
+        </Bar>
       </BarChart>
     </ChartContainer>
   );
@@ -181,6 +183,7 @@ export function ReportsDashboardScreen() {
                 rows={data.byPatientType.map((stat) => ({
                   name: typeName(stat),
                   visits: stat.visits,
+                  label: `${t('byType.visits', { count: stat.visits })} · ${numbers.format(stat.sharePercent)}%`,
                 }))}
               />
             )}
