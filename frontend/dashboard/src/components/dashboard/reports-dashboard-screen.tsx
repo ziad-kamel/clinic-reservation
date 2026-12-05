@@ -177,27 +177,12 @@ export function ReportsDashboardScreen() {
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
             ) : (
-              <>
-                <ByTypeChart
-                  rows={data.byPatientType.map((stat) => ({
-                    name: typeName(stat),
-                    visits: stat.visits,
-                  }))}
-                />
-                <ul className="mt-4 flex flex-col gap-4">
-                  {data.byPatientType.map((stat) => (
-                    <li key={stat.patientTypeId} className="flex flex-col gap-1">
-                      <div className="flex justify-between gap-4 text-sm">
-                        <span>{typeName(stat)}</span>
-                        <span className="tabular-nums">
-                          {t('byType.visits', { count: stat.visits })} ·{' '}
-                          {numbers.format(stat.sharePercent)}%
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ByTypeChart
+                rows={data.byPatientType.map((stat) => ({
+                  name: typeName(stat),
+                  visits: stat.visits,
+                }))}
+              />
             )}
           </Card>
 
