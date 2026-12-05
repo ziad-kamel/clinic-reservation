@@ -40,23 +40,23 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
       <div>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+        <h1 className="text-xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </div>
       <label className="flex flex-col gap-1 text-sm">
         {t('current')}
-        <input type="password" required value={current} onChange={(e) => setCurrent(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" />
+        <input type="password" required value={current} onChange={(e) => setCurrent(e.target.value)} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         {t('new')}
-        <input type="password" required minLength={8} value={next} onChange={(e) => setNext(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" />
+        <input type="password" required minLength={8} value={next} onChange={(e) => setNext(e.target.value)} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         <span className="text-xs text-muted-foreground">{t('hint')}</span>
       </label>
       <label className="flex flex-col gap-1 text-sm">
         {t('confirm')}
-        <input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" />
+        <input type="password" required minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
       </label>
       <Button type="submit" disabled={busy}>{busy ? t('saving') : t('submit')}</Button>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
