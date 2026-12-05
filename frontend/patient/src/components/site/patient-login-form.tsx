@@ -43,8 +43,8 @@ export function PatientLoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-6">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+      <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
 
       <label className="flex flex-col gap-1 text-sm">
         {t('phone')}
@@ -56,7 +56,7 @@ export function PatientLoginForm() {
           required
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         />
       </label>
 
@@ -68,7 +68,7 @@ export function PatientLoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         />
       </label>
 

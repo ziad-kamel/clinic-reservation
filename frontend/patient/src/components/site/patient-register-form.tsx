@@ -44,9 +44,9 @@ export function PatientRegisterForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
@@ -60,7 +60,7 @@ export function PatientRegisterForm() {
           maxLength={120}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         />
       </label>
 
@@ -75,7 +75,7 @@ export function PatientRegisterForm() {
           maxLength={20}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         />
         <span className="text-xs text-muted-foreground">{t('phoneHint')}</span>
       </label>
@@ -90,7 +90,7 @@ export function PatientRegisterForm() {
           maxLength={200}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-2"
+          className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         />
         <span className="text-xs text-muted-foreground">{t('passwordHint')}</span>
       </label>
