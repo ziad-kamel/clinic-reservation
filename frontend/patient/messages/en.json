@@ -332,5 +332,13 @@
     },
     "print": "Print",
     "printing": "Opening…"
+  },
+  "contact": {
+    "open": "Contact us",
+    "heading": "Contact us",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "phone": "Phone",
+    "call": "Call the clinic"
   }
 }
