@@ -36,6 +36,7 @@ type TooltipItem = {
   name?: string;
   value?: number | string;
   color?: string;
+  payload?: Record<string, unknown>;
 };
 
 function ChartTooltipContent({
@@ -44,12 +45,15 @@ function ChartTooltipContent({
   label,
   config,
   valueFormatter,
+  details,
 }: {
   active?: boolean;
   payload?: TooltipItem[];
   label?: string | number;
   config: ChartConfig;
   valueFormatter?: (value: number) => string;
+  // Optional extra line under the values, built from the hovered row's data.
+  details?: (row: Record<string, unknown>) => React.ReactNode;
 }) {
   if (!active || !payload?.length) return null;
   return (
@@ -76,6 +80,9 @@ function ChartTooltipContent({
           </div>
         );
       })}
+      {details && payload[0]?.payload ? (
+        <div className="border-t pt-1.5 text-muted-foreground">{details(payload[0].payload)}</div>
+      ) : null}
     </div>
   );
 }

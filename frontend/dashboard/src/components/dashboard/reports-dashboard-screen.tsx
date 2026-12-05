@@ -13,8 +13,12 @@ import {
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
 
-/** Visits per patient type as horizontal bars (shadcn chart on recharts). The list below keeps the shares. */
-function ByTypeChart({ rows }: { rows: { name: string; visits: number; label: string }[] }) {
+/** Visits per patient type as horizontal bars (shadcn chart on recharts). Hover shows the share. */
+function ByTypeChart({
+  rows,
+}: {
+  rows: { name: string; visits: number; share: string; label: string }[];
+}) {
   const t = useTranslations('reports');
   const config = {
     visits: { label: t('columns.visits'), color: 'var(--primary)' },
@@ -25,7 +29,11 @@ function ByTypeChart({ rows }: { rows: { name: string; visits: number; label: st
         <CartesianGrid horizontal={false} />
         <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} />
         <YAxis type="category" dataKey="name" tickLine={false} axisLine={false} width={120} />
-        <ChartTooltip content={<ChartTooltipContent config={config} />} />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent config={config} details={(row) => `${String(row.share)}%`} />
+          }
+        />
         <Bar dataKey="visits" fill="var(--color-visits)" radius={[0, 6, 6, 0]}>
           <LabelList dataKey="label" position="right" className="fill-foreground" fontSize={12} />
         </Bar>
@@ -183,6 +191,7 @@ export function ReportsDashboardScreen() {
                 rows={data.byPatientType.map((stat) => ({
                   name: typeName(stat),
                   visits: stat.visits,
+                  share: numbers.format(stat.sharePercent),
                   label: `${t('byType.visits', { count: stat.visits })} · ${numbers.format(stat.sharePercent)}%`,
                 }))}
               />
