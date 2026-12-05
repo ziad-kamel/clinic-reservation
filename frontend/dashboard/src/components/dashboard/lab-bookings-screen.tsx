@@ -114,6 +114,12 @@ export function LabBookingsScreen() {
         >
           {t('bookTests')}
         </Link>
+        <Link
+          href="/lab/tests"
+          className="mt-3 ms-2 inline-flex rounded-md border px-3 py-2 text-sm hover:bg-muted"
+        >
+          {t('manageTests')}
+        </Link>
       </div>
 
       {error && (

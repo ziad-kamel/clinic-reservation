@@ -685,3 +685,11 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Tests: `lab-report.spec.ts` (access rules for staff and patients, unpublished refused, escaping, no range column, Arabic layout). Backend suite 488 passing. Typecheck and lint pass on backend and both frontends.
 - Ziad runs nothing new on his machine for this card. No migration.
 - Sample PDF layout checked in headless Chromium (Arabic and English).
+
+## 5 Dec 2026: card 12.8, lab test management (this PR)
+- Lab role page `/lab/tests`: add, change, remove and restore lab tests, with the English and Arabic name, price, unit, and a normal range for a male and for a female patient (D-249). Ziad asked for the ranges on this page, not in card 12.12.
+- Endpoints (lab role): `GET lab/tests/manage`, `POST lab/tests`, `PUT lab/tests/:id`, `DELETE lab/tests/:id` (switches the test off), `POST lab/tests/:id/restore`.
+- Removing a test never deletes it. Booked tests keep their own name and price, so past bookings and reports do not change.
+- Migration `20261205120000_lab_test_management`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Tests: `lab-tests.spec.ts` (add, duplicate names, blank names, change, another clinic, remove, restore, duplicate on restore, list order). Backend suite 498 passing.
+- Card 12.12 still holds the chronic disease fields and the gender-matched normal range on reports, which the card 12.7 report does not show yet.
