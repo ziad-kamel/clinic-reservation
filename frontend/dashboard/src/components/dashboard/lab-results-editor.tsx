@@ -37,6 +37,8 @@ export function LabResultsEditor({
   const locale = useLocale();
   const [values, setValues] = useState<Record<string, string>>({});
   const [flags, setFlags] = useState<Record<string, ResultFlag | ''>>({});
+  // Calculated values that the last save changed. They show at once, before the booking reloads (card 12.10).
+  const [computed, setComputed] = useState<Record<string, string | null>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,14 @@ export function LabResultsEditor({
   useEffect(() => {
     setValues(Object.fromEntries(items.map((item) => [item.itemId, item.value ?? ''])));
     setFlags(Object.fromEntries(items.map((item) => [item.itemId, item.flag ?? ''])));
+    setComputed({});
   }, [items]);
+
+  // What a row shows: a calculated test follows the latest save, other tests show what the lab typed.
+  function valueOf(item: ResultItem): string | null {
+    if (item.calculated === true && item.itemId in computed) return computed[item.itemId];
+    return item.value;
+  }
 
   const locked = publishedAt !== null;
   const name = (item: ResultItem) => (locale === 'ar' ? item.nameAr : item.nameEn);
@@ -71,10 +80,13 @@ export function LabResultsEditor({
     setError(null);
     setBusyId(item.itemId);
     try {
-      await apiFetch(`/lab/bookings/${bookingId}/items/${item.itemId}/result`, {
+      const saved = await apiFetch<{
+        calculated: { itemId: string; value: string | null }[];
+      }>(`/lab/bookings/${bookingId}/items/${item.itemId}/result`, {
         method: 'PUT',
         body: { value, flag },
       });
+      setComputed(Object.fromEntries(saved.calculated.map((row) => [row.itemId, row.value])));
       onChanged();
     } catch (err) {
       setError(refusedMessage(err));
@@ -107,24 +119,28 @@ export function LabResultsEditor({
 
       <ul className="flex flex-col gap-2">
         {items.map((item) => {
-          const value = (values[item.itemId] ?? '').trim();
-          const flag = flags[item.itemId] || '';
-          const dirty = value !== (item.value ?? '') || flag !== (item.flag ?? '');
           const calculated = item.calculated === true;
-          const ready = (calculated ? item.value !== null : value !== '') && flag !== '';
+          const shown = calculated ? valueOf(item) : null;
+          const value = calculated ? '' : (values[item.itemId] ?? '').trim();
+          const flag = flags[item.itemId] || '';
+          // A calculated value is never typed, so only a changed flag makes it dirty.
+          const dirty = calculated
+            ? flag !== (item.flag ?? '')
+            : value !== (item.value ?? '') || flag !== (item.flag ?? '');
+          const ready = (calculated ? shown !== null : value !== '') && flag !== '';
           return (
             <li key={item.itemId} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="min-w-40 flex-1">
                 {name(item)}
                 {calculated && (
                   <span className="ms-2 text-xs text-muted-foreground">
-                    {item.value === null ? t('calculatedWaiting') : t('calculated')}
+                    {shown === null ? t('calculatedWaiting') : t('calculated')}
                   </span>
                 )}
               </span>
               <input
                 aria-label={name(item)}
-                value={values[item.itemId] ?? ''}
+                value={calculated ? (shown ?? '') : (values[item.itemId] ?? '')}
                 onChange={(e) => setValues((prev) => ({ ...prev, [item.itemId]: e.target.value }))}
                 disabled={locked || !paid || calculated}
                 maxLength={500}

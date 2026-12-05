@@ -70,7 +70,7 @@ describe('LabService.saveResult (card 12.6, D-245)', () => {
       }),
     );
     expect(audit.record).toHaveBeenCalledWith(staff, 'update', 'lab_results', 'result-1');
-    expect(out).toEqual({ itemId: 'item-1', value: 'Normal' });
+    expect(out).toEqual({ itemId: 'item-1', value: 'Normal', calculated: [] });
   });
 
   it('refuses an empty value', async () => {
@@ -283,12 +283,14 @@ describe('LabService calculated tests (card 12.10)', () => {
         inputs: [{ sourceTestId: 'a' }, { sourceTestId: 'b' }],
       },
     );
-    await lab.saveResult(staff, 'booking-1', 'a-item', '2', 'normal');
+    const out = await lab.saveResult(staff, 'booking-1', 'a-item', '2', 'normal');
     expect(tx.labResult.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { labBookingItemId: 'calc-item' },
         update: expect.objectContaining({ value: '5.00' }),
       }),
     );
+    // The screen gets the new value in the same response, so it shows without a page refresh.
+    expect(out.calculated).toEqual([{ itemId: 'calc-item', value: '5.00' }]);
   });
 });
