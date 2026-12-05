@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { isLanDevOrigin } from './config/lan-dev-origin';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -25,11 +26,20 @@ async function bootstrap(): Promise<void> {
   );
   app.use(cookieParser());
 
+  const appOrigins = [
+    config.getOrThrow<string>('PATIENT_APP_URL'),
+    config.getOrThrow<string>('DASHBOARD_APP_URL'),
+  ];
+  const allowLanDevOrigins = config.get<string>('NODE_ENV') !== 'production';
   app.enableCors({
-    origin: [
-      config.getOrThrow<string>('PATIENT_APP_URL'),
-      config.getOrThrow<string>('DASHBOARD_APP_URL'),
-    ],
+    origin: (
+      origin: string | undefined,
+      callback: (error: Error | null, allow?: boolean) => void,
+    ) =>
+      callback(
+        null,
+        !origin || appOrigins.includes(origin) || (allowLanDevOrigins && isLanDevOrigin(origin)),
+      ),
     credentials: true,
   });
 
