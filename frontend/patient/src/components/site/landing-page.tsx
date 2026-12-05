@@ -12,11 +12,12 @@ export function LandingPage() {
   const session = usePatientSession();
 
   return (
-    <section className="flex flex-col gap-8">
-      <div className="rounded-lg border bg-card p-6">
-        <p className="text-xl font-semibold">{t('phrase')}</p>
+    <section className="flex flex-col gap-10">
+      {/* Hero band from the Figma "Patient home" frame: navy to teal, the existing phrase kept as is (wording still open). */}
+      <div className="rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:p-10">
+        <p className="text-2xl font-semibold leading-snug sm:text-4xl">{t('phrase')}</p>
         {session.status === 'patient' && (
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-3 text-base text-bright-teal sm:text-lg">
             {t('welcomeBack', { name: session.name })}
           </p>
         )}
