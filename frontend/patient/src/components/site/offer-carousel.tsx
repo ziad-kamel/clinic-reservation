@@ -3,7 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from '@/components/ui/carousel';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from '@/components/ui/carousel';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
@@ -64,7 +71,11 @@ export function OfferCarousel() {
 
   if (!offers || offers.length === 0) return null;
 
-  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true });
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: true,
+  });
   const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
@@ -78,7 +89,11 @@ export function OfferCarousel() {
                 {offer.imageUrl && (
                   <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-full sm:w-44">
                     {/* The image comes from the public bucket, so a plain img tag is enough. */}
-                    <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
+                    <img
+                      src={offer.imageUrl}
+                      alt=""
+                      className="max-h-full max-w-full object-contain"
+                    />
                   </div>
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-5">
@@ -87,12 +102,20 @@ export function OfferCarousel() {
                       <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
                         {t('percentOff', { percent: offer.discountPercent })}
                       </span>
-                      <span className="truncate text-xs text-muted-foreground">{t(`types.${offer.targetType}`)}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {t(`types.${offer.targetType}`)}
+                      </span>
                     </div>
-                    <span className="shrink-0 truncate text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</span>
+                    <span className="shrink-0 truncate text-xs text-muted-foreground">
+                      {t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}
+                    </span>
                   </div>
-                  <h2 className="truncate text-base font-semibold">{locale === 'ar' ? offer.titleAr : offer.titleEn}</h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
+                  <h2 className="truncate text-base font-semibold">
+                    {locale === 'ar' ? offer.titleAr : offer.titleEn}
+                  </h2>
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
+                    {locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}
+                  </p>
                   {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
                   {isBookableOffer(offer.targetType) && (
                     <div className="mt-auto">
@@ -106,25 +129,29 @@ export function OfferCarousel() {
             </CarouselItem>
           ))}
         </CarouselContent>
-      </Carousel>
-      {offers.length > 1 && (
-        <div className="flex items-center justify-center gap-3" role="group" aria-label={t('title')}>
-          <CarouselPrevious aria-label={t('previous')} className="size-9" />
-          <div className="flex gap-2">
-            {offers.map((o, i) => (
-              <button
-                key={o.id}
-                type="button"
-                aria-label={`${i + 1} / ${offers.length}`}
-                aria-current={i === index}
-                onClick={() => api?.scrollTo(i)}
-                className={`h-2 w-2 rounded-full ${i === index ? 'bg-primary' : 'bg-muted-foreground/40'}`}
-              />
-            ))}
+        {offers.length > 1 && (
+          <div
+            className="mt-3 flex items-center justify-center gap-3"
+            role="group"
+            aria-label={t('title')}
+          >
+            <CarouselPrevious aria-label={t('previous')} className="size-9" />
+            <div className="flex gap-2">
+              {offers.map((o, i) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-label={`${i + 1} / ${offers.length}`}
+                  aria-current={i === index}
+                  onClick={() => api?.scrollTo(i)}
+                  className={`h-2 w-2 rounded-full ${i === index ? 'bg-primary' : 'bg-muted-foreground/40'}`}
+                />
+              ))}
+            </div>
+            <CarouselNext aria-label={t('next')} className="size-9" />
           </div>
-          <CarouselNext aria-label={t('next')} className="size-9" />
-        </div>
-      )}
+        )}
+      </Carousel>
     </section>
   );
 }
