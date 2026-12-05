@@ -1,4 +1,16 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -14,7 +26,19 @@ import {
   StaffLabBookingDto,
 } from './dto/lab-booking.dto';
 import { RecordPaymentDto } from '../staff/dto/payment.dto';
+import { PdfQueryDto } from '../prescriptions/dto/prescription-pdf.dto';
+import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
+
+/** Headers for a printable PDF: shown inline, never cached. */
+function pdfResponse(res: Response, bytes: Buffer, filename: string): StreamableFile {
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `inline; filename="${filename}"`,
+    'Cache-Control': 'no-store',
+  });
+  return new StreamableFile(bytes);
+}
 
 /** Front-desk lab booking (card 12.2). Staff role only. Lab staff have no access here. */
 @ApiTags('staff-lab')
@@ -59,7 +83,10 @@ export class StaffLabController {
 @ApiTags('lab')
 @Controller('me')
 export class MeLabController {
-  constructor(private readonly lab: LabService) {}
+  constructor(
+    private readonly lab: LabService,
+    private readonly reports: LabReportService,
+  ) {}
 
   @Get('lab-tests')
   tests(@CurrentUser() actor: AuthUser) {
@@ -70,6 +97,18 @@ export class MeLabController {
   @Get('lab-results')
   results(@CurrentUser() actor: AuthUser) {
     return this.lab.resultsForPatient(actor);
+  }
+
+  /** The printable report of one of the patient's published lab results (card 12.7). */
+  @Get('lab-results/:id/report.pdf')
+  async report(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: PdfQueryDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const bytes = await this.reports.forPatient(actor, id, query.locale);
+    return pdfResponse(res, bytes, `lab-results-${id}.pdf`);
   }
 
   @Post('lab-bookings/preview')
@@ -88,7 +127,10 @@ export class MeLabController {
 @Roles('lab')
 @Controller('lab')
 export class LabStaffController {
-  constructor(private readonly lab: LabService) {}
+  constructor(
+    private readonly lab: LabService,
+    private readonly reports: LabReportService,
+  ) {}
 
   @Get('bookings')
   list(@CurrentUser() actor: AuthUser, @Query() query: LabBookingsQueryDto) {
@@ -157,5 +199,17 @@ export class LabStaffController {
   @Get('bookings/:id/receipt')
   receipt(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.lab.receipt(actor.clinicId, id);
+  }
+
+  /** The printable results of a published booking (card 12.7). Refused until the lab publishes it. */
+  @Get('bookings/:id/report.pdf')
+  async report(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: PdfQueryDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const bytes = await this.reports.forStaff(actor, id, query.locale);
+    return pdfResponse(res, bytes, `lab-results-${id}.pdf`);
   }
 }

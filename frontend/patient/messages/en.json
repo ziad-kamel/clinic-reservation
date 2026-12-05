@@ -317,13 +317,17 @@
     "value": "Result",
     "errors": {
       "signIn": "Please sign in to see your lab results.",
-      "network": "Your lab results could not be loaded. Please try again."
+      "network": "Your lab results could not be loaded. Please try again.",
+      "printUnavailable": "Printing is not available right now. Please try again later.",
+      "print": "This report could not be opened. Please try again."
     },
     "flag": "Flag",
     "flags": {
       "high": "High",
       "normal": "Normal",
       "low": "Low"
-    }
+    },
+    "print": "Print",
+    "printing": "Opening…"
   }
 }
