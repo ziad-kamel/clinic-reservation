@@ -82,13 +82,13 @@ export function ReportsDashboardScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
       <ReportsTabs active="statistics" />
 
       <form
-        className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4"
+        className="flex flex-wrap items-end gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5"
         onSubmit={(e) => e.preventDefault()}
       >
         <label className="flex flex-col gap-1 text-sm">
@@ -99,7 +99,7 @@ export function ReportsDashboardScreen() {
             value={range.from}
             max={range.to}
             onChange={(e) => e.target.value && setRange((r) => ({ ...r, from: e.target.value }))}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -110,7 +110,7 @@ export function ReportsDashboardScreen() {
             value={range.to}
             min={range.from}
             onChange={(e) => e.target.value && setRange((r) => ({ ...r, to: e.target.value }))}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         {data ? (
@@ -131,13 +131,13 @@ export function ReportsDashboardScreen() {
           aria-busy={loading}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border bg-card p-6">
+            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
               <p className="text-sm text-muted-foreground">{t('stats.visits')}</p>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.visits)}
               </p>
             </div>
-            <div className="rounded-lg border bg-card p-6">
+            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
               <p className="text-sm text-muted-foreground">{t('stats.patients')}</p>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.patients)}
@@ -145,8 +145,8 @@ export function ReportsDashboardScreen() {
             </div>
           </div>
 
-          <div className="rounded-lg border bg-card p-6">
-            <h2 className="text-lg font-medium">{t('byType.title')}</h2>
+          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+            <h2 className="text-lg font-semibold text-navy">{t('byType.title')}</h2>
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
             ) : (
@@ -172,8 +172,8 @@ export function ReportsDashboardScreen() {
             )}
           </div>
 
-          <div className="rounded-lg border bg-card p-6">
-            <h2 className="text-lg font-medium">{t('topDoctors.title')}</h2>
+          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+            <h2 className="text-lg font-semibold text-navy">{t('topDoctors.title')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('topDoctors.hint')}</p>
             <ul className="mt-4 divide-y">
               {data.topDoctorsBySpecialty.map((stat) => (

@@ -86,7 +86,7 @@ export function PatientsScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
@@ -99,7 +99,7 @@ export function PatientsScreen() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.placeholder')}
             maxLength={100}
-            className="rounded-md border border-input bg-background px-3 py-2"
+            className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </label>
         <PatientTypeFilter value={typeId} onChange={onTypeChange} />
@@ -123,14 +123,14 @@ export function PatientsScreen() {
       )}
 
       {data && data.items.length > 0 && (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-sm shadow-navy/5">
           {data.items.map((patient) => (
             <li key={patient.id}>
               <Link
                 href={`/patients/${patient.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-muted"
+                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 transition-colors hover:bg-accent"
               >
-                <span className="font-medium">{patient.fullName}</span>
+                <span className="font-semibold text-navy">{patient.fullName}</span>
                 <span className="text-sm text-muted-foreground" dir="ltr">
                   {patient.phone}
                 </span>

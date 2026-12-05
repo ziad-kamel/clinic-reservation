@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
@@ -85,13 +86,18 @@ export function MyAppointments() {
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true, timeZone: data.timeZone }).format(new Date(iso));
 
+  // Status colour: confirmed is green, pending is amber, cancelled or no-show is red, completed is neutral.
+  const statusVariant = (status: Item['status']) =>
+    status === 'confirmed' ? 'success' : status === 'pending' ? 'warning' : status === 'cancelled' || status === 'no_show' ? 'destructive' : 'neutral';
+
   function card(item: Item, cancellable: boolean) {
     return (
-      <li key={item.id} className="flex flex-col gap-2 rounded-lg border bg-card p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="font-medium">{fmt(item.startsAt)}</span>
-          <span className="text-sm text-muted-foreground">{t(`status.${item.status}`)}</span>
+      <li key={item.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant={statusVariant(item.status)}>{t(`status.${item.status}`)}</Badge>
+          <span className="text-sm font-medium text-navy">{fmt(item.startsAt)}</span>
         </div>
+        <span className="text-lg font-semibold text-navy">{item.doctorName}</span>
         <span className="text-sm">
           {t('doctor')}: {item.doctorName} · {t('price')}: {item.finalPrice.toFixed(2)}
         </span>
@@ -101,7 +107,7 @@ export function MyAppointments() {
         </span>
 
         {cancellable && item.canCancel && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 border-t pt-3">
             <p className="text-xs text-muted-foreground">{t('deadline', { when: fmt(item.cancelDeadline) })}</p>
             {confirmId === item.id ? (
               <div className="flex flex-wrap gap-2">
@@ -129,7 +135,7 @@ export function MyAppointments() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
@@ -140,7 +146,7 @@ export function MyAppointments() {
       )}
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">{t('upcoming')}</h2>
+        <h2 className="text-lg font-semibold text-navy">{t('upcoming')}</h2>
         {upcoming.length === 0 ? (
           <p className="text-muted-foreground">{t('none')}</p>
         ) : (
@@ -149,7 +155,7 @@ export function MyAppointments() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-medium">{t('past')}</h2>
+        <h2 className="text-lg font-semibold text-navy">{t('past')}</h2>
         {past.length === 0 ? (
           <p className="text-muted-foreground">{t('none')}</p>
         ) : (

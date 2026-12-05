@@ -47,13 +47,13 @@ export function StaffHomeStats() {
 
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-medium">{t('title')}</h2>
+      <h2 className="text-lg font-semibold text-navy">{t('title')}</h2>
       <p className="text-sm text-muted-foreground">{t('today', { day })}</p>
       <ul className="grid gap-3 sm:grid-cols-3">
         {tiles.map((tile) => (
-          <li key={tile.key} className="flex flex-col gap-1 rounded-md border bg-card px-4 py-3">
+          <li key={tile.key} className="flex flex-col gap-1 rounded-2xl border bg-card px-5 py-4 shadow-sm shadow-navy/5">
             <span className="text-sm text-muted-foreground">{tile.label}</span>
-            <span className="text-2xl font-semibold">{tile.value}</span>
+            <span className="text-3xl font-bold text-navy">{tile.value}</span>
           </li>
         ))}
       </ul>

@@ -99,9 +99,9 @@ export function LabBookingPanel() {
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+    <section className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
       <div>
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <h2 className="text-lg font-semibold text-navy">{t('title')}</h2>
         <p className="text-sm text-muted-foreground">{t('hint')}</p>
       </div>
 
@@ -133,7 +133,7 @@ export function LabBookingPanel() {
             <ul className="grid gap-2 sm:grid-cols-2">
               {tests.map((test) => (
                 <li key={test.id}>
-                  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm hover:bg-muted">
+                  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-accent">
                     <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -166,7 +166,7 @@ export function LabBookingPanel() {
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t pt-2 font-medium">
+              <div className="flex justify-between rounded-xl bg-muted/60 px-4 py-3 font-semibold text-navy">
                 <span>{t('total')}</span>
                 <span>{money.format(quote.total)}</span>
               </div>

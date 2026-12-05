@@ -90,7 +90,7 @@ export function MedicalHistoryForm() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
         <p className="mt-2 text-sm text-muted-foreground">
           {current.version === 0 || !current.savedAt
@@ -102,16 +102,16 @@ export function MedicalHistoryForm() {
         </p>
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+      <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
         {SECTION_KEYS.map((key) => (
           <label key={key} className="flex flex-col gap-1 text-sm">
-            {t(`sections.${key}`)}
+            <span className="font-medium text-navy">{t(`sections.${key}`)}</span>
             <textarea
               rows={3}
               maxLength={2000}
               value={draft[key]}
               onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-              className="rounded-md border border-input bg-background px-3 py-2"
+              className="rounded-xl border border-input bg-background px-3 py-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
             />
           </label>
         ))}

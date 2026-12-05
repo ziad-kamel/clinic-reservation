@@ -146,12 +146,12 @@ export function AccountsScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
       {notice && (
-        <div role="status" className="flex flex-col gap-2 rounded-md border border-primary/40 bg-card p-4 text-sm">
+        <div role="status" className="flex flex-col gap-2 rounded-2xl border border-primary/40 bg-card p-5 text-sm">
           <p className="font-medium">
             {notice.created ? t('issued.created', { name: notice.name }) : t('issued.reset', { name: notice.name })}
           </p>
@@ -165,22 +165,22 @@ export function AccountsScreen() {
       )}
 
       {roleOptions.length > 0 && (
-        <form onSubmit={onCreate} className="grid gap-4 rounded-lg border bg-card p-6 sm:grid-cols-2">
-          <h2 className="text-lg font-medium sm:col-span-2">{t('newTitle')}</h2>
+        <form onSubmit={onCreate} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
+          <h2 className="text-lg font-semibold text-navy sm:col-span-2">{t('newTitle')}</h2>
 
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.fullName')}
-            <input name="fullName" required minLength={2} maxLength={120} className="rounded-md border border-input bg-background px-3 py-2" />
+            <input name="fullName" required minLength={2} maxLength={120} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           </label>
 
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.email')}
-            <input name="email" type="email" dir="ltr" required maxLength={254} className="rounded-md border border-input bg-background px-3 py-2" />
+            <input name="email" type="email" dir="ltr" required maxLength={254} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           </label>
 
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.role')}
-            <select name="role" required defaultValue={roleOptions[0]} className="rounded-md border border-input bg-background px-3 py-2">
+            <select name="role" required defaultValue={roleOptions[0]} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
               {roleOptions.map((role) => (
                 <option key={role} value={role}>
                   {tRoles(role)}
@@ -214,7 +214,7 @@ export function AccountsScreen() {
       {accounts && accounts.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 
       {accounts && accounts.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border bg-card">
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
           <table className="w-full min-w-[40rem] text-start text-sm">
             <thead className="border-b text-muted-foreground">
               <tr>
@@ -244,7 +244,7 @@ export function AccountsScreen() {
                           value={specialtyDraft}
                           onChange={(e) => setSpecialtyDraft(e.target.value)}
                           aria-label={t('table.specialty')}
-                          className="rounded-md border border-input bg-background px-2 py-1"
+                          className="h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                         >
                           <option value="">{t('noSpecialty')}</option>
                           {specialties.map((s) => (

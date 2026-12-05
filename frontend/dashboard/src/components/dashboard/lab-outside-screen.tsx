@@ -120,7 +120,7 @@ export function LabOutsideScreen() {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold">{t('pageTitle')}</h1>
+            <h1 className="text-2xl font-semibold text-navy">{t('pageTitle')}</h1>
             <p className="text-sm text-muted-foreground">{t('pageHint')}</p>
           </div>
           <div className="flex flex-wrap items-end gap-3">
@@ -130,7 +130,7 @@ export function LabOutsideScreen() {
                 type="date"
                 value={day}
                 onChange={(e) => e.target.value && setDay(e.target.value)}
-                className="rounded-md border border-input bg-background px-3 py-1.5"
+                className="h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
               />
             </label>
             <Button variant="outline" onClick={print} disabled={!sheet || printing}>
@@ -159,8 +159,8 @@ export function LabOutsideScreen() {
       {sheet && sheet.groups.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {sheet?.groups.map((group) => (
-        <div key={group.testId} className="flex flex-col gap-3 rounded-md border bg-card p-4">
-          <h2 className="text-lg font-medium">
+        <div key={group.testId} className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
+          <h2 className="text-lg font-semibold text-navy">
             {name(group)} <span className="text-sm text-muted-foreground">{group.patients.length}</span>
           </h2>
           <ul className="flex flex-col gap-2">
@@ -187,7 +187,7 @@ export function LabOutsideScreen() {
                       setSavedId(null);
                       setDrafts((prev) => ({ ...prev, [patient.itemId]: e.target.value }));
                     }}
-                    className="w-64 rounded-md border border-input bg-background px-3 py-1.5"
+                    className="w-64 h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                   />
                   <Button
                     variant="outline"

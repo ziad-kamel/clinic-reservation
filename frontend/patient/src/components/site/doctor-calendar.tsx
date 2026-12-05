@@ -66,11 +66,11 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border bg-card p-4 shadow-sm shadow-navy/5">
         <Button variant="outline" size="sm" onClick={() => shiftMonth(-1)} aria-label={t('prev')}>
           ‹
         </Button>
-        <h2 className="font-medium">{monthLabel}</h2>
+        <h2 className="font-semibold text-navy">{monthLabel}</h2>
         <Button variant="outline" size="sm" onClick={() => shiftMonth(1)} aria-label={t('next')}>
           ›
         </Button>
@@ -80,12 +80,12 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
         <p className="text-muted-foreground">{t('loading')}</p>
       ) : (
         <>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-muted-foreground">
             {(t.raw('weekdays') as string[]).map((w) => (
               <span key={w}>{w}</span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-1.5">
             {Array.from({ length: leading }).map((_, i) => (
               <span key={`pad-${i}`} />
             ))}
@@ -99,7 +99,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
                   disabled={!open}
                   onClick={() => pickDay(date)}
                   aria-pressed={selected === date}
-                  className={`rounded-md border px-2 py-2 text-sm ${open ? 'bg-card hover:border-primary' : 'text-muted-foreground opacity-40'} ${selected === date ? 'border-primary font-semibold' : ''}`}
+                  className={`h-11 rounded-xl border text-sm transition-colors ${open ? 'bg-card hover:border-primary hover:bg-accent' : 'text-muted-foreground opacity-40'} ${selected === date ? 'border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary' : ''}`}
                 >
                   {i + 1}
                 </button>
@@ -111,8 +111,8 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
       )}
 
       {selected && (
-        <div className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-          <h3 className="font-medium">{t('freeSlots', { date: dayFmt.format(new Date(`${selected}T00:00:00Z`)) })}</h3>
+        <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
+          <h3 className="font-semibold text-navy">{t('freeSlots', { date: dayFmt.format(new Date(`${selected}T00:00:00Z`)) })}</h3>
           {!slots ? (
             <p className="text-muted-foreground">{t('loading')}</p>
           ) : slots.length === 0 ? (
@@ -128,7 +128,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
                     disabled={!s.free}
                     aria-pressed={chosen?.startsAt === s.startsAt}
                     onClick={() => setChosen(s)}
-                    className={`rounded-md border px-3 py-1 text-sm ${s.free ? 'hover:border-primary' : 'cursor-not-allowed opacity-40'} ${chosen?.startsAt === s.startsAt ? 'border-primary font-semibold' : ''}`}
+                    className={`h-10 rounded-xl border px-4 text-sm transition-colors ${s.free ? 'hover:border-primary hover:bg-accent' : 'cursor-not-allowed opacity-40'} ${chosen?.startsAt === s.startsAt ? 'border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary' : ''}`}
                   >
                     {timeFmt.format(new Date(s.startsAt))}
                   </button>
