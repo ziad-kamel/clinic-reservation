@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
+import { Card, CardDescription } from '@/components/ui/card';
 import { ReportsTabs } from './reports-financial-screen';
 
 // Manager dashboard (card 7.1, FR-M1 to FR-M3). Figures count completed visits only (BR-9).
@@ -131,21 +132,21 @@ export function ReportsDashboardScreen() {
           aria-busy={loading}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('stats.visits')}</p>
+            <Card className="gap-0 p-6">
+              <CardDescription>{t('stats.visits')}</CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.visits)}
               </p>
-            </div>
-            <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('stats.patients')}</p>
+            </Card>
+            <Card className="gap-0 p-6">
+              <CardDescription>{t('stats.patients')}</CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.patients)}
               </p>
-            </div>
+            </Card>
           </div>
 
-          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+          <Card className="gap-0 p-6">
             <h2 className="text-lg font-semibold text-navy">{t('byType.title')}</h2>
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
@@ -170,9 +171,9 @@ export function ReportsDashboardScreen() {
                 ))}
               </ul>
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+          <Card className="gap-0 p-6">
             <h2 className="text-lg font-semibold text-navy">{t('topDoctors.title')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('topDoctors.hint')}</p>
             <ul className="mt-4 divide-y">
@@ -198,7 +199,7 @@ export function ReportsDashboardScreen() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </div>
       ) : null}
     </section>

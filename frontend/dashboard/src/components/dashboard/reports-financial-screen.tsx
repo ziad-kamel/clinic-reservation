@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { apiDownload, apiFetch, apiPrint, ApiError } from '@/lib/api';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
 
 // Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
 type Money = {
@@ -175,45 +177,45 @@ export function DailyReportScreen() {
             {data.visits.length === 0 ? (
               <p className="p-6 text-sm text-muted-foreground">{t('daily.empty')}</p>
             ) : (
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-start">
-                  <tr>
-                    <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
-                    <th className="p-3 text-start font-medium">{t('kind.type')}</th>
-                    <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
-                    <th className="p-3 text-start font-medium">{t('daily.columns.organization')}</th>
-                    <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
-                    <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
-                    <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
-                    <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
-                    <th className="p-3 text-end font-medium">{t('columns.net')}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-start">{t('daily.columns.time')}</TableHead>
+                    <TableHead className="text-start">{t('kind.type')}</TableHead>
+                    <TableHead className="text-start">{t('daily.columns.patient')}</TableHead>
+                    <TableHead className="text-start">{t('daily.columns.organization')}</TableHead>
+                    <TableHead className="text-start">{t('daily.columns.doctor')}</TableHead>
+                    <TableHead className="text-end">{t('columns.gross')}</TableHead>
+                    <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
+                    <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
+                    <TableHead className="text-end">{t('columns.net')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {data.visits.map((visit) => (
-                    <tr key={visit.id} className="border-t">
-                      <td className="p-3 tabular-nums">
+                    <TableRow key={visit.id}>
+                      <TableCell className="tabular-nums">
                         {formatTime(visit.startsAt, data.timeZone, locale)}
-                      </td>
-                      <td className="p-3">{t(`kind.${visit.kind}`)}</td>
-                      <td className="p-3">{visit.patientName}</td>
-                      <td className="p-3">{visit.organizationName ?? '-'}</td>
-                      <td className="p-3">{visit.doctorName || '—'}</td>
-                      <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
-                      <td className="p-3 text-end tabular-nums">{money(visit.typeDiscount)}</td>
-                      <td className="p-3 text-end tabular-nums">
+                      </TableCell>
+                      <TableCell>{t(`kind.${visit.kind}`)}</TableCell>
+                      <TableCell>{visit.patientName}</TableCell>
+                      <TableCell>{visit.organizationName ?? '-'}</TableCell>
+                      <TableCell>{visit.doctorName || '—'}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(visit.gross)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(visit.typeDiscount)}</TableCell>
+                      <TableCell className="text-end tabular-nums">
                         {money(visit.offerDiscount)}
                         {visit.offerTitleEn || visit.offerTitleAr ? (
                           <span className="block text-xs text-muted-foreground">
                             {locale === 'ar' ? visit.offerTitleAr : visit.offerTitleEn}
                           </span>
                         ) : null}
-                      </td>
-                      <td className="p-3 text-end font-medium tabular-nums">{money(visit.net)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(visit.net)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
           </div>
         </div>
@@ -260,30 +262,30 @@ export function MonthlyReportScreen() {
           <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
           <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start font-medium">{t('monthly.columns.day')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.net')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-start">{t('monthly.columns.day')}</TableHead>
+                  <TableHead className="text-end">{t('columns.visits')}</TableHead>
+                  <TableHead className="text-end">{t('columns.gross')}</TableHead>
+                  <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
+                  <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
+                  <TableHead className="text-end">{t('columns.net')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.days.map((day) => (
-                  <tr key={day.date} className="border-t">
-                    <td className="p-3 tabular-nums">{formatDay(day.date, locale)}</td>
-                    <td className="p-3 text-end tabular-nums">{day.visits}</td>
-                    <td className="p-3 text-end tabular-nums">{money(day.gross)}</td>
-                    <td className="p-3 text-end tabular-nums">{money(day.typeDiscount)}</td>
-                    <td className="p-3 text-end tabular-nums">{money(day.offerDiscount)}</td>
-                    <td className="p-3 text-end font-medium tabular-nums">{money(day.net)}</td>
-                  </tr>
+                  <TableRow key={day.date}>
+                    <TableCell className="tabular-nums">{formatDay(day.date, locale)}</TableCell>
+                    <TableCell className="text-end tabular-nums">{day.visits}</TableCell>
+                    <TableCell className="text-end tabular-nums">{money(day.gross)}</TableCell>
+                    <TableCell className="text-end tabular-nums">{money(day.typeDiscount)}</TableCell>
+                    <TableCell className="text-end tabular-nums">{money(day.offerDiscount)}</TableCell>
+                    <TableCell className="text-end font-medium tabular-nums">{money(day.net)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <section aria-labelledby="org-visits" className="flex flex-col gap-3">
             <h2 id="org-visits" className="text-lg font-semibold text-navy">
@@ -295,38 +297,38 @@ export function MonthlyReportScreen() {
                   {t('monthly.organizationVisits.empty')}
                 </p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-muted/50">
-                    <tr>
-                      <th className="p-3 text-start font-medium">{t('monthly.columns.day')}</th>
-                      <th className="p-3 text-start font-medium">{t('daily.columns.time')}</th>
-                      <th className="p-3 text-start font-medium">{t('daily.columns.patient')}</th>
-                      <th className="p-3 text-start font-medium">{t('daily.columns.organization')}</th>
-                      <th className="p-3 text-start font-medium">{t('daily.columns.doctor')}</th>
-                      <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
-                      <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
-                      <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
-                      <th className="p-3 text-end font-medium">{t('columns.net')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-start">{t('monthly.columns.day')}</TableHead>
+                      <TableHead className="text-start">{t('daily.columns.time')}</TableHead>
+                      <TableHead className="text-start">{t('daily.columns.patient')}</TableHead>
+                      <TableHead className="text-start">{t('daily.columns.organization')}</TableHead>
+                      <TableHead className="text-start">{t('daily.columns.doctor')}</TableHead>
+                      <TableHead className="text-end">{t('columns.gross')}</TableHead>
+                      <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
+                      <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
+                      <TableHead className="text-end">{t('columns.net')}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {data.organizationVisits.map((visit) => (
-                      <tr key={visit.id} className="border-t">
-                        <td className="p-3 tabular-nums">{formatDay(visit.date, locale)}</td>
-                        <td className="p-3 tabular-nums">
+                      <TableRow key={visit.id}>
+                        <TableCell className="tabular-nums">{formatDay(visit.date, locale)}</TableCell>
+                        <TableCell className="tabular-nums">
                           {formatTime(visit.startsAt, data.timeZone, locale)}
-                        </td>
-                        <td className="p-3">{visit.patientName}</td>
-                        <td className="p-3">{visit.organizationName}</td>
-                        <td className="p-3">{visit.doctorName || '—'}</td>
-                        <td className="p-3 text-end tabular-nums">{money(visit.gross)}</td>
-                        <td className="p-3 text-end tabular-nums">{money(visit.typeDiscount)}</td>
-                        <td className="p-3 text-end tabular-nums">{money(visit.offerDiscount)}</td>
-                        <td className="p-3 text-end font-medium tabular-nums">{money(visit.net)}</td>
-                      </tr>
+                        </TableCell>
+                        <TableCell>{visit.patientName}</TableCell>
+                        <TableCell>{visit.organizationName}</TableCell>
+                        <TableCell>{visit.doctorName || '—'}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(visit.gross)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(visit.typeDiscount)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(visit.offerDiscount)}</TableCell>
+                        <TableCell className="text-end font-medium tabular-nums">{money(visit.net)}</TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               )}
             </div>
           </section>
@@ -380,10 +382,10 @@ function MoneySummary({ totals, money }: { totals: Money; money: (value: number)
   return (
     <div className="grid gap-4 sm:grid-cols-5">
       {items.map((item) => (
-        <div key={item.label} className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
+        <Card key={item.label} className="gap-1 p-5">
           <p className="text-xs text-muted-foreground">{item.label}</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -399,30 +401,30 @@ function OrganizationSummary({ rows, money }: { rows: ByOrganization[]; money: (
         {t('byOrganization.title')}
       </h2>
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50">
-            <tr>
-              <th className="p-3 text-start font-medium">{t('byOrganization.company')}</th>
-              <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
-              <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
-              <th className="p-3 text-end font-medium">{t('columns.typeDiscount')}</th>
-              <th className="p-3 text-end font-medium">{t('columns.offerDiscount')}</th>
-              <th className="p-3 text-end font-medium">{t('columns.net')}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-start">{t('byOrganization.company')}</TableHead>
+              <TableHead className="text-end">{t('columns.visits')}</TableHead>
+              <TableHead className="text-end">{t('columns.gross')}</TableHead>
+              <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
+              <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
+              <TableHead className="text-end">{t('columns.net')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((row) => (
-              <tr key={row.organizationName ?? 'none'} className="border-t">
-                <td className="p-3">{row.organizationName ?? t('byOrganization.none')}</td>
-                <td className="p-3 text-end tabular-nums">{row.visits}</td>
-                <td className="p-3 text-end tabular-nums">{money(row.gross)}</td>
-                <td className="p-3 text-end tabular-nums">{money(row.typeDiscount)}</td>
-                <td className="p-3 text-end tabular-nums">{money(row.offerDiscount)}</td>
-                <td className="p-3 text-end font-medium tabular-nums">{money(row.net)}</td>
-              </tr>
+              <TableRow key={row.organizationName ?? 'none'}>
+                <TableCell>{row.organizationName ?? t('byOrganization.none')}</TableCell>
+                <TableCell className="text-end tabular-nums">{row.visits}</TableCell>
+                <TableCell className="text-end tabular-nums">{money(row.gross)}</TableCell>
+                <TableCell className="text-end tabular-nums">{money(row.typeDiscount)}</TableCell>
+                <TableCell className="text-end tabular-nums">{money(row.offerDiscount)}</TableCell>
+                <TableCell className="text-end font-medium tabular-nums">{money(row.net)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </section>
   );
@@ -434,14 +436,14 @@ function KindSummary({ byKind, money }: { byKind: ByKind; money: (value: number)
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {(['appointment', 'consultation', 'lab'] as const).map((kind) => (
-        <div key={kind} className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
+        <Card key={kind} className="gap-1 p-5">
           <p className="text-xs text-muted-foreground">
             {t(`kind.${kind}`)} · {t('columns.visits')}: {byKind[kind].visits}
           </p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {t('columns.net')}: {money(byKind[kind].net)}
           </p>
-        </div>
+        </Card>
       ))}
     </div>
   );
@@ -538,30 +540,30 @@ export function OffersReportScreen() {
           {data.offers.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">{t('offers.empty')}</p>
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start font-medium">{t('offers.columns.offer')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.visits')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.gross')}</th>
-                  <th className="p-3 text-end font-medium">{t('offers.columns.offerDiscount')}</th>
-                  <th className="p-3 text-end font-medium">{t('columns.net')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-start">{t('offers.columns.offer')}</TableHead>
+                  <TableHead className="text-end">{t('columns.visits')}</TableHead>
+                  <TableHead className="text-end">{t('columns.gross')}</TableHead>
+                  <TableHead className="text-end">{t('offers.columns.offerDiscount')}</TableHead>
+                  <TableHead className="text-end">{t('columns.net')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.offers.map((offer) => (
-                  <tr key={offer.offerId} className="border-t">
-                    <td className="p-3">{locale === 'ar' ? offer.titleAr : offer.titleEn}</td>
-                    <td className="p-3 text-end tabular-nums">{offer.visits}</td>
-                    <td className="p-3 text-end tabular-nums">{money(offer.gross)}</td>
-                    <td className="p-3 text-end font-medium tabular-nums">
+                  <TableRow key={offer.offerId}>
+                    <TableCell>{locale === 'ar' ? offer.titleAr : offer.titleEn}</TableCell>
+                    <TableCell className="text-end tabular-nums">{offer.visits}</TableCell>
+                    <TableCell className="text-end tabular-nums">{money(offer.gross)}</TableCell>
+                    <TableCell className="text-end font-medium tabular-nums">
                       {money(offer.offerDiscount)}
-                    </td>
-                    <td className="p-3 text-end tabular-nums">{money(offer.net)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-end tabular-nums">{money(offer.net)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </div>
       ) : null}
