@@ -28,6 +28,12 @@ import {
 } from './dto/lab-booking.dto';
 import { RecordPaymentDto } from '../staff/dto/payment.dto';
 import { PdfQueryDto } from '../prescriptions/dto/prescription-pdf.dto';
+import {
+  OutsideReportPdfQueryDto,
+  OutsideReportQueryDto,
+  SaveOutsideNoteDto,
+} from './dto/lab-outside.dto';
+import { LabOutsideService } from './lab-outside.service';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
 import { LabTestsService } from './lab-tests.service';
@@ -48,7 +54,16 @@ function pdfResponse(res: Response, bytes: Buffer, filename: string): Streamable
 @Roles('staff')
 @Controller('staff')
 export class StaffLabController {
-  constructor(private readonly lab: LabService) {}
+  constructor(
+    private readonly lab: LabService,
+    private readonly manage: LabTestsService,
+  ) {}
+
+  /** Adds a lab-to-lab test from the front-desk booking screen (card 12.11). */
+  @Post('lab-tests/outside')
+  createOutsideTest(@CurrentUser() actor: AuthUser, @Body() dto: LabTestDto) {
+    return this.manage.createOutside(actor, dto);
+  }
 
   @Get('lab-tests')
   tests(@CurrentUser() actor: AuthUser) {
@@ -134,7 +149,41 @@ export class LabStaffController {
     private readonly lab: LabService,
     private readonly reports: LabReportService,
     private readonly manage: LabTestsService,
+    private readonly outside: LabOutsideService,
   ) {}
+
+  /** Adds a lab-to-lab test from the booking screen (card 12.11). */
+  @Post('tests/outside')
+  createOutsideTest(@CurrentUser() actor: AuthUser, @Body() dto: LabTestDto) {
+    return this.manage.createOutside(actor, dto);
+  }
+
+  /** The lab-to-lab sheet for one day, grouped by test name (card 12.11). */
+  @Get('outside/report')
+  outsideReport(@CurrentUser() actor: AuthUser, @Query() query: OutsideReportQueryDto) {
+    return this.outside.report(actor.clinicId, query.date);
+  }
+
+  /** The lab-to-lab sheet for one day as a PDF, to send with the blood (card 12.11). */
+  @Get('outside/report.pdf')
+  async outsideReportPdf(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: OutsideReportPdfQueryDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const bytes = await this.outside.pdf(actor, query.date, query.locale);
+    return pdfResponse(res, bytes, `lab-to-lab-${query.date}.pdf`);
+  }
+
+  /** Saves the note for one patient's lab-to-lab test (card 12.11). An empty note clears it. */
+  @Put('outside/items/:itemId/note')
+  saveOutsideNote(
+    @CurrentUser() actor: AuthUser,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: SaveOutsideNoteDto,
+  ) {
+    return this.outside.saveNote(actor, itemId, dto.note ?? null);
+  }
 
   /** Every lab test, with the removed ones, for the management page (card 12.8). */
   @Get('tests/manage')

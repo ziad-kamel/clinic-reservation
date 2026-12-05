@@ -26,6 +26,7 @@ const SELECT = {
   normalRangeFemale: true,
   kind: true,
   formula: true,
+  outsourced: true,
   active: true,
 } as const;
 
@@ -39,6 +40,7 @@ interface TestRow {
   normalRangeFemale: string | null;
   kind: string;
   formula: string | null;
+  outsourced: boolean;
   active: boolean;
 }
 
@@ -54,6 +56,8 @@ export interface ManagedLabTest {
   normalRangeFemale: string | null;
   kind: LabTestKind;
   formula: LabFormula | null;
+  /** A lab-to-lab test: the clinic lab cannot run it, so another lab does (card 12.11). */
+  outsourced: boolean;
   /** The tests under a panel (card 12.10). */
   panelTestIds: string[];
   /** The tests a calculated test takes its values from, in the order its formula uses them. */
@@ -131,6 +135,7 @@ function toView(row: TestRow, panelTestIds: string[], sourceTestIds: string[]): 
     normalRangeFemale: row.normalRangeFemale,
     kind: row.kind as LabTestKind,
     formula: isLabFormula(row.formula) ? row.formula : null,
+    outsourced: row.outsourced,
     panelTestIds,
     sourceTestIds,
     active: row.active,
@@ -176,7 +181,11 @@ export class LabTestsService {
     );
   }
 
-  async create(actor: AuthUser, input: LabTestDto): Promise<ManagedLabTest> {
+  async create(
+    actor: AuthUser,
+    input: LabTestDto,
+    options: { outsourced?: boolean } = {},
+  ): Promise<ManagedLabTest> {
     const fields = this.checkedFields(input);
     const structure = structureOf(input);
     await this.assertNameFree(actor.clinicId, fields.nameEn);
@@ -188,6 +197,7 @@ export class LabTestsService {
           ...fields,
           kind: structure.kind,
           formula: structure.formula,
+          outsourced: options.outsourced === true,
           active: true,
         },
         select: SELECT,
@@ -197,6 +207,14 @@ export class LabTestsService {
     });
     await this.audit.record(actor, 'create', 'lab_tests', row.id);
     return this.viewOf(actor.clinicId, row);
+  }
+
+  /** A lab-to-lab test, added from the booking screen (card 12.11). It is a single test, saved like any other. */
+  async createOutside(actor: AuthUser, input: LabTestDto): Promise<ManagedLabTest> {
+    if ((input.kind ?? 'single') !== 'single') {
+      throw new BadRequestException('A lab-to-lab test is a single test.');
+    }
+    return this.create(actor, input, { outsourced: true });
   }
 
   async update(actor: AuthUser, id: string, input: LabTestDto): Promise<ManagedLabTest> {

@@ -42,6 +42,7 @@ const TEST_FIELDS_FOR_BOOKING = {
   price: true,
   kind: true,
   formula: true,
+  outsourced: true,
 } as const;
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
@@ -71,7 +72,7 @@ export class LabService {
     const rows = await this.prisma.labTest.findMany({
       where: { clinicId, active: true },
       orderBy: { nameEn: 'asc' },
-      select: { id: true, nameAr: true, nameEn: true, price: true },
+      select: { id: true, nameAr: true, nameEn: true, price: true, outsourced: true },
     });
     return rows.map((row) => ({ ...row, price: Number(row.price) }));
   }
@@ -113,6 +114,7 @@ export class LabService {
               finalPrice: line.finalPrice,
               kind: line.kind,
               formula: line.formula,
+              outsourced: line.outsourced,
             })),
           },
         },
@@ -207,6 +209,7 @@ export class LabService {
             finalPrice: true,
             kind: true,
             formula: true,
+            outsourced: true,
             result: { select: { value: true, flag: true } },
           },
         },
@@ -242,6 +245,7 @@ export class LabService {
         kind: item.kind,
         formula: item.formula,
         calculated: item.kind === 'calculated',
+        outsourced: item.outsourced,
       })),
     };
   }
@@ -630,7 +634,7 @@ export class LabService {
     testIds: string[],
     now: Date,
   ): Promise<{
-    lines: (LabPriceLine & { kind: string; formula: string | null })[];
+    lines: (LabPriceLine & { kind: string; formula: string | null; outsourced: boolean })[];
     total: number;
     patientType: { nameAr: string; nameEn: string };
   }> {
@@ -701,7 +705,7 @@ export class LabService {
         typeDiscount,
         offer,
       );
-      return { ...line, kind: test.kind, formula: test.formula };
+      return { ...line, kind: test.kind, formula: test.formula, outsourced: test.outsourced };
     };
     const lines = [
       ...ids.map((id) => priced(id, true)),

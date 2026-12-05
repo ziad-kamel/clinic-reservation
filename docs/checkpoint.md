@@ -708,3 +708,9 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - A test that a calculated test uses cannot be removed until that calculated test changes.
 - Migration `20261205130000_lab_panels_and_calculated`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-formulas.spec.ts` (each formula and its missing input), `lab-panel-booking.spec.ts` (panel at no charge, calculated with sources), calculated results and structure checks in the existing lab specs. Backend suite 526 passing.
+
+## 5 Dec 2026: card 12.11, lab-to-lab tests and sheet (this PR)
+- A test the clinic lab cannot run is a lab-to-lab test (D-252). Front desk and lab staff add one from the booking form with the "Other" button: English name, Arabic name and price. It is saved to the test list and ticked for the booking.
+- Booked lab-to-lab tests keep the mark. The lab-to-lab sheet (`/lab/outside`) lists them for a chosen day, grouped by test name, with a note per patient that saves on its own. It prints or saves as PDF in Arabic or English, to send with the blood.
+- Migration `20261205140000_lab_to_lab_tests`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Tests: `lab-outside.spec.ts` (grouping by test name and day, notes saved per patient, PDF template, panel refused as a lab-to-lab test).
