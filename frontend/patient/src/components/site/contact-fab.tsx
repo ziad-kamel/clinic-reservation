@@ -8,8 +8,9 @@ import type { ClinicContact } from '@/lib/clinic-contact';
 
 type Option = { key: string; label: string; href: string; icon: LucideIcon; external: boolean };
 
-// Floating contact menu in the bottom corner (logical end, so it follows the language direction).
-// Only options whose environment variable is set are shown; with none set, nothing renders.
+// Floating contact menu in the bottom corner (logical end, so it sits bottom-right in English and bottom-left in Arabic).
+// It is kept clear of the phone's home bar with the safe-area inset. Only options whose environment variable is set are shown;
+// with none set, nothing renders.
 export function ContactFab({ contact }: { contact: ClinicContact }) {
   const t = useTranslations('contact');
   const [open, setOpen] = useState(false);
@@ -48,36 +49,45 @@ export function ContactFab({ contact }: { contact: ClinicContact }) {
   if (options.length === 0) return null;
 
   return (
-    <div ref={rootRef} className="fixed bottom-5 end-5 z-40 flex flex-col items-end gap-3">
-      {open && (
-        <ul id={menuId} className="flex flex-col items-end gap-2">
-          {options.map(({ key, label, href, icon: Icon, external }) => (
-            <li key={key}>
-              <a
-                href={href}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-full border bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
-              >
-                <Icon className="size-4 text-primary" aria-hidden="true" />
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Button
-        type="button"
-        size="icon"
-        className="size-14 rounded-full shadow-lg"
-        aria-label={t('open')}
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {open ? <X className="size-6" aria-hidden="true" /> : <MessageCircle className="size-6" aria-hidden="true" />}
-      </Button>
+    <div
+      ref={rootRef}
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-end px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pointer-events-none [&>*]:pointer-events-auto"
+    >
+      <div className="flex flex-col items-end gap-3">
+        {open && (
+          <ul id={menuId} className="flex flex-col items-end gap-2.5">
+            {options.map(({ key, label, href, icon: Icon, external }) => (
+              <li key={key}>
+                <a
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center gap-3 rounded-full border bg-card px-5 py-3 text-base font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
+                >
+                  <Icon className="size-5 text-primary" aria-hidden="true" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button
+          type="button"
+          size="icon"
+          className="size-16 rounded-full shadow-lg"
+          aria-label={t('open')}
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? (
+            <X className="size-7" aria-hidden="true" />
+          ) : (
+            <MessageCircle className="size-7" aria-hidden="true" />
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

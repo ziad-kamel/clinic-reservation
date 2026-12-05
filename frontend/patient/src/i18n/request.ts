@@ -4,7 +4,7 @@ import { routing } from './routing';
 
 type Messages = Record<string, Record<string, unknown>>;
 
-// A key a language file does not have yet shows its English text. Arabic contact labels are pending the clinic's approval.
+// A key a language file does not have yet shows its English text instead of an error.
 function withEnglishFallback(messages: Messages, english: Messages): Messages {
   const merged: Messages = { ...messages };
   for (const [namespace, values] of Object.entries(english)) {
