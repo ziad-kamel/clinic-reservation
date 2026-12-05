@@ -16,6 +16,8 @@ import type { LabGender, LabResultFlag } from './lab.rules';
 
 const NOT_PUBLISHED = 'Publish the results before printing them.';
 const NOT_FOUND = 'Lab results not found.';
+/** The most past reports one patient list shows (card 12.9). */
+export const PAST_REPORTS_LIMIT = 50;
 
 /** The booking, its patient, its tests and results, and the clinic's name and time zone. Null if none matches. */
 async function loadBooking(
@@ -103,6 +105,43 @@ export class LabReportService {
     const bytes = await this.render(row, locale);
     await this.audit.recordView(actor, 'lab_bookings', bookingId);
     return bytes;
+  }
+
+  /**
+   * A patient's published lab bookings, newest first, so lab staff can print a past report again (card 12.9). An
+   * unpublished booking never appears. Each booking keeps the tests it was booked with, including tests removed later.
+   */
+  async publishedForPatient(clinicId: string, patientId: string) {
+    const patient = await this.prisma.patient.findFirst({
+      where: { id: patientId, clinicId },
+      select: { id: true, fullName: true, phone: true, gender: true },
+    });
+    if (!patient) {
+      throw new NotFoundException('Patient not found.');
+    }
+    const rows = await this.prisma.labBooking.findMany({
+      where: { clinicId, patientId, publishedAt: { not: null } },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      take: PAST_REPORTS_LIMIT,
+      select: {
+        id: true,
+        createdAt: true,
+        publishedAt: true,
+        items: {
+          orderBy: { nameEn: 'asc' },
+          select: { nameAr: true, nameEn: true },
+        },
+      },
+    });
+    return {
+      patient,
+      items: rows.map((row) => ({
+        id: row.id,
+        createdAt: row.createdAt.toISOString(),
+        publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+        tests: row.items.map((item) => ({ nameAr: item.nameAr, nameEn: item.nameEn })),
+      })),
+    };
   }
 
   private async render(row: LoadedBooking, locale: PdfLocale): Promise<Buffer> {

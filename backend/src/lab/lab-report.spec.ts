@@ -148,3 +148,72 @@ describe('renderLabReportHtml (card 12.7)', () => {
     expect(html).toContain('<td class="flagcell">—</td>');
   });
 });
+
+describe('LabReportService.publishedForPatient (card 12.9)', () => {
+  function setupPast(patientRow: unknown, bookings: unknown[] = []) {
+    const prisma = {
+      patient: { findFirst: jest.fn().mockResolvedValue(patientRow) },
+      labBooking: { findMany: jest.fn().mockResolvedValue(bookings) },
+    };
+    const reports = new LabReportService(
+      prisma as never,
+      { recordView: jest.fn() } as never,
+      { render: jest.fn() } as never,
+    );
+    return { reports, prisma };
+  }
+
+  it('lists only the published bookings of this patient in this clinic, newest first', async () => {
+    const { reports, prisma } = setupPast(
+      { id: 'patient-1', fullName: 'Layla', phone: '+201001234567', gender: 'female' },
+      [
+        {
+          id: 'booking-2',
+          createdAt: new Date('2026-12-03T08:00:00Z'),
+          publishedAt: new Date('2026-12-04T10:00:00Z'),
+          items: [{ nameAr: 'سكر', nameEn: 'Glucose' }],
+        },
+      ],
+    );
+    const out = await reports.publishedForPatient('clinic-1', 'patient-1');
+    expect(prisma.labBooking.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { clinicId: 'clinic-1', patientId: 'patient-1', publishedAt: { not: null } },
+        orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+        take: 50,
+      }),
+    );
+    expect(out.items).toEqual([
+      {
+        id: 'booking-2',
+        createdAt: '2026-12-03T08:00:00.000Z',
+        publishedAt: '2026-12-04T10:00:00.000Z',
+        tests: [{ nameAr: 'سكر', nameEn: 'Glucose' }],
+      },
+    ]);
+  });
+
+  it('keeps a test that was removed later, as it was booked', async () => {
+    const { reports } = setupPast(
+      { id: 'patient-1', fullName: 'Layla', phone: '+201001234567', gender: 'female' },
+      [
+        {
+          id: 'booking-1',
+          createdAt: new Date('2026-12-01T08:00:00Z'),
+          publishedAt: new Date('2026-12-02T10:00:00Z'),
+          items: [{ nameAr: 'فيتامين د', nameEn: 'Vitamin D (old name)' }],
+        },
+      ],
+    );
+    const out = await reports.publishedForPatient('clinic-1', 'patient-1');
+    expect(out.items[0].tests).toEqual([{ nameAr: 'فيتامين د', nameEn: 'Vitamin D (old name)' }]);
+  });
+
+  it('reports a patient of another clinic as not found', async () => {
+    const { reports, prisma } = setupPast(null);
+    await expect(
+      reports.publishedForPatient('clinic-1', 'patient-of-other-clinic'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.labBooking.findMany).not.toHaveBeenCalled();
+  });
+});
