@@ -183,6 +183,12 @@ export class LabStaffController {
     return this.lab.listTests(actor.clinicId);
   }
 
+  /** A patient's published lab bookings, to print past reports again (card 12.9). */
+  @Get('patients/:id/reports')
+  patientReports(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.reports.publishedForPatient(actor.clinicId, id);
+  }
+
   @Get('patients')
   patients(@CurrentUser() actor: AuthUser, @Query() query: LabPatientSearchQueryDto) {
     return this.lab.searchPatients(actor.clinicId, query.q ?? '').then((items) => ({ items }));

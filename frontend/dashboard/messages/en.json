@@ -129,7 +129,8 @@
     "published": "Published",
     "enterResults": "Enter results",
     "payFirst": "Record the payment first to enter results.",
-    "manageTests": "Manage tests"
+    "manageTests": "Manage tests",
+    "pastReports": "Past reports"
   },
   "login": {
     "title": "Staff sign in",
@@ -891,6 +892,23 @@
       "nameTaken": "An active test already has this English name. Use a different name.",
       "check": "Check the name, price and text lengths, then try again.",
       "network": "Something went wrong. Please try again."
+    }
+  },
+  "labReports": {
+    "title": "Past lab reports",
+    "subtitle": "Find a patient to print their published lab reports again. Only published reports are listed.",
+    "back": "Back to booked tests",
+    "searchPlaceholder": "Search by name or phone",
+    "loading": "Loading…",
+    "empty": "This patient has no published lab reports yet.",
+    "publishedOn": "Published {date}",
+    "print": "Print",
+    "printing": "Opening…",
+    "errors": {
+      "search": "The search could not be completed. Please try again.",
+      "patient": "This patient's reports could not be loaded. Please try again.",
+      "print": "The report could not be printed. Please try again.",
+      "printUnavailable": "Printing is not available on this server right now."
     }
   }
 }

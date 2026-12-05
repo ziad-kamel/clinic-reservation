@@ -693,3 +693,10 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Migration `20261205120000_lab_test_management`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-tests.spec.ts` (add, duplicate names, blank names, change, another clinic, remove, restore, duplicate on restore, list order). Backend suite 498 passing.
 - Card 12.12 still holds the chronic disease fields and the gender-matched normal range on reports, which the card 12.7 report does not show yet.
+
+## 5 Dec 2026: card 12.9, past lab test reports (this PR)
+- Lab role page `/lab/reports`: search a patient by name or phone, see their published lab bookings, and print any of them again (D-250). Linked from the booked-tests page as Past reports.
+- Endpoint (lab role): `GET lab/patients/:id/reports`, up to 50 published bookings, newest first. It uses the 12.7 report endpoint to print, so no new PDF code.
+- Unpublished bookings are never listed. A patient from another clinic is not found.
+- No migration. Ziad does not need to run any database command for this card.
+- Tests: `lab-report.spec.ts` (published only, removed tests kept as booked, another clinic not found). Backend suite 501 passing.
