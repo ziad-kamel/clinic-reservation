@@ -35,6 +35,7 @@ const NOT_PAID_FOR_RESULTS = 'Record the payment before entering results.';
 const RESULTS_LOCKED = 'These results are published and can no longer change.';
 const CALCULATED_NOT_READY =
   'This value is worked out from other tests. Enter those tests first, then choose the flag.';
+const CHRONIC_NOT_AVAILABLE = 'Choose the chronic diseases from the list.';
 const TEST_FIELDS_FOR_BOOKING = {
   id: true,
   nameAr: true,
@@ -43,6 +44,8 @@ const TEST_FIELDS_FOR_BOOKING = {
   kind: true,
   formula: true,
   outsourced: true,
+  normalRangeMale: true,
+  normalRangeFemale: true,
 } as const;
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
@@ -89,13 +92,15 @@ export class LabService {
     testIds: string[],
     source: LabBookingSource,
     gender: LabGender,
+    chronicDiseaseIds: string[] = [],
   ) {
     const now = new Date();
     const booking = await this.prisma.$transaction(async (tx) => {
       const quote = await this.quote(tx, actor.clinicId, patientId, testIds, now);
+      const chronic = await this.chronicFor(tx, actor.clinicId, chronicDiseaseIds);
       // The gender given here is saved on the patient, and the booking keeps its own copy (D-237).
       await tx.patient.update({ where: { id: patientId }, data: { gender } });
-      return tx.labBooking.create({
+      const created = await tx.labBooking.create({
         data: {
           clinicId: actor.clinicId,
           patientId,
@@ -115,11 +120,25 @@ export class LabService {
               kind: line.kind,
               formula: line.formula,
               outsourced: line.outsourced,
+              normalRangeMale: line.normalRangeMale,
+              normalRangeFemale: line.normalRangeFemale,
             })),
           },
         },
         select: { id: true, finalPrice: true, createdAt: true },
       });
+      if (chronic.length > 0) {
+        await tx.labBookingChronicDisease.createMany({
+          data: chronic.map((disease) => ({
+            clinicId: actor.clinicId,
+            labBookingId: created.id,
+            chronicDiseaseId: disease.id,
+            nameAr: disease.nameAr,
+            nameEn: disease.nameEn,
+          })),
+        });
+      }
+      return created;
     });
     await this.audit.record(actor, 'create', 'lab_bookings', booking.id);
     return { id: booking.id, finalPrice: Number(booking.finalPrice), createdAt: booking.createdAt };
@@ -196,6 +215,10 @@ export class LabService {
         patient: { select: { fullName: true, phone: true } },
         payment: { select: { id: true } },
         publishedAt: true,
+        chronicDiseases: {
+          orderBy: { nameEn: 'asc' },
+          select: { chronicDiseaseId: true, nameAr: true, nameEn: true },
+        },
         items: {
           orderBy: { nameEn: 'asc' },
           select: {
@@ -230,6 +253,11 @@ export class LabService {
       finalPrice: Number(row.finalPrice),
       paid: row.payment !== null,
       publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+      chronicDiseases: row.chronicDiseases.map((disease) => ({
+        id: disease.chronicDiseaseId,
+        nameAr: disease.nameAr,
+        nameEn: disease.nameEn,
+      })),
       items: row.items.map((item) => ({
         itemId: item.id,
         value: item.result?.value ?? null,
@@ -634,7 +662,13 @@ export class LabService {
     testIds: string[],
     now: Date,
   ): Promise<{
-    lines: (LabPriceLine & { kind: string; formula: string | null; outsourced: boolean })[];
+    lines: (LabPriceLine & {
+      kind: string;
+      formula: string | null;
+      outsourced: boolean;
+      normalRangeMale: string | null;
+      normalRangeFemale: string | null;
+    })[];
     total: number;
     patientType: { nameAr: string; nameEn: string };
   }> {
@@ -705,7 +739,14 @@ export class LabService {
         typeDiscount,
         offer,
       );
-      return { ...line, kind: test.kind, formula: test.formula, outsourced: test.outsourced };
+      return {
+        ...line,
+        kind: test.kind,
+        formula: test.formula,
+        outsourced: test.outsourced,
+        normalRangeMale: test.normalRangeMale,
+        normalRangeFemale: test.normalRangeFemale,
+      };
     };
     const lines = [
       ...ids.map((id) => priced(id, true)),
@@ -717,6 +758,24 @@ export class LabService {
       total: labTotal(lines),
       patientType: { nameAr: patient.patientType.nameAr, nameEn: patient.patientType.nameEn },
     };
+  }
+
+  /** The chronic diseases picked for a booking. Each must be on the clinic's active list (card 12.12). */
+  private async chronicFor(
+    db: Pick<PrismaService, 'labChronicDisease'>,
+    clinicId: string,
+    ids: string[],
+  ): Promise<{ id: string; nameAr: string; nameEn: string }[]> {
+    const unique = uniqueTestIds(ids);
+    if (unique.length === 0) return [];
+    const rows = await db.labChronicDisease.findMany({
+      where: { id: { in: unique }, clinicId, active: true },
+      select: { id: true, nameAr: true, nameEn: true },
+    });
+    if (rows.length !== unique.length) {
+      throw new BadRequestException(CHRONIC_NOT_AVAILABLE);
+    }
+    return rows;
   }
 
   /** Lab offers running at `now`, biggest discount first. Visit offers never apply here (D-233). */

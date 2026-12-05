@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { PdfModule } from '../pdf/pdf.module';
+import { LabChronicDiseasesService } from './lab-chronic.service';
 import { LabOutsideService } from './lab-outside.service';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
@@ -11,6 +12,12 @@ import { LabStaffController, MeLabController, StaffLabController } from './lab.c
 @Module({
   imports: [AuthModule, PdfModule],
   controllers: [StaffLabController, MeLabController, LabStaffController],
-  providers: [LabService, LabReportService, LabTestsService, LabOutsideService],
+  providers: [
+    LabService,
+    LabReportService,
+    LabTestsService,
+    LabOutsideService,
+    LabChronicDiseasesService,
+  ],
 })
 export class LabModule {}

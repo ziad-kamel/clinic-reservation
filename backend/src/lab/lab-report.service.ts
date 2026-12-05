@@ -38,6 +38,8 @@ async function loadBooking(
         select: {
           nameAr: true,
           nameEn: true,
+          normalRangeMale: true,
+          normalRangeFemale: true,
           result: { select: { value: true, flag: true } },
         },
       },
@@ -149,18 +151,26 @@ export class LabReportService {
       dateStyle: 'medium',
       timeZone: row.clinic.timezone,
     });
+    // The range for the patient's gender, as it was when the test was booked (card 12.12). No gender, no range.
+    const gender = (row.patientGender ?? null) as LabGender | null;
     const tests: LabReportTest[] = row.items.map((item) => ({
       nameAr: item.nameAr,
       nameEn: item.nameEn,
       value: item.result?.value ?? '',
       flag: (item.result?.flag ?? null) as LabResultFlag | null,
+      normalRange:
+        gender === 'female'
+          ? item.normalRangeFemale
+          : gender === 'male'
+            ? item.normalRangeMale
+            : null,
     }));
     const html = renderLabReportHtml({
       locale,
       clinicName: row.clinic.name,
       patientName: row.patient.fullName,
       patientPhone: row.patient.phone,
-      patientGender: (row.patientGender ?? null) as LabGender | null,
+      patientGender: gender,
       bookingDate: dateFormat.format(row.createdAt),
       resultsDate: row.publishedAt ? dateFormat.format(row.publishedAt) : '',
       tests,
