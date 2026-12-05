@@ -79,7 +79,7 @@ export function MyPrescriptions() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{t('title')}</h1>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 
@@ -93,10 +93,10 @@ export function MyPrescriptions() {
       {items && items.length > 0 && (
         <ul className="flex flex-col gap-4">
           {items.map((rx) => (
-            <li key={rx.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+            <li key={rx.id} className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-col gap-1 text-sm">
-                  <span className="font-medium">{dateText(rx.writtenAt)}</span>
+                  <span className="font-semibold text-navy">{dateText(rx.writtenAt)}</span>
                   <span className="text-muted-foreground">
                     {rx.doctor.name}
                     {rx.doctor.specialty &&
@@ -112,7 +112,7 @@ export function MyPrescriptions() {
                   {busyId === rx.id ? t('downloading') : t('download')}
                 </Button>
               </div>
-              <ol className="list-decimal ps-5 text-sm">
+              <ol className="list-decimal rounded-xl bg-muted/60 py-3 ps-9 pe-4 text-sm">
                 {rx.items.map((item) => (
                   <li key={item.id}>
                     {item.kind === 'free_text'
