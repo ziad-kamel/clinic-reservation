@@ -44,10 +44,10 @@ export function DoctorRateDialog({ doctorId, doctorName, onClose, onSaved }: Pro
         role="dialog"
         aria-modal="true"
         aria-labelledby="doctor-rate-title"
-        className="flex w-full max-w-md flex-col gap-5 rounded-lg border bg-card p-6 shadow-lg"
+        className="flex w-full max-w-md flex-col gap-5 rounded-3xl border bg-card p-6 shadow-xl shadow-navy/10"
       >
         <div className="flex flex-col gap-2">
-          <h2 id="doctor-rate-title" className="text-lg font-semibold">
+          <h2 id="doctor-rate-title" className="text-lg font-semibold text-navy">
             {t('doctorTitle', { doctor: doctorName })}
           </h2>
           <p className="text-sm text-muted-foreground">{t('doctorHint')}</p>
