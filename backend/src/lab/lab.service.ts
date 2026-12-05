@@ -46,6 +46,9 @@ const TEST_FIELDS_FOR_BOOKING = {
 
 export type LabBookingSource = 'desk' | 'patient' | 'lab';
 
+/** A calculated test of a booking and its value after a save; null when it cannot be worked out yet (card 12.10). */
+type CalculatedValue = { itemId: string; value: string | null };
+
 /** Locks one lab booking's row for the rest of the transaction (card 12.6). */
 async function lockLabBooking(tx: Prisma.TransactionClient, bookingId: string): Promise<void> {
   await tx.$queryRaw`SELECT id FROM lab_bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
@@ -301,6 +304,7 @@ export class LabService {
     }
     const value = rawValue.trim();
     const saved = await this.prisma.$transaction(async (tx) => {
+      let recomputed: CalculatedValue[] = [];
       await lockLabBooking(tx, bookingId);
       const booking = await tx.labBooking.findFirst({
         where: { id: bookingId, clinicId: actor.clinicId },
@@ -349,12 +353,18 @@ export class LabService {
         select: { id: true, value: true, flag: true },
       });
       if (!calculated && booking.items.some((row) => row.kind === 'calculated')) {
-        await this.refreshCalculated(tx, actor, bookingId);
+        recomputed = await this.refreshCalculated(tx, actor, bookingId);
       }
-      return result;
+      return { result, recomputed };
     });
-    await this.audit.record(actor, 'update', 'lab_results', saved.id);
-    return { itemId, value: saved.value, flag: saved.flag };
+    await this.audit.record(actor, 'update', 'lab_results', saved.result.id);
+    // The calculated tests this save changed, so the screen can show them at once (card 12.10).
+    return {
+      itemId,
+      value: saved.result.value,
+      flag: saved.result.flag,
+      calculated: saved.recomputed,
+    };
   }
 
   /** The value a calculated test gets now from its source results, or null when one of them is missing. */
@@ -391,7 +401,7 @@ export class LabService {
     tx: Prisma.TransactionClient,
     actor: AuthUser,
     bookingId: string,
-  ): Promise<void> {
+  ): Promise<CalculatedValue[]> {
     const items = await tx.labBookingItem.findMany({
       where: { bookingId },
       select: {
@@ -402,10 +412,12 @@ export class LabService {
         result: { select: { value: true } },
       },
     });
+    const out: CalculatedValue[] = [];
     for (const item of items.filter((row) => row.kind === 'calculated')) {
       const computed = await this.calculatedValueFor(tx, actor.clinicId, bookingId, item.id);
       if (computed === null) {
         await tx.labResult.deleteMany({ where: { labBookingItemId: item.id } });
+        out.push({ itemId: item.id, value: null });
         continue;
       }
       await tx.labResult.upsert({
@@ -419,7 +431,9 @@ export class LabService {
         update: { value: computed },
         select: { id: true },
       });
+      out.push({ itemId: item.id, value: computed });
     }
+    return out;
   }
 
   /**

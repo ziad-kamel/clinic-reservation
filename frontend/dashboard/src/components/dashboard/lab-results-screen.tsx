@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
@@ -45,16 +45,21 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
     load();
   }, [load]);
 
-  const items: ResultItem[] | null = detail
-    ? detail.items.map((item) => ({
-        itemId: item.itemId,
-        nameAr: item.nameAr,
-        nameEn: item.nameEn,
-        value: item.value,
-        flag: item.flag,
-        calculated: item.calculated,
-      }))
-    : null;
+  // Memoized so the editor keeps what the lab has typed when this screen re-renders for another reason.
+  const items: ResultItem[] | null = useMemo(
+    () =>
+      detail
+        ? detail.items.map((item) => ({
+            itemId: item.itemId,
+            nameAr: item.nameAr,
+            nameEn: item.nameEn,
+            value: item.value,
+            flag: item.flag,
+            calculated: item.calculated,
+          }))
+        : null,
+    [detail],
+  );
 
   // Opens the printable results report (card 12.7). The tab opens now, while the click is still a user action.
   async function print() {
