@@ -277,7 +277,6 @@ export function MonthlyReportScreen() {
           aria-busy={loading}
         >
           <MoneySummary totals={data.totals} money={money} />
-          <KindSummary byKind={data.byKind} money={money} />
           <OrganizationSummary rows={data.byOrganization} money={money} />
           <Card className="gap-0 p-5">
             <MonthlyNetChart days={data.days} money={money} />
