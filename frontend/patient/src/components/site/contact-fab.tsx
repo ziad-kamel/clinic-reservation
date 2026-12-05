@@ -63,7 +63,7 @@ export function ContactFab({ contact }: { contact: ClinicContact }) {
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center gap-3 rounded-full border bg-card px-5 py-3 text-base font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
+                  className="flex min-h-14 items-center gap-3 rounded-full border bg-card px-5 py-3 text-base font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
                 >
                   <Icon className="size-5 text-primary" aria-hidden="true" />
                   {label}
@@ -75,16 +75,16 @@ export function ContactFab({ contact }: { contact: ClinicContact }) {
         <Button
           type="button"
           size="icon"
-          className="size-16 rounded-full shadow-lg"
+          className="size-18 rounded-full shadow-lg"
           aria-label={t('open')}
           aria-expanded={open}
           aria-controls={menuId}
           onClick={() => setOpen((value) => !value)}
         >
           {open ? (
-            <X className="size-7" aria-hidden="true" />
+            <X className="size-8" aria-hidden="true" />
           ) : (
-            <MessageCircle className="size-7" aria-hidden="true" />
+            <MessageCircle className="size-8" aria-hidden="true" />
           )}
         </Button>
       </div>
