@@ -1,11 +1,45 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import {
+  BarChart3,
+  CalendarCheck,
+  CalendarDays,
+  CalendarPlus,
+  ClipboardList,
+  FlaskConical,
+  Pill,
+  Percent,
+  Stethoscope,
+  Tags,
+  UserCog,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSession } from '@/components/dashboard/dashboard-shell';
 import { Link } from '@/i18n/navigation';
-import { menuFor } from '@/lib/roles';
+import { menuFor, type MenuKey } from '@/lib/roles';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
+import { Badge } from '@/components/ui/badge';
+
+// One icon per menu item, so each box in the grid is easy to recognise.
+const MENU_ICONS: Record<MenuKey, LucideIcon> = {
+  accounts: UserCog,
+  specialties: Stethoscope,
+  patientTypes: Tags,
+  reports: BarChart3,
+  schedule: CalendarDays,
+  today: ClipboardList,
+  prescriptions: Pill,
+  bookings: CalendarCheck,
+  patients: Users,
+  offers: Percent,
+  profile: UserRound,
+  lab: FlaskConical,
+  labBooking: CalendarPlus,
+};
 
 // Home page: an empty welcome for each role, with the modules that role will get.
 export default function DashboardHomePage() {
@@ -27,32 +61,45 @@ export default function DashboardHomePage() {
       {role === 'staff' && <StaffHomeStats />}
       {role === 'staff' && <DeskBooking />}
 
-      <div className="flex flex-col gap-2">
-        <h2 className="text-lg font-medium">{t('home.menuTitle')}</h2>
+      <div className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold text-navy">{t('home.menuTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('home.menuHint')}</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {menuFor(role).map((item) => (
-            <li key={item.key}>
-              {item.live ? (
-                // Live modules are link cards with a hover effect (D-222).
-                <Link
-                  href={item.href}
-                  className="flex rounded-md border bg-card px-4 py-3 text-sm transition-colors hover:border-primary hover:bg-muted"
-                >
-                  {t(`menu.${item.key}`)}
-                </Link>
-              ) : (
-                // Coming-soon items stay unclickable (D-222).
-                <div
-                  aria-disabled="true"
-                  className="flex items-center justify-between rounded-md border bg-muted px-4 py-3 text-sm text-muted-foreground"
-                >
-                  <span>{t(`menu.${item.key}`)}</span>
-                  <span className="rounded bg-background px-1.5 py-0.5 text-xs">{t('soon')}</span>
-                </div>
-              )}
-            </li>
-          ))}
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {menuFor(role).map((item) => {
+            const Icon = MENU_ICONS[item.key];
+            return (
+              <li key={item.key}>
+                {item.live ? (
+                  // Live modules are box cards that lift and highlight on hover (D-222).
+                  <Link
+                    href={item.href}
+                    className="group flex h-full flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5 transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
+                    <span className="text-base font-semibold text-navy">
+                      {t(`menu.${item.key}`)}
+                    </span>
+                  </Link>
+                ) : (
+                  // Coming-soon items stay unclickable (D-222).
+                  <div
+                    aria-disabled="true"
+                    className="flex h-full flex-col gap-4 rounded-2xl border bg-muted p-5 text-muted-foreground"
+                  >
+                    <span className="flex size-12 items-center justify-center rounded-xl bg-background text-muted-foreground">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-base font-semibold">{t(`menu.${item.key}`)}</span>
+                      <Badge variant="neutral">{t('soon')}</Badge>
+                    </span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
