@@ -194,12 +194,6 @@ export function ReportsDashboardScreen() {
                           {numbers.format(stat.sharePercent)}%
                         </span>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                        <div
-                          className="h-full rounded-full bg-primary"
-                          style={{ width: `${stat.sharePercent}%` }}
-                        />
-                      </div>
                     </li>
                   ))}
                 </ul>
