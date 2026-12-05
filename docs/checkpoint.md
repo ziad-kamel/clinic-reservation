@@ -677,7 +677,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Card 12.3 checklist: the "status" item was dropped (bookings have no status yet). Ziad may delete it on Trello by hand, since the Trello API cannot delete checklist items.
 - Still open from earlier: landing phrase wording before go-live, the 30% clinic-wide offer (left running), dev Supabase region (Frankfurt in the plan, Ireland in D-128), Phase 8 WhatsApp deferred (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
 
-## 5 Dec 2026: card 12.7, printable lab results (this PR)
+## 5 Dec 2026: card 12.7, printable lab results (PR 123)
 - `GET /lab/bookings/:id/report.pdf` (lab role) and `GET /me/lab-results/:id/report.pdf` (patient), with `?locale=ar|en`. Both are inline PDFs with no caching.
 - Staff: a published booking prints; an unpublished one is refused with 409 ("Publish the results before printing them."). A patient sees only their own published bookings; any other is 404.
 - The report shows the clinic name, patient name, phone and gender, booked and published dates, and each test with its value and flag. The normal-range column is not on the report yet; it comes with card 12.12 (D-248).
@@ -686,7 +686,7 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Ziad runs nothing new on his machine for this card. No migration.
 - Sample PDF layout checked in headless Chromium (Arabic and English).
 
-## 5 Dec 2026: card 12.8, lab test management (this PR)
+## 5 Dec 2026: card 12.8, lab test management (PR 124)
 - Lab role page `/lab/tests`: add, change, remove and restore lab tests, with the English and Arabic name, price, unit, and a normal range for a male and for a female patient (D-249). Ziad asked for the ranges on this page, not in card 12.12.
 - Endpoints (lab role): `GET lab/tests/manage`, `POST lab/tests`, `PUT lab/tests/:id`, `DELETE lab/tests/:id` (switches the test off), `POST lab/tests/:id/restore`.
 - Removing a test never deletes it. Booked tests keep their own name and price, so past bookings and reports do not change.
@@ -694,14 +694,14 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Tests: `lab-tests.spec.ts` (add, duplicate names, blank names, change, another clinic, remove, restore, duplicate on restore, list order). Backend suite 498 passing.
 - Card 12.12 still holds the chronic disease fields and the gender-matched normal range on reports, which the card 12.7 report does not show yet.
 
-## 5 Dec 2026: card 12.9, past lab test reports (this PR)
+## 5 Dec 2026: card 12.9, past lab test reports (PR 125)
 - Lab role page `/lab/reports`: search a patient by name or phone, see their published lab bookings, and print any of them again (D-250). Linked from the booked-tests page as Past reports.
 - Endpoint (lab role): `GET lab/patients/:id/reports`, up to 50 published bookings, newest first. It uses the 12.7 report endpoint to print, so no new PDF code.
 - Unpublished bookings are never listed. A patient from another clinic is not found.
 - No migration. Ziad does not need to run any database command for this card.
 - Tests: `lab-report.spec.ts` (published only, removed tests kept as booked, another clinic not found). Backend suite 501 passing.
 
-## 5 Dec 2026: card 12.10, test panels and calculated tests (this PR)
+## 5 Dec 2026: card 12.10, test panels and calculated tests (PR 126, follow-up PR 127)
 - Lab tests are single, panels or calculated (D-251). Lab staff set this on the test management page: a panel takes its tests, a calculated test takes one fixed formula and its source tests.
 - Booking a panel books its tests too, at no charge of their own. Booking a calculated test books its source tests, priced like any test.
 - A calculated test's value is worked out from the source results and kept with the booking. Staff choose only its flag. It is refused until its sources have values, and it is worked out again whenever a source value is saved, until the results are published.
@@ -709,20 +709,56 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Migration `20261205130000_lab_panels_and_calculated`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-formulas.spec.ts` (each formula and its missing input), `lab-panel-booking.spec.ts` (panel at no charge, calculated with sources), calculated results and structure checks in the existing lab specs. Backend suite 526 passing.
 
-## 5 Dec 2026: card 12.11, lab-to-lab tests and sheet (this PR)
+## 5 Dec 2026: card 12.11, lab-to-lab tests and sheet (PR 128)
 - A test the clinic lab cannot run is a lab-to-lab test (D-252). Front desk and lab staff add one from the booking form with the "Other" button: English name, Arabic name and price. It is saved to the test list and ticked for the booking.
 - Booked lab-to-lab tests keep the mark. The lab-to-lab sheet (`/lab/outside`) lists them for a chosen day, grouped by test name, with a note per patient that saves on its own. It prints or saves as PDF in Arabic or English, to send with the blood.
 - Migration `20261205140000_lab_to_lab_tests`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-outside.spec.ts` (grouping by test name and day, notes saved per patient, PDF template, panel refused as a lab-to-lab test).
 
-## 5 Dec 2026: card 12.12, normal ranges by gender and chronic diseases (this PR)
+## 5 Dec 2026: card 12.12, normal ranges by gender and chronic diseases (PR 129)
 - The printed report shows the normal range for the patient's gender (D-253). Each booked test keeps the male and female range it had when it was booked.
 - The lab keeps a list of chronic diseases (`/lab/chronic-diseases`). Removing one keeps it on past bookings. The booking form picks from the list, and the booking and results pages show them. They are not printed on the report.
 - Migration `20261205150000_lab_chronic_diseases_and_ranges`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-chronic.spec.ts` (list names, removal and restore, booking keeps picked diseases and their ranges), and `lab-report.spec.ts` (range for the patient's gender only).
 
-## 5 Dec 2026: card 12.13, offers on lab tests (this PR)
+## 5 Dec 2026: card 12.13, offers on lab tests (PR 130)
 - A lab offer covers one, several or all lab tests (D-254). The offer form shows a picker when the offer is for lab tests. Existing lab offers keep covering all lab tests.
 - Each lab test takes the biggest offer that covers it. Lab-to-lab and calculated tests are covered. The patient-type discount stacks with the offer.
 - Migration `20261205160000_offer_lab_tests`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Tests: `lab-offer-scope.spec.ts` in the lab folder (which offer covers which test, and the price with a partial offer) and in the offers folder (the scope rules).
+
+## Checkpoint: end of 5 Dec 2026
+
+### Work done today (all merged to main)
+- UI redesign, Trello phase 13 (PRs 131 to 145): the clinic palette, fonts and shared shadcn components (card 1), then one restyle PR per page group (cards 2 to 14, PRs 132 to 144). PR 145 merged the `ui-redesign` branch into main. Only classes changed: no new copy and no logic change.
+- shadcn follow-up (PR 146): card, table and carousel components for the stat tiles, the reports and the offers carousel. No chart was added.
+- Dashboard home menu as a grid of boxes (PR 147).
+- Phone access to the dev servers on the home Wi-Fi (PRs 148 to 150), and the offers carousel card now grows on mobile (PR 150).
+- Lab booking opens in a popup from the patient home page (PR 151).
+- Floating contact button and footer on the patient app (PRs 152 to 154). The options are WhatsApp, Facebook and phone, set by `NEXT_PUBLIC_CLINIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CLINIC_FACEBOOK_URL` and `NEXT_PUBLIC_CLINIC_PHONE`. An empty or invalid value hides that option. Arabic labels were added in PR 153 and are not yet confirmed by the clinic.
+- Lab phase cards 12.7 to 12.13 (PRs 123 to 130), all merged on 5 Dec. Card 12.7 (printable results) was started on 5 Dec, so the 4 Dec note that it was waiting for Ziad's go is out of date.
+  - 12.7 printable lab results report (PR 123, no migration).
+  - 12.8 lab test management page (PR 124, migration `20261205120000_lab_test_management`).
+  - 12.9 past lab test reports (PR 125, no migration).
+  - 12.10 test panels and calculated tests (PR 126 with follow-up PR 127, migration `20261205130000_lab_panels_and_calculated`).
+  - 12.11 lab-to-lab tests and the lab-to-lab sheet (PR 128, migration `20261205140000_lab_to_lab_tests`).
+  - 12.12 normal ranges by gender and chronic disease fields (PR 129, migration `20261205150000_lab_chronic_diseases_and_ranges`).
+  - 12.13 offers on lab tests (PR 130, migration `20261205160000_offer_lab_tests`).
+
+### Dev steps for Ziad before testing
+- Run `npm run db:deploy`, then `npm run db:generate -w @clinic/backend`, then restart the backend. This is needed for the migrations from PRs 124, 126, 128, 129 and 130.
+- Restart the patient dev server after changing the contact environment values.
+
+### Open items
+- Arabic contact labels (تواصل معنا, واتساب, فيسبوك, الهاتف, اتصال): added in PR 153, Ziad to confirm the wording.
+- Dashboard sidebar (fixed width, no small-screen layout, no active-page highlight) and the "Today's patients" list from the staff home design: Ziad to decide whether they get a card.
+- Trello: phase 13 cards 2 to 14 are not marked done yet.
+- Lab results entered before PR 121 have no high, normal or low flag. They must be re-entered before the booking is published.
+- Landing phrase "We have a cure for all your problems" (EN) and "عندنا علاج لكل مشكلاتك" (AR): not decided. Check the wording against the Egypt medical advertising rules before go-live.
+- The live 30% clinic-wide offer is still running as left on 4 Dec.
+- Dev Supabase region: Frankfurt in the plan, Ireland in D-128. To confirm with Ziad.
+- Confirm lab role access for admin: super-admin and manager (D-234).
+- Regenerate the SRS PDF (docs/SRS.pdf is old).
+- Phase 8 WhatsApp Cloud API stays deferred (D-202) until the Meta Business account exists.
+- Phase 9.2 production Supabase, 9.3 hosting (D-204) and 9.5 go-live rehearsal stay on hold.
+- Card 12.3 "status" checklist item was dropped on 4 Dec. Ziad may delete it on Trello by hand.
