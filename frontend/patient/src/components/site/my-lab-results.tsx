@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { apiFetch, ApiError } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { apiBlob, apiFetch, ApiError } from '@/lib/api';
 
 type Test = { nameAr: string; nameEn: string; value: string; flag: 'high' | 'normal' | 'low' | null };
 type Result = { id: string; publishedAt: string | null; tests: Test[] };
@@ -13,6 +14,32 @@ export function MyLabResults() {
   const locale = useLocale();
   const [items, setItems] = useState<Result[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [printingId, setPrintingId] = useState<string | null>(null);
+  const [printError, setPrintError] = useState<string | null>(null);
+
+  // Opens the printable report of one published result (card 12.7). The tab opens now, while the click is a user action.
+  async function print(id: string) {
+    setPrintError(null);
+    setPrintingId(id);
+    const win = window.open('', '_blank');
+    if (win) win.opener = null;
+    try {
+      const blob = await apiBlob(`/me/lab-results/${id}/report.pdf?locale=${locale === 'ar' ? 'ar' : 'en'}`);
+      const url = URL.createObjectURL(blob);
+      if (win) {
+        win.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      win?.close();
+      setPrintError(
+        err instanceof ApiError && err.status === 503 ? t('errors.printUnavailable') : t('errors.print'),
+      );
+    } finally {
+      setPrintingId(null);
+    }
+  }
 
   useEffect(() => {
     apiFetch<{ items: Result[] }>('/me/lab-results')
@@ -44,14 +71,25 @@ export function MyLabResults() {
       </header>
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {printError && <p role="alert" className="text-sm text-destructive">{printError}</p>}
       {!items && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
       {items && items.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {items?.map((result) => (
         <section key={result.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
-          <h2 className="text-sm font-medium">
-            {t('publishedOn', { date: when(result.publishedAt) })}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-medium">
+              {t('publishedOn', { date: when(result.publishedAt) })}
+            </h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => print(result.id)}
+              disabled={printingId !== null}
+            >
+              {printingId === result.id ? t('printing') : t('print')}
+            </Button>
+          </div>
           <table className="w-full text-sm">
             <thead className="text-start text-muted-foreground">
               <tr>

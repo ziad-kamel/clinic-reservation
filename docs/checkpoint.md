@@ -676,3 +676,12 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Cards 12.8 to 12.12 still to plan: lab test management page (12.8), past lab test reports (12.9), test panels and calculated tests (12.10), lab-to-lab test report (12.11), male and female normal ranges and chronic disease fields (12.12).
 - Card 12.3 checklist: the "status" item was dropped (bookings have no status yet). Ziad may delete it on Trello by hand, since the Trello API cannot delete checklist items.
 - Still open from earlier: landing phrase wording before go-live, the 30% clinic-wide offer (left running), dev Supabase region (Frankfurt in the plan, Ireland in D-128), Phase 8 WhatsApp deferred (D-202), 9.2 production Supabase, 9.3 hosting (D-204), 9.5 go-live rehearsal.
+
+## 5 Dec 2026: card 12.7, printable lab results (this PR)
+- `GET /lab/bookings/:id/report.pdf` (lab role) and `GET /me/lab-results/:id/report.pdf` (patient), with `?locale=ar|en`. Both are inline PDFs with no caching.
+- Staff: a published booking prints; an unpublished one is refused with 409 ("Publish the results before printing them."). A patient sees only their own published bookings; any other is 404.
+- The report shows the clinic name, patient name, phone and gender, booked and published dates, and each test with its value and flag. The normal-range column is not on the report yet; it comes with card 12.12 (D-248).
+- Dashboard: "Print results" button on the results page, disabled until published. Patient site: "Print" button on each published result on My lab results.
+- Tests: `lab-report.spec.ts` (access rules for staff and patients, unpublished refused, escaping, no range column, Arabic layout). Backend suite 488 passing. Typecheck and lint pass on backend and both frontends.
+- Ziad runs nothing new on his machine for this card. No migration.
+- Sample PDF layout checked in headless Chromium (Arabic and English).

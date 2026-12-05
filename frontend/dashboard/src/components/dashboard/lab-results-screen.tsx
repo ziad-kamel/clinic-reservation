@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
-import { apiFetch } from '@/lib/api';
+import { apiBlob, apiFetch, ApiError } from '@/lib/api';
 import { LabResultsEditor, type ResultFlag, type ResultItem } from './lab-results-editor';
 
 type Gender = 'male' | 'female';
@@ -18,8 +19,11 @@ type Detail = {
 // The page where the lab enters the values of one booking's tests (card 12.6). Reached from the booked-tests list.
 export function LabResultsScreen({ bookingId }: { bookingId: string }) {
   const t = useTranslations('labResults');
+  const locale = useLocale();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [printError, setPrintError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     apiFetch<Detail>(`/lab/bookings/${bookingId}`)
@@ -44,13 +48,58 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
       }))
     : null;
 
+  // Opens the printable results report (card 12.7). The tab opens now, while the click is still a user action.
+  async function print() {
+    if (!detail) return;
+    setPrintError(null);
+    setPrinting(true);
+    const win = window.open('', '_blank');
+    if (win) win.opener = null;
+    try {
+      const blob = await apiBlob(
+        `/lab/bookings/${detail.id}/report.pdf?locale=${locale === 'ar' ? 'ar' : 'en'}`,
+      );
+      const url = URL.createObjectURL(blob);
+      if (win) {
+        win.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    } catch (err) {
+      win?.close();
+      setPrintError(printMessage(err));
+    } finally {
+      setPrinting(false);
+    }
+  }
+
+  function printMessage(err: unknown): string {
+    if (err instanceof ApiError) {
+      if (err.status === 409) return t('errors.printRefused');
+      if (err.status === 503) return t('errors.printUnavailable');
+    }
+    return t('errors.print');
+  }
+
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Link href="/lab" className="text-sm text-muted-foreground hover:underline">
           {t('back')}
         </Link>
-        <h1 className="text-2xl font-semibold">{t('screenTitle')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{t('screenTitle')}</h1>
+          {detail && (
+            <div className="flex flex-col items-end gap-1">
+              <Button variant="outline" onClick={print} disabled={!detail.publishedAt || printing}>
+                {printing ? t('printing') : t('printResults')}
+              </Button>
+              {!detail.publishedAt && (
+                <p className="text-xs text-muted-foreground">{t('printFirst')}</p>
+              )}
+            </div>
+          )}
+        </div>
         {detail && (
           <p className="text-sm">
             {detail.patient.fullName} · <span dir="ltr">{detail.patient.phone}</span>
@@ -61,6 +110,11 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}
+        </p>
+      )}
+      {printError && (
+        <p role="alert" className="text-sm text-destructive">
+          {printError}
         </p>
       )}
       {!detail && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}

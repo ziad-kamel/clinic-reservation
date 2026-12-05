@@ -841,7 +841,10 @@
       "publishRefused": "The results could not be published. Check that every test has a value and the booking is paid.",
       "network": "Something went wrong. Please try again.",
       "load": "This booking could not be loaded. Please refresh the page.",
-      "check": "Check the value and the choice, then try again."
+      "check": "Check the value and the choice, then try again.",
+      "printRefused": "The results must be published before they can be printed.",
+      "printUnavailable": "Printing is not available on this server right now.",
+      "print": "The results could not be printed. Please try again."
     },
     "screenTitle": "Enter results",
     "back": "Back to booked tests",
@@ -852,6 +855,9 @@
       "high": "High",
       "normal": "Normal",
       "low": "Low"
-    }
+    },
+    "printResults": "Print results",
+    "printing": "Opening…",
+    "printFirst": "Publish the results to print them."
   }
 }
