@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { apiBlob, apiFetch, ApiError } from '@/lib/api';
 
@@ -66,7 +67,7 @@ export function MyLabResults() {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{t('title')}</h1>
         <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </header>
 
@@ -76,9 +77,9 @@ export function MyLabResults() {
       {items && items.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {items?.map((result) => (
-        <section key={result.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+        <section key={result.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-medium">
+            <h2 className="text-sm font-semibold text-navy">
               {t('publishedOn', { date: when(result.publishedAt) })}
             </h2>
             <Button
@@ -103,7 +104,13 @@ export function MyLabResults() {
                 <tr key={index} className="border-t">
                   <td className="py-2">{locale === 'ar' ? test.nameAr : test.nameEn}</td>
                   <td className="py-2 tabular-nums">{test.value}</td>
-                  <td className="py-2">{test.flag ? t(`flags.${test.flag}`) : ''}</td>
+                  <td className="py-2">
+                    {test.flag && (
+                      <Badge variant={test.flag === 'normal' ? 'success' : test.flag === 'high' ? 'warning' : 'neutral'}>
+                        {t(`flags.${test.flag}`)}
+                      </Badge>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
