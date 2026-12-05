@@ -38,12 +38,25 @@ export function DoctorPage({ id }: { id: string }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <Link href="/doctors" className="text-sm text-primary underline-offset-4 hover:underline">
+      <Link href="/doctors" className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline">
         {t('back')}
       </Link>
-      <div>
-        <h1 className="text-2xl font-semibold">{doctor.fullName}</h1>
-        {specialty && <p className="text-muted-foreground">{specialty}</p>}
+      {/* Doctor header from the Figma doctor page: round photo placeholder (initial), name, specialty pill. */}
+      <div className="flex items-center gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+        <div
+          aria-hidden="true"
+          className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-semibold text-primary sm:size-24"
+        >
+          {doctor.fullName.trim().charAt(0)}
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="truncate text-2xl font-semibold text-navy sm:text-3xl">{doctor.fullName}</h1>
+          {specialty && (
+            <span className="w-fit rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">
+              {specialty}
+            </span>
+          )}
+        </div>
       </div>
       {doctor.bookable ? (
         <DoctorCalendar doctor={doctor} />
