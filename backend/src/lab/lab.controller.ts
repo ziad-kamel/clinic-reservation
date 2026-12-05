@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -29,6 +30,8 @@ import { RecordPaymentDto } from '../staff/dto/payment.dto';
 import { PdfQueryDto } from '../prescriptions/dto/prescription-pdf.dto';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
+import { LabTestsService } from './lab-tests.service';
+import { LabTestDto } from './dto/lab-test.dto';
 
 /** Headers for a printable PDF: shown inline, never cached. */
 function pdfResponse(res: Response, bytes: Buffer, filename: string): StreamableFile {
@@ -130,7 +133,39 @@ export class LabStaffController {
   constructor(
     private readonly lab: LabService,
     private readonly reports: LabReportService,
+    private readonly manage: LabTestsService,
   ) {}
+
+  /** Every lab test, with the removed ones, for the management page (card 12.8). */
+  @Get('tests/manage')
+  manageTests(@CurrentUser() actor: AuthUser) {
+    return this.manage.list(actor.clinicId).then((items) => ({ items }));
+  }
+
+  @Post('tests')
+  createTest(@CurrentUser() actor: AuthUser, @Body() dto: LabTestDto) {
+    return this.manage.create(actor, dto);
+  }
+
+  @Put('tests/:id')
+  updateTest(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: LabTestDto,
+  ) {
+    return this.manage.update(actor, id, dto);
+  }
+
+  /** Removes a test from new bookings. Past bookings and reports keep it (card 12.8). */
+  @Delete('tests/:id')
+  removeTest(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.manage.remove(actor, id);
+  }
+
+  @Post('tests/:id/restore')
+  restoreTest(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.manage.restore(actor, id);
+  }
 
   @Get('bookings')
   list(@CurrentUser() actor: AuthUser, @Query() query: LabBookingsQueryDto) {

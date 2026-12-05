@@ -438,6 +438,11 @@ model LabTest {
   nameAr    String   @map("name_ar")
   nameEn    String   @map("name_en")
   price     Decimal  @db.Decimal(10, 2)
+  /// The unit the value is measured in, such as g/dL (card 12.8). Optional.
+  unit      String?
+  /// The normal range for a male or a female patient, as text (card 12.8). Optional.
+  normalRangeMale   String? @map("normal_range_male")
+  normalRangeFemale String? @map("normal_range_female")
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

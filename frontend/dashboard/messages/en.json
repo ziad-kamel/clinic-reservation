@@ -128,7 +128,8 @@
     "notPaid": "Not paid",
     "published": "Published",
     "enterResults": "Enter results",
-    "payFirst": "Record the payment first to enter results."
+    "payFirst": "Record the payment first to enter results.",
+    "manageTests": "Manage tests"
   },
   "login": {
     "title": "Staff sign in",
@@ -859,5 +860,37 @@
     "printResults": "Print results",
     "printing": "Opening…",
     "printFirst": "Publish the results to print them."
+  },
+  "labTests": {
+    "title": "Lab tests",
+    "subtitle": "The tests the lab offers. A removed test is no longer offered for new bookings. Past bookings and reports keep it as it was booked.",
+    "back": "Back to booked tests",
+    "addTitle": "Add a test",
+    "editTitle": "Edit test",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "price": "Price",
+    "unit": "Unit",
+    "normalRangeMale": "Normal range (male)",
+    "normalRangeFemale": "Normal range (female)",
+    "add": "Add test",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "empty": "No lab tests yet. Add the first one above.",
+    "test": "Test",
+    "status": "Status",
+    "active": "Active",
+    "removed": "Removed",
+    "edit": "Edit",
+    "remove": "Remove",
+    "restore": "Restore",
+    "errors": {
+      "load": "The tests could not be loaded. Please refresh the page.",
+      "nameTaken": "An active test already has this English name. Use a different name.",
+      "check": "Check the name, price and text lengths, then try again.",
+      "network": "Something went wrong. Please try again."
+    }
   }
 }
