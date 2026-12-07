@@ -797,6 +797,7 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 
 ## Checkpoint: end of 7 Dec 2026
 
-- Merged today: PRs 156, 158, 159, 160, 162, 163, 164. Closed unmerged: PRs 157 and 161.
+- Merged today: PRs 156, 158, 159, 160, 162, 163, 164, 166. Closed unmerged: PRs 157 and 161.
+- PR 166: the "confirm with WhatsApp" button after a booking opened the number's info page on phones. The handoff link is now `https://wa.me/<digits>?text=<message>` (D-255, replacing the `api.whatsapp.com` format of D-215). Ziad confirmed on his phone that the chat opens.
 - No database migrations were added on 7 Dec.
 - Next: wait for Ziad's answers on the open items above. Start the next card only after Ziad says go.
