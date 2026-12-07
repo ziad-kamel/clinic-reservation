@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportSkeleton } from './loading-shapes';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -154,7 +155,7 @@ export function ReportsDashboardScreen() {
           {error}
         </p>
       ) : null}
-      {loading && !data ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null}
+      {loading && !data ? <ReportSkeleton label={t('loading')} /> : null}
 
       {data ? (
         <div

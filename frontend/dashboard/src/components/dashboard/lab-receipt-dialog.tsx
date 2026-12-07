@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -106,7 +107,7 @@ export function LabReceiptDialog({
     <aside role="dialog" aria-label={mode === 'pay' ? t('payTitle') : t('title')} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <div className="flex max-h-full w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg bg-background p-5 shadow-lg print:max-w-[80mm] print:border-0 print:p-0 print:shadow-none">
         {loadError && <p role="alert" className="text-sm text-destructive">{t('errors.load')}</p>}
-        {!receipt && !loadError && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+        {!receipt && !loadError && <DetailSkeleton label={t('loading')} fields={4} />}
         {receipt && (
           <>
             {/* Print only the receipt: hide the rest of the page while printing. */}

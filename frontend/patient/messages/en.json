@@ -257,6 +257,7 @@
     "en": "English"
   },
   "myPrescriptions": {
+    "loading": "Loading…",
     "title": "My prescriptions",
     "subtitle": "Prescriptions from your visits. Download any of them as a PDF.",
     "empty": "You have no prescriptions yet.",

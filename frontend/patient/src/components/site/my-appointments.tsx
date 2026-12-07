@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
+import { AppointmentsSkeleton } from './loading-shapes';
 import { Link } from '@/i18n/navigation';
 
 type Item = {
@@ -76,7 +77,7 @@ export function MyAppointments() {
     return error ? (
       <p role="alert" className="text-destructive">{error}</p>
     ) : (
-      <p className="text-muted-foreground">{t('loading')}</p>
+      <AppointmentsSkeleton label={t('loading')} />
     );
   }
 

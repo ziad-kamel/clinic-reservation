@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -125,7 +126,7 @@ export function SpecialtiesScreen() {
         </p>
       )}
 
-      {items === null && !loadError && <p className="text-muted-foreground">{t('loading')}</p>}
+      {items === null && !loadError && <TableSkeleton label={t('loading')} columns={3} rows={4} />}
       {items && items.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 
       {items && items.length > 0 && (

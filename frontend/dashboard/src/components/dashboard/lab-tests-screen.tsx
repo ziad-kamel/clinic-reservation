@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -350,7 +351,7 @@ export function LabTestsScreen() {
           {rowError}
         </p>
       )}
-      {!items && !loadError && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {!items && !loadError && <TableSkeleton label={t('loading')} columns={4} rows={5} minWidth="min-w-0" />}
       {items && items.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {items && items.length > 0 && (

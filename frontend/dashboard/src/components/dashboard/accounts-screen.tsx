@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -209,7 +210,7 @@ export function AccountsScreen() {
         </p>
       )}
 
-      {accounts === null && !loadError && <p className="text-muted-foreground">{t('loading')}</p>}
+      {accounts === null && !loadError && <TableSkeleton label={t('loading')} columns={5} rows={4} />}
 
       {accounts && accounts.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 

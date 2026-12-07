@@ -1,5 +1,6 @@
 'use client';
 
+import { AppointmentsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -88,6 +89,7 @@ export function MyPrescriptions() {
           {error}
         </p>
       )}
+      {items === null && !error && <AppointmentsSkeleton label={t('loading')} count={2} />}
       {items && items.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 
       {items && items.length > 0 && (

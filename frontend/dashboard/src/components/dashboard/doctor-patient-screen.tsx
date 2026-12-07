@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -108,7 +109,7 @@ export function DoctorPatientScreen({ patientId }: Readonly<{ patientId: string 
   }
 
   if (!record) {
-    return <p className="text-muted-foreground">{t('record.loading')}</p>;
+    return <DetailSkeleton label={t('record.loading')} />;
   }
 
   return (

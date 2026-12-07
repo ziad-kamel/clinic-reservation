@@ -1,5 +1,6 @@
 'use client';
 
+import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -368,7 +369,7 @@ export function OffersScreen() {
           {loadError}
         </p>
       )}
-      {items === null && !loadError && <p className="text-muted-foreground">{t('loading')}</p>}
+      {items === null && !loadError && <ListRowsSkeleton label={t('loading')} count={4} />}
       {items && items.length === 0 && <p className="text-muted-foreground">{t('empty')}</p>}
 
       {items &&

@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -139,7 +140,7 @@ export function LabResultsScreen({ bookingId }: { bookingId: string }) {
           {printError}
         </p>
       )}
-      {!detail && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {!detail && !error && <DetailSkeleton label={t('loading')} fields={4} />}
 
       {detail && items && (
         <div className="rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">

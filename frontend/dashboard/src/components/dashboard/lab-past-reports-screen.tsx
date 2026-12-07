@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -144,7 +145,7 @@ export function LabPastReportsScreen() {
           {patientError}
         </p>
       )}
-      {loadingPatient && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {loadingPatient && <DetailSkeleton label={t('loading')} fields={3} />}
       {printError && (
         <p role="alert" className="text-sm text-destructive">
           {printError}

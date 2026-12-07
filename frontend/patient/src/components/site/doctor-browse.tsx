@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DoctorRateDialog } from './doctor-rate-dialog';
 import { PriceTicket, WorkingDays, type ScheduleWindow } from './doctor-card-parts';
 import { usePatientSession } from './use-patient-session';
+import { DoctorCardsSkeleton } from './loading-shapes';
 
 export type Specialty = { id: string; nameAr: string; nameEn: string };
 export type Doctor = {
@@ -124,7 +125,7 @@ export function DoctorBrowse() {
           {CLINIC_ID ? t('loadError') : t('configError')}
         </p>
       ) : !doctors ? (
-        <p className="text-muted-foreground">{t('loading')}</p>
+        <DoctorCardsSkeleton label={t('loading')} />
       ) : shown.length === 0 ? (
         <p className="text-muted-foreground">{t('noMatch')}</p>
       ) : (

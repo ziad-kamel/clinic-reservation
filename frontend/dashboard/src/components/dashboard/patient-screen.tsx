@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -113,7 +114,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
     );
   }
   if (!patient) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <DetailSkeleton label={t('loading')} />;
   }
 
   const typeName = (type: PatientType) => (locale === 'ar' ? type.nameAr : type.nameEn);

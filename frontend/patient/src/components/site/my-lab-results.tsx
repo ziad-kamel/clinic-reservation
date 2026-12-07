@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { apiBlob, apiFetch, ApiError } from '@/lib/api';
+import { LabResultsSkeleton } from './loading-shapes';
 
 type Test = { nameAr: string; nameEn: string; value: string; flag: 'high' | 'normal' | 'low' | null };
 type Result = { id: string; publishedAt: string | null; tests: Test[] };
@@ -73,7 +74,7 @@ export function MyLabResults() {
 
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {printError && <p role="alert" className="text-sm text-destructive">{printError}</p>}
-      {!items && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {!items && !error && <LabResultsSkeleton label={t('loading')} />}
       {items && items.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {items?.map((result) => (

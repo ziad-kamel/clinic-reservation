@@ -1,5 +1,6 @@
 'use client';
 
+import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -173,6 +174,7 @@ export function BookingsScreen() {
         <h2 id="pending-title" className="text-lg font-semibold text-navy">
           {t('pending.title')}
         </h2>
+        {pending === null && <ListRowsSkeleton label={t('loading')} count={3} />}
         {pending && pending.items.length === 0 && (
           <p className="text-muted-foreground">{t('pending.empty')}</p>
         )}

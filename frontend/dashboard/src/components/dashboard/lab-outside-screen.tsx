@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from './loading-shapes';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -155,7 +156,7 @@ export function LabOutsideScreen() {
           {noteError}
         </p>
       )}
-      {!sheet && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {!sheet && !error && <TableSkeleton label={t('loading')} columns={4} rows={5} minWidth="min-w-0" />}
       {sheet && sheet.groups.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {sheet?.groups.map((group) => (

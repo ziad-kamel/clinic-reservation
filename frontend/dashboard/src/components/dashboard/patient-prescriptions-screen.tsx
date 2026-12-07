@@ -1,5 +1,6 @@
 'use client';
 
+import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -75,6 +76,7 @@ export function PatientPrescriptionsScreen({ patientId }: Readonly<{ patientId: 
           {loadError}
         </p>
       )}
+      {items === null && <ListRowsSkeleton label={t('loading')} count={3} />}
       {items && items.length === 0 && <p className="text-muted-foreground">{t('listEmpty')}</p>}
 
       {items && items.length > 0 && (

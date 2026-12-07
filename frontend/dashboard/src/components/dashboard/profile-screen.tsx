@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -114,7 +115,7 @@ export function ProfileScreen() {
     );
   }
   if (!profile) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <DetailSkeleton label={t('loading')} fields={4} />;
   }
 
   const specialtyName = profile.specialty ? (locale === 'ar' ? profile.specialty.nameAr : profile.specialty.nameEn) : null;
