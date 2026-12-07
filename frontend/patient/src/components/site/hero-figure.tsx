@@ -39,25 +39,28 @@ export function HeroFigure({ className }: { className?: string }) {
   );
 }
 
-// Faint heart-pulse icon for the bottom of the band (desktop only).
+// Heart-pulse icon for the bottom of the band (desktop only). The heart beats, and its pulse line is drawn in light pink.
+// Motion lives in globals.css (.hero-heartbeat, .hero-pulse-line) and is off under reduced motion.
 export function HeroHeartPulse({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="44 266 96 80" fill="none" className={cn('h-16 w-20', className)}>
-      <path
-        d="M90 330 C60 310 50 292 62 282 C74 272 86 280 90 290 C94 280 106 272 118 282 C130 292 120 310 90 330 Z"
-        stroke="#FFFFFF"
-        strokeOpacity="0.35"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M66 302 H80 L86 292 L94 312 L100 302 H114"
-        stroke="#FFFFFF"
-        strokeOpacity="0.35"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g className="hero-heartbeat">
+        <path
+          d="M90 330 C60 310 50 292 62 282 C74 272 86 280 90 290 C94 280 106 272 118 282 C130 292 120 310 90 330 Z"
+          stroke="#FFFFFF"
+          strokeOpacity="0.35"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path
+          className="hero-pulse-line"
+          d="M66 302 H80 L86 292 L94 312 L100 302 H114"
+          stroke="#FBCFE8"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
     </svg>
   );
 }
