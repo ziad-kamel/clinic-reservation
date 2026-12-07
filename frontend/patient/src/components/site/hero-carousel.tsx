@@ -91,7 +91,7 @@ export function HeroCarousel({ welcome }: { welcome: ReactNode }) {
                     <h2 className="mt-3 text-2xl font-semibold leading-snug sm:text-4xl">{title}</h2>
                     <p className="mt-3 text-base text-white/90 sm:text-lg">{body}</p>
                   </div>
-                  <HealthTipArt icon={tip.icon} className="self-end sm:self-center" />
+                  <HealthTipArt icon={tip.icon} className="self-center sm:self-center" />
                 </div>
               </CarouselItem>
             );
