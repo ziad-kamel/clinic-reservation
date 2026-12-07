@@ -32,7 +32,7 @@ export function LandingPage() {
               )}
             </div>
             <HeroFigure className="self-center sm:self-center" />
-            <HeroHeartPulse className="absolute bottom-6 start-8 hidden sm:block" />
+            <HeroHeartPulse className="mx-auto sm:absolute sm:bottom-6 sm:start-8 sm:mx-0" />
           </>
         }
       />
