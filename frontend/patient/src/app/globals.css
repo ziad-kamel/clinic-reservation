@@ -100,49 +100,49 @@
   }
 }
 
-/* Hero heart on the welcome slide: the heart beats, and its pulse line is drawn in light pink. */
+/* Hero heart on the welcome slide: the heart beats once per sweep, and a monitor trace scrolls through it without a break. */
 .hero-heartbeat {
   transform-box: fill-box;
   transform-origin: center;
-  animation: hero-heart-beat 1.6s ease-in-out infinite;
+  animation: hero-heart-beat 2.4s ease-in-out infinite;
 }
 
-.hero-pulse-line {
-  stroke-dasharray: 60;
-  animation: hero-pulse-draw 1.6s ease-in-out infinite;
+.hero-ecg {
+  animation: hero-ecg-sweep 2.4s linear infinite;
 }
 
 @keyframes hero-heart-beat {
   0%,
+  55%,
   100% {
     transform: scale(1);
   }
-  14% {
-    transform: scale(1.12);
-  }
-  28% {
-    transform: scale(1);
-  }
-  42% {
-    transform: scale(1.08);
+  62% {
+    transform: scale(1.06);
   }
   70% {
     transform: scale(1);
   }
+  78% {
+    transform: scale(1.03);
+  }
+  86% {
+    transform: scale(1);
+  }
 }
 
-@keyframes hero-pulse-draw {
+@keyframes hero-ecg-sweep {
   from {
-    stroke-dashoffset: 60;
+    transform: translateX(0);
   }
   to {
-    stroke-dashoffset: 0;
+    transform: translateX(-48px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-heartbeat,
-  .hero-pulse-line {
+  .hero-ecg {
     animation: none;
   }
 }
