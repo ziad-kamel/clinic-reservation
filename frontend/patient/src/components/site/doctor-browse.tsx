@@ -6,6 +6,7 @@ import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { DoctorRateDialog } from './doctor-rate-dialog';
+import { PriceTicket, WorkingDays, type ScheduleWindow } from './doctor-card-parts';
 import { usePatientSession } from './use-patient-session';
 
 export type Specialty = { id: string; nameAr: string; nameEn: string };
@@ -20,6 +21,7 @@ export type Doctor = {
   bookable: boolean;
   averageStars: number | null;
   ratingCount: number;
+  schedule: ScheduleWindow[];
 };
 
 /**
@@ -128,7 +130,7 @@ export function DoctorBrowse() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((d) => (
-            <li key={d.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+            <li key={d.id} className="flex flex-col gap-4 rounded-lg border bg-card p-4">
               <div className="flex gap-4">
                 {d.photoUrl ? (
                   // Doctor photos come from the public bucket (D-211).
@@ -150,37 +152,43 @@ export function DoctorBrowse() {
                   {specialtyName(d) && (
                     <p className="text-sm text-muted-foreground">{specialtyName(d)}</p>
                   )}
-                  {d.bookable ? (
-                    <p className="text-sm">
-                      {t('appointmentPrice')}: {d.price}
-                      {d.consultationPrice !== null && (
-                        <>
-                          {' · '}
-                          {t('consultationPrice')}: {d.consultationPrice}
-                        </>
-                      )}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">{t('notBookable')}</p>
-                  )}
-                  {d.bookable && (
-                    <div className="mt-auto pt-1">
-                      {session.status === 'patient' ? (
-                        <Button asChild size="sm">
-                          <Link href={`/doctors/${d.id}`}>{t('book')}</Link>
-                        </Button>
-                      ) : (
-                        // Not signed in: sign in first, then come back to this doctor's booking.
-                        <Button asChild size="sm">
-                          <Link href={`/login?next=${encodeURIComponent(`/doctors/${d.id}`)}`}>
-                            {t('signInAndBook')}
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
-                  )}
                 </div>
               </div>
+
+              {d.bookable && d.price !== null ? (
+                <PriceTicket
+                  visitLabel={t('appointmentPrice')}
+                  visit={d.price}
+                  consultationLabel={t('consultationPrice')}
+                  consultation={d.consultationPrice}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">{t('notBookable')}</p>
+              )}
+
+              <WorkingDays
+                schedule={d.schedule}
+                locale={locale}
+                label={t('workingDays')}
+                emptyLabel={t('noSchedule')}
+              />
+
+              {d.bookable && (
+                <div>
+                  {session.status === 'patient' ? (
+                    <Button asChild size="sm">
+                      <Link href={`/doctors/${d.id}`}>{t('book')}</Link>
+                    </Button>
+                  ) : (
+                    // Not signed in: sign in first, then come back to this doctor's booking.
+                    <Button asChild size="sm">
+                      <Link href={`/login?next=${encodeURIComponent(`/doctors/${d.id}`)}`}>
+                        {t('signInAndBook')}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                 <span>

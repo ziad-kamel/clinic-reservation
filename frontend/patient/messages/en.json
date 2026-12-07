@@ -81,7 +81,9 @@
     "signInToRate": "Sign in to rate",
     "thanks": "Thank you. Your rating of {doctor} is saved.",
     "loadError": "We could not load the doctors. Please try again.",
-    "configError": "This site is not set up yet. The clinic ID is missing."
+    "configError": "This site is not set up yet. The clinic ID is missing.",
+    "workingDays": "Working days",
+    "noSchedule": "No working days set yet"
   },
   "login": {
     "title": "Patient sign in",
