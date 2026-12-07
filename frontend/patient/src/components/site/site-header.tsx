@@ -9,8 +9,8 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:py-4">
+        <Link href="/" className="order-1 flex items-center gap-2 sm:gap-3">
           {/* Clinic mark (209x240). Decorative, the name is written next to it. */}
           <Image
             src="/brand/clinic-mark.png"
@@ -18,13 +18,15 @@ export async function SiteHeader() {
             width={209}
             height={240}
             priority
-            className="h-10 w-auto"
+            className="h-8 w-auto sm:h-10"
           />
-          <span className="text-lg font-bold text-navy">{t('clinicName')}</span>
+          <span className="text-base font-bold text-navy sm:text-lg">{t('clinicName')}</span>
         </Link>
-        <div className="flex flex-wrap items-center gap-4">
-          <SiteNav />
+        <div className="order-2 ms-auto sm:order-3 sm:ms-0">
           <LanguageSwitcher />
+        </div>
+        <div className="order-3 w-full sm:order-2 sm:ms-auto sm:w-auto">
+          <SiteNav />
         </div>
       </div>
     </header>

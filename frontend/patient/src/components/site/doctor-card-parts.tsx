@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export type ScheduleWindow = { weekday: number; startMinute: number; endMinute: number };
@@ -20,7 +20,10 @@ function clockTime(minute: number, locale: string) {
   }).format(new Date(Date.UTC(2024, 0, 1, 0, minute)));
 }
 
-/** The week as seven fixed chips (working days in teal), with the times in a tooltip on hover or focus. */
+/**
+ * The week as seven fixed day chips (working days in teal). The times open in a tooltip: on hover on a
+ * laptop, and on a tap on a phone, where there is no hover. Tapping again closes it.
+ */
 export function WorkingDays({
   schedule,
   locale,
@@ -33,37 +36,41 @@ export function WorkingDays({
   emptyLabel: string;
 }) {
   const tipId = useId();
+  const [open, setOpen] = useState(false);
   const byDay = new Map<number, ScheduleWindow[]>();
   for (const w of schedule) byDay.set(w.weekday, [...(byDay.get(w.weekday) ?? []), w]);
   const days = [0, 1, 2, 3, 4, 5, 6];
 
   return (
-    <div
-      tabIndex={0}
-      aria-describedby={tipId}
-      className="group relative flex flex-col gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <div className="group relative flex flex-col gap-2">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <ul className="grid grid-cols-7 gap-1">
-        {days.map((weekday) => {
-          const working = byDay.has(weekday);
-          return (
-            <li
-              key={weekday}
-              className={cn(
-                'rounded-md py-1.5 text-center text-xs font-medium',
-                working ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground/60',
-              )}
-            >
-              {dayName(weekday, locale, 'short')}
-            </li>
-          );
-        })}
-      </ul>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={tipId}
+        onClick={() => setOpen((o) => !o)}
+        className="grid grid-cols-7 gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {days.map((weekday) => (
+          <span
+            key={weekday}
+            className={cn(
+              'rounded-md py-1.5 text-center text-xs font-medium',
+              byDay.has(weekday) ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground/60',
+            )}
+          >
+            {dayName(weekday, locale, 'short')}
+          </span>
+        ))}
+      </button>
       <div
         id={tipId}
-        role="tooltip"
-        className="invisible absolute start-0 end-0 top-full z-10 mt-2 flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm opacity-0 shadow-lg transition group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100"
+        role="region"
+        aria-label={label}
+        className={cn(
+          'absolute start-0 end-0 top-full z-10 mt-2 flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm shadow-lg transition',
+          open ? 'visible opacity-100' : 'invisible opacity-0 group-hover:visible group-hover:opacity-100',
+        )}
       >
         {schedule.length === 0 ? (
           <p className="text-muted-foreground">{emptyLabel}</p>
