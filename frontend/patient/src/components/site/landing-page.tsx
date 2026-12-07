@@ -5,6 +5,7 @@ import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
 import { LabBookingPanel } from './lab-booking-panel';
 import { HeroFigure, HeroHeartPulse } from './hero-figure';
+import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
 
 // Home page for everyone, signed in or not (D-209): a clinic card, the offers, the lab test booking (card 12.2), then the doctor cards with search (D-229).
@@ -33,9 +34,15 @@ export function LandingPage() {
 
       <OfferCarousel />
 
-      <LabBookingPanel />
+      <section aria-labelledby="home-lab" className="flex flex-col gap-4">
+        <SectionHeading id="home-lab" title={t('sectionLab')} />
+        <LabBookingPanel />
+      </section>
 
-      <DoctorBrowse />
+      <section aria-labelledby="home-doctors" className="flex flex-col gap-4">
+        <SectionHeading id="home-doctors" title={t('sectionDoctors')} />
+        <DoctorBrowse />
+      </section>
     </section>
   );
 }

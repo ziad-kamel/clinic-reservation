@@ -62,7 +62,10 @@
   "landing": {
     "phraseLead": "احجز زيارتك",
     "phraseHighlight": "في خطوات بسيطة.",
-    "welcomeBack": "أهلًا بعودتك، {name}."
+    "welcomeBack": "أهلًا بعودتك، {name}.",
+    "sectionOffers": "عروض خاصة بك",
+    "sectionLab": "احجز تحاليلك",
+    "sectionDoctors": "نخبة أطبائنا"
   },
   "doctorCards": {
     "searchName": "ابحث باسم الطبيب",
