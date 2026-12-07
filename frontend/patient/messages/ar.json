@@ -71,7 +71,8 @@
     "sectionDoctors": "نخبة أطبائنا",
     "tipsHeader": "معلومات طبية لصحتك",
     "sectionTips": "نصائح صحية",
-    "goToSlide": "انتقل إلى الشريحة {n}"
+    "goToSlide": "انتقل إلى الشريحة {n}",
+    "readMoreSource": "اقرأ المزيد على ميدلاين بلس"
   },
   "doctorCards": {
     "searchName": "ابحث باسم الطبيب",

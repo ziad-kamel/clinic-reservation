@@ -71,7 +71,8 @@
     "sectionDoctors": "Our elite doctors",
     "tipsHeader": "Medical info for your health",
     "sectionTips": "Health tips",
-    "goToSlide": "Go to slide {n}"
+    "goToSlide": "Go to slide {n}",
+    "readMoreSource": "Read more on MedlinePlus (English)"
   },
   "doctorCards": {
     "searchName": "Search by doctor name",

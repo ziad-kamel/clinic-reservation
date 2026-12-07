@@ -12,6 +12,9 @@ import { cn } from '@/lib/utils';
 import { HealthTipArt } from './health-tip-art';
 import { HEALTH_TIPS } from './health-tips';
 
+// English summary and source link for a tip, from /api/health-tips (MedlinePlus). Arabic never uses it.
+type TipSummary = { id: string; summaryEn: string | null; sourceUrl: string | null };
+
 // Interval between slides, in milliseconds (same rhythm as the offers carousel).
 const ROTATE_MS = 7000;
 
@@ -34,11 +37,26 @@ export function HeroCarousel({ welcome }: { welcome: ReactNode }) {
   const [tips, setTips] = useState(HEALTH_TIPS);
   const [api, setApi] = useState<CarouselApi>();
   const [index, setIndex] = useState(0);
+  const [summaries, setSummaries] = useState<Record<string, TipSummary>>({});
   const slideCount = tips.length + 1;
 
   // Shuffle after mount (not during render) so server and client markup match.
   useEffect(() => {
     setTips(shuffle(HEALTH_TIPS));
+  }, []);
+
+  // English summaries from the server route. If it fails, every tip keeps its approved English text.
+  useEffect(() => {
+    let active = true;
+    fetch('/api/health-tips')
+      .then((res) => (res.ok ? (res.json() as Promise<TipSummary[]>) : []))
+      .then((list) => {
+        if (active) setSummaries(Object.fromEntries(list.map((s) => [s.id, s])));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Track the visible slide so the dots follow the timer and the swipe.
@@ -82,7 +100,9 @@ export function HeroCarousel({ welcome }: { welcome: ReactNode }) {
 
           {tips.map((tip) => {
             const title = locale === 'ar' ? tip.titleAr : tip.titleEn;
-            const body = locale === 'ar' ? tip.bodyAr : tip.bodyEn;
+            // English: the MedlinePlus sentence when the server has one, else the approved line. Arabic: approved only.
+            const summary = locale === 'en' ? summaries[tip.id] : undefined;
+            const body = locale === 'ar' ? tip.bodyAr : (summary?.summaryEn ?? tip.bodyEn);
             return (
               <CarouselItem key={tip.id} className="relative">
                 <div className="flex flex-col gap-6 p-6 sm:min-h-[380px] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
@@ -90,6 +110,16 @@ export function HeroCarousel({ welcome }: { welcome: ReactNode }) {
                     <p className="text-lg font-bold text-[#40e0d0] sm:text-xl">{t('tipsHeader')}</p>
                     <h2 className="mt-3 text-2xl font-semibold leading-snug sm:text-4xl">{title}</h2>
                     <p className="mt-3 text-base text-white/90 sm:text-lg">{body}</p>
+                    {summary?.summaryEn && summary.sourceUrl && (
+                      <a
+                        href={summary.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-block text-sm text-[#40e0d0] underline underline-offset-4"
+                      >
+                        {t('readMoreSource')}
+                      </a>
+                    )}
                   </div>
                   <HealthTipArt icon={tip.icon} className="self-center sm:self-center" />
                 </div>
