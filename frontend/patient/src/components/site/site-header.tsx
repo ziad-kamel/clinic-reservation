@@ -10,16 +10,17 @@ export async function SiteHeader() {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" aria-label={t('clinicName')} className="flex items-center">
-          {/* Clinic logo (the name and tagline are part of the image). Height 48px, width follows the 250x87 ratio. */}
+        <Link href="/" className="flex items-center gap-3">
+          {/* Clinic mark (209x240). Decorative, the name is written next to it. */}
           <Image
-            src="/brand/clinic-logo.png"
-            alt={t('clinicName')}
-            width={250}
-            height={87}
+            src="/brand/clinic-mark.png"
+            alt=""
+            width={209}
+            height={240}
             priority
-            className="h-12 w-auto"
+            className="h-10 w-auto"
           />
+          <span className="text-lg font-bold text-navy">{t('clinicName')}</span>
         </Link>
         <div className="flex flex-wrap items-center gap-4">
           <SiteNav />
