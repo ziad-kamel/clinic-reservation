@@ -39,25 +39,37 @@ export function HeroFigure({ className }: { className?: string }) {
   );
 }
 
-// Faint heart-pulse icon for the bottom of the band (desktop only).
+const HEART_PATH =
+  'M90 330 C60 310 50 292 62 282 C74 272 86 280 90 290 C94 280 106 272 118 282 C130 292 120 310 90 330 Z';
+
+// One monitor cycle, 48 units wide, in relative moves: flat line, a small bump, then the spike.
+const ECG_CYCLE = 'h14 l4-5 l3 5 h3 l3-12 l4 28 l3-16 h6 l3-4 l3 4 h2';
+// Four cycles from x=40. The trace moves one cycle (48 units) and then repeats, so the loop is seamless.
+const ECG_PATH = `M40 302 ${Array.from({ length: 4 }, () => ECG_CYCLE).join(' ')}`;
+
+// Heart-pulse icon for the bottom of the band (desktop only). The heart beats slowly, and a light red-pink
+// monitor trace scrolls through it, clipped to the heart. Motion lives in globals.css and is off under reduced motion.
 export function HeroHeartPulse({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="44 266 96 80" fill="none" className={cn('h-16 w-20', className)}>
-      <path
-        d="M90 330 C60 310 50 292 62 282 C74 272 86 280 90 290 C94 280 106 272 118 282 C130 292 120 310 90 330 Z"
-        stroke="#FFFFFF"
-        strokeOpacity="0.35"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M66 302 H80 L86 292 L94 312 L100 302 H114"
-        stroke="#FFFFFF"
-        strokeOpacity="0.35"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <defs>
+        <clipPath id="hero-heart-clip">
+          <path d={HEART_PATH} />
+        </clipPath>
+      </defs>
+      <g className="hero-heartbeat">
+        <path d={HEART_PATH} stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="3" strokeLinejoin="round" />
+        <g clipPath="url(#hero-heart-clip)">
+          <path
+            className="hero-ecg"
+            d={ECG_PATH}
+            stroke="#FF9EB0"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </g>
     </svg>
   );
 }
