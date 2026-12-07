@@ -60,7 +60,8 @@
     "close": "Close"
   },
   "landing": {
-    "phrase": "We have a cure for all your problems.",
+    "phraseLead": "Book your visit",
+    "phraseHighlight": "in a few taps.",
     "welcomeBack": "Welcome back, {name}."
   },
   "doctorCards": {

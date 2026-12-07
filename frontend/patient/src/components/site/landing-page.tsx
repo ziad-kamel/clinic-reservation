@@ -14,11 +14,14 @@ export function LandingPage() {
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band from the Figma "Patient home" frame: navy to teal, the existing phrase kept as is (wording still open). Figure approved 7 Dec 2026. */}
+      {/* Hero band from the Figma "Patient home" frame: navy to teal. Phrase option 2 (warm, amber key phrase) picked by ziad 7 Dec 2026. Figure approved 7 Dec 2026. */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:p-10">
         <HeroFigure />
         <div className="relative">
-          <p className="text-2xl font-semibold leading-snug sm:text-4xl">{t('phrase')}</p>
+          <p className="text-2xl font-semibold leading-snug sm:text-4xl">
+            {t('phraseLead')}{' '}
+            <span className="text-amber-300">{t('phraseHighlight')}</span>
+          </p>
           {session.status === 'patient' && (
             <p className="mt-3 text-base text-bright-teal sm:text-lg">
               {t('welcomeBack', { name: session.name })}
