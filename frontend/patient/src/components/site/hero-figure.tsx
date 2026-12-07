@@ -1,26 +1,63 @@
-// Decorative figure for the home hero band (Figma concept A, "Pulse line and rings", approved by ziad 7 Dec 2026).
-// Sits on the end side of the band; mirrored in RTL so it stays on the side away from the text. Purely decorative. On phones it sits low and faint so the text stays readable.
-export function HeroFigure() {
+import { cn } from '@/lib/utils';
+
+// Decorative art for the home hero (Figma concept D, "Arched panel (own art)", approved by ziad 7 Dec 2026).
+// Our own art, not the reference site's. Coordinates match the Figma frame, cropped to the panel and its badges.
+// Sits at the end side of the band through flex order, so it moves to the left in Arabic with no mirroring.
+export function HeroFigure({ className }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 1152 483"
+      viewBox="600 40 420 300"
       fill="none"
-      preserveAspectRatio="xMaxYMid slice"
-      className="pointer-events-none absolute bottom-0 end-0 h-2/3 w-1/2 opacity-40 rtl:scale-x-[-1] sm:inset-y-0 sm:h-full sm:w-3/5 sm:opacity-100"
+      className={cn('h-auto w-44 shrink-0 sm:w-[300px] lg:w-[420px]', className)}
     >
-      <circle cx="960" cy="240" r="210" stroke="#FFFFFF" strokeOpacity="0.18" strokeWidth="2" />
-      <circle cx="960" cy="240" r="140" stroke="#FFFFFF" strokeOpacity="0.12" strokeWidth="2" />
-      <circle cx="960" cy="240" r="70" fill="#2DD4BF" fillOpacity="0.22" />
       <path
-        d="M700 340 H790 L815 290 L845 395 L875 200 L905 340 H1000"
-        stroke="#2DD4BF"
-        strokeWidth="5"
+        d="M640 220 A180 180 0 0 1 1000 220 V318 Q1000 340 978 340 H662 Q640 340 640 318 Z"
+        fill="#E6FAF8"
+        fillOpacity="0.95"
+      />
+      <path d="M788 130 V196 Q788 256 834 256 Q880 256 880 196 V130" stroke="#0B2A4A" strokeWidth="10" strokeLinecap="round" />
+      <path d="M834 256 V282" stroke="#0B2A4A" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="834" cy="298" r="16" stroke="#0F9D8F" strokeWidth="10" />
+      <rect x="872" y="206" width="84" height="104" rx="12" fill="#FFFFFF" />
+      <path d="M888 232 L896 240 L910 224" stroke="#0F9D8F" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="888" y="256" width="52" height="7" rx="3.5" fill="#0B2A4A" fillOpacity="0.35" />
+      <rect x="888" y="272" width="40" height="7" rx="3.5" fill="#0B2A4A" fillOpacity="0.2" />
+      <rect x="600" y="60" width="76" height="76" rx="20" fill="#FFFFFF" />
+      <rect x="608" y="90" width="60" height="16" rx="6" fill="#0F9D8F" />
+      <rect x="630" y="68" width="16" height="60" rx="6" fill="#0F9D8F" />
+      <rect x="900" y="70" width="120" height="64" rx="16" fill="#FFFFFF" />
+      <path
+        d="M914 102 H936 L944 88 L954 116 L962 102 H1006"
+        stroke="#0F9D8F"
+        strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M960 212 V268 M932 240 H988" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Faint heart-pulse icon for the bottom of the band (desktop only).
+export function HeroHeartPulse({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="44 266 96 80" fill="none" className={cn('h-16 w-20', className)}>
+      <path
+        d="M90 330 C60 310 50 292 62 282 C74 272 86 280 90 290 C94 280 106 272 118 282 C130 292 120 310 90 330 Z"
+        stroke="#FFFFFF"
+        strokeOpacity="0.35"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M66 302 H80 L86 292 L94 312 L100 302 H114"
+        stroke="#FFFFFF"
+        strokeOpacity="0.35"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
