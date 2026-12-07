@@ -762,3 +762,41 @@ Phase 10 is complete. Cards 10.1 to 10.10 are marked done on Trello.
 - Phase 8 WhatsApp Cloud API stays deferred (D-202) until the Meta Business account exists.
 - Phase 9.2 production Supabase, 9.3 hosting (D-204) and 9.5 go-live rehearsal stay on hold.
 - Card 12.3 "status" checklist item was dropped on 4 Dec. Ziad may delete it on Trello by hand.
+
+## 7 Dec 2026: patient home and doctor cards (UI polish)
+
+No migrations today. The PRs merged to main on 7 Dec are listed below, all by Ziad.
+
+### Work done today (all merged to main)
+- PR 156: hero art, wider layout, doctor card days and prices, section headings, header mark, and the Arabic and English phrase option 2 in turquoise.
+- PR 158: medical history save fix (error P2028, the database transaction start wait is longer).
+- PR 159: the rating row is pinned to the bottom of each doctor card.
+- PR 160: doctor card week chips show the times in a hover tooltip. On phones, a tap opens the week times. The mobile header is more compact.
+- PR 162: a beating heart in the hero, with a light red-pink monitor trace. Mobile centering fixed. Reduced motion respected.
+- PR 163: seven dummy doctors for testing (doctor5 to doctor11 at `@dev.clinic.local`, names "Dr. Demo ...", no photos). Separate seed script, `npm run db:seed:doctors -w @clinic/backend`.
+- PR 164: shadcn skeleton loading states in both dashboards. Each loading area has its own skeleton shape, and a screen-reader label.
+
+### Closed, not merged
+- PR 157: folded into PR 156.
+- PR 161: health tips carousel on the patient home hero. Dropped by Ziad. Branch `claude/health-tips-carousel` is still on GitHub, Ziad to delete it.
+
+### Dev steps for Ziad
+- Run `npm run db:deploy` if the dev database is behind. There are no new migrations today, but check after pulling.
+- Run the dummy doctor seed once on the dev database, after `npm run db:seed`. On Windows: `$env:DEV_SEED_CONFIRM="yes"` on one line, then `npm run db:seed:doctors -w @clinic/backend` on the next. Claude does not run it against any database.
+
+### Open for Ziad
+- Header mark and the "Alex Clinic" name: merged before Ziad confirmed them.
+- Browser tab title is still "Clinic Reservation".
+- Currency unit for prices (the Arabic symbol or EGP).
+- Doctor working days on the doctor's own page.
+- "Our elite doctors" heading wording (new in PR 156).
+- The lab card shows "Lab tests" twice (duplicate title).
+- Staff dashboard width is still the old width.
+- The landing phrase "We have a cure for all your problems" was replaced by the option 2 phrase in PR 156. Ziad has not confirmed the wording. Check it against the Egypt medical advertising rules before go-live.
+- The 5 Dec open items still stand: Arabic contact labels (PR 153), dashboard sidebar and "Today's patients" list, Trello phase 13 cards 2 to 14, Dev Supabase region, lab role access for admin (D-234), SRS PDF regeneration, Phase 8 deferred (D-202), phase 9.2, 9.3 and 9.5 on hold.
+
+## Checkpoint: end of 7 Dec 2026
+
+- Merged today: PRs 156, 158, 159, 160, 162, 163, 164. Closed unmerged: PRs 157 and 161.
+- No database migrations were added on 7 Dec.
+- Next: wait for Ziad's answers on the open items above. Start the next card only after Ziad says go.
