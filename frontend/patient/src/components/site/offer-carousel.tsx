@@ -14,6 +14,7 @@ import {
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
+import { SectionHeading } from './section-heading';
 
 type ActiveOffer = {
   id: string;
@@ -34,6 +35,7 @@ const ROTATE_MS = 7000;
 // Built on the shadcn carousel (embla): arrows, dots and the timed rotation all drive the same embla instance.
 export function OfferCarousel() {
   const t = useTranslations('offers');
+  const tLanding = useTranslations('landing');
   const locale = useLocale();
   const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
   const [api, setApi] = useState<CarouselApi>();
@@ -79,7 +81,8 @@ export function OfferCarousel() {
   const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <section aria-label={t('title')} className="flex flex-col gap-3">
+    <section aria-labelledby="home-offers" className="flex flex-col gap-4">
+      <SectionHeading id="home-offers" title={tLanding('sectionOffers')} />
       <Carousel setApi={setApi} opts={{ direction, align: 'start' }} className="w-full">
         <CarouselContent>
           {offers.map((offer) => (

@@ -1,4 +1,7 @@
 {
+  "header": {
+    "clinicName": "Alex Clinic"
+  },
   "meta": {
     "title": "Clinic Reservation",
     "description": "Book and manage your clinic visits"
@@ -60,8 +63,12 @@
     "close": "Close"
   },
   "landing": {
-    "phrase": "We have a cure for all your problems.",
-    "welcomeBack": "Welcome back, {name}."
+    "phraseLead": "Book your visit",
+    "phraseHighlight": "in a few taps.",
+    "welcomeBack": "Welcome back, {name}.",
+    "sectionOffers": "Offers for you",
+    "sectionLab": "Book your lab tests",
+    "sectionDoctors": "Our elite doctors"
   },
   "doctorCards": {
     "searchName": "Search by doctor name",
@@ -80,7 +87,9 @@
     "signInToRate": "Sign in to rate",
     "thanks": "Thank you. Your rating of {doctor} is saved.",
     "loadError": "We could not load the doctors. Please try again.",
-    "configError": "This site is not set up yet. The clinic ID is missing."
+    "configError": "This site is not set up yet. The clinic ID is missing.",
+    "workingDays": "Working days",
+    "noSchedule": "No working days set yet"
   },
   "login": {
     "title": "Patient sign in",

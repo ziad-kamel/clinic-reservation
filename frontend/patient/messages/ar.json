@@ -1,4 +1,7 @@
 {
+  "header": {
+    "clinicName": "Alex Clinic"
+  },
   "meta": {
     "title": "حجز العيادة",
     "description": "احجز زياراتك للعيادة وأدرها"
@@ -60,8 +63,12 @@
     "close": "إغلاق"
   },
   "landing": {
-    "phrase": "عندنا علاج لكل مشكلاتك.",
-    "welcomeBack": "أهلًا بعودتك، {name}."
+    "phraseLead": "احجز زيارتك",
+    "phraseHighlight": "في خطوات بسيطة.",
+    "welcomeBack": "أهلًا بعودتك، {name}.",
+    "sectionOffers": "عروض خاصة بك",
+    "sectionLab": "احجز تحاليلك",
+    "sectionDoctors": "نخبة أطبائنا"
   },
   "doctorCards": {
     "searchName": "ابحث باسم الطبيب",
@@ -80,7 +87,9 @@
     "signInToRate": "سجّل الدخول للتقييم",
     "thanks": "شكرًا لك. تم حفظ تقييمك لـ {doctor}.",
     "loadError": "تعذر تحميل الأطباء. حاول مرة أخرى.",
-    "configError": "هذا الموقع غير مُعدّ بعد. معرّف العيادة غير موجود."
+    "configError": "هذا الموقع غير مُعدّ بعد. معرّف العيادة غير موجود.",
+    "workingDays": "أيام العمل",
+    "noSchedule": "لم تُحدَّد أيام العمل بعد"
   },
   "login": {
     "title": "تسجيل دخول المريض",
