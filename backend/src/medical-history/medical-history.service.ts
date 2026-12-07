@@ -19,6 +19,14 @@ const VERSION_SELECT = {
   createdAt: true,
 } as const;
 
+/**
+ * Prisma's default for an interactive transaction is a 2 s wait for a pooled connection (`maxWait`)
+ * and a 5 s run time (`timeout`). From a distant database, or when the pool is busy, the wait can
+ * run past 2 s and the save fails with P2028 before any row is written. The save is two short
+ * statements, so a longer wait is safe and only changes the failure case.
+ */
+const SAVE_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const;
+
 type VersionRow = { id: string; version: number; createdAt: Date } & Record<Section, string>;
 
 function toApi(row: VersionRow | null) {
@@ -74,7 +82,7 @@ export class MedicalHistoryService {
           },
           select: VERSION_SELECT,
         });
-      });
+      }, SAVE_TRANSACTION_OPTIONS);
     } catch (err) {
       // Two saves from two screens at once: the unique (patient, version) index refuses the second.
       if ((err as { code?: string }).code === 'P2002') {
