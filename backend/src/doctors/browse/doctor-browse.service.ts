@@ -29,6 +29,11 @@ export class DoctorBrowseService {
           photoPath: true,
           specialty: { select: { id: true, nameAr: true, nameEn: true } },
           user: { select: { fullName: true } },
+          // Weekly working windows, shown on the card (clinic local time, weekday 0 = Sunday).
+          schedules: {
+            select: { weekday: true, startMinute: true, endMinute: true },
+            orderBy: [{ weekday: 'asc' }, { startMinute: 'asc' }],
+          },
         },
       }),
       this.prisma.$queryRaw<RatingStatRow[]>`
@@ -48,6 +53,7 @@ export class DoctorBrowseService {
         bookable: row.price !== null && row.slotMinutes !== null,
         averageStars: stat ? Number(stat.avg_stars) : null,
         ratingCount: stat ? stat.rating_count : 0,
+        schedule: row.schedules.map((w) => ({ weekday: w.weekday, startMinute: w.startMinute, endMinute: w.endMinute })),
       };
     });
     // Highest rated first (card 5.2, BR-8).
