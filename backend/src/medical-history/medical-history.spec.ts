@@ -72,6 +72,12 @@ describe('medical history (card 2.2)', () => {
     expect(result.version).toBe(3);
   });
 
+  it("the save transaction waits up to 10 s for a pooled connection, not Prisma's 2 s default (P2028)", async () => {
+    const { service, prisma } = build({ last: { version: 2 } });
+    await service.save(patient, input);
+    expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), { maxWait: 10_000, timeout: 15_000 });
+  });
+
   it('the first save is version 1', async () => {
     const { service, tx } = build({ last: null });
     await service.save(patient, input);
