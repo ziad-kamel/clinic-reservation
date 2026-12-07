@@ -68,7 +68,10 @@
     "welcomeBack": "أهلًا بعودتك، {name}.",
     "sectionOffers": "عروض خاصة بك",
     "sectionLab": "احجز تحاليلك",
-    "sectionDoctors": "نخبة أطبائنا"
+    "sectionDoctors": "نخبة أطبائنا",
+    "tipsHeader": "معلومات طبية لصحتك",
+    "sectionTips": "نصائح صحية",
+    "goToSlide": "انتقل إلى الشريحة {n}"
   },
   "doctorCards": {
     "searchName": "ابحث باسم الطبيب",

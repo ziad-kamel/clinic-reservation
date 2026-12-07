@@ -68,7 +68,10 @@
     "welcomeBack": "Welcome back, {name}.",
     "sectionOffers": "Offers for you",
     "sectionLab": "Book your lab tests",
-    "sectionDoctors": "Our elite doctors"
+    "sectionDoctors": "Our elite doctors",
+    "tipsHeader": "Medical info for your health",
+    "sectionTips": "Health tips",
+    "goToSlide": "Go to slide {n}"
   },
   "doctorCards": {
     "searchName": "Search by doctor name",
