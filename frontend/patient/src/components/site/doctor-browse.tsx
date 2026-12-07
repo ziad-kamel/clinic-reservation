@@ -190,7 +190,7 @@ export function DoctorBrowse() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                 <span>
                   {d.ratingCount > 0 && d.averageStars !== null
                     ? t('ratingLabel', { average: d.averageStars.toFixed(1), count: d.ratingCount })
