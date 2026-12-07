@@ -10,7 +10,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-auto border-t bg-muted/40">
-      <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground">
         {hasContact && (
           <div className="mb-2 flex flex-col gap-1">
             <p className="font-semibold text-foreground">{c('heading')}</p>
