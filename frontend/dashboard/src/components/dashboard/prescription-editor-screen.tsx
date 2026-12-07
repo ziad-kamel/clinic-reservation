@@ -1,5 +1,6 @@
 'use client';
 
+import { DetailSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -246,7 +247,7 @@ export function PrescriptionEditorScreen({ appointmentId }: Readonly<{ appointme
     );
   }
   if (!data) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <DetailSkeleton label={t('loading')} fields={4} />;
   }
 
   const { appointment, prescription } = data;

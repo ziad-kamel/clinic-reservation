@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
+import { FormFieldsSkeleton } from './loading-shapes';
 
 const SECTION_KEYS = ['allergies', 'chronicConditions', 'currentMedications', 'pastSurgeries', 'notes'] as const;
 type SectionKey = (typeof SECTION_KEYS)[number];
@@ -84,7 +85,7 @@ export function MedicalHistoryForm() {
     );
   }
   if (!current) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <FormFieldsSkeleton label={t('loading')} />;
   }
 
   return (

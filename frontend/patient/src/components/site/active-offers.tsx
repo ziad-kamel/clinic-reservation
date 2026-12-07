@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
+import { OfferCardsSkeleton } from './loading-shapes';
 
 type ActiveOffer = {
   id: string;
@@ -41,7 +42,7 @@ export function ActiveOffers() {
     return <p role="alert" className="text-destructive">{error}</p>;
   }
   if (!offers) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <OfferCardsSkeleton label={t('loading')} />;
   }
 
   const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true });

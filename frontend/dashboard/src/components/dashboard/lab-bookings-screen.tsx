@@ -1,5 +1,6 @@
 'use client';
 
+import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -147,7 +148,7 @@ export function LabBookingsScreen() {
       )}
 
       {list === null ? (
-        <p className="text-sm text-muted-foreground">{t('loading')}</p>
+        <ListRowsSkeleton label={t('loading')} count={4} />
       ) : list.total === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (

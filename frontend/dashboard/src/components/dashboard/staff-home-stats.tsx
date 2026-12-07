@@ -1,5 +1,6 @@
 'use client';
 
+import { StatTilesSkeleton } from './loading-shapes';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -31,7 +32,7 @@ export function StaffHomeStats() {
     return <p role="alert" className="text-sm text-destructive">{error}</p>;
   }
   if (!figures) {
-    return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+    return <StatTilesSkeleton label={t('loading')} />;
   }
 
   const day = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {

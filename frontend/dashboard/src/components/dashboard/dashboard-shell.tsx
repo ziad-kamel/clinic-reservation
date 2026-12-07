@@ -1,5 +1,6 @@
 'use client';
 
+import { ShellSkeleton } from './loading-shapes';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -80,7 +81,7 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
   }
 
   if (status === 'loading') {
-    return <p className="p-6 text-muted-foreground">{t('shell.loading')}</p>;
+    return <ShellSkeleton label={t('shell.loading')} />;
   }
 
   if (status === 'error') {

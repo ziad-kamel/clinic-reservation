@@ -1,5 +1,6 @@
 'use client';
 
+import { ListRowsSkeleton } from './loading-shapes';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -100,7 +101,7 @@ export function LabChronicDiseasesScreen() {
           {error}
         </p>
       )}
-      {!items && !error && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+      {!items && !error && <ListRowsSkeleton label={t('loading')} count={4} />}
       {items && items.length === 0 && <p className="text-sm">{t('empty')}</p>}
 
       {items && (

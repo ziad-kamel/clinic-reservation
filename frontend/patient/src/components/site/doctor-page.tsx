@@ -6,6 +6,7 @@ import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { DoctorCalendar } from './doctor-calendar';
 import type { Doctor } from './doctor-browse';
+import { DoctorPageSkeleton } from './loading-shapes';
 
 // One doctor: name, specialty and the calendar of free days and times.
 export function DoctorPage({ id }: { id: string }) {
@@ -28,7 +29,7 @@ export function DoctorPage({ id }: { id: string }) {
     return <p role="alert" className="text-destructive">{error}</p>;
   }
   if (doctor === undefined) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <DoctorPageSkeleton label={t('loading')} />;
   }
   if (doctor === null) {
     return <p role="alert" className="text-destructive">{t('errors.notFound')}</p>;

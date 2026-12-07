@@ -1,5 +1,6 @@
 'use client';
 
+import { PickListSkeleton } from './loading-shapes';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -369,7 +370,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">{t('testsTitle')}</h2>
         {tests === null ? (
-          <p className="text-sm text-muted-foreground">{t('loading')}</p>
+          <PickListSkeleton label={t('loading')} />
         ) : tests.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noTests')}</p>
         ) : (

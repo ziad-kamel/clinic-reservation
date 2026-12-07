@@ -1,5 +1,6 @@
 'use client';
 
+import { TimelineSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -122,6 +123,7 @@ export function DoctorDayScreen() {
         </p>
       )}
 
+      {!day && !loadError && <TimelineSkeleton label={tBookings('loading')} rows={5} />}
       {day && day.items.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
 
       {day && day.items.length > 0 && (

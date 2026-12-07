@@ -339,6 +339,7 @@
     "photoSaved": "Your photo is saved."
   },
   "bookings": {
+    "loading": "Loading…",
     "title": "Bookings",
     "subtitle": "The day's visits by doctor, and the visits waiting for confirmation.",
     "errors": {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import type { Doctor } from './doctor-browse';
 import { BookingPanel } from './booking-panel';
+import { CalendarSkeleton, SlotsSkeleton } from './loading-shapes';
 
 type Slot = { startsAt: string; endsAt: string; free: boolean };
 
@@ -77,7 +78,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
       </div>
 
       {!dates ? (
-        <p className="text-muted-foreground">{t('loading')}</p>
+        <CalendarSkeleton label={t('loading')} />
       ) : (
         <>
           <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-muted-foreground">
@@ -114,7 +115,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
         <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
           <h3 className="font-semibold text-navy">{t('freeSlots', { date: dayFmt.format(new Date(`${selected}T00:00:00Z`)) })}</h3>
           {!slots ? (
-            <p className="text-muted-foreground">{t('loading')}</p>
+            <SlotsSkeleton label={t('loading')} />
           ) : slots.length === 0 ? (
             <p className="text-muted-foreground">{t('noSlots')}</p>
           ) : (

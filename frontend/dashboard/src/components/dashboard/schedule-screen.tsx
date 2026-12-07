@@ -1,5 +1,6 @@
 'use client';
 
+import { TimelineSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -165,7 +166,7 @@ export function ScheduleScreen() {
     );
   }
   if (!windows || !timeOff) {
-    return <p className="text-muted-foreground">{t('loading')}</p>;
+    return <TimelineSkeleton label={t('loading')} rows={5} />;
   }
 
   const inputClass = 'h-10 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';

@@ -14,6 +14,7 @@ import {
 import { apiFetch, ApiError } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { usePatientSession } from './use-patient-session';
+import { LabTestRowsSkeleton } from './loading-shapes';
 
 type Test = { id: string; nameAr: string; nameEn: string; price: number };
 type Line = {
@@ -138,9 +139,7 @@ export function LabBookingPanel() {
           </DialogHeader>
 
           <div className="flex flex-col gap-5">
-            {session.status === 'loading' && (
-              <p className="text-sm text-muted-foreground">{t('loading')}</p>
-            )}
+            {session.status === 'loading' && <LabTestRowsSkeleton label={t('loading')} count={2} />}
 
             {session.status === 'guest' && (
               <p className="text-sm">
@@ -159,7 +158,7 @@ export function LabBookingPanel() {
                 )}
 
                 {tests === null ? (
-                  <p className="text-sm text-muted-foreground">{t('loading')}</p>
+                  <LabTestRowsSkeleton label={t('loading')} />
                 ) : tests.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('noTests')}</p>
                 ) : (

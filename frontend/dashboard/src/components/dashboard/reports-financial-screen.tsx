@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportSkeleton } from './loading-shapes';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -405,7 +406,7 @@ function StatusLine({ error, loading }: { error: string | null; loading: boolean
       </p>
     );
   }
-  return loading ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : null;
+  return loading ? <ReportSkeleton label={t('loading')} /> : null;
 }
 
 /** Net per day for the month, as bars (shadcn chart on recharts). The table below keeps the exact figures. */
