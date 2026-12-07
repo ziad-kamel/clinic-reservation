@@ -1,10 +1,11 @@
+import { useId, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export type ScheduleWindow = { weekday: number; startMinute: number; endMinute: number };
 
 // Weekday name for 0 = Sunday ... 6 = Saturday. 2024-01-07 was a Sunday.
-function dayName(weekday: number, locale: string) {
-  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(
+function dayName(weekday: number, locale: string, style: 'short' | 'long') {
+  return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: 'UTC' }).format(
     new Date(Date.UTC(2024, 0, 7 + weekday)),
   );
 }
@@ -19,7 +20,10 @@ function clockTime(minute: number, locale: string) {
   }).format(new Date(Date.UTC(2024, 0, 1, 0, minute)));
 }
 
-/** The days a doctor works, each with its time ranges beside it (clinic time). */
+/**
+ * The week as seven fixed day chips (working days in teal). The times open in a tooltip: on hover on a
+ * laptop, and on a tap on a phone, where there is no hover. Tapping again closes it.
+ */
 export function WorkingDays({
   schedule,
   locale,
@@ -31,33 +35,62 @@ export function WorkingDays({
   label: string;
   emptyLabel: string;
 }) {
-  if (schedule.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyLabel}</p>;
-  }
+  const tipId = useId();
+  const [open, setOpen] = useState(false);
   const byDay = new Map<number, ScheduleWindow[]>();
   for (const w of schedule) byDay.set(w.weekday, [...(byDay.get(w.weekday) ?? []), w]);
+  const days = [0, 1, 2, 3, 4, 5, 6];
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="group relative flex flex-col gap-2">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <ul className="flex flex-col gap-1.5">
-        {[...byDay.entries()]
-          .sort(([a], [b]) => a - b)
-          .map(([weekday, windows]) => (
-            <li
-              key={weekday}
-              className="flex items-start justify-between gap-3 rounded-md border-s-2 border-primary bg-muted/60 px-3 py-1.5 text-sm"
-            >
-              <span className="font-medium">{dayName(weekday, locale)}</span>
-              <span className="flex flex-col items-end tabular-nums text-muted-foreground">
-                {windows.map((w) => (
-                  <span key={`${w.startMinute}-${w.endMinute}`}>
-                    {clockTime(w.startMinute, locale)} – {clockTime(w.endMinute, locale)}
-                  </span>
-                ))}
-              </span>
-            </li>
-          ))}
-      </ul>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={tipId}
+        onClick={() => setOpen((o) => !o)}
+        className="grid grid-cols-7 gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {days.map((weekday) => (
+          <span
+            key={weekday}
+            className={cn(
+              'rounded-md py-1.5 text-center text-xs font-medium',
+              byDay.has(weekday) ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground/60',
+            )}
+          >
+            {dayName(weekday, locale, 'short')}
+          </span>
+        ))}
+      </button>
+      <div
+        id={tipId}
+        role="region"
+        aria-label={label}
+        className={cn(
+          'absolute start-0 end-0 top-full z-10 mt-2 flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm shadow-lg transition',
+          open ? 'visible opacity-100' : 'invisible opacity-0 group-hover:visible group-hover:opacity-100',
+        )}
+      >
+        {schedule.length === 0 ? (
+          <p className="text-muted-foreground">{emptyLabel}</p>
+        ) : (
+          days
+            .filter((weekday) => byDay.has(weekday))
+            .map((weekday) => (
+              <div key={weekday} className="flex items-start justify-between gap-3">
+                <span className="font-medium">{dayName(weekday, locale, 'long')}</span>
+                <span className="flex flex-col items-end tabular-nums text-muted-foreground">
+                  {(byDay.get(weekday) ?? []).map((w) => (
+                    <span key={`${w.startMinute}-${w.endMinute}`}>
+                      {clockTime(w.startMinute, locale)} – {clockTime(w.endMinute, locale)}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ))
+        )}
+      </div>
     </div>
   );
 }
