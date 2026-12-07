@@ -7,22 +7,19 @@ export function clinicDateOf(instant: Date, timeZone: string): string {
 
 /**
  * Builds the link that hands the patient to WhatsApp with the booking filled in (FR-P5, D-215).
- * It opens https://api.whatsapp.com/send/ with the clinic number in `phone` (digits only) and the message in `text`.
- * The clinic's number is optional until the WhatsApp Business account exists (D-159). Without it there is no `phone`,
- * so WhatsApp opens its own chooser.
+ * It is a wa.me click-to-chat link: https://wa.me/<digits>?text=<message>. On a phone it opens the WhatsApp app
+ * on the clinic's chat; on desktop it opens WhatsApp Web or the desktop app. The clinic's number comes from
+ * `CLINIC_WHATSAPP_NUMBER` (D-255, which replaces the api.whatsapp.com format of D-215). The number is optional until the
+ * WhatsApp Business account exists (D-159). Without it the link is https://wa.me/?text=<message>, which lets WhatsApp
+ * ask which chat to send to.
  */
 export function whatsappHandoffUrl(options: {
   clinicNumber?: string;
   message: string;
 }): string {
   const digits = (options.clinicNumber ?? '').replace(/\D/g, '');
-  const params = [
-    ...(digits ? [`phone=${digits}`] : []),
-    `text=${encodeURIComponent(options.message)}`,
-    'type=custom_url',
-    'app_absent=0',
-  ];
-  return `https://api.whatsapp.com/send/?${params.join('&')}`;
+  const query = `text=${encodeURIComponent(options.message)}`;
+  return digits ? `https://wa.me/${digits}?${query}` : `https://wa.me/?${query}`;
 }
 
 export type HandoffLocale = 'ar' | 'en';
