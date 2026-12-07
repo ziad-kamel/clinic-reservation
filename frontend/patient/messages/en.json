@@ -1,4 +1,7 @@
 {
+  "header": {
+    "clinicName": "Alex Clinic"
+  },
   "meta": {
     "title": "Clinic Reservation",
     "description": "Book and manage your clinic visits"

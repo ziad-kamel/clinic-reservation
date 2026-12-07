@@ -1,4 +1,7 @@
 {
+  "header": {
+    "clinicName": "Alex Clinic"
+  },
   "meta": {
     "title": "حجز العيادة",
     "description": "احجز زياراتك للعيادة وأدرها"
