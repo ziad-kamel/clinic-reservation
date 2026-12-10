@@ -889,3 +889,10 @@ Run `npm run db:deploy` and `npm run db:generate -w @clinic/backend` on dev, the
 7. **Arabic:** switch to Arabic and check the money screens are readable and right to left.
 
 Send me anything that does not match.
+
+## 10 Dec 2026: home tiles match the cash position; change stays out of manager totals (D-269, D-270)
+
+- The staff home money tiles (money in and money out) now show the cash position figures for the day, so they match the cash panel. `GET /staff/home/today` takes its money figures from the same calculation. The patient count is unchanged.
+- The manager's money-out totals stay as they are: change handed back is not included (D-269).
+- Checks: backend suite passes (71 suites, 591 tests), type check and lint pass. The tiles have not been clicked through in a browser yet.
+- For Ziad's manual test: on the staff home page, the Money in and Money out tiles should equal the Money in total and Money out total in the cash position panel for today.
