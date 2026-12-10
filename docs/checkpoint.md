@@ -862,3 +862,9 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - Open for Ziad: a visit completed after its day's paycheck was paid is not in that paycheck, and it has no paycheck of its own because the rule is one per day. Needs a decision.
 - No migration. Nothing to run on dev beyond pulling.
 - Checks: unit test for the lock fields (`paycheck-lock.rules.spec.ts`). Backend money tests pass (4 suites, 10 tests); type check and lint pass. The popup has not been clicked through in a browser yet.
+
+## 10 Dec 2026: late visits roll into the next day's paycheck (D-266)
+
+- A visit completed after its day's doctor paycheck was paid is now paid in the next clinic day's paycheck. This answers the open question in card 14.7. The one-per-day rule and the second-payment block still hold.
+- Each completed visit saves its completion time (`appointments.completed_at`). Migration `20261210140000_visit_completed_at` adds the column, fills it for completed visits from their last update, and updates the completion trigger to set it. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Checks: rule tests (`pay-day.rules.spec.ts`, 6 tests, including the month end and a chain of two rolled days). Backend suite: 71 suites, 592 tests pass; type check and lint pass. The migration ran on a copy of the seeded dev data: all 129 completed visits got a completion time, the trigger stayed enabled, and a test completion set the fee and the time (rolled back).
