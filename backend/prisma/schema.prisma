@@ -319,6 +319,9 @@ model MoneyEntry {
   reason          String?
   relatedUserId   String?   @map("related_user_id") @db.Uuid
   visitCount      Int?      @map("visit_count")
+  /// Doctor paychecks: how many of the visits were appointments and how many consultations (D-263).
+  appointmentVisits  Int? @map("appointment_visits")
+  consultationVisits Int? @map("consultation_visits")
   createdByUserId String    @map("created_by_user_id") @db.Uuid
   isLocked        Boolean   @default(false) @map("is_locked")
   lockedAt        DateTime? @map("locked_at") @db.Timestamptz(3)

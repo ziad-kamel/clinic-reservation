@@ -44,7 +44,8 @@
     "patients": "المرضى",
     "today": "مرضى اليوم",
     "lab": "المختبر",
-    "labBooking": "فحوصات المختبر"
+    "labBooking": "فحوصات المختبر",
+    "paychecks": "مستحقاتي"
   },
   "soon": "قريباً",
   "roles": {
@@ -1072,6 +1073,23 @@
         "taxes_insurance_licences": "ضرائب أو تأمينات أو تراخيص",
         "other": "أخرى"
       }
-    }
+    },
+    "split": "{appointments} موعد، {consultations} استشارة"
+  },
+  "doctorPaychecks": {
+    "title": "مستحقاتي",
+    "hint": "مستحقاتك السابقة، الأحدث أولًا.",
+    "loading": "جارٍ التحميل…",
+    "load": "تعذر تحميل مستحقاتك. حاول مرة أخرى.",
+    "signIn": "سجّل الدخول مرة أخرى.",
+    "pageTotal": "الإجمالي في هذه الصفحة",
+    "empty": "لا توجد مستحقات بعد.",
+    "date": "التاريخ",
+    "amount": "المبلغ",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageOf": "صفحة {page} من {last}",
+    "appointments": "المواعيد",
+    "consultations": "الاستشارات"
   }
 }

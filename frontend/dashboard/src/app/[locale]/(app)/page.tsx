@@ -15,6 +15,7 @@ import {
   UserCog,
   UserRound,
   Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { useSession } from '@/components/dashboard/dashboard-shell';
@@ -40,6 +41,7 @@ const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   profile: UserRound,
   lab: FlaskConical,
   labBooking: CalendarPlus,
+  paychecks: Wallet,
 };
 
 // Home page: an empty welcome for each role, with the modules that role will get.

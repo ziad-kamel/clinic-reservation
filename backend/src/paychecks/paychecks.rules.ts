@@ -11,6 +11,8 @@ export interface PaycheckVisit {
   doctorName: string;
   /** Decimal string such as "300.00", or null when no fee was saved. */
   doctorFee: string | null;
+  /** Appointment or consultation (appointments.kind). */
+  kind: 'appointment' | 'consultation';
 }
 
 export interface DoctorPaycheck {
@@ -19,6 +21,9 @@ export interface DoctorPaycheck {
   doctorName: string;
   /** Completed visits that have a saved fee, and so count toward the total. */
   visitCount: number;
+  /** The visits above that were appointments, and those that were consultations (D-263). */
+  appointmentCount: number;
+  consultationCount: number;
   /** Completed visits with no saved fee. Expected to be zero (the database saves the fee on completion). */
   missingFeeCount: number;
   totalCents: number;
@@ -52,6 +57,8 @@ export function doctorPaychecks(visits: readonly PaycheckVisit[]): DoctorPaychec
           doctorUserId: visit.doctorUserId,
           doctorName: visit.doctorName,
           visitCount: 0,
+          appointmentCount: 0,
+          consultationCount: 0,
           missingFeeCount: 0,
           totalCents: 0,
           total: '0.00',
@@ -64,6 +71,11 @@ export function doctorPaychecks(visits: readonly PaycheckVisit[]): DoctorPaychec
       entry.row.missingFeeCount += 1;
     } else {
       entry.row.visitCount += 1;
+      if (visit.kind === 'consultation') {
+        entry.row.consultationCount += 1;
+      } else {
+        entry.row.appointmentCount += 1;
+      }
       entry.cents += feeToCents(visit.doctorFee);
     }
   }

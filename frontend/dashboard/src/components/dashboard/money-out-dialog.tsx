@@ -27,6 +27,8 @@ type DoctorPaycheck = {
   doctorUserId: string;
   doctorName: string;
   visitCount: number;
+  appointmentCount: number;
+  consultationCount: number;
   missingFeeCount: number;
   total: string;
   savedPaycheck: { id: string } | null;
@@ -169,7 +171,12 @@ export function MoneyOutDialog({ onClose, onSaved }: { onClose: () => void; onSa
                   <span className="font-medium">{doctor.doctorName}</span>
                   <span dir="ltr">{doctor.total}</span>
                 </div>
-                <p className="text-muted-foreground">{t('visits', { count: doctor.visitCount })}</p>
+                <p className="text-muted-foreground">
+                  {t('split', {
+                    appointments: doctor.appointmentCount,
+                    consultations: doctor.consultationCount,
+                  })}
+                </p>
                 {doctor.missingFeeCount > 0 && (
                   <p role="alert" className="text-destructive">
                     {t('missingFee')}

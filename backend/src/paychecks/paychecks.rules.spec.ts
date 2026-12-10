@@ -1,11 +1,11 @@
 import { centsToMoney, doctorPaychecks, feeToCents, type PaycheckVisit } from './paychecks.rules';
 
-const ann: Omit<PaycheckVisit, 'doctorFee'> = {
+const ann: Omit<PaycheckVisit, 'doctorFee' | 'kind'> = {
   doctorId: 'd-ann',
   doctorUserId: 'u-ann',
   doctorName: 'Dr. Ann',
 };
-const bob: Omit<PaycheckVisit, 'doctorFee'> = {
+const bob: Omit<PaycheckVisit, 'doctorFee' | 'kind'> = {
   doctorId: 'd-bob',
   doctorUserId: 'u-bob',
   doctorName: 'Dr. Bob',
@@ -30,9 +30,9 @@ describe('doctor paycheck rules (card 14.2)', () => {
 
   it('sums the saved fee of each completed visit per doctor, at the full price', () => {
     const rows = doctorPaychecks([
-      { ...ann, doctorFee: '300.00' },
-      { ...ann, doctorFee: '300.00' },
-      { ...bob, doctorFee: '250.50' },
+      { ...ann, doctorFee: '300.00', kind: 'appointment' },
+      { ...ann, doctorFee: '300.00', kind: 'consultation' },
+      { ...bob, doctorFee: '250.50', kind: 'appointment' },
     ]);
     expect(rows).toEqual([
       {
@@ -40,6 +40,8 @@ describe('doctor paycheck rules (card 14.2)', () => {
         doctorUserId: 'u-ann',
         doctorName: 'Dr. Ann',
         visitCount: 2,
+        appointmentCount: 1,
+        consultationCount: 1,
         missingFeeCount: 0,
         totalCents: 60000,
         total: '600.00',
@@ -49,6 +51,8 @@ describe('doctor paycheck rules (card 14.2)', () => {
         doctorUserId: 'u-bob',
         doctorName: 'Dr. Bob',
         visitCount: 1,
+        appointmentCount: 1,
+        consultationCount: 0,
         missingFeeCount: 0,
         totalCents: 25050,
         total: '250.50',
@@ -58,18 +62,32 @@ describe('doctor paycheck rules (card 14.2)', () => {
 
   it('keeps cents exact where floating point would drift', () => {
     const rows = doctorPaychecks([
-      { ...ann, doctorFee: '0.10' },
-      { ...ann, doctorFee: '0.20' },
-      { ...ann, doctorFee: '0.30' },
+      { ...ann, doctorFee: '0.10', kind: 'appointment' },
+      { ...ann, doctorFee: '0.20', kind: 'appointment' },
+      { ...ann, doctorFee: '0.30', kind: 'appointment' },
     ]);
     expect(rows[0].totalCents).toBe(60);
     expect(rows[0].total).toBe('0.60');
   });
 
+  it('counts appointments and consultations apart', () => {
+    const rows = doctorPaychecks([
+      { ...ann, doctorFee: '300.00', kind: 'appointment' },
+      { ...ann, doctorFee: '200.00', kind: 'consultation' },
+      { ...ann, doctorFee: '200.00', kind: 'consultation' },
+    ]);
+    expect(rows[0]).toMatchObject({
+      visitCount: 3,
+      appointmentCount: 1,
+      consultationCount: 2,
+      total: '700.00',
+    });
+  });
+
   it('leaves a visit without a saved fee out of the total and counts it', () => {
     const rows = doctorPaychecks([
-      { ...ann, doctorFee: '300.00' },
-      { ...ann, doctorFee: null },
+      { ...ann, doctorFee: '300.00', kind: 'appointment' },
+      { ...ann, doctorFee: null, kind: 'appointment' },
     ]);
     expect(rows[0]).toMatchObject({
       visitCount: 1,
@@ -81,8 +99,8 @@ describe('doctor paycheck rules (card 14.2)', () => {
 
   it('lists doctors by name', () => {
     const rows = doctorPaychecks([
-      { ...bob, doctorFee: '100.00' },
-      { ...ann, doctorFee: '100.00' },
+      { ...bob, doctorFee: '100.00', kind: 'appointment' },
+      { ...ann, doctorFee: '100.00', kind: 'appointment' },
     ]);
     expect(rows.map((row) => row.doctorName)).toEqual(['Dr. Ann', 'Dr. Bob']);
   });

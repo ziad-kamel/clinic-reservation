@@ -44,7 +44,8 @@
     "patients": "Patients",
     "today": "Today's patients",
     "lab": "Laboratory",
-    "labBooking": "Lab tests"
+    "labBooking": "Lab tests",
+    "paychecks": "Paychecks"
   },
   "soon": "Coming soon",
   "roles": {
@@ -1072,6 +1073,23 @@
         "taxes_insurance_licences": "Taxes, insurance or licences",
         "other": "Other"
       }
-    }
+    },
+    "split": "{appointments} appointments, {consultations} consultations"
+  },
+  "doctorPaychecks": {
+    "title": "My paychecks",
+    "hint": "Your past paychecks, newest first.",
+    "loading": "Loading…",
+    "load": "Your paychecks could not be loaded. Please try again.",
+    "signIn": "Please sign in again.",
+    "pageTotal": "Total on this page",
+    "empty": "No paychecks yet.",
+    "date": "Date",
+    "amount": "Amount",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {last}",
+    "appointments": "Appointments",
+    "consultations": "Consultations"
   }
 }
