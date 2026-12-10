@@ -1073,7 +1073,8 @@
         "taxes_insurance_licences": "Taxes, insurance or licences",
         "other": "Other"
       }
-    }
+    },
+    "split": "{appointments} appointments, {consultations} consultations"
   },
   "doctorPaychecks": {
     "title": "My paychecks",
@@ -1084,10 +1085,11 @@
     "pageTotal": "Total on this page",
     "empty": "No paychecks yet.",
     "date": "Date",
-    "visits": "Visits",
     "amount": "Amount",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {last}"
+    "pageOf": "Page {page} of {last}",
+    "appointments": "Appointments",
+    "consultations": "Consultations"
   }
 }

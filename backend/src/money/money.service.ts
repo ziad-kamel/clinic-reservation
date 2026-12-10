@@ -84,6 +84,8 @@ export class MoneyService {
           amount: row.total,
           relatedUserId: row.doctorUserId,
           visitCount: row.visitCount,
+          appointmentVisits: row.appointmentCount,
+          consultationVisits: row.consultationCount,
           createdByUserId: actor.subjectId,
         },
         select: { id: true },

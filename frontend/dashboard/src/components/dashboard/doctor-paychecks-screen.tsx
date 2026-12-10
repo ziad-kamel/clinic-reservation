@@ -20,7 +20,15 @@ type PaycheckPage = {
   pageSize: number;
   total: number;
   pageTotal: string;
-  paychecks: { id: string; date: string; visitCount: number; amount: string; isLocked: boolean }[];
+  paychecks: {
+    id: string;
+    date: string;
+    visitCount: number;
+    appointmentVisits: number | null;
+    consultationVisits: number | null;
+    amount: string;
+    isLocked: boolean;
+  }[];
 };
 
 const PAGE_SIZE = 20;
@@ -78,7 +86,8 @@ export function DoctorPaychecksScreen() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('date')}</TableHead>
-                  <TableHead>{t('visits')}</TableHead>
+                  <TableHead>{t('appointments')}</TableHead>
+                  <TableHead>{t('consultations')}</TableHead>
                   <TableHead className="text-end">{t('amount')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -86,7 +95,8 @@ export function DoctorPaychecksScreen() {
                 {data.paychecks.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell>{dateFormat.format(new Date(`${row.date}T00:00:00Z`))}</TableCell>
-                    <TableCell>{row.visitCount}</TableCell>
+                    <TableCell>{row.appointmentVisits ?? row.visitCount}</TableCell>
+                    <TableCell>{row.consultationVisits ?? 0}</TableCell>
                     <TableCell className="text-end" dir="ltr">
                       {row.amount}
                     </TableCell>

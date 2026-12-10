@@ -840,3 +840,9 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - No migration.
 - Checks: on the seeded dev data, the endpoint returned one doctor's own paychecks, and the other doctor's paycheck was not in the result. Dashboard build, type check and lint pass. Backend tests pass.
 
+## 10 Dec 2026: PR 172 follow-up, visits split by kind
+
+- Each doctor paycheck saves its appointments and consultations counts (D-263). The doctor's page and the staff popup show the split; the total is unchanged.
+- Migration `20261210120000_paycheck_visit_kinds`. It fills older paychecks from their day's visits. It switches off the lock trigger for that one fill, then on again, so already-paid paychecks get their counts too. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Checks: rules tests for the split. On a copy of the seeded dev data, the migration filled the locked and unlocked paychecks correctly, the lock trigger was back on afterwards, and the schema matches the database. Backend tests pass (68 suites, 583 tests). Dashboard build passes.
+

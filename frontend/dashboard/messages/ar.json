@@ -1073,7 +1073,8 @@
         "taxes_insurance_licences": "ضرائب أو تأمينات أو تراخيص",
         "other": "أخرى"
       }
-    }
+    },
+    "split": "{appointments} موعد، {consultations} استشارة"
   },
   "doctorPaychecks": {
     "title": "مستحقاتي",
@@ -1084,10 +1085,11 @@
     "pageTotal": "الإجمالي في هذه الصفحة",
     "empty": "لا توجد مستحقات بعد.",
     "date": "التاريخ",
-    "visits": "الزيارات",
     "amount": "المبلغ",
     "previous": "السابق",
     "next": "التالي",
-    "pageOf": "صفحة {page} من {last}"
+    "pageOf": "صفحة {page} من {last}",
+    "appointments": "المواعيد",
+    "consultations": "الاستشارات"
   }
 }

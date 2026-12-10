@@ -26,6 +26,7 @@ export class PaychecksService {
       select: {
         doctorId: true,
         doctorFee: true,
+        kind: true,
         doctor: { select: { userId: true, user: { select: { fullName: true } } } },
       },
     });
@@ -36,6 +37,7 @@ export class PaychecksService {
         doctorUserId: visit.doctor.userId,
         doctorName: visit.doctor.user.fullName,
         doctorFee: visit.doctorFee === null ? null : visit.doctorFee.toFixed(2),
+        kind: visit.kind === 'consultation' ? 'consultation' : 'appointment',
       })),
     );
 
@@ -51,6 +53,8 @@ export class PaychecksService {
         relatedUserId: true,
         amount: true,
         visitCount: true,
+        appointmentVisits: true,
+        consultationVisits: true,
         isLocked: true,
         lockedAt: true,
       },
@@ -69,6 +73,8 @@ export class PaychecksService {
                 id: entry.id,
                 amount: entry.amount.toFixed(2),
                 visitCount: entry.visitCount,
+                appointmentVisits: entry.appointmentVisits,
+                consultationVisits: entry.consultationVisits,
                 isLocked: entry.isLocked,
                 lockedAt: entry.lockedAt?.toISOString() ?? null,
               }
@@ -95,7 +101,15 @@ export class PaychecksService {
         orderBy: [{ entryDate: 'desc' }, { createdAt: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        select: { id: true, entryDate: true, amount: true, visitCount: true, isLocked: true },
+        select: {
+          id: true,
+          entryDate: true,
+          amount: true,
+          visitCount: true,
+          appointmentVisits: true,
+          consultationVisits: true,
+          isLocked: true,
+        },
       }),
     ]);
     const sumCents = rows.reduce((cents, row) => cents + feeToCents(row.amount.toFixed(2)), 0);
@@ -108,6 +122,8 @@ export class PaychecksService {
         id: row.id,
         date: row.entryDate.toISOString().slice(0, 10),
         visitCount: row.visitCount ?? 0,
+        appointmentVisits: row.appointmentVisits,
+        consultationVisits: row.consultationVisits,
         amount: row.amount.toFixed(2),
         isLocked: row.isLocked,
       })),
