@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { rangeWindow, todayIn } from '../reports/report-window';
 import { PrismaService } from '../prisma/prisma.service';
-import { doctorPaychecks } from './paychecks.rules';
+import type { AuthUser } from '../auth/auth.types';
+import { centsToMoney, doctorPaychecks, feeToCents } from './paychecks.rules';
 
 /**
  * Computes each doctor's paycheck for one clinic day (card 14.2, D-259). Read only: staff confirm and pay
@@ -74,6 +75,42 @@ export class PaychecksService {
             : null,
         };
       }),
+    };
+  }
+
+  /**
+   * The signed-in doctor's own saved paychecks, newest first, one page at a time (card 14.5). Only rows whose
+   * related user is this doctor are read, so no other doctor's pay is ever returned.
+   */
+  async listForDoctor(actor: AuthUser, page: number, pageSize: number) {
+    const where = {
+      clinicId: actor.clinicId,
+      category: 'doctor_paycheck',
+      relatedUserId: actor.subjectId,
+    };
+    const [total, rows] = await Promise.all([
+      this.prisma.moneyEntry.count({ where }),
+      this.prisma.moneyEntry.findMany({
+        where,
+        orderBy: [{ entryDate: 'desc' }, { createdAt: 'desc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: { id: true, entryDate: true, amount: true, visitCount: true, isLocked: true },
+      }),
+    ]);
+    const sumCents = rows.reduce((cents, row) => cents + feeToCents(row.amount.toFixed(2)), 0);
+    return {
+      page,
+      pageSize,
+      total,
+      pageTotal: centsToMoney(sumCents),
+      paychecks: rows.map((row) => ({
+        id: row.id,
+        date: row.entryDate.toISOString().slice(0, 10),
+        visitCount: row.visitCount ?? 0,
+        amount: row.amount.toFixed(2),
+        isLocked: row.isLocked,
+      })),
     };
   }
 

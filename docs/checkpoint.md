@@ -833,3 +833,10 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - No migration.
 - Checks: rules tests for the cash position (4 tests). The service ran against the seeded dev data: a blank reason was refused, other income saved, and today's patient payments and change matched a SQL sum. Dashboard build, type check and lint pass.
 
+## 10 Dec 2026: card 14.5, the doctor's paychecks page
+
+- A doctor has a "Paychecks" item in the menu (`/paychecks`). It lists the doctor's own saved paychecks, newest first, 20 a page, with visits and amount, and the total of the page (D-262).
+- `GET /doctor/paychecks` (doctor role only) reads only rows whose related user is the signed-in doctor.
+- No migration.
+- Checks: on the seeded dev data, the endpoint returned one doctor's own paychecks, and the other doctor's paycheck was not in the result. Dashboard build, type check and lint pass. Backend tests pass.
+
