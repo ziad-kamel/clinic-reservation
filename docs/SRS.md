@@ -1,11 +1,12 @@
 # Software Requirements and Technical Specification: Clinic Reservation and Management System
 
-Version 1.1 | 30 November 2026
+Version 1.2 | 10 December 2026
 
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 (Draft) | 30 Nov 2026 | First draft from the requirements Q&A |
 | 1.1 | 30 Nov 2026 | Added the Offers module and the Marketer role. Resolved prescription print header, hosting, Supabase region, uptime target and backup retention. Added the technical stack decisions. Updated data model, API, business rules and acceptance criteria. Every decision is logged in [decisions.md](decisions.md) |
+| 1.2 | 10 Dec 2026 | Added the money settlement module: doctor paychecks, money out and money in, the cash position and the manager money pages (section 3.8). Added business rules BR-18 to BR-24, the money data and endpoints, acceptance criteria, and open items O-14 to O-16. Resolved O-17 (late visits roll into the next day's paycheck). Every decision is logged in [decisions.md](decisions.md) |
 
 ## 1. Introduction
 
