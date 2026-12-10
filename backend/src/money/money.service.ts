@@ -9,8 +9,9 @@ import type { AuthUser } from '../auth/auth.types';
 import { AuditService } from '../audit/audit.service';
 import { PaychecksService } from '../paychecks/paychecks.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { todayIn } from '../reports/report-window';
-import { ConfirmDoctorPaycheckDto, RecordMoneyOutDto } from './money.dto';
+import { rangeWindow, todayIn } from '../reports/report-window';
+import { cashPosition } from './cash-position.rules';
+import { ConfirmDoctorPaycheckDto, RecordMoneyInDto, RecordMoneyOutDto } from './money.dto';
 import { reasonFor } from './money-out.rules';
 
 /**
@@ -96,6 +97,80 @@ export class MoneyService {
       }
       throw err;
     }
+  }
+
+  /** Other income typed in by staff (card 14.4). Patient and lab payments are already recorded at the desk. */
+  async recordMoneyIn(actor: AuthUser, dto: RecordMoneyInDto) {
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const day = todayIn(timeZone);
+    const reason = dto.reason.trim();
+    if (reason === '') {
+      throw new BadRequestException('Say where the money came from.');
+    }
+
+    const entry = await this.prisma.moneyEntry.create({
+      data: {
+        clinicId: actor.clinicId,
+        direction: 'in',
+        category: 'other_income',
+        entryDate: new Date(`${day}T00:00:00Z`),
+        amount: dto.amount,
+        reason,
+        createdByUserId: actor.subjectId,
+      },
+      select: { id: true },
+    });
+    await this.audit.record(actor, 'create', 'money_entries', entry.id);
+    return { id: entry.id, date: day };
+  }
+
+  /**
+   * The cash position of one clinic day (card 14.4, D-261): money in from patient and lab payments and other
+   * income, money out from the change handed back and every money out entry. Payments are counted on the day
+   * they were recorded, as the home page does; money entries on their clinic day.
+   */
+  async cashPosition(actor: AuthUser, date?: string) {
+    const timeZone = await this.clinicTimeZone(actor.clinicId);
+    const day = date ?? todayIn(timeZone);
+    const window = rangeWindow(day, day, timeZone);
+
+    const [payments, labPayments, entries] = await Promise.all([
+      this.prisma.payment.findMany({
+        where: {
+          clinicId: actor.clinicId,
+          createdAt: { gte: window.startsAt, lt: window.endsBefore },
+        },
+        select: { amountPaid: true, changeGiven: true },
+      }),
+      this.prisma.labPayment.findMany({
+        where: {
+          clinicId: actor.clinicId,
+          createdAt: { gte: window.startsAt, lt: window.endsBefore },
+        },
+        select: { amountPaid: true, changeGiven: true },
+      }),
+      this.prisma.moneyEntry.findMany({
+        where: { clinicId: actor.clinicId, entryDate: new Date(`${day}T00:00:00Z`) },
+        select: { direction: true, category: true, amount: true },
+      }),
+    ]);
+
+    const position = cashPosition(
+      payments.map((p) => ({
+        amountPaid: p.amountPaid.toFixed(2),
+        changeGiven: p.changeGiven.toFixed(2),
+      })),
+      labPayments.map((p) => ({
+        amountPaid: p.amountPaid.toFixed(2),
+        changeGiven: p.changeGiven.toFixed(2),
+      })),
+      entries.map((e) => ({
+        direction: e.direction as 'in' | 'out',
+        category: e.category,
+        amount: e.amount.toFixed(2),
+      })),
+    );
+    return { timeZone, date: day, ...position };
   }
 
   private async clinicTimeZone(clinicId: string): Promise<string> {

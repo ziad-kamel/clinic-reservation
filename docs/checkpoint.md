@@ -825,3 +825,11 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - No migration. Nothing to run on dev beyond the usual `npm run db:generate -w @clinic/backend` after pulling.
 - Checks: rules tests (`money-out.rules.spec.ts`). The service was run against the seeded dev data: money out saved, "other" without a reason refused, a paycheck saved once and refused the second time, an unknown doctor refused, and the audit rows written. Dashboard `next build`, type check and lint pass. The popup has not been clicked through in a browser yet.
 
+## 10 Dec 2026: card 14.4, money in and the cash position
+
+- Money in is the amount paid on patient payments and lab payments, plus other income typed in from the staff home page (D-261). Money out is the change handed back on those payments, plus every money out entry, doctor paychecks included. The cash position shows both, and the net.
+- `POST /money/in` records other income with a short reason. `GET /money/cash-position?date=` returns the position for a clinic day (default today).
+- The home page "Money in" and "Money out" tiles still show the old figures (patient and lab payments, and change). Whether they should match the cash position is open.
+- No migration.
+- Checks: rules tests for the cash position (4 tests). The service ran against the seeded dev data: a blank reason was refused, other income saved, and today's patient payments and change matched a SQL sum. Dashboard build, type check and lint pass.
+

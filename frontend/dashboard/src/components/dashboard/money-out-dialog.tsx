@@ -37,7 +37,7 @@ type PaycheckList = { doctors: DoctorPaycheck[] };
 const MAX_REASON = 500;
 
 // Staff record money out for today: a doctor paycheck (confirmed from the computed list) or a typed reason (D-260).
-export function MoneyOutDialog({ onClose }: { onClose: () => void }) {
+export function MoneyOutDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('money');
   const [choice, setChoice] = useState<Choice>('doctor_paycheck');
   const [amount, setAmount] = useState('');
@@ -76,6 +76,7 @@ export function MoneyOutDialog({ onClose }: { onClose: () => void }) {
         body: { doctorUserId: doctor.doctorUserId },
       });
       setNotice(t('paycheckSaved', { name: doctor.doctorName }));
+      onSaved();
       await loadPaychecks();
     } catch (err) {
       setError(failureMessage(err));
@@ -107,6 +108,7 @@ export function MoneyOutDialog({ onClose }: { onClose: () => void }) {
         },
       });
       setNotice(t('saved'));
+      onSaved();
       setAmount('');
       setReason('');
     } catch (err) {

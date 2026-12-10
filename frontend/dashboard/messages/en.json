@@ -1041,6 +1041,37 @@
       "noVisits": "This doctor has no completed visits today.",
       "load": "The paychecks could not be loaded.",
       "network": "Something went wrong. Please try again."
+    },
+    "openInButton": "Record money in",
+    "inTitle": "Money in",
+    "inHint": "Other income only. Patient and lab payments are already recorded at the desk.",
+    "inReason": "Where it came from",
+    "inSaved": "Saved.",
+    "cash": {
+      "title": "Cash today",
+      "today": "Today's cash position",
+      "in": "Money in",
+      "out": "Money out",
+      "net": "Net",
+      "patients": "Patient payments",
+      "labs": "Lab payments",
+      "otherIncome": "Other income",
+      "change": "Change handed back",
+      "doctorPaycheck": "Doctor paychecks",
+      "loading": "Loading…",
+      "load": "The cash position could not be loaded.",
+      "categories": {
+        "clinic_essentials": "Clinic essentials",
+        "utilities": "Utilities",
+        "rent": "Rent",
+        "staff_salary_or_advance": "Staff salaries or advances",
+        "medicine_supplies": "Medicine or medical supplies",
+        "lab_supplies": "Lab supplies or outside lab fees",
+        "equipment_repair": "Equipment repair or maintenance",
+        "refund_to_patient": "Refund to patient",
+        "taxes_insurance_licences": "Taxes, insurance or licences",
+        "other": "Other"
+      }
     }
   }
 }
