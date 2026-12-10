@@ -815,3 +815,13 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - The result also shows any paycheck already saved for that day (card 14.1), so staff can see who has been paid. Confirming and paying are cards 14.3 and 14.7.
 - No migration. Ziad does not need to run anything on dev for this card.
 - Checks: unit tests for the rules (`paychecks.rules.spec.ts`, 7 tests). On the seeded dev data, the endpoint's totals for 8 Dec matched a SQL sum of the saved fees per doctor. A saved paycheck shows on the day it was saved for. Backend type check and lint pass.
+
+## 10 Dec 2026: card 14.3, money-out popup on the staff home page
+
+- The staff home page has a "Record money out" button (D-260). The popup offers doctor paychecks (today's computed paychecks, each confirmed with its own button) and the ten money out reasons. Each entry takes an amount and an optional reason; "other" needs a written reason.
+- `POST /money/out` records a money out for today, logged by the signed-in staff member and written to the audit log. `POST /money/doctor-paychecks/confirm` saves one doctor's paycheck for today from the server's own computation, once per doctor per day.
+- Patient settlement is not in the popup, because its meaning is still open.
+- Confirmed paychecks are not locked yet; that is card 14.7.
+- No migration. Nothing to run on dev beyond the usual `npm run db:generate -w @clinic/backend` after pulling.
+- Checks: rules tests (`money-out.rules.spec.ts`). The service was run against the seeded dev data: money out saved, "other" without a reason refused, a paycheck saved once and refused the second time, an unknown doctor refused, and the audit rows written. Dashboard `next build`, type check and lint pass. The popup has not been clicked through in a browser yet.
+

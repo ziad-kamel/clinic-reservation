@@ -1002,5 +1002,45 @@
       "duplicate": "A disease with this English name is already on the list.",
       "load": "The list could not be loaded."
     }
+  },
+  "money": {
+    "title": "Money out",
+    "panelTitle": "Money out",
+    "openButton": "Record money out",
+    "close": "Close",
+    "type": "Type",
+    "doctorPaycheck": "Doctor paycheck",
+    "categories": {
+      "clinic_essentials": "Clinic essentials",
+      "utilities": "Utilities",
+      "rent": "Rent",
+      "staff_salary_or_advance": "Staff salaries or advances",
+      "medicine_supplies": "Medicine or medical supplies",
+      "lab_supplies": "Lab supplies or outside lab fees",
+      "equipment_repair": "Equipment repair or maintenance",
+      "refund_to_patient": "Refund to patient",
+      "taxes_insurance_licences": "Taxes, insurance or licences",
+      "other": "Other"
+    },
+    "paycheckHint": "Today's paychecks are worked out from the completed visits. Confirm each one to record it.",
+    "loading": "Loading…",
+    "noVisits": "No completed visits today.",
+    "visits": "{count} completed visits",
+    "missingFee": "A visit has no saved fee. Ask the admin before paying this doctor.",
+    "alreadySaved": "Saved for today.",
+    "confirmPaycheck": "Confirm paycheck",
+    "paycheckSaved": "The paycheck for {name} is saved.",
+    "amount": "Amount",
+    "reason": "Reason (optional)",
+    "reasonRequired": "Reason (required)",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "errors": {
+      "conflict": "This paycheck is already saved for today.",
+      "noVisits": "This doctor has no completed visits today.",
+      "load": "The paychecks could not be loaded.",
+      "network": "Something went wrong. Please try again."
+    }
   }
 }

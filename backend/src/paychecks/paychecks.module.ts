@@ -8,5 +8,6 @@ import { PaychecksService } from './paychecks.service';
   imports: [AuthModule],
   controllers: [PaychecksController],
   providers: [PaychecksService],
+  exports: [PaychecksService],
 })
 export class PaychecksModule {}
