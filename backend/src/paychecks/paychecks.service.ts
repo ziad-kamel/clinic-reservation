@@ -2,7 +2,24 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { rangeWindow, todayIn } from '../reports/report-window';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from '../auth/auth.types';
-import { centsToMoney, doctorPaychecks, feeToCents } from './paychecks.rules';
+import {
+  addDays,
+  centsToMoney,
+  doctorPaychecks,
+  feeToCents,
+  LATE_VISIT_LOOKBACK_DAYS,
+  payDayOf,
+} from './paychecks.rules';
+
+// The clinic's calendar day (YYYY-MM-DD) of an instant, in the clinic's timezone.
+function clinicDay(instant: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(instant);
+}
 
 /**
  * Computes each doctor's paycheck for one clinic day (card 14.2, D-259). Read only: staff confirm and pay
@@ -17,22 +34,55 @@ export class PaychecksService {
     const day = date ?? todayIn(timeZone);
     const window = rangeWindow(day, day, timeZone);
 
+    // A visit completed late rolls into a later day (D-266), so visits that started earlier are read too.
+    const lookbackFrom = addDays(day, -LATE_VISIT_LOOKBACK_DAYS);
+    const earliest = rangeWindow(lookbackFrom, day, timeZone);
     const visits = await this.prisma.appointment.findMany({
       where: {
         clinicId,
         status: 'completed',
-        startsAt: { gte: window.startsAt, lt: window.endsBefore },
+        startsAt: { gte: earliest.startsAt, lt: window.endsBefore },
       },
       select: {
         doctorId: true,
         doctorFee: true,
         kind: true,
+        startsAt: true,
+        completedAt: true,
         doctor: { select: { userId: true, user: { select: { fullName: true } } } },
       },
     });
 
+    // When each doctor's paycheck was paid, by doctor and day (a paid paycheck is locked, card 14.7).
+    const paidRows = await this.prisma.moneyEntry.findMany({
+      where: {
+        clinicId,
+        category: 'doctor_paycheck',
+        entryDate: {
+          gte: new Date(`${lookbackFrom}T00:00:00Z`),
+          lte: new Date(`${day}T00:00:00Z`),
+        },
+      },
+      select: { relatedUserId: true, entryDate: true, lockedAt: true, createdAt: true },
+    });
+    const paidAt = new Map<string, Date>();
+    for (const row of paidRows) {
+      if (row.relatedUserId) {
+        const key = `${row.relatedUserId}|${row.entryDate.toISOString().slice(0, 10)}`;
+        paidAt.set(key, row.lockedAt ?? row.createdAt);
+      }
+    }
+
+    const onThisDay = visits.filter((visit) => {
+      const doctorUserId = visit.doctor.userId;
+      const payDay = payDayOf(clinicDay(visit.startsAt, timeZone), visit.completedAt, (d) =>
+        paidAt.get(`${doctorUserId}|${d}`),
+      );
+      return payDay === day;
+    });
+
     const computed = doctorPaychecks(
-      visits.map((visit) => ({
+      onThisDay.map((visit) => ({
         doctorId: visit.doctorId,
         doctorUserId: visit.doctor.userId,
         doctorName: visit.doctor.user.fullName,

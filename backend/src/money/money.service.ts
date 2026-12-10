@@ -13,6 +13,7 @@ import { rangeWindow, todayIn } from '../reports/report-window';
 import { cashPosition } from './cash-position.rules';
 import { ConfirmDoctorPaycheckDto, RecordMoneyInDto, RecordMoneyOutDto } from './money.dto';
 import { reasonFor } from './money-out.rules';
+import { paidPaycheckLock } from './paycheck-lock.rules';
 
 /**
  * Money out typed at the front desk, and confirmed doctor paychecks (card 14.3, D-260).
@@ -53,8 +54,9 @@ export class MoneyService {
   }
 
   /**
-   * Staff confirm a doctor's paycheck for a day. The amount is worked out again on the server from the saved
-   * visit fees (card 14.2), never taken from the request. One paycheck per doctor per day (D-258).
+   * Staff pay a doctor's paycheck for a day. The amount is worked out again on the server from the saved
+   * visit fees (card 14.2), never taken from the request. One paycheck per doctor per day (D-258). Paying it
+   * locks it (card 14.7, D-265), so a second payment for the same doctor and day is refused.
    */
   async confirmDoctorPaycheck(actor: AuthUser, dto: ConfirmDoctorPaycheckDto) {
     const { date, doctors } = await this.paychecks.forDay(actor.clinicId, dto.date);
@@ -87,11 +89,13 @@ export class MoneyService {
           appointmentVisits: row.appointmentCount,
           consultationVisits: row.consultationCount,
           createdByUserId: actor.subjectId,
+          // Paying the paycheck locks it, so it cannot be changed or paid again (card 14.7).
+          ...paidPaycheckLock(actor.subjectId, new Date()),
         },
         select: { id: true },
       });
       await this.audit.record(actor, 'create', 'money_entries', entry.id);
-      return { id: entry.id, date, amount: row.total, visitCount: row.visitCount };
+      return { id: entry.id, date, amount: row.total, visitCount: row.visitCount, isLocked: true };
     } catch (err) {
       // The unique index on one paycheck per doctor per day (D-258) caught a save made at the same moment.
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {

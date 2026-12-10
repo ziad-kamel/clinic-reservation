@@ -84,3 +84,34 @@ export function doctorPaychecks(visits: readonly PaycheckVisit[]): DoctorPaychec
     .map(({ row, cents }) => ({ ...row, totalCents: cents, total: centsToMoney(cents) }))
     .sort((a, b) => a.doctorName.localeCompare(b.doctorName));
 }
+
+/** Days a visit may roll forward before it is paid (D-266). A chain longer than this does not happen in practice. */
+export const LATE_VISIT_LOOKBACK_DAYS = 7;
+
+/** A YYYY-MM-DD day moved by a number of days (negative goes back). */
+export function addDays(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The clinic day a completed visit is paid on (D-266). It is paid on the day it starts, unless that day's
+ * paycheck was paid before the visit was completed. Then it rolls to the next day, and so on. A visit with no
+ * completion time (completed before card 14.7's migration has no time) stays on its own day.
+ */
+export function payDayOf(
+  startsOn: string,
+  completedAt: Date | null,
+  paidOn: (day: string) => Date | undefined,
+): string {
+  let day = startsOn;
+  while (completedAt !== null) {
+    const paid = paidOn(day);
+    if (paid === undefined || completedAt <= paid) {
+      break;
+    }
+    day = addDays(day, 1);
+  }
+  return day;
+}

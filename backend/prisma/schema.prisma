@@ -285,6 +285,8 @@ model Appointment {
   kind                 String   @default("appointment")
   /// The doctor's fee for the visit, saved when it is completed (card 14.1, D-257). Set once; never changes after that.
   doctorFee            Decimal? @map("doctor_fee") @db.Decimal(10, 2)
+  /// When the visit was completed (D-266). Set once by the trigger; a visit completed after its day's paycheck was paid rolls into the next day.
+  completedAt          DateTime? @map("completed_at") @db.Timestamptz(3)
   queueDate            DateTime? @map("queue_date") @db.Date
   queueNumber          Int?     @map("queue_number")
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
