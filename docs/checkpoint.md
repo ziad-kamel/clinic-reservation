@@ -809,3 +809,9 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - A doctor paycheck is one ledger row per doctor per clinic day (D-258). Paying it locks the row (`is_locked`, `locked_at`, `locked_by_user_id`). A locked row cannot be changed or deleted.
 - Migration `20261210100000_money_ledger`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`. No screens or endpoints yet; those are the next cards.
 - Checks: the migration was applied to an empty database and to a database with seeded visits (all 129 completed visits got their fee). Constraints and triggers were tested with SQL (valid rows accepted; blank "other" reason, wrong category for direction, a second paycheck for the same doctor and day, and changes or deletes of a locked paycheck refused). Backend type check and the 65 unit test suites pass.
+
+## 10 Dec 2026: card 14.2, doctor paycheck calculation (PR 169)
+- `GET /money/doctor-paychecks?date=YYYY-MM-DD` computes each doctor's paycheck for a clinic day from the completed visits and their saved fees (D-259). It is read only. Staff, managers and super-admins can call it; doctors cannot.
+- The result also shows any paycheck already saved for that day (card 14.1), so staff can see who has been paid. Confirming and paying are cards 14.3 and 14.7.
+- No migration. Ziad does not need to run anything on dev for this card.
+- Checks: unit tests for the rules (`paychecks.rules.spec.ts`, 7 tests). On the seeded dev data, the endpoint's totals for 8 Dec matched a SQL sum of the saved fees per doctor. A saved paycheck shows on the day it was saved for. Backend type check and lint pass.
