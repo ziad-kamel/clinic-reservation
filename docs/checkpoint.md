@@ -903,3 +903,10 @@ Send me anything that does not match.
 - Migration `20261210160000_patient_settlement` changes the money entries category check to allow the new reason. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Checks: the migration ran on a copy of the seeded dev data, and a test row with the new category was accepted (rolled back). Backend: 71 suites, 591 tests pass; type check and lint pass. Dashboard: type check and lint pass. The popup has not been clicked through in a browser yet.
 - Ziad's manual test for this card: record a patient settlement from the popup with an amount, then check it in the staff home money out tile, the cash position, and on the manager's money-out page under "Patient settlement".
+
+## 10 Dec 2026: Phase 14 closed (money settlement and money out)
+
+- Cards 14.1 to 14.9 are done and merged: PRs 168 to 176. The phase's manual test passed ("test pass", 12:46). Card 14.9 (patient settlement) passed its test ("all pass", 12:58).
+- Decisions for the phase are D-256 to D-271, including: late visits roll into the next clinic day's paycheck (D-266), patient settlement is a money out reason (D-268, D-271), the home money tiles match the cash position (D-270), and change handed back stays out of the manager's money-out totals (D-269).
+- Migrations this phase: `20261210100000_money_ledger`, `20261210120000_paycheck_visit_kinds`, `20261210140000_visit_completed_at`, `20261210160000_patient_settlement`. On dev, `npm run db:deploy` and `npm run db:generate -w @clinic/backend` must have been run after pulling.
+- Open items: none for the money phase. The SRS is version 1.3, and `docs/SRS.pdf` was regenerated for it.
