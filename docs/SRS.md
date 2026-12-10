@@ -442,7 +442,7 @@ clinic-reservation/
 | O-11 | Uptime target and backup retention | Resolved: NFR-6 and NFR-8 |
 | O-12 | Production host for NestJS | Open: chosen in the go-live phase |
 | O-13 | Is a PDPL permit needed for hosting in Frankfurt? | Open: clinic's legal advisor, before go-live |
-| O-14 | What is patient settlement, and is it a money out reason? | Open: not in the money-out popup yet |
+| O-14 | What is patient settlement, and is it a money out reason? | Answered by Ziad: paying the patient the money left over for them, such as a balance or an overpayment. Not in the money-out popup yet; whether it gets its own reason or card is open (D-268) |
 | O-15 | Should the home page money tiles match the cash position? | Open: they differ for now (D-261) |
 | O-16 | Should change handed back count in the manager's money-out totals? | Open: left out for now (D-264, BR-24) |
 | O-17 | What happens to a visit completed after its day's paycheck was paid? | Resolved: it rolls into the next clinic day's paycheck (BR-21, D-266) |
