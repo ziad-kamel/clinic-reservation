@@ -169,6 +169,16 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-O7** The applied offer and its percentage are stored on the appointment at booking time. Later changes to the offer (ending, removal) do not change existing bookings.
 - **FR-O8** The marketer sees a dashboard listing upcoming, active, ended, and removed offers.
 
+### 3.8 Money: Paychecks, Money Out and Money In
+
+- **FR-P1** The system works out each doctor's paycheck for a clinic day from the completed visits and the fee saved on each visit (BR-18 to BR-21). Staff pay it; the amount is never typed in.
+- **FR-P2** Staff pay a doctor's paycheck from the money-out popup on the staff dashboard. Paying it locks it. A locked paycheck cannot be changed, deleted, or paid again (BR-22).
+- **FR-P3** Staff record money out under one of the ten reasons: clinic essentials, utilities, rent, staff salaries or advances, medicine or medical supplies, lab supplies or outside lab fees, equipment repair, refund to patient, taxes, insurance or licences, and other. Each entry logs the date, the staff member, the type, the reason and the amount. "Other" needs a written reason.
+- **FR-P4** Staff record other income with a reason. Patient and lab payments taken at the desk count as money in as well.
+- **FR-P5** Staff see the cash position for a day: money in, money out, and the net.
+- **FR-P6** A doctor sees their own past paychecks, 20 a page, with the appointments and consultations each one covers and its amount. No other doctor's pay is shown.
+- **FR-P7** The manager sees doctor paychecks for the dashboard's date range, and a money-out page with totals per type. Clicking a type lists each money out of that type: date, who recorded it, reason and amount.
+
 ## 4. Non-Functional Requirements
 
 - **NFR-1 Security.** All traffic uses HTTPS outside local development. Passwords are stored only as salted hashes (argon2). Every API endpoint checks the user's role and clinic.
@@ -208,6 +218,13 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **BR-15** When several offers are active at booking time, only the one with the biggest percentage applies. If two have the same percentage, the one that ends first applies (both give the same price; this only fixes which offer is credited in reports).
 - **BR-16** The offer is chosen at the moment of booking, not at the appointment time. An offer that starts after the booking does not apply to it, and an offer that ends before the visit still applies to it.
 - **BR-17** Offer end time must be after start time. Offers can overlap in time.
+- **BR-18** A visit's doctor fee is saved when the visit is completed and does not change afterwards. The doctor is always paid the full saved fee; offers and patient discounts do not reduce it (D-257).
+- **BR-19** A doctor's paycheck counts Completed visits only. A paycheck cannot be paid while one of its visits has no saved fee (D-259).
+- **BR-20** Each doctor has one paycheck per clinic day (D-258).
+- **BR-21** A visit is paid on the clinic day it starts, unless that day's paycheck was paid before the visit was completed. Then it moves to the next clinic day, and so on (D-266).
+- **BR-22** Paying a paycheck locks it. A second payment for the same doctor and day is refused, and a locked paycheck cannot be changed or deleted (D-265).
+- **BR-23** Doctor paychecks are paid only through the paycheck payment step, not as a generic money out (D-260).
+- **BR-24** Money in is patient payments, lab payments and other income. Money out is change handed back, doctor paychecks and the other money-out reasons. The manager's money-out totals cover money-out entries only, so change handed back is left out there (D-261, D-264).
 
 ## 6. Data Model
 
@@ -225,7 +242,7 @@ All tables have `id` (UUID), `created_at`, and `updated_at`. Times are `timestam
 | doctor_schedules | id, doctor_id, weekday, start_time, end_time | Weekly working hours |
 | doctor_time_off | id, doctor_id, starts_at, ends_at | Full days or hour ranges |
 | offers | id, clinic_id, title_ar, title_en, description_ar, description_en, image_path, discount_percent, starts_at, ends_at, removed_at, created_by | Active when now is in [starts_at, ends_at) and removed_at is null |
-| appointments | id, clinic_id, doctor_id, patient_id, starts_at, ends_at, status, complaint, price_snapshot, type_discount_percent, offer_id (nullable), offer_discount_percent, final_price | Status values listed in BR-6. Snapshots per BR-9 and BR-14 |
+| appointments | id, clinic_id, doctor_id, patient_id, starts_at, ends_at, status, complaint, price_snapshot, type_discount_percent, offer_id (nullable), offer_discount_percent, final_price, doctor_fee, completed_at | Status values listed in BR-6. Snapshots per BR-9 and BR-14. doctor_fee and completed_at are set when the visit is completed (BR-18, D-266) |
 | test_results | id, clinic_id, patient_id, appointment_id, file_path, uploaded_by, uploaded_at | Files in the private Storage bucket |
 | prescriptions | id, clinic_id, appointment_id, patient_id, doctor_id, created_at, locked_at | Read-only after 24 hours |
 | prescription_items | id, prescription_id, position, entry_type, name, dose, frequency, duration, free_text | entry_type is structured or free_text |
@@ -233,6 +250,7 @@ All tables have `id` (UUID), `created_at`, and `updated_at`. Times are `timestam
 | refresh_tokens | id, subject_type, subject_id, token_hash, expires_at, revoked_at | For session renewal and logout |
 | password_reset_tokens | id, patient_id, token_hash, expires_at, used_at | 15 minutes, single use |
 | notifications | id, clinic_id, appointment_id, kind (reminder_24h, reminder_2h, password_reset), scheduled_for, sent_at, status, retry_count, last_error | Drives WhatsApp messages |
+| money_entries | id, clinic_id, direction (in or out), category, entry_date, amount, reason, related_user_id, visit_count, appointment_visits, consultation_visits, created_by_user_id, is_locked, locked_at, locked_by_user_id | Doctor paychecks are category doctor_paycheck, one per doctor per day. A locked row cannot be changed or deleted (D-256, D-258, D-263, D-265) |
 | audit_log | id, clinic_id, actor_type, actor_id, action, table_name, record_id, at | Append-only |
 
 Discount amounts in reports are derived from the snapshots: type discount amount = price_snapshot × type% ÷ 100; offer discount amount = (price_snapshot − type discount amount) × offer% ÷ 100.
@@ -384,6 +402,15 @@ clinic-reservation/
 | GET | /manager/reports/:type/export?format= | Manager | Export as PDF or Excel |
 | POST | /admin/accounts | Super-admin, Manager | Create doctor, staff, or marketer account (manager only by super-admin) |
 | PUT | /admin/specialties, /admin/patient-types | Super-admin | Clinic setup |
+| POST | /money/out | Staff | Record a money out (not a doctor paycheck) |
+| POST | /money/in | Staff | Record other income with a reason |
+| GET | /money/doctor-paychecks?date= | Staff, Manager, Super-admin | Computed paychecks for a day, with any paid one |
+| POST | /money/doctor-paychecks/confirm | Staff | Pay a doctor's paycheck for a day (locks it) |
+| GET | /money/cash-position?date= | Staff, Manager, Super-admin | Money in, money out and net for a day |
+| GET | /doctor/paychecks?page=&pageSize= | Doctor | Own past paychecks |
+| GET | /manager/money/paychecks?from=&to= | Manager, Super-admin | Doctor paychecks in a range |
+| GET | /manager/money/out-totals?from=&to= | Manager, Super-admin | Money out totals per type |
+| GET | /manager/money/out-entries?from=&to=&category= | Manager, Super-admin | Money out of one type, up to 500 rows |
 
 ## 8. Risks
 
@@ -414,6 +441,10 @@ clinic-reservation/
 | O-11 | Uptime target and backup retention | Resolved: NFR-6 and NFR-8 |
 | O-12 | Production host for NestJS | Open: chosen in the go-live phase |
 | O-13 | Is a PDPL permit needed for hosting in Frankfurt? | Open: clinic's legal advisor, before go-live |
+| O-14 | What is patient settlement, and is it a money out reason? | Open: not in the money-out popup yet |
+| O-15 | Should the home page money tiles match the cash position? | Open: they differ for now (D-261) |
+| O-16 | Should change handed back count in the manager's money-out totals? | Open: left out for now (D-264, BR-24) |
+| O-17 | What happens to a visit completed after its day's paycheck was paid? | Resolved: it rolls into the next clinic day's paycheck (BR-21, D-266) |
 
 ## 10. Acceptance Criteria
 
@@ -439,3 +470,9 @@ clinic-reservation/
   - A marketer can edit an offer before it starts and cannot edit it after it starts.
   - The price shown to the patient before booking equals the final price stored on the appointment.
   - A marketer cannot open any screen or endpoint outside offers.
+- **Money:**
+  - Paying a doctor's paycheck for a day locks it. Paying the same doctor for that day again is refused.
+  - A visit completed after its day's paycheck was paid appears in the next day's paycheck, and the paid paycheck does not change.
+  - A paycheck total equals the saved fees of that day's completed visits, and later price or offer changes do not change it.
+  - A doctor sees only their own paychecks.
+  - The manager's money-out page totals match the money-out entries of the same dates, and clicking a type lists them.
