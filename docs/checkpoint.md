@@ -853,3 +853,12 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - A new "Money out" item in the manager and super-admin menu opens `/money-out`. It shows the money out total for the chosen dates and each type's count and amount. Clicking a type lists each money out of that type (date, who, reason, amount), up to 500 rows, with the total of those rows.
 - Endpoints `GET /manager/money/paychecks`, `GET /manager/money/out-totals`, `GET /manager/money/out-entries`. Read only. No migration, so nothing to run on dev beyond pulling.
 - Checks: rules tests for the totals per type (`manager-money.rules.spec.ts`, 2 tests). Backend: 69 suites, 585 tests pass; type check and lint pass. Dashboard: type check, lint and `next build` pass. The pages have not been clicked through in a browser yet, and the endpoints were not called against a database in this session.
+
+## 10 Dec 2026: card 14.7, locking and the double-payment guard
+
+- Paying a doctor paycheck (the confirm step of the money-out popup) now locks it at once (D-265). The row carries `is_locked`, `locked_at` and `locked_by_user_id` from the staff member who paid. A locked paycheck cannot be changed or deleted (lock trigger from card 14.1).
+- A second payment for the same doctor and day is refused with 409, by the service check and by the one-per-day index.
+- The popup says "paid and locked" after a payment.
+- Open for Ziad: a visit completed after its day's paycheck was paid is not in that paycheck, and it has no paycheck of its own because the rule is one per day. Needs a decision.
+- No migration. Nothing to run on dev beyond pulling.
+- Checks: unit test for the lock fields (`paycheck-lock.rules.spec.ts`). Backend money tests pass (4 suites, 10 tests); type check and lint pass. The popup has not been clicked through in a browser yet.
