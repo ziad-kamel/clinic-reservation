@@ -45,7 +45,8 @@
     "today": "Today's patients",
     "lab": "Laboratory",
     "labBooking": "Lab tests",
-    "paychecks": "Paychecks"
+    "paychecks": "Paychecks",
+    "moneyOut": "Money out"
   },
   "soon": "Coming soon",
   "roles": {
@@ -1091,5 +1092,39 @@
     "pageOf": "Page {page} of {last}",
     "appointments": "Appointments",
     "consultations": "Consultations"
+  },
+  "moneyManager": {
+    "title": "Money out",
+    "hint": "Totals per type for the chosen dates. Click a type to see each money out.",
+    "from": "From",
+    "to": "To",
+    "total": "Total money out",
+    "type": "Type",
+    "count": "Entries",
+    "amount": "Amount",
+    "loading": "Loading…",
+    "load": "The money out could not be loaded.",
+    "empty": "No money out in these dates.",
+    "showAll": "Show all types",
+    "date": "Date",
+    "who": "Who",
+    "reason": "Reason",
+    "listedTotal": "Total listed",
+    "truncated": "Only the latest {listed} of {count} entries are listed, so the total below covers those only.",
+    "range": "Check the dates. The range can be at most one year.",
+    "paychecks": {
+      "title": "Doctor paychecks",
+      "hint": "Paychecks saved for the chosen dates.",
+      "empty": "No doctor paychecks in these dates.",
+      "doctor": "Doctor",
+      "appointments": "Appointments",
+      "consultations": "Consultations",
+      "amount": "Amount",
+      "status": "Status",
+      "locked": "Locked",
+      "saved": "Saved",
+      "total": "Total",
+      "load": "The paychecks could not be loaded."
+    }
   }
 }

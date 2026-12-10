@@ -18,7 +18,8 @@ export type MenuKey =
   | 'profile'
   | 'lab'
   | 'labBooking'
-  | 'paychecks';
+  | 'paychecks'
+  | 'moneyOut';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
 export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
@@ -29,6 +30,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
+  // Card 14.6: money out totals per type, with each money out listed for one type.
+  { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true },
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
   // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.
