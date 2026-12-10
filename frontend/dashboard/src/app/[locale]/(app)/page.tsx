@@ -21,6 +21,7 @@ import { useSession } from '@/components/dashboard/dashboard-shell';
 import { Link } from '@/i18n/navigation';
 import { menuFor, type MenuKey } from '@/lib/roles';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
+import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
 import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
 import { Badge } from '@/components/ui/badge';
 
@@ -60,6 +61,7 @@ export default function DashboardHomePage() {
 
       {role === 'staff' && <StaffHomeStats />}
       {role === 'staff' && <DeskBooking />}
+      {role === 'staff' && <MoneyOutPanel />}
 
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-navy">{t('home.menuTitle')}</h2>

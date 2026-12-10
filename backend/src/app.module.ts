@@ -15,6 +15,7 @@ import { LabModule } from './lab/lab.module';
 import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { RatingsModule } from './ratings/ratings.module';
+import { MoneyModule } from './money/money.module';
 import { PaychecksModule } from './paychecks/paychecks.module';
 import { ReportsModule } from './reports/reports.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -49,6 +50,7 @@ import { StaffModule } from './staff/staff.module';
     LabModule,
     ReportsModule,
     PaychecksModule,
+    MoneyModule,
   ],
 })
 export class AppModule {}
