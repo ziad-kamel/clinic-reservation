@@ -61,6 +61,7 @@ model Clinic {
   labBookings            LabBooking[]
   labPayments            LabPayment[]
   labResults            LabResult[]
+  moneyEntries          MoneyEntry[]
 
   @@map("clinics")
 }
@@ -282,6 +283,8 @@ model Appointment {
   offerDiscountPercent Decimal? @map("offer_discount_percent") @db.Decimal(5, 2)
   finalPrice           Decimal  @map("final_price") @db.Decimal(10, 2)
   kind                 String   @default("appointment")
+  /// The doctor's fee for the visit, saved when it is completed (card 14.1, D-257). Set once; never changes after that.
+  doctorFee            Decimal? @map("doctor_fee") @db.Decimal(10, 2)
   queueDate            DateTime? @map("queue_date") @db.Date
   queueNumber          Int?     @map("queue_number")
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -300,6 +303,33 @@ model Appointment {
   @@index([patientId, startsAt])
   @@unique([doctorId, queueDate, queueNumber])
   @@map("appointments")
+}
+
+/// A money in or money out entry (card 14.1, D-256). direction is in or out. Front-desk patient payments and lab
+/// payments are not stored here; the reports read payments and lab_payments with these rows.
+/// created_by_user_id is the staff member who logged it. related_user_id is the doctor a paycheck is for, or the
+/// staff member a salary or advance is for. A locked row (a paid doctor paycheck, D-258) is never changed or deleted.
+model MoneyEntry {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId        String    @map("clinic_id") @db.Uuid
+  direction       String
+  category        String
+  entryDate       DateTime  @map("entry_date") @db.Date
+  amount          Decimal   @db.Decimal(10, 2)
+  reason          String?
+  relatedUserId   String?   @map("related_user_id") @db.Uuid
+  visitCount      Int?      @map("visit_count")
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  isLocked        Boolean   @default(false) @map("is_locked")
+  lockedAt        DateTime? @map("locked_at") @db.Timestamptz(3)
+  lockedByUserId  String?   @map("locked_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, entryDate])
+  @@index([clinicId, direction, entryDate])
+  @@map("money_entries")
 }
 
 /// A test result file uploaded by staff (card 3.4, FR-S1). The file lives in the private test-results bucket
