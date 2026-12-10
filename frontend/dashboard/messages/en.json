@@ -1124,7 +1124,8 @@
       "locked": "Locked",
       "saved": "Saved",
       "total": "Total",
-      "load": "The paychecks could not be loaded."
+      "load": "The paychecks could not be loaded.",
+      "date": "Date"
     }
   }
 }
