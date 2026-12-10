@@ -801,3 +801,11 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - PR 166: the "confirm with WhatsApp" button after a booking opened the number's info page on phones. The handoff link is now `https://wa.me/<digits>?text=<message>` (D-255, replacing the `api.whatsapp.com` format of D-215). Ziad confirmed on his phone that the chat opens.
 - No database migrations were added on 7 Dec.
 - Next: wait for Ziad's answers on the open items above. Start the next card only after Ziad says go.
+
+## 10 Dec 2026: card 14.1, money ledger and data model
+
+- Money in and money out share one ledger table, `money_entries` (D-256). Money out has the reasons Ziad listed; "other" needs a written reason. Front-desk patient payments and lab payments stay in `payments` and `lab_payments`, and the reports will read them together with the ledger.
+- Each visit gets its doctor fee when it becomes completed (`appointments.doctor_fee`, D-257), by a database trigger. The fee is copied from the booking price and never changes after that. Completed visits from before this migration were filled in from their booking price.
+- A doctor paycheck is one ledger row per doctor per clinic day (D-258). Paying it locks the row (`is_locked`, `locked_at`, `locked_by_user_id`). A locked row cannot be changed or deleted.
+- Migration `20261210100000_money_ledger`. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`. No screens or endpoints yet; those are the next cards.
+- Checks: the migration was applied to an empty database and to a database with seeded visits (all 129 completed visits got their fee). Constraints and triggers were tested with SQL (valid rows accepted; blank "other" reason, wrong category for direction, a second paycheck for the same doctor and day, and changes or deletes of a locked paycheck refused). Backend type check and the 65 unit test suites pass.
