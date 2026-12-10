@@ -1,7 +1,7 @@
 import { isMoneyOutCategory, MONEY_OUT_CATEGORIES, reasonFor } from './money-out.rules';
 
 describe('money out rules (card 14.3)', () => {
-  it('lists the reasons ziad gave, and no doctor paycheck or patient settlement', () => {
+  it('lists the reasons ziad gave, and no doctor paycheck', () => {
     expect(MONEY_OUT_CATEGORIES).toEqual([
       'clinic_essentials',
       'utilities',
@@ -11,11 +11,12 @@ describe('money out rules (card 14.3)', () => {
       'lab_supplies',
       'equipment_repair',
       'refund_to_patient',
+      'patient_settlement',
       'taxes_insurance_licences',
       'other',
     ]);
     expect(isMoneyOutCategory('doctor_paycheck')).toBe(false);
-    expect(isMoneyOutCategory('patient_settlement')).toBe(false);
+    expect(isMoneyOutCategory('patient_settlement')).toBe(true);
     expect(isMoneyOutCategory('rent')).toBe(true);
   });
 

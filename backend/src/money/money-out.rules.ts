@@ -1,7 +1,7 @@
 /**
  * Money out rules (card 14.3, D-260). Pure functions: no database, no clock.
  * A doctor paycheck is not typed in here: staff confirm the computed one (card 14.2), so the popup offers it
- * separately. Patient settlement is not a category yet (its meaning is still open).
+ * separately. Patient settlement is paying a patient the money left over for them (card 14.9, D-271).
  */
 
 /** The money out categories staff can type in, in the order the popup shows them (D-256). */
@@ -14,6 +14,7 @@ export const MONEY_OUT_CATEGORIES = [
   'lab_supplies',
   'equipment_repair',
   'refund_to_patient',
+  'patient_settlement',
   'taxes_insurance_licences',
   'other',
 ] as const;

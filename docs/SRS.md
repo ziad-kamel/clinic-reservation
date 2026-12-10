@@ -1,12 +1,13 @@
 # Software Requirements and Technical Specification: Clinic Reservation and Management System
 
-Version 1.2 | 10 December 2026
+Version 1.3 | 10 December 2026
 
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 (Draft) | 30 Nov 2026 | First draft from the requirements Q&A |
 | 1.1 | 30 Nov 2026 | Added the Offers module and the Marketer role. Resolved prescription print header, hosting, Supabase region, uptime target and backup retention. Added the technical stack decisions. Updated data model, API, business rules and acceptance criteria. Every decision is logged in [decisions.md](decisions.md) |
 | 1.2 | 10 Dec 2026 | Added the money settlement module: doctor paychecks, money out and money in, the cash position and the manager money pages (section 3.8). Added business rules BR-18 to BR-24, the money data and endpoints, acceptance criteria, and open items O-14 to O-16. Resolved O-17 (late visits roll into the next day's paycheck). Every decision is logged in [decisions.md](decisions.md) |
+| 1.3 | 10 Dec 2026 | Added patient settlement as a money out reason: paying a patient the money left over for them, such as a balance or an overpayment (FR-P3, O-14, D-271). Every decision is logged in [decisions.md](decisions.md) |
 
 ## 1. Introduction
 
@@ -174,7 +175,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 
 - **FR-P1** The system works out each doctor's paycheck for a clinic day from the completed visits and the fee saved on each visit (BR-18 to BR-21). Staff pay it; the amount is never typed in.
 - **FR-P2** Staff pay a doctor's paycheck from the money-out popup on the staff dashboard. Paying it locks it. A locked paycheck cannot be changed, deleted, or paid again (BR-22).
-- **FR-P3** Staff record money out under one of the ten reasons: clinic essentials, utilities, rent, staff salaries or advances, medicine or medical supplies, lab supplies or outside lab fees, equipment repair, refund to patient, taxes, insurance or licences, and other. Each entry logs the date, the staff member, the type, the reason and the amount. "Other" needs a written reason.
+- **FR-P3** Staff record money out under one of the eleven reasons: clinic essentials, utilities, rent, staff salaries or advances, medicine or medical supplies, lab supplies or outside lab fees, equipment repair, refund to patient, patient settlement (the money left over for the patient, such as a balance or an overpayment), taxes, insurance or licences, and other. Each entry logs the date, the staff member, the type, the reason and the amount. "Other" needs a written reason.
 - **FR-P4** Staff record other income with a reason. Patient and lab payments taken at the desk count as money in as well.
 - **FR-P5** Staff see the cash position for a day: money in, money out, and the net.
 - **FR-P6** A doctor sees their own past paychecks, 20 a page, with the appointments and consultations each one covers and its amount. No other doctor's pay is shown.
@@ -442,7 +443,7 @@ clinic-reservation/
 | O-11 | Uptime target and backup retention | Resolved: NFR-6 and NFR-8 |
 | O-12 | Production host for NestJS | Open: chosen in the go-live phase |
 | O-13 | Is a PDPL permit needed for hosting in Frankfurt? | Open: clinic's legal advisor, before go-live |
-| O-14 | What is patient settlement, and is it a money out reason? | Answered by Ziad: paying the patient the money left over for them, such as a balance or an overpayment. Not in the money-out popup yet; whether it gets its own reason or card is open (D-268) |
+| O-14 | What is patient settlement, and is it a money out reason? | Resolved: paying the patient the money left over for them, such as a balance or an overpayment. It is its own money out reason (D-268, D-271) |
 | O-15 | Should the home page money tiles match the cash position? | Resolved: yes. The tiles use the cash position figures (D-270) |
 | O-16 | Should change handed back count in the manager's money-out totals? | Resolved: no. Change stays out of the manager's totals, which cover money out entries only (D-269, BR-24) |
 | O-17 | What happens to a visit completed after its day's paycheck was paid? | Resolved: it rolls into the next clinic day's paycheck (BR-21, D-266) |

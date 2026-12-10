@@ -1022,7 +1022,8 @@
       "equipment_repair": "Equipment repair or maintenance",
       "refund_to_patient": "Refund to patient",
       "taxes_insurance_licences": "Taxes, insurance or licences",
-      "other": "Other"
+      "other": "Other",
+      "patient_settlement": "Patient settlement (money left over for the patient)"
     },
     "paycheckHint": "Today's paychecks are worked out from the completed visits. Confirm each one to record it.",
     "loading": "Loading…",
@@ -1072,7 +1073,8 @@
         "equipment_repair": "Equipment repair or maintenance",
         "refund_to_patient": "Refund to patient",
         "taxes_insurance_licences": "Taxes, insurance or licences",
-        "other": "Other"
+        "other": "Other",
+        "patient_settlement": "Patient settlement (money left over for the patient)"
       }
     },
     "split": "{appointments} appointments, {consultations} consultations"
