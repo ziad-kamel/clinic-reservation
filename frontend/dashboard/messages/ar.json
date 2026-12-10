@@ -1022,7 +1022,8 @@
       "equipment_repair": "إصلاح الأجهزة أو صيانتها",
       "refund_to_patient": "رد مبلغ للمريض",
       "taxes_insurance_licences": "ضرائب أو تأمينات أو تراخيص",
-      "other": "أخرى"
+      "other": "أخرى",
+      "patient_settlement": "تسوية المريض (المبلغ المتبقي للمريض)"
     },
     "paycheckHint": "تُحسب مستحقات اليوم من الزيارات المكتملة. أكّد كل مستحق لتسجيله.",
     "loading": "جارٍ التحميل…",
@@ -1072,7 +1073,8 @@
         "equipment_repair": "إصلاح الأجهزة أو صيانتها",
         "refund_to_patient": "رد مبلغ للمريض",
         "taxes_insurance_licences": "ضرائب أو تأمينات أو تراخيص",
-        "other": "أخرى"
+        "other": "أخرى",
+        "patient_settlement": "تسوية المريض (المبلغ المتبقي للمريض)"
       }
     },
     "split": "{appointments} موعد، {consultations} استشارة"

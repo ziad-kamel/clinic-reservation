@@ -15,6 +15,7 @@ const CATEGORIES = [
   'lab_supplies',
   'equipment_repair',
   'refund_to_patient',
+  'patient_settlement',
   'taxes_insurance_licences',
   'other',
 ] as const;

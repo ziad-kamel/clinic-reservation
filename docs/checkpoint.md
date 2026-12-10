@@ -896,3 +896,10 @@ Send me anything that does not match.
 - The manager's money-out totals stay as they are: change handed back is not included (D-269).
 - Checks: backend suite passes (71 suites, 591 tests), type check and lint pass. The tiles have not been clicked through in a browser yet.
 - For Ziad's manual test: on the staff home page, the Money in and Money out tiles should equal the Money in total and Money out total in the cash position panel for today.
+
+## 10 Dec 2026: card 14.9, patient settlement money out
+
+- Patient settlement is a money out reason (D-271): paying the patient the money left over for them. It is in the money-out popup with a typed amount and an optional reason. It counts in the staff home money out tile, the cash position, and the manager's money-out totals and list.
+- Migration `20261210160000_patient_settlement` changes the money entries category check to allow the new reason. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
+- Checks: the migration ran on a copy of the seeded dev data, and a test row with the new category was accepted (rolled back). Backend: 71 suites, 591 tests pass; type check and lint pass. Dashboard: type check and lint pass. The popup has not been clicked through in a browser yet.
+- Ziad's manual test for this card: record a patient settlement from the popup with an amount, then check it in the staff home money out tile, the cash position, and on the manager's money-out page under "Patient settlement".
