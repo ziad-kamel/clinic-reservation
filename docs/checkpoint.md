@@ -868,3 +868,31 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - A visit completed after its day's doctor paycheck was paid is now paid in the next clinic day's paycheck. This answers the open question in card 14.7. The one-per-day rule and the second-payment block still hold.
 - Each completed visit saves its completion time (`appointments.completed_at`). Migration `20261210140000_visit_completed_at` adds the column, fills it for completed visits from their last update, and updates the completion trigger to set it. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Checks: rule tests (`pay-day.rules.spec.ts`, 6 tests, including the month end and a chain of two rolled days). Backend suite: 71 suites, 592 tests pass; type check and lint pass. The migration ran on a copy of the seeded dev data: all 129 completed visits got a completion time, the trigger stayed enabled, and a test completion set the fee and the time (rolled back).
+
+## 10 Dec 2026: card 14.8, money tests, SRS and decisions (end of Phase 14)
+
+- The SRS covers money settlement: section 3.8 (FR-P1 to FR-P7), business rules BR-18 to BR-24, the money data, the money endpoints, acceptance criteria, and open items O-14 to O-16. O-17 is resolved (D-266). Decision D-267.
+- Money rules are covered by unit tests: money out and reasons, cash position, manager money pages, paycheck calculation and fees, paycheck lock, and pay day.
+- No migration and no code change in this card.
+- The SRS PDF (`docs/SRS.pdf`) is still the old one. It needs regenerating before go-live.
+
+### Ziad's manual test for Phase 14
+
+Run `npm run db:deploy` and `npm run db:generate -w @clinic/backend` on dev, then restart the backend and dashboard. Use a day with completed visits for a doctor.
+
+1. **Money in:** as staff, record other income with a reason. Check the cash position shows it under money in, and that a blank reason is refused.
+2. **Money out:** record one of each kind of reason, and "other" without a reason (refused). Check the totals on the staff home tiles and the cash position.
+3. **Pay a paycheck:** pay a doctor's paycheck from the popup. It should say "paid and locked". Pay the same doctor again: refused.
+4. **Late visit:** complete another visit for that doctor on the same day. The paid paycheck should not change, and the visit should show in the next day's paycheck.
+5. **Doctor:** sign in as that doctor. The Paychecks page shows only their own paychecks, with appointments and consultations.
+6. **Manager:** sign in as the manager. On Reports, the "Doctor paychecks" card lists the paychecks for the date range. On "Money out", the totals per type match step 2, and clicking a type lists each entry with date, who, reason and amount.
+7. **Arabic:** switch to Arabic and check the money screens are readable and right to left.
+
+Send me anything that does not match.
+
+## 10 Dec 2026: home tiles match the cash position; change stays out of manager totals (D-269, D-270)
+
+- The staff home money tiles (money in and money out) now show the cash position figures for the day, so they match the cash panel. `GET /staff/home/today` takes its money figures from the same calculation. The patient count is unchanged.
+- The manager's money-out totals stay as they are: change handed back is not included (D-269).
+- Checks: backend suite passes (71 suites, 591 tests), type check and lint pass. The tiles have not been clicked through in a browser yet.
+- For Ziad's manual test: on the staff home page, the Money in and Money out tiles should equal the Money in total and Money out total in the cash position panel for today.

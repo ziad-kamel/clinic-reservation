@@ -3,7 +3,8 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { clinicDateOf } from '../appointments/booking.rules';
 import { nextDateString, zonedTimeToUtc } from '../doctors/timezone';
-import { staffHomeFigures } from './staff-home.rules';
+import { patientsToday } from './staff-home.rules';
+import { cashPosition } from '../money/cash-position.rules';
 
 /** Today's figures for the staff home page (card 10.6, D-208). Clinic-local day. */
 @Injectable()
@@ -23,7 +24,7 @@ export class StaffHomeService {
     const dayStart = zonedTimeToUtc(date, 0, timeZone);
     const dayEnd = zonedTimeToUtc(nextDateString(date), 0, timeZone);
 
-    const [visits, payments, labPayments] = await Promise.all([
+    const [visits, payments, labPayments, entries] = await Promise.all([
       // Patients with a visit today, cancelled visits excluded.
       this.prisma.appointment.findMany({
         where: {
@@ -43,15 +44,35 @@ export class StaffHomeService {
         where: { clinicId: actor.clinicId, createdAt: { gte: dayStart, lt: dayEnd } },
         select: { amountPaid: true, changeGiven: true },
       }),
+      // Money in and out typed at the desk today (cards 14.3 and 14.4).
+      this.prisma.moneyEntry.findMany({
+        where: { clinicId: actor.clinicId, entryDate: new Date(`${date}T00:00:00Z`) },
+        select: { direction: true, category: true, amount: true },
+      }),
     ]);
 
-    const figures = staffHomeFigures(
-      visits.map((v) => v.patientId),
-      [...payments, ...labPayments].map((p) => ({
-        amountPaid: Number(p.amountPaid),
-        changeGiven: Number(p.changeGiven),
+    // The money tiles use the same figures as the cash position (D-270), so the two never disagree.
+    const position = cashPosition(
+      payments.map((p) => ({
+        amountPaid: p.amountPaid.toFixed(2),
+        changeGiven: p.changeGiven.toFixed(2),
+      })),
+      labPayments.map((p) => ({
+        amountPaid: p.amountPaid.toFixed(2),
+        changeGiven: p.changeGiven.toFixed(2),
+      })),
+      entries.map((e) => ({
+        direction: e.direction === 'in' ? 'in' : 'out',
+        category: e.category,
+        amount: e.amount.toFixed(2),
       })),
     );
-    return { date, timeZone, ...figures };
+    return {
+      date,
+      timeZone,
+      patients: patientsToday(visits.map((v) => v.patientId)),
+      moneyIn: Number(position.moneyIn.total),
+      moneyOut: Number(position.moneyOut.total),
+    };
   }
 }
