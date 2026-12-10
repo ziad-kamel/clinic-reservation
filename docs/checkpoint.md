@@ -846,3 +846,10 @@ No migrations today. The PRs merged to main on 7 Dec are listed below, all by Zi
 - Migration `20261210120000_paycheck_visit_kinds`. It fills older paychecks from their day's visits. It switches off the lock trigger for that one fill, then on again, so already-paid paychecks get their counts too. Ziad runs `npm run db:deploy` on dev, then `npm run db:generate -w @clinic/backend`.
 - Checks: rules tests for the split. On a copy of the seeded dev data, the migration filled the locked and unlocked paychecks correctly, the lock trigger was back on afterwards, and the schema matches the database. Backend tests pass (68 suites, 583 tests). Dashboard build passes.
 
+
+## 10 Dec 2026: card 14.6, manager dashboard paychecks and the money-out page
+
+- The manager dashboard (Reports, statistics) has a "Doctor paychecks" card for the dashboard's date range (D-264). It shows date, doctor, appointments, consultations, amount, and whether the paycheck is locked or only saved.
+- A new "Money out" item in the manager and super-admin menu opens `/money-out`. It shows the money out total for the chosen dates and each type's count and amount. Clicking a type lists each money out of that type (date, who, reason, amount), up to 500 rows, with the total of those rows.
+- Endpoints `GET /manager/money/paychecks`, `GET /manager/money/out-totals`, `GET /manager/money/out-entries`. Read only. No migration, so nothing to run on dev beyond pulling.
+- Checks: rules tests for the totals per type (`manager-money.rules.spec.ts`, 2 tests). Backend: 69 suites, 585 tests pass; type check and lint pass. Dashboard: type check, lint and `next build` pass. The pages have not been clicked through in a browser yet, and the endpoints were not called against a database in this session.

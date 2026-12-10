@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import {
+  Banknote,
   BarChart3,
   CalendarCheck,
   CalendarDays,
@@ -42,6 +43,7 @@ const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   lab: FlaskConical,
   labBooking: CalendarPlus,
   paychecks: Wallet,
+  moneyOut: Banknote,
 };
 
 // Home page: an empty welcome for each role, with the modules that role will get.
