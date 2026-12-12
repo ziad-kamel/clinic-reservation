@@ -1144,8 +1144,9 @@
     "offers": {
       "visits": "Completed doctor visits in the dates that used this offer. Lab tests are not included.",
       "gross": "The full doctor price of those visits, before any discount.",
-      "offerDiscount": "The money this offer took off. It is worked out on the price after the patient-type discount.",
-      "net": "What those visits paid after the patient-type discount and this offer."
+      "offerDiscount": "The money this offer took off. The offer percentage is applied to the amount left after the patient-type discount, not to the gross price.",
+      "net": "What those visits paid after the patient-type discount and this offer.",
+      "typeDiscount": "The patient-type discount on those visits, taken from the gross price first. Gross minus type discount minus offer discount equals net."
     },
     "moneyOut": {
       "total": "The sum of every money out entry dated in the chosen dates: doctor paychecks and all other types. Change handed back to patients is not in this total.",

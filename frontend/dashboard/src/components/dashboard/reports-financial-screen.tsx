@@ -713,6 +713,11 @@ export function OffersReportScreen() {
                   <TipHead align="end" label={t('columns.gross')} tipKey="offers.gross" />
                   <TipHead
                     align="end"
+                    label={t('columns.typeDiscount')}
+                    tipKey="offers.typeDiscount"
+                  />
+                  <TipHead
+                    align="end"
                     label={t('offers.columns.offerDiscount')}
                     tipKey="offers.offerDiscount"
                   />
@@ -725,6 +730,9 @@ export function OffersReportScreen() {
                     <TableCell>{locale === 'ar' ? offer.titleAr : offer.titleEn}</TableCell>
                     <TableCell className="text-end tabular-nums">{offer.visits}</TableCell>
                     <TableCell className="text-end tabular-nums">{money(offer.gross)}</TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {money(offer.typeDiscount)}
+                    </TableCell>
                     <TableCell className="text-end font-medium tabular-nums">
                       {money(offer.offerDiscount)}
                     </TableCell>
