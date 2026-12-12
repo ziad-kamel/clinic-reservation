@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Button } from '@/components/ui/button';
+import { InfoTip } from '@/components/ui/info-tip';
 import { Card, CardDescription } from '@/components/ui/card';
 import {
   Table,
@@ -49,6 +50,7 @@ function errorMessage(err: unknown, t: (key: 'range' | 'load') => string): strin
 export function ManagerMoneyOutScreen() {
   const t = useTranslations('moneyManager');
   const tMoney = useTranslations('money');
+  const tips = useTranslations('tips');
   const locale = useLocale();
   const [range, setRange] = useState<DateRange>(todayRange);
   const [selected, setSelected] = useState<string | null>(null);
@@ -129,7 +131,10 @@ export function ManagerMoneyOutScreen() {
       {totals && (
         <div className="flex flex-col gap-6" aria-busy={loading}>
           <Card className="gap-1 px-5 py-4 sm:max-w-xs">
-            <CardDescription>{t('total')}</CardDescription>
+            <CardDescription className="flex items-center gap-1.5">
+              {t('total')}
+              <InfoTip text={tips('moneyOut.total')} />
+            </CardDescription>
             <span className="text-2xl font-bold text-navy" dir="ltr">
               {totals.total}
             </span>
@@ -142,8 +147,18 @@ export function ManagerMoneyOutScreen() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('type')}</TableHead>
-                  <TableHead>{t('count')}</TableHead>
-                  <TableHead className="text-end">{t('amount')}</TableHead>
+                  <TableHead>
+                    <span className="inline-flex items-center gap-1.5">
+                      {t('count')}
+                      <InfoTip text={tips('moneyOut.count')} placement="bottom" />
+                    </span>
+                  </TableHead>
+                  <TableHead className="text-end">
+                    <span className="inline-flex items-center gap-1.5">
+                      {t('amount')}
+                      <InfoTip text={tips('moneyOut.amount')} placement="bottom" />
+                    </span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -220,8 +235,9 @@ export function ManagerMoneyOutScreen() {
                   })}
                 </p>
               )}
-              <p className="text-sm font-medium" dir="ltr">
+              <p className="flex items-center gap-1.5 text-sm font-medium" dir="ltr">
                 {t('listedTotal')}: {entries.listedTotal}
+                <InfoTip text={tips('moneyOut.listedTotal')} />
               </p>
             </Card>
           )}

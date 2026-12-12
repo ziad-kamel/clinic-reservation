@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Card, CardDescription } from '@/components/ui/card';
+import { InfoTip } from '@/components/ui/info-tip';
 import {
   ChartContainer,
   ChartTooltip,
@@ -71,6 +72,7 @@ function localDate(value: Date): string {
 
 export function ReportsDashboardScreen() {
   const t = useTranslations('reports');
+  const tips = useTranslations('tips');
   const locale = useLocale();
   const numbers = useMemo(
     () => new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB'),
@@ -165,13 +167,19 @@ export function ReportsDashboardScreen() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Card className="gap-0 p-6">
-              <CardDescription>{t('stats.visits')}</CardDescription>
+              <CardDescription className="flex items-center gap-1.5">
+                {t('stats.visits')}
+                <InfoTip text={tips('stats.visits')} />
+              </CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.visits)}
               </p>
             </Card>
             <Card className="gap-0 p-6">
-              <CardDescription>{t('stats.patients')}</CardDescription>
+              <CardDescription className="flex items-center gap-1.5">
+                {t('stats.patients')}
+                <InfoTip text={tips('stats.patients')} />
+              </CardDescription>
               <p className="mt-2 text-3xl font-semibold tabular-nums">
                 {numbers.format(data.patients)}
               </p>
@@ -179,7 +187,10 @@ export function ReportsDashboardScreen() {
           </div>
 
           <Card className="gap-0 p-6">
-            <h2 className="text-lg font-semibold text-navy">{t('byType.title')}</h2>
+            <h2 className="flex items-center gap-1.5 text-lg font-semibold text-navy">
+              {t('byType.title')}
+              <InfoTip text={tips('stats.byType')} />
+            </h2>
             {data.byPatientType.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">{t('byType.empty')}</p>
             ) : (
@@ -194,7 +205,10 @@ export function ReportsDashboardScreen() {
           </Card>
 
           <Card className="gap-0 p-6">
-            <h2 className="text-lg font-semibold text-navy">{t('topDoctors.title')}</h2>
+            <h2 className="flex items-center gap-1.5 text-lg font-semibold text-navy">
+              {t('topDoctors.title')}
+              <InfoTip text={tips('stats.topDoctors')} />
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">{t('topDoctors.hint')}</p>
             <ul className="mt-4 divide-y">
               {data.topDoctorsBySpecialty.map((stat) => (

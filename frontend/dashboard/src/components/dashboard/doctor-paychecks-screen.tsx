@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription } from '@/components/ui/card';
+import { InfoTip } from '@/components/ui/info-tip';
 import {
   Table,
   TableBody,
@@ -36,6 +37,7 @@ const PAGE_SIZE = 20;
 // The doctor's own paychecks, newest first, with the visits each one covers. Only this doctor's pay is shown.
 export function DoctorPaychecksScreen() {
   const t = useTranslations('doctorPaychecks');
+  const tips = useTranslations('tips');
   const locale = useLocale();
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PaycheckPage | null>(null);
@@ -88,7 +90,12 @@ export function DoctorPaychecksScreen() {
                   <TableHead>{t('date')}</TableHead>
                   <TableHead>{t('appointments')}</TableHead>
                   <TableHead>{t('consultations')}</TableHead>
-                  <TableHead className="text-end">{t('amount')}</TableHead>
+                  <TableHead className="text-end">
+                    <span className="inline-flex items-center gap-1.5">
+                      {t('amount')}
+                      <InfoTip text={tips('paychecks.amount')} placement="bottom" />
+                    </span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

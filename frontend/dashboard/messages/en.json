@@ -1115,5 +1115,61 @@
       "load": "The paychecks could not be loaded.",
       "date": "Date"
     }
+  },
+  "tips": {
+    "button": "How this is worked out",
+    "stats": {
+      "visits": "Completed visits that start in the chosen dates. Pending, confirmed, cancelled and missed visits are not counted. Lab tests are not counted here.",
+      "patients": "How many different patients had at least one completed visit in the chosen dates. A patient with several visits is counted once.",
+      "byType": "Each bar is the number of completed visits by patients of that type. The percentage is that type's visits divided by all completed visits in the dates, rounded to two decimals.",
+      "topDoctors": "For each specialty, the doctor with the highest average star rating from all patient ratings. If two doctors tie, the one with more ratings is shown. Doctors with no ratings are skipped."
+    },
+    "totals": {
+      "visits": "Completed visits plus lab bookings paid in the dates. Each lab booking counts once.",
+      "gross": "The full doctor price of each visit, and the full price of each lab test, before any discount. Each visit uses the doctor price saved on it.",
+      "typeDiscount": "The patient-type discount, taken from the gross price first.",
+      "offerDiscount": "The discount from the offer used on the visit. It is worked out on the price after the patient-type discount, not on the gross price.",
+      "net": "What the patient pays after both discounts: gross, minus the type discount, minus the offer discount."
+    },
+    "kind": {
+      "appointment": "Completed appointments in the dates. Net is after discounts.",
+      "consultation": "Completed consultations in the dates, counted apart from appointments. Net is after discounts.",
+      "lab": "Lab bookings paid in the dates, counted on the day they were paid. Net is all the tests on the booking, after discounts."
+    },
+    "organization": "Visits and lab bookings grouped by the company the patient is registered under. Patients with no company are in the last row. The money columns follow the same rules as the totals.",
+    "monthly": {
+      "chart": "Each bar is the net total of one day in the month, after discounts, including lab bookings paid that day. The table below has the exact figures.",
+      "organizationVisits": "Only patients with a company are listed here. Lab bookings paid in the month appear too, without a doctor."
+    },
+    "offers": {
+      "visits": "Completed doctor visits in the dates that used this offer. Lab tests are not included.",
+      "gross": "The full doctor price of those visits, before any discount.",
+      "offerDiscount": "The money this offer took off. The offer percentage is applied to the amount left after the patient-type discount, not to the gross price.",
+      "net": "What those visits paid after the patient-type discount and this offer.",
+      "typeDiscount": "The patient-type discount on those visits, taken from the gross price first. Gross minus type discount minus offer discount equals net."
+    },
+    "moneyOut": {
+      "total": "The sum of every money out entry dated in the chosen dates: doctor paychecks and all other types. Change handed back to patients is not in this total.",
+      "count": "How many money out entries of this type are in the chosen dates.",
+      "amount": "The sum of the amounts of the money out entries of this type in the chosen dates.",
+      "listedTotal": "The sum of the entries listed below. If the list is cut at 500 entries, this covers only the listed ones."
+    },
+    "paychecks": {
+      "amount": "The saved fee of each completed visit the doctor did on that clinic day, added up. Offers and discounts do not change it. A visit completed after that day's paycheck was locked is paid on the next day.",
+      "total": "The sum of the amounts in the rows above."
+    },
+    "home": {
+      "patients": "Patients with a visit today. Cancelled visits are left out, and a patient with more than one visit is counted once."
+    },
+    "cash": {
+      "in": "Patient payments, lab payments and other income recorded today. This is the sum of the three lines below.",
+      "out": "The change handed back today, plus all money out recorded today: doctor paychecks and expenses.",
+      "net": "Money in minus money out for today.",
+      "patients": "Visit payments recorded today. Each one is saved at the visit price after discounts.",
+      "labs": "Lab booking payments recorded today, at their price after discounts.",
+      "otherIncome": "Other income typed in at the desk today.",
+      "change": "Change handed back on payments today. New payments are saved at the full price with no change, so this is normally zero.",
+      "category": "Money out recorded today of this type."
+    }
   }
 }
