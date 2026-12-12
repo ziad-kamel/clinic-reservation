@@ -24,16 +24,15 @@ type LabReceipt = {
   items: ReceiptItem[];
   finalPrice: number;
   paid: boolean;
-  amountPaid: number | null;
-  changeGiven: number | null;
   paidAt: string | null;
 };
 
 const money = (n: number) => n.toFixed(2);
-const toCents = (n: number) => Math.round(n * 100);
 
 // A lab booking's receipt (card 12.5, D-240, D-241). Two separate actions: 'pay' records the full payment, and
 // 'print' prints the receipt. Each opens its own dialog, so payment and printing are never one button.
+// The desk does not type an amount paid or change (12 Dec 2026): the receipt shows the amount due, and paying
+// records that full amount.
 export function LabReceiptDialog({
   mode,
   receiptUrl,
@@ -49,7 +48,6 @@ export function LabReceiptDialog({
   const locale = useLocale();
   const [receipt, setReceipt] = useState<LabReceipt | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNow, setSavedNow] = useState(false);
@@ -62,7 +60,6 @@ export function LabReceiptDialog({
       .then((data) => {
         if (cancelled) return;
         setReceipt(data);
-        setAmount(data.finalPrice.toFixed(2));
       })
       .catch(() => {
         if (!cancelled) setLoadError(true);
@@ -72,21 +69,15 @@ export function LabReceiptDialog({
     };
   }, [receiptUrl]);
 
-  const total = receipt?.finalPrice ?? 0;
-  const paidValue = Number(amount);
-  const valid = Number.isFinite(paidValue) && toCents(paidValue) >= toCents(total);
-  const change = valid ? (toCents(paidValue) - toCents(total)) / 100 : 0;
-
   async function save() {
     setError(null);
     setBusy(true);
     try {
-      await apiFetch(payUrl, { method: 'POST', body: { amountPaid: Number(amount) } });
+      await apiFetch(payUrl, { method: 'POST' });
       setSavedNow(true);
       setReceipt(await apiFetch<LabReceipt>(receiptUrl));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError(t('errors.paid'));
-      else if (err instanceof ApiError && err.status === 400) setError(t('errors.short'));
       else setError(t('errors.payment'));
     } finally {
       setBusy(false);
@@ -150,14 +141,6 @@ export function LabReceiptDialog({
               <dl className="grid grid-cols-2 gap-1 border-t pt-2">
                 <dt className="font-semibold">{t('total')}</dt>
                 <dd className="text-end font-semibold">{money(receipt.finalPrice)}</dd>
-                {receipt.paid && (
-                  <>
-                    <dt>{t('paid')}</dt>
-                    <dd className="text-end">{money(receipt.amountPaid ?? 0)}</dd>
-                    <dt>{t('change')}</dt>
-                    <dd className="text-end">{money(receipt.changeGiven ?? 0)}</dd>
-                  </>
-                )}
               </dl>
               {!receipt.paid && <p className="pt-2 text-center font-medium">{t('unpaid')}</p>}
             </div>
@@ -165,25 +148,11 @@ export function LabReceiptDialog({
             {mode === 'pay' && !receipt.paid && (
               <div className="flex flex-col gap-3 border-t pt-3 print:hidden">
                 <h3 className="text-sm font-semibold">{t('payTitle')}</h3>
-                <label className="flex flex-col gap-1 text-sm">
-                  {t('amountPaid')}
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={total}
-                    step="0.01"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    dir="ltr"
-                    className="rounded-md border border-input bg-background px-3 py-2"
-                  />
-                </label>
                 <p className="text-sm">
-                  {t('change')}: {money(change)}
+                  {t('total')}: {money(receipt.finalPrice)}
                 </p>
-                <p className="text-xs text-muted-foreground">{t('fullOnly')}</p>
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-                <Button onClick={save} disabled={busy || !valid}>
+                <Button onClick={save} disabled={busy}>
                   {busy ? t('saving') : t('save')}
                 </Button>
               </div>

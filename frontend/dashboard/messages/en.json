@@ -779,16 +779,11 @@
   "payment": {
     "title": "Record payment",
     "price": "Price",
-    "remaining": "Still to pay",
-    "change": "Change to give back",
-    "amountPaid": "Amount paid",
-    "fullOnly": "The payment must cover the full price.",
     "save": "Save and show receipt",
     "saving": "Saving…",
     "cancel": "Cancel",
     "errors": {
       "conflict": "This visit is already paid or can no longer be paid.",
-      "short": "The payment must cover the full price.",
       "network": "Something went wrong. Please try again."
     },
     "kind": {
@@ -801,8 +796,6 @@
       "price": "Price",
       "typeDiscount": "Patient discount ({percent}%)",
       "total": "Total",
-      "paid": "Paid",
-      "change": "Change",
       "print": "Print",
       "done": "Done"
     },
@@ -820,18 +813,13 @@
     "typeDiscount": "Patient type discount",
     "offerDiscount": "Offer discount",
     "total": "Total",
-    "paid": "Paid",
-    "change": "Change",
     "unpaid": "Not paid yet",
     "payTitle": "Record payment",
-    "amountPaid": "Amount paid",
-    "fullOnly": "The amount must cover the full price.",
     "save": "Record payment",
     "saving": "Saving…",
     "errors": {
       "load": "The receipt could not be loaded.",
       "paid": "This booking is already paid.",
-      "short": "The amount must cover the full price.",
       "payment": "The payment could not be recorded. Try again."
     },
     "payDone": "Payment recorded.",

@@ -13,7 +13,6 @@ import { calculateValue, isLabFormula } from './lab-formulas';
 import { normalizeEgyptianMobile } from '../auth/phone';
 import { hashPassword } from '../auth/password';
 import { snapshotOf, visitMoney } from '../reports/financial-report';
-import { changeFor } from '../staff/payment.rules';
 import {
   offerForTest,
   LAB_RESULT_FLAGS,
@@ -280,9 +279,9 @@ export class LabService {
 
   /**
    * Records the full payment for a lab booking (card 12.5, D-240). Front desk and lab staff. One payment per booking,
-   * and it must cover the full price, as for visits (D-207). Change is what the patient is given back.
+   * always the full price, with no change (12 Dec 2026: the desk does not type an amount).
    */
-  async recordPayment(actor: AuthUser, bookingId: string, amountPaid: number) {
+  async recordPayment(actor: AuthUser, bookingId: string) {
     const booking = await this.prisma.labBooking.findFirst({
       where: { id: bookingId, clinicId: actor.clinicId },
       select: { id: true, finalPrice: true, payment: { select: { id: true } } },
@@ -294,23 +293,19 @@ export class LabService {
       throw new ConflictException(ALREADY_PAID);
     }
     const price = Number(booking.finalPrice);
-    const { covers, change } = changeFor(price, amountPaid);
-    if (!covers) {
-      throw new BadRequestException('The payment must cover the full price.');
-    }
     try {
       const payment = await this.prisma.labPayment.create({
         data: {
           clinicId: actor.clinicId,
           labBookingId: booking.id,
-          amountPaid,
-          changeGiven: change,
+          amountPaid: price,
+          changeGiven: 0,
           recordedByUserId: actor.subjectId,
         },
         select: { id: true },
       });
       await this.audit.record(actor, 'create', 'lab_payments', payment.id);
-      return { bookingId: booking.id, finalPrice: price, amountPaid, changeGiven: change };
+      return { bookingId: booking.id, finalPrice: price, amountPaid: price, changeGiven: 0 };
     } catch (err) {
       if ((err as { code?: string }).code === 'P2002') {
         throw new ConflictException(ALREADY_PAID);

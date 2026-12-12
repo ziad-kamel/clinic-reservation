@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
 import { labBookingMoney, totalsByKind } from '../reports/financial-report';
 import { LabService } from './lab.service';
@@ -21,16 +21,16 @@ function setup(booking: { id: string; finalPrice: number; payment: { id: string 
 
 const unpaid = { id: 'booking-1', finalPrice: 72, payment: null };
 
-describe('LabService.recordPayment (card 12.5, D-240)', () => {
-  it('records the full price and gives the change back', async () => {
+describe('LabService.recordPayment (card 12.5, D-240; amount field removed 12 Dec 2026)', () => {
+  it('records the full price as paid, with no change', async () => {
     const { lab, prisma, audit } = setup(unpaid);
-    const result = await lab.recordPayment(actor, 'booking-1', 80);
+    const result = await lab.recordPayment(actor, 'booking-1');
     expect(prisma.labPayment.create).toHaveBeenCalledWith({
       data: {
         clinicId: 'clinic-1',
         labBookingId: 'booking-1',
-        amountPaid: 80,
-        changeGiven: 8,
+        amountPaid: 72,
+        changeGiven: 0,
         recordedByUserId: 'user-1',
       },
       select: { id: true },
@@ -39,44 +39,26 @@ describe('LabService.recordPayment (card 12.5, D-240)', () => {
     expect(result).toEqual({
       bookingId: 'booking-1',
       finalPrice: 72,
-      amountPaid: 80,
-      changeGiven: 8,
+      amountPaid: 72,
+      changeGiven: 0,
     });
-  });
-
-  it('accepts exactly the price, with no change', async () => {
-    const { lab, prisma } = setup(unpaid);
-    await lab.recordPayment(actor, 'booking-1', 72);
-    expect(prisma.labPayment.create.mock.calls[0][0].data.changeGiven).toBe(0);
-  });
-
-  it('refuses a partial payment', async () => {
-    const { lab, prisma } = setup(unpaid);
-    await expect(lab.recordPayment(actor, 'booking-1', 50)).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
-    expect(prisma.labPayment.create).not.toHaveBeenCalled();
   });
 
   it('refuses a second payment for the same booking', async () => {
     const { lab, prisma } = setup({ ...unpaid, payment: { id: 'pay-0' } });
-    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(lab.recordPayment(actor, 'booking-1')).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.labPayment.create).not.toHaveBeenCalled();
   });
 
   it('turns a racing duplicate (unique violation) into the same conflict', async () => {
     const { lab, prisma } = setup(unpaid);
     prisma.labPayment.create.mockRejectedValue({ code: 'P2002' });
-    await expect(lab.recordPayment(actor, 'booking-1', 72)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(lab.recordPayment(actor, 'booking-1')).rejects.toBeInstanceOf(ConflictException);
   });
 
   it('reports a booking that is not in this clinic as not found', async () => {
     const { lab } = setup(null);
-    await expect(lab.recordPayment(actor, 'missing', 72)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(lab.recordPayment(actor, 'missing')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 

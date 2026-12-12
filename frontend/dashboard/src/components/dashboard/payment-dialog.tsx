@@ -24,8 +24,6 @@ type Receipt = {
   doctorName: string;
   breakdown: PriceBreakdown;
   finalPrice: number;
-  amountPaid: number | null;
-  changeGiven: number | null;
   paidAt: string | null;
 };
 
@@ -56,7 +54,9 @@ function BreakdownRows({ b, t }: { b: PriceBreakdown; t: (key: string, values?: 
 }
 
 // Records the full payment for one visit before it starts (card 10.8, D-207), then shows the receipt to print.
-// The price steps are the same on the dialog and on the receipt. The receipt is one narrow layout for thermal and A4.
+// The desk does not type an amount paid or change (12 Dec 2026): the receipt shows the amount due, and the server
+// records that as paid. The price steps are the same on the dialog and on the receipt. The receipt is one narrow
+// layout for thermal and A4.
 export function PaymentDialog({
   visit,
   onClose,
@@ -66,26 +66,18 @@ export function PaymentDialog({
 }) {
   const t = useTranslations('payment');
   const locale = useLocale();
-  const total = visit.breakdown.finalPrice;
-  const [amount, setAmount] = useState(total.toFixed(2));
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const paid = Number(amount);
-  const valid = Number.isFinite(paid) && paid >= total;
-  const change = valid ? Math.round((paid - total) * 100) / 100 : 0;
-  const remaining = valid ? 0 : Math.round((total - paid) * 100) / 100;
 
   async function save() {
     setError(null);
     setBusy(true);
     try {
-      await apiFetch(`/staff/appointments/${visit.id}/payment`, { method: 'POST', body: { amountPaid: paid } });
+      await apiFetch(`/staff/appointments/${visit.id}/payment`, { method: 'POST' });
       setReceipt(await apiFetch<Receipt>(`/staff/appointments/${visit.id}/receipt`));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setError(t('errors.conflict'));
-      else if (err instanceof ApiError && err.status === 400) setError(t('errors.short'));
       else setError(t('errors.network'));
     } finally {
       setBusy(false);
@@ -111,29 +103,9 @@ export function PaymentDialog({
             <dl className="grid grid-cols-2 gap-1 text-sm">
               <BreakdownRows b={visit.breakdown} t={t} />
             </dl>
-            <dl className="grid grid-cols-2 gap-1 border-t pt-3 text-sm">
-              <dt className="text-muted-foreground">{t('remaining')}</dt>
-              <dd>{money(remaining)}</dd>
-              <dt className="text-muted-foreground">{t('change')}</dt>
-              <dd>{money(change)}</dd>
-            </dl>
-            <label className="flex flex-col gap-1 text-sm">
-              {t('amountPaid')}
-              <input
-                type="number"
-                inputMode="decimal"
-                min={total}
-                step="0.01"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                dir="ltr"
-                className="rounded-md border border-input bg-background px-3 py-2"
-              />
-            </label>
-            <p className="text-xs text-muted-foreground">{t('fullOnly')}</p>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex gap-2">
-              <Button onClick={save} disabled={busy || !valid}>{busy ? t('saving') : t('save')}</Button>
+              <Button onClick={save} disabled={busy}>{busy ? t('saving') : t('save')}</Button>
               <Button variant="outline" onClick={onClose}>{t('cancel')}</Button>
             </div>
           </>
@@ -151,10 +123,6 @@ export function PaymentDialog({
               <p>{t(`kind.${receipt.kind}`)}</p>
               <dl className="grid grid-cols-2 gap-1 text-start">
                 <BreakdownRows b={receipt.breakdown} t={t} />
-                <dt>{t('receipt.paid')}</dt>
-                <dd className="text-end">{money(receipt.amountPaid ?? 0)}</dd>
-                <dt>{t('receipt.change')}</dt>
-                <dd className="text-end">{money(receipt.changeGiven ?? 0)}</dd>
               </dl>
             </div>
             <div className="flex gap-2 print:hidden">
