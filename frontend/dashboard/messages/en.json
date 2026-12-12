@@ -24,8 +24,6 @@
       "title": "Today",
       "today": "Clinic day: {day}",
       "patients": "Patients today",
-      "moneyIn": "Money in",
-      "moneyOut": "Money out",
       "loading": "Loading…",
       "load": "We could not load today's figures. Please try again.",
       "signIn": "Please sign in again."
