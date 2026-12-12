@@ -26,7 +26,6 @@ import {
   StaffLabBookDto,
   StaffLabBookingDto,
 } from './dto/lab-booking.dto';
-import { RecordPaymentDto } from '../staff/dto/payment.dto';
 import { PdfQueryDto } from '../prescriptions/dto/prescription-pdf.dto';
 import {
   OutsideReportPdfQueryDto,
@@ -98,12 +97,8 @@ export class StaffLabController {
 
   /** Records the full payment for a lab booking at the front desk (card 12.5, D-240). */
   @Post('lab-bookings/:id/payment')
-  pay(
-    @CurrentUser() actor: AuthUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: RecordPaymentDto,
-  ) {
-    return this.lab.recordPayment(actor, id, dto.amountPaid);
+  pay(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.recordPayment(actor, id);
   }
 
   /** The receipt of a lab booking to print (card 12.5). */
@@ -320,12 +315,8 @@ export class LabStaffController {
 
   /** Records the full payment for a lab booking on the lab screen (card 12.5, D-240). */
   @Post('bookings/:id/payment')
-  pay(
-    @CurrentUser() actor: AuthUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: RecordPaymentDto,
-  ) {
-    return this.lab.recordPayment(actor, id, dto.amountPaid);
+  pay(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lab.recordPayment(actor, id);
   }
 
   /** Saves one test's value (card 12.6, D-245). Locked once the booking's results are published. */

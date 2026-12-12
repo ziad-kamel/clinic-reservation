@@ -1,9 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { isExclusionViolation } from '../appointments/booking.rules';
-import { changeFor, paymentBlock } from './payment.rules';
+import { paymentBlock } from './payment.rules';
 import { visitBreakdown } from './staff-appointments.service';
 import { sameClinicDay } from '../doctors/timezone';
 
@@ -17,7 +17,8 @@ export class StaffPaymentsService {
     private readonly audit: AuditService,
   ) {}
 
-  async record(actor: AuthUser, appointmentId: string, amountPaid: number, now = new Date()) {
+  /** Records the full price of the visit as paid, with no change (12 Dec 2026). */
+  async record(actor: AuthUser, appointmentId: string, now = new Date()) {
     const visit = await this.prisma.appointment.findFirst({
       where: { id: appointmentId, clinicId: actor.clinicId },
       select: { id: true, status: true, startsAt: true, finalPrice: true, payment: { select: { id: true } } },
@@ -36,17 +37,13 @@ export class StaffPaymentsService {
     }
 
     const price = Number(visit.finalPrice);
-    const { covers, change } = changeFor(price, amountPaid);
-    if (!covers) {
-      throw new BadRequestException('The payment must cover the full price.');
-    }
     try {
       const payment = await this.prisma.payment.create({
         data: {
           clinicId: actor.clinicId,
           appointmentId: visit.id,
-          amountPaid,
-          changeGiven: change,
+          amountPaid: price,
+          changeGiven: 0,
           recordedByUserId: actor.subjectId,
         },
         select: { id: true },
@@ -58,7 +55,7 @@ export class StaffPaymentsService {
       }
       throw err;
     }
-    return { appointmentId: visit.id, finalPrice: price, amountPaid, changeGiven: change };
+    return { appointmentId: visit.id, finalPrice: price, amountPaid: price, changeGiven: 0 };
   }
 
   /** The receipt for one visit: what it cost, what was paid, and the change. Clinic time. */
