@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { InfoTip } from '@/components/ui/info-tip';
 import { apiFetch, ApiError } from '@/lib/api';
 
 // Money out categories, in the order the popup shows them (D-256). The doctor paycheck is a separate choice.
@@ -42,6 +43,7 @@ const MAX_REASON = 500;
 // Staff record money out for today: a doctor paycheck (confirmed from the computed list) or a typed reason (D-260).
 export function MoneyOutDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const t = useTranslations('money');
+  const tips = useTranslations('tips');
   const [choice, setChoice] = useState<Choice>('doctor_paycheck');
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
@@ -170,7 +172,10 @@ export function MoneyOutDialog({ onClose, onSaved }: { onClose: () => void; onSa
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{doctor.doctorName}</span>
-                  <span dir="ltr">{doctor.total}</span>
+                  <span className="inline-flex items-center gap-1.5" dir="ltr">
+                    {doctor.total}
+                    <InfoTip text={tips('paychecks.amount')} />
+                  </span>
                 </div>
                 <p className="text-muted-foreground">
                   {t('split', {

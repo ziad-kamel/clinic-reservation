@@ -14,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
+import { InfoTip } from '@/components/ui/info-tip';
 import {
   ChartContainer,
   ChartTooltip,
@@ -105,6 +106,27 @@ export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'mont
         </Link>
       ))}
     </nav>
+  );
+}
+
+/** A table header with an (i) tip. tipKey is a key under "tips", such as "totals.gross". */
+function TipHead({
+  label,
+  tipKey,
+  align = 'start',
+}: {
+  label: string;
+  tipKey: string;
+  align?: 'start' | 'end';
+}) {
+  const tips = useTranslations('tips');
+  return (
+    <TableHead className={align === 'end' ? 'text-end' : 'text-start'}>
+      <span className="inline-flex items-center gap-1.5">
+        {label}
+        <InfoTip text={tips(tipKey)} placement="bottom" />
+      </span>
+    </TableHead>
   );
 }
 
@@ -200,10 +222,18 @@ export function DailyReportScreen() {
                     <TableHead className="text-start">{t('daily.columns.patient')}</TableHead>
                     <TableHead className="text-start">{t('daily.columns.organization')}</TableHead>
                     <TableHead className="text-start">{t('daily.columns.doctor')}</TableHead>
-                    <TableHead className="text-end">{t('columns.gross')}</TableHead>
-                    <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
-                    <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
-                    <TableHead className="text-end">{t('columns.net')}</TableHead>
+                    <TipHead align="end" label={t('columns.gross')} tipKey="totals.gross" />
+                    <TipHead
+                      align="end"
+                      label={t('columns.typeDiscount')}
+                      tipKey="totals.typeDiscount"
+                    />
+                    <TipHead
+                      align="end"
+                      label={t('columns.offerDiscount')}
+                      tipKey="totals.offerDiscount"
+                    />
+                    <TipHead align="end" label={t('columns.net')} tipKey="totals.net" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -246,6 +276,7 @@ export function DailyReportScreen() {
 export function MonthlyReportScreen() {
   const t = useTranslations('reports');
   const locale = useLocale();
+  const tips = useTranslations('tips');
   const [month, setMonth] = useState(() => localMonth(new Date()));
   const { data, error, loading } = useReport<MonthlyData>(
     `/manager/reports/monthly?month=${month}`,
@@ -287,11 +318,19 @@ export function MonthlyReportScreen() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-start">{t('monthly.columns.day')}</TableHead>
-                  <TableHead className="text-end">{t('columns.visits')}</TableHead>
-                  <TableHead className="text-end">{t('columns.gross')}</TableHead>
-                  <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
-                  <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
-                  <TableHead className="text-end">{t('columns.net')}</TableHead>
+                  <TipHead align="end" label={t('columns.visits')} tipKey="totals.visits" />
+                  <TipHead align="end" label={t('columns.gross')} tipKey="totals.gross" />
+                  <TipHead
+                    align="end"
+                    label={t('columns.typeDiscount')}
+                    tipKey="totals.typeDiscount"
+                  />
+                  <TipHead
+                    align="end"
+                    label={t('columns.offerDiscount')}
+                    tipKey="totals.offerDiscount"
+                  />
+                  <TipHead align="end" label={t('columns.net')} tipKey="totals.net" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -315,8 +354,12 @@ export function MonthlyReportScreen() {
             </Table>
           </div>
           <section aria-labelledby="org-visits" className="flex flex-col gap-3">
-            <h2 id="org-visits" className="text-lg font-semibold text-navy">
+            <h2
+              id="org-visits"
+              className="flex items-center gap-1.5 text-lg font-semibold text-navy"
+            >
               {t('monthly.organizationVisits.title')}
+              <InfoTip text={tips('monthly.organizationVisits')} />
             </h2>
             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
               {data.organizationVisits.length === 0 ? (
@@ -334,10 +377,18 @@ export function MonthlyReportScreen() {
                         {t('daily.columns.organization')}
                       </TableHead>
                       <TableHead className="text-start">{t('daily.columns.doctor')}</TableHead>
-                      <TableHead className="text-end">{t('columns.gross')}</TableHead>
-                      <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
-                      <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
-                      <TableHead className="text-end">{t('columns.net')}</TableHead>
+                      <TipHead align="end" label={t('columns.gross')} tipKey="totals.gross" />
+                      <TipHead
+                        align="end"
+                        label={t('columns.typeDiscount')}
+                        tipKey="totals.typeDiscount"
+                      />
+                      <TipHead
+                        align="end"
+                        label={t('columns.offerDiscount')}
+                        tipKey="totals.offerDiscount"
+                      />
+                      <TipHead align="end" label={t('columns.net')} tipKey="totals.net" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -418,6 +469,7 @@ function MonthlyNetChart({
   money: (value: number) => string;
 }) {
   const t = useTranslations('reports');
+  const tips = useTranslations('tips');
   const locale = useLocale();
   const config = {
     net: { label: t('columns.net'), color: 'var(--primary)' },
@@ -425,37 +477,55 @@ function MonthlyNetChart({
   if (days.length === 0) return null;
   const data = days.map((day) => ({ day: formatDay(day.date, locale), net: day.net }));
   return (
-    <ChartContainer config={config}>
-      <BarChart data={data} accessibilityLayer>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-        <YAxis
-          tickLine={false}
-          axisLine={false}
-          width={80}
-          tickFormatter={(value: number) => money(value)}
-        />
-        <ChartTooltip content={<ChartTooltipContent config={config} valueFormatter={money} />} />
-        <Bar dataKey="net" fill="var(--color-net)" radius={[6, 6, 0, 0]} />
-      </BarChart>
-    </ChartContainer>
+    <div className="flex flex-col gap-2">
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        {t('columns.net')}
+        <InfoTip text={tips('monthly.chart')} />
+      </p>
+      <ChartContainer config={config}>
+        <BarChart data={data} accessibilityLayer>
+          <CartesianGrid vertical={false} />
+          <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            width={80}
+            tickFormatter={(value: number) => money(value)}
+          />
+          <ChartTooltip content={<ChartTooltipContent config={config} valueFormatter={money} />} />
+          <Bar dataKey="net" fill="var(--color-net)" radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </ChartContainer>
+    </div>
   );
 }
 
 function MoneySummary({ totals, money }: { totals: Money; money: (value: number) => string }) {
   const t = useTranslations('reports');
-  const items: { label: string; value: ReactNode }[] = [
-    { label: t('columns.visits'), value: totals.visits },
-    { label: t('columns.gross'), value: money(totals.gross) },
-    { label: t('columns.typeDiscount'), value: money(totals.typeDiscount) },
-    { label: t('columns.offerDiscount'), value: money(totals.offerDiscount) },
-    { label: t('columns.net'), value: money(totals.net) },
+  const tips = useTranslations('tips');
+  const items: { label: string; tip: string; value: ReactNode }[] = [
+    { label: t('columns.visits'), tip: tips('totals.visits'), value: totals.visits },
+    { label: t('columns.gross'), tip: tips('totals.gross'), value: money(totals.gross) },
+    {
+      label: t('columns.typeDiscount'),
+      tip: tips('totals.typeDiscount'),
+      value: money(totals.typeDiscount),
+    },
+    {
+      label: t('columns.offerDiscount'),
+      tip: tips('totals.offerDiscount'),
+      value: money(totals.offerDiscount),
+    },
+    { label: t('columns.net'), tip: tips('totals.net'), value: money(totals.net) },
   ];
   return (
     <div className="grid gap-4 sm:grid-cols-5">
       {items.map((item) => (
         <Card key={item.label} className="gap-1 p-5">
-          <p className="text-xs text-muted-foreground">{item.label}</p>
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {item.label}
+            <InfoTip text={item.tip} />
+          </p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{item.value}</p>
         </Card>
       ))}
@@ -472,22 +542,31 @@ function OrganizationSummary({
   money: (value: number) => string;
 }) {
   const t = useTranslations('reports');
+  const tips = useTranslations('tips');
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="by-organization" className="flex flex-col gap-3">
-      <h2 id="by-organization" className="text-lg font-semibold text-navy">
+      <h2
+        id="by-organization"
+        className="flex items-center gap-1.5 text-lg font-semibold text-navy"
+      >
         {t('byOrganization.title')}
+        <InfoTip text={tips('organization')} />
       </h2>
       <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm shadow-navy/5">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="text-start">{t('byOrganization.company')}</TableHead>
-              <TableHead className="text-end">{t('columns.visits')}</TableHead>
-              <TableHead className="text-end">{t('columns.gross')}</TableHead>
-              <TableHead className="text-end">{t('columns.typeDiscount')}</TableHead>
-              <TableHead className="text-end">{t('columns.offerDiscount')}</TableHead>
-              <TableHead className="text-end">{t('columns.net')}</TableHead>
+              <TipHead align="end" label={t('columns.visits')} tipKey="totals.visits" />
+              <TipHead align="end" label={t('columns.gross')} tipKey="totals.gross" />
+              <TipHead align="end" label={t('columns.typeDiscount')} tipKey="totals.typeDiscount" />
+              <TipHead
+                align="end"
+                label={t('columns.offerDiscount')}
+                tipKey="totals.offerDiscount"
+              />
+              <TipHead align="end" label={t('columns.net')} tipKey="totals.net" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -513,12 +592,14 @@ function OrganizationSummary({
 /** Appointments and consultations on their own lines (D-205). */
 function KindSummary({ byKind, money }: { byKind: ByKind; money: (value: number) => string }) {
   const t = useTranslations('reports');
+  const tips = useTranslations('tips');
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {(['appointment', 'consultation', 'lab'] as const).map((kind) => (
         <Card key={kind} className="gap-1 p-5">
-          <p className="text-xs text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {t(`kind.${kind}`)} · {t('columns.visits')}: {byKind[kind].visits}
+            <InfoTip text={tips(`kind.${kind}`)} />
           </p>
           <p className="mt-1 text-lg font-semibold tabular-nums">
             {t('columns.net')}: {money(byKind[kind].net)}
@@ -628,10 +709,14 @@ export function OffersReportScreen() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="text-start">{t('offers.columns.offer')}</TableHead>
-                  <TableHead className="text-end">{t('columns.visits')}</TableHead>
-                  <TableHead className="text-end">{t('columns.gross')}</TableHead>
-                  <TableHead className="text-end">{t('offers.columns.offerDiscount')}</TableHead>
-                  <TableHead className="text-end">{t('columns.net')}</TableHead>
+                  <TipHead align="end" label={t('columns.visits')} tipKey="offers.visits" />
+                  <TipHead align="end" label={t('columns.gross')} tipKey="offers.gross" />
+                  <TipHead
+                    align="end"
+                    label={t('offers.columns.offerDiscount')}
+                    tipKey="offers.offerDiscount"
+                  />
+                  <TipHead align="end" label={t('columns.net')} tipKey="offers.net" />
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, CardDescription } from '@/components/ui/card';
+import { InfoTip } from '@/components/ui/info-tip';
 import {
   Table,
   TableBody,
@@ -31,6 +32,7 @@ type PaycheckList = {
 // The doctor paychecks card on the manager dashboard. It follows the dashboard's date range.
 export function ManagerPaychecks({ from, to }: { from: string; to: string }) {
   const t = useTranslations('moneyManager.paychecks');
+  const tips = useTranslations('tips');
   const locale = useLocale();
   const [data, setData] = useState<PaycheckList | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,7 +84,12 @@ export function ManagerPaychecks({ from, to }: { from: string; to: string }) {
                 <TableHead>{t('appointments')}</TableHead>
                 <TableHead>{t('consultations')}</TableHead>
                 <TableHead>{t('status')}</TableHead>
-                <TableHead className="text-end">{t('amount')}</TableHead>
+                <TableHead className="text-end">
+                  <span className="inline-flex items-center gap-1.5">
+                    {t('amount')}
+                    <InfoTip text={tips('paychecks.amount')} placement="bottom" />
+                  </span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -100,11 +107,12 @@ export function ManagerPaychecks({ from, to }: { from: string; to: string }) {
               ))}
             </TableBody>
           </Table>
-          <CardDescription className="mt-4 flex justify-end gap-2">
+          <CardDescription className="mt-4 flex items-center justify-end gap-2">
             {t('total')}:{' '}
             <span className="font-semibold text-navy tabular-nums" dir="ltr">
               {data.totalAmount}
             </span>
+            <InfoTip text={tips('paychecks.total')} />
           </CardDescription>
         </>
       )}
