@@ -955,3 +955,21 @@ Send me anything that does not match.
 - Reduced motion turns all of this off (CSS guard and `motion-safe:` variants).
 - Checks: patient type check and lint pass. A production build was not run in this session.
 - For Ziad's test: on the patient site, move between Doctors, Offers and Appointments: the page should fade in. Hover a doctor card, an offer card or a button: it should lift slightly. With the system's reduced motion setting on, nothing should move.
+
+## 14 Dec 2026: Version 1.1, end of day
+
+Merged into `1.1` today: V1.1-1 to V1.1-6 (PRs 182 to 190), and V1.1-7 staff desk motion (PR 191, merged at 18:36; last commit on its branch `2f2196b`). Ziad tested every 1.1 card on the 1.1 branch and said all done (D-300). Checks: dashboard type check and lint pass. No browser run and no `next build` were done here.
+
+Entries for cards 5b, 5c, 6 and 7 were not in this log before. They are added here:
+- Card 5b (PR 188): patient hero with a doctor figure, and a red beat on hover. The quick-link row was removed at ziad's request.
+- Card 5c (PR 189): booking progress steps on the patient booking panel. Booking logic unchanged.
+- Card 6 (PR 190): the staff desk on one page with the day board, confirm, cancel, no-show and change time (D-287). The pending list is merged into the day board. New endpoint `POST /staff/appointments/:id/reschedule`.
+- Card 7 (PR 191): the dot field, cursor rings, pixel and wipe curtains, desk button motion, collapsible icon sidebar, title icons, specialty emojis, day table search, filters and 10-row paging, jumping dots while the table loads, and a hover scramble on the empty day message (D-296 to D-298, D-300).
+
+Open at the end of the day:
+- V1.1-8: the medicine item "Booking applies offers for doctor visit, lab and medicine as before" stays open (D-299). The app has no medicine booking yet. The V1.1-8 card shows complete in Trello while this item is open. Ziad to decide whether that flag stays.
+- The Arabic labels for the day table filters and paging are Claude's draft. Ziad to check them.
+- The day table fetches a day's bookings in one request capped at 500 rows (D-298).
+- Trello card V1.1-7 is marked complete.
+
+Next step: decide the V1.1-8 medicine item, then decide when 1.1 goes to main (ziad's call).
