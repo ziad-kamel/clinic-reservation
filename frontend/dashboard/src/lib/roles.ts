@@ -40,7 +40,7 @@ export const MENU: readonly MenuItem[] = [
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
-  { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true },
+  { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true, hiddenIn11: true },
   // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.

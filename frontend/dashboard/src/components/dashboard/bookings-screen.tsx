@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { apiFetch, ApiError } from '@/lib/api';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 // Shape returned by GET /staff/appointments. The complaint is never sent to the desk (FR-S5).
 type DeskItem = {
@@ -114,7 +115,7 @@ export function BookingsScreen() {
     const isBusy = busy === item.id;
     return (
       <div className="flex flex-wrap gap-2">
-        {item.actions.pay && (
+        {!HIDE_1_1_FEATURES && item.actions.pay && (
           <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
           </Button>

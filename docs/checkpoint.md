@@ -927,3 +927,10 @@ Send me anything that does not match.
 - Set the switch to false to bring them back.
 - Checks: type check and lint pass for the dashboard. A throwaway script (not committed) checked the menu and access for every role with the switch on and off. The dashboard has no test runner yet, so the switch tests are not in the repo.
 - For Ziad's test (dev, `npm run dev -w @clinic/dashboard`): log in as a doctor, a lab user and a staff user. Doctor and lab should see no menu entries and no home tiles. Opening `/today` or `/lab` should send them home. Staff should still see Lab booking. Manager, marketer and staff bookings should be as before.
+
+## 14 Dec 2026: card V1.1-2, payment and money hidden in the dashboard (D-291)
+
+- The same switch (`HIDE_1_1_FEATURES`) hides: the pay button and payment popup on the staff bookings screen; the staff home money in and money out panel, with the cash position; the manager's money-out menu item and page; the record payment and print receipt buttons on the lab booking screen. The booking itself stays.
+- The API is unchanged (D-286). Pricing is shown as before.
+- Checks: dashboard type check and lint pass. The access checks for each role were run again with the switch on and off (throwaway script, not committed).
+- For Ziad's test: on the staff bookings screen there should be no Pay button. On the staff home page there should be no money in or out buttons and no cash position. Money out should not be in the manager's menu. On the lab booking screen after booking, only the booked total should show, with no record payment or print receipt buttons.
