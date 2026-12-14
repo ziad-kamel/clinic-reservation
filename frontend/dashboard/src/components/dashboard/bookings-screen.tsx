@@ -216,7 +216,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
         {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
         {day && day.items.length === 0 && (
-          <p className="text-muted-foreground">
+          <p className="py-10 text-center text-xl font-medium text-muted-foreground">
             <ScrambleText text={t('day.empty')} />
           </p>
         )}
