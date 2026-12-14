@@ -66,7 +66,6 @@ export default function DashboardHomePage() {
       </div>
 
       {role === 'staff' && <StaffHomeStats />}
-      {role === 'staff' && <BookingsScreen embedded />}
       {role === 'staff' && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
@@ -111,6 +110,8 @@ export default function DashboardHomePage() {
           })}
         </ul>
       </div>
+
+      {role === 'staff' && <BookingsScreen embedded />}
     </section>
   );
 }
