@@ -10,7 +10,7 @@ export function HeroFigure({ className }: { className?: string }) {
       focusable="false"
       viewBox="600 40 420 300"
       fill="none"
-      className={cn('h-auto w-44 shrink-0 sm:w-[300px] lg:w-[420px]', className)}
+      className={cn('hero-float h-auto w-56 shrink-0 sm:w-[380px] lg:w-[500px]', className)}
     >
       <path
         d="M640 220 A180 180 0 0 1 1000 220 V318 Q1000 340 978 340 H662 Q640 340 640 318 Z"

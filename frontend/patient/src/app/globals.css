@@ -140,6 +140,21 @@
   }
 }
 
+/* V1.1-5b: the hero art floats up and down slowly. Off under reduced motion. */
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 /* V1.1-5a: each page fades in when the route changes. */
 @keyframes page-enter {
   from {
@@ -159,6 +174,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-heartbeat,
   .hero-ecg,
+  .hero-float,
   .page-enter {
     animation: none;
   }
