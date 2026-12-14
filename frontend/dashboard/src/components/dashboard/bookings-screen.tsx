@@ -202,15 +202,18 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       <section aria-labelledby="day-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionTitle id="day-title" icon={CalendarDays}>{t('day.title')}</SectionTitle>
-          <label className="flex flex-col gap-1 text-sm">
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
             {t('day.date')}
-            <input
-              type="date"
-              dir="ltr"
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-            />
+            <span className="relative">
+              <CalendarDays aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-primary" />
+              <input
+                type="date"
+                dir="ltr"
+                value={date}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="h-11 w-56 cursor-pointer rounded-2xl border border-primary/30 bg-card ps-10 pe-3 text-navy shadow-sm shadow-navy/5 transition hover:border-primary hover:shadow-md focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 [&::-webkit-calendar-picker-indicator]:transition hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+              />
+            </span>
           </label>
         </div>
 
