@@ -1,9 +1,10 @@
 'use client';
 
-import { ListRowsSkeleton } from './loading-shapes';
+import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -63,6 +64,12 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     void load();
   }, [load]);
 
+  const dateFormat = useMemo(
+    () => (zone: string) =>
+      new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: zone }),
+    [locale],
+  );
+
   const timeFormat = useMemo(
     () => (zone: string) =>
       new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
@@ -73,17 +80,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     [locale],
   );
 
-
-  // Groups the day's bookings by doctor, keeping the time order inside each group.
-  const byDoctor = useMemo(() => {
-    const groups = new Map<string, { name: string; items: DeskItem[] }>();
-    for (const item of day?.items ?? []) {
-      const group = groups.get(item.doctor.id) ?? { name: item.doctor.name, items: [] };
-      group.items.push(item);
-      groups.set(item.doctor.id, group);
-    }
-    return [...groups.entries()];
-  }, [day]);
 
   async function run(item: DeskItem, action: Action) {
     setActionError(null);
@@ -106,6 +102,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     }
     return t('errors.network');
   }
+
+  const changingItem = day?.items.find((i) => i.id === changing) ?? null;
 
   // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
   function canMove(item: DeskItem) {
@@ -205,50 +203,60 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </label>
         </div>
 
-        {day === null && <ListRowsSkeleton label={t('loading')} count={3} />}
-        {day && byDoctor.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
+        {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
+        {day && day.items.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          {byDoctor.map(([doctorId, group]) => (
-            <article key={doctorId} className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
-              <h3 className="font-semibold text-navy">{group.name}</h3>
-              <ul className="flex flex-col divide-y text-sm">
-                {group.items.map((item) => (
-                  <li key={item.id} className="flex flex-col gap-2 py-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span dir="ltr" className="font-mono">
-                        {timeFormat(day!.timeZone).format(new Date(item.startsAt))}
-                      </span>
-                      <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                        {statusLabel(item.status)}
-                      </span>
-                    </div>
-                    <div>
-                      <span>{item.patient.name}</span>{' '}
-                      <span dir="ltr" className="text-muted-foreground">
-                        {item.patient.phone}
-                      </span>
-                    </div>
-                    {renderActions(item)}
-                    {changing === item.id && (
-                      <ChangeTimePanel
-                        appointmentId={item.id}
-                        doctorId={item.doctor.id}
-                        currentStartsAt={item.startsAt}
-                        onDone={() => {
-                          setChanging(null);
-                          void load();
-                        }}
-                        onClose={() => setChanging(null)}
-                      />
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
+        {day && day.items.length > 0 && (
+          <Table className="min-w-[52rem]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('table.patient')}</TableHead>
+                <TableHead>{t('table.phone')}</TableHead>
+                <TableHead>{t('table.doctor')}</TableHead>
+                <TableHead>{t('table.date')}</TableHead>
+                <TableHead>{t('table.time')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
+                <TableHead>{t('table.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {day.items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.patient.name}</TableCell>
+                  <TableCell dir="ltr" className="font-mono">
+                    {item.patient.phone}
+                  </TableCell>
+                  <TableCell>{item.doctor.name}</TableCell>
+                  <TableCell dir="ltr" className="whitespace-nowrap">
+                    {dateFormat(day.timeZone).format(new Date(item.startsAt))}
+                  </TableCell>
+                  <TableCell dir="ltr" className="whitespace-nowrap">
+                    {timeFormat(day.timeZone).format(new Date(item.startsAt))}
+                  </TableCell>
+                  <TableCell>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                      {statusLabel(item.status)}
+                    </span>
+                  </TableCell>
+                  <TableCell>{renderActions(item)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
 
+        {changingItem && (
+          <ChangeTimePanel
+            appointmentId={changingItem.id}
+            doctorId={changingItem.doctor.id}
+            currentStartsAt={changingItem.startsAt}
+            onDone={() => {
+              setChanging(null);
+              void load();
+            }}
+            onClose={() => setChanging(null)}
+          />
+        )}
       </section>
     </section>
   );

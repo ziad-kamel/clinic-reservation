@@ -388,6 +388,15 @@
         "invalid": "Choose a valid time in the future.",
         "network": "Something went wrong. Please try again."
       }
+    },
+    "table": {
+      "patient": "Patient",
+      "phone": "Phone",
+      "doctor": "Doctor",
+      "date": "Date",
+      "time": "Time",
+      "status": "Status",
+      "actions": "Actions"
     }
   },
   "patients": {
