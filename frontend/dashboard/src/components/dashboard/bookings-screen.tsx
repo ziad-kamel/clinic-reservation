@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
+import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
 import { apiFetch, ApiError } from '@/lib/api';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 
@@ -46,6 +47,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [paying, setPaying] = useState<DeskItem | null>(null);
+  // The booking whose time is being changed (D-287).
+  const [changing, setChanging] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -108,6 +111,11 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return t('errors.network');
   }
 
+  // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
+  function canMove(item: DeskItem) {
+    return (item.status === 'pending' || item.status === 'confirmed') && new Date(item.startsAt) > new Date();
+  }
+
   function statusLabel(status: DeskItem['status']) {
     return t(`status.${status === 'no_show' ? 'noShow' : status}`);
   }
@@ -124,6 +132,16 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
         {item.actions.confirm && (
           <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
+          </Button>
+        )}
+        {canMove(item) && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={isBusy}
+            onClick={() => setChanging(changing === item.id ? null : item.id)}
+          >
+            {t('actions.changeTime')}
           </Button>
         )}
         {item.actions.noShow && (
@@ -209,6 +227,18 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                   </span>
                 </div>
                 {renderActions(item)}
+                {changing === item.id && (
+                  <ChangeTimePanel
+                    appointmentId={item.id}
+                    doctorId={item.doctor.id}
+                    currentStartsAt={item.startsAt}
+                    onDone={() => {
+                      setChanging(null);
+                      void load();
+                    }}
+                    onClose={() => setChanging(null)}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -256,6 +286,18 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                       </span>
                     </div>
                     {renderActions(item)}
+                    {changing === item.id && (
+                      <ChangeTimePanel
+                        appointmentId={item.id}
+                        doctorId={item.doctor.id}
+                        currentStartsAt={item.startsAt}
+                        onDone={() => {
+                          setChanging(null);
+                          void load();
+                        }}
+                        onClose={() => setChanging(null)}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
