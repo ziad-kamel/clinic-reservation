@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { FlaskConical, Stethoscope, Tag, type LucideIcon } from 'lucide-react';
+import { FlaskConical, Stethoscope, type LucideIcon } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
@@ -11,10 +11,9 @@ import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
 
 // Quick links under the hero (V1.1-5b). Labels reuse existing wording, so no new claims are added.
-const QUICK_LINKS: { href: '/doctors' | '/offers' | '#home-lab'; label: 'doctors' | 'lab' | 'offers'; icon: LucideIcon }[] = [
+const QUICK_LINKS: { href: '/doctors' | '#home-lab'; label: 'doctors' | 'lab'; icon: LucideIcon }[] = [
   { href: '/doctors', label: 'doctors', icon: Stethoscope },
   { href: '#home-lab', label: 'lab', icon: FlaskConical },
-  { href: '/offers', label: 'offers', icon: Tag },
 ];
 
 // Home page for everyone, signed in or not (D-209): a clinic card, the offers, the lab test booking (card 12.2), then the doctor cards with search (D-229).
@@ -42,7 +41,7 @@ export function LandingPage() {
         <HeroHeartPulse className="mx-auto sm:absolute sm:bottom-6 sm:start-8 sm:mx-0" />
       </div>
 
-      <nav aria-label={tNav('menu')} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <nav aria-label={tNav('menu')} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {QUICK_LINKS.map(({ href, label, icon: Icon }) => {
           const text = label === 'lab' ? t('sectionLab') : tNav(label);
           return (
