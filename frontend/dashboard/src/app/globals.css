@@ -99,3 +99,41 @@
     font-family: var(--font-plex-arabic), var(--font-inter), 'Segoe UI', Tahoma, Arial, sans-serif;
   }
 }
+
+/* V1.1-7: desk buttons ripple on press, and desk rows tint on hover. Off under reduced motion. */
+.desk-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: currentColor;
+  pointer-events: none;
+  transform: scale(0);
+  animation: desk-ripple 600ms ease-out forwards;
+}
+
+@keyframes desk-ripple {
+  from {
+    transform: scale(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.desk-row {
+  transition: background-color 180ms ease;
+}
+
+.desk-row:hover {
+  background-color: rgb(64 224 208 / 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-ripple {
+    display: none;
+  }
+  .desk-row {
+    transition: none;
+  }
+}
