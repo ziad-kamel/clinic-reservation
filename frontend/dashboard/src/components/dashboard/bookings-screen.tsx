@@ -3,7 +3,7 @@
 import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { DeskButton } from '@/components/dashboard/desk-button';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
@@ -129,39 +129,39 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return (
       <div className="flex flex-wrap gap-2">
         {!HIDE_1_1_FEATURES && item.actions.pay && (
-          <DeskButton size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
+          <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
-          </DeskButton>
+          </Button>
         )}
         {item.actions.confirm && (
-          <DeskButton size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
+          <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
-          </DeskButton>
+          </Button>
         )}
         {canMove(item) && (
-          <DeskButton
+          <Button
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => setChanging(changing === item.id ? null : item.id)}
           >
             {t('actions.changeTime')}
-          </DeskButton>
+          </Button>
         )}
         {item.actions.noShow && (
-          <DeskButton
+          <Button
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => run(item, 'no-show')}
           >
             {t('actions.noShow')}
-          </DeskButton>
+          </Button>
         )}
         {item.actions.cancel && (
-          <DeskButton size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
+          <Button size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
             {t('actions.cancel')}
-          </DeskButton>
+          </Button>
         )}
       </div>
     );
