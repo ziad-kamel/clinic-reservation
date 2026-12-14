@@ -941,3 +941,10 @@ Send me anything that does not match.
 - Checks: dashboard type check and lint pass. The access checks were run again with the switch on and off (throwaway script, not committed).
 - Ziad then chose to hide the whole manager Reports page in 1.1 (D-293). Visit statistics, top doctors and the offers report are hidden with it. `/en/reports` and its sub-pages send the manager home.
 - For Ziad's test: log in as manager. The menu should show Accounts, Specialties, Patient types only. `/en/reports`, `/en/reports/offers`, `/en/reports/daily` and `/en/reports/monthly` should send you home. The marketer's offers are unchanged.
+
+## 14 Dec 2026: card V1.1-4, patient clinical pages hidden (D-294)
+
+- The patient app has its own copy of the switch (`frontend/patient/src/lib/version.ts`). Keep it equal to `HIDE_1_1_FEATURES` in the dashboard. With it on, the medical history, prescriptions and lab results links are removed from the patient menu, and their three pages return not found. The staff test result section on the patient page is hidden.
+- The API is unchanged (D-286). Appointments, booking and ratings are unchanged.
+- Checks: type check and lint pass for both frontends.
+- For Ziad's test: log in as a patient. The menu should show Appointments and Sign out, with no medical history, prescriptions or lab results. Open `/en/medical-history`, `/en/prescriptions` and `/en/lab-results`: each should show a not found page. Log in as staff, open a patient's page: no test results section.
