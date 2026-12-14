@@ -176,3 +176,110 @@
     animation: none;
   }
 }
+
+/* V1.1-7 (more motion): the desk view rises in, its background drifts, and its buttons respond to hover and press. */
+.desk-view {
+  animation: desk-view-in 480ms ease-out both;
+}
+
+.desk-rise {
+  animation: desk-rise 520ms ease-out both;
+}
+
+@keyframes desk-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes desk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Two soft colour blobs drift behind the staff home. They sit behind the content and do not take clicks. */
+.desk-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.desk-blob {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(56px);
+  opacity: 0.55;
+  animation: desk-blob 16s ease-in-out infinite;
+}
+
+.desk-blob-a {
+  background: rgb(64 224 208 / 0.35);
+  inset-inline-start: -8%;
+  top: -10%;
+}
+
+.desk-blob-b {
+  background: rgb(11 42 74 / 0.14);
+  inset-inline-end: -10%;
+  bottom: -14%;
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+
+@keyframes desk-blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6%, 8%) scale(1.08);
+  }
+}
+
+/* Buttons on the desk lift on hover, glow a little, and press in. */
+.desk-btn {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.desk-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgb(15 157 143 / 0.55);
+}
+
+.desk-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-view,
+  .desk-rise,
+  .desk-blob {
+    animation: none;
+  }
+  .desk-btn,
+  .desk-btn:hover:not(:disabled),
+  .desk-btn:active:not(:disabled) {
+    transition: none;
+    transform: none;
+    box-shadow: none;
+  }
+}

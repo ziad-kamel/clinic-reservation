@@ -58,13 +58,23 @@ export default function DashboardHomePage() {
   }
 
   return (
-    <section className="flex flex-col gap-6">
-      <div>
+    <section className="relative flex flex-col gap-6">
+      {role === 'staff' && (
+        <div className="desk-ambient" aria-hidden="true">
+          <span className="desk-blob desk-blob-a" />
+          <span className="desk-blob desk-blob-b" />
+        </div>
+      )}
+      <div className="desk-view relative z-10">
         <h1 className="text-2xl font-semibold">{t('home.welcome')}</h1>
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
-      {role === 'staff' && <DeskBooking />}
+      {role === 'staff' && (
+        <div className="desk-rise relative z-10" style={{ animationDelay: '120ms' }}>
+          <DeskBooking />
+        </div>
+      )}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
       <div className="flex flex-col gap-3">

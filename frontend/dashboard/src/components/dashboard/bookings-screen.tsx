@@ -135,12 +135,12 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       <div className="flex flex-wrap items-center gap-2">
         {isBusy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label={t('loading')} />}
         {!HIDE_1_1_FEATURES && item.actions.pay && (
-          <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
+          <Button size="sm" className="desk-btn" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
           </Button>
         )}
         {item.actions.confirm && (
-          <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
+          <Button size="sm" className="desk-btn" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
           </Button>
         )}
@@ -148,6 +148,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           <Button
             size="sm"
             variant="outline"
+            className="desk-btn"
             disabled={isBusy}
             onClick={() => setChanging(changing === item.id ? null : item.id)}
           >
@@ -158,6 +159,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           <Button
             size="sm"
             variant="outline"
+            className="desk-btn"
             disabled={isBusy}
             onClick={() => run(item, 'no-show')}
           >
@@ -165,7 +167,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </Button>
         )}
         {item.actions.cancel && (
-          <Button size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
+          <Button size="sm" variant="outline" className="desk-btn" disabled={isBusy} onClick={() => run(item, 'cancel')}>
             {t('actions.cancel')}
           </Button>
         )}
@@ -202,7 +204,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
         </p>
       )}
 
-      <section aria-labelledby="day-title" className="flex flex-col gap-4">
+      <section aria-labelledby="day-title" className="desk-rise relative z-10 flex flex-col gap-4" style={{ animationDelay: '200ms' }}>
         <div className="desk-backdrop flex flex-wrap items-end justify-between gap-4 rounded-2xl p-4">
           <h2 id="day-title" className="text-lg font-semibold text-navy">
             {t('day.title')}
