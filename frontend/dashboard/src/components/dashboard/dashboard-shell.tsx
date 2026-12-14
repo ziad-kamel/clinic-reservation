@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import { MENU_ICONS } from '@/components/dashboard/menu-icons';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api';
 import { canAccess, menuFor, type Role } from '@/lib/roles';
 
@@ -36,6 +38,7 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
   const [session, setSession] = useState<StaffSession | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [collapsed, setCollapsed] = useState(false);
 
   // Checks the session once per attempt. A 401 means signed out, so go to the login page.
   useEffect(() => {
@@ -115,27 +118,52 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
   return (
     <SessionContext.Provider value={session}>
       <div className="flex min-h-screen">
-        <aside className="flex w-64 shrink-0 flex-col gap-4 border-e bg-card p-4">
-          <Link href="/" className="text-lg font-semibold">
-            {t('meta.title')}
-          </Link>
-          <nav aria-label={t('nav.menu')} className="flex flex-col gap-1 text-sm">
-            {menuFor(staffRole).map((item) =>
-              item.live ? (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className="rounded-md px-3 py-2 hover:bg-muted"
-                >
-                  {t(`menu.${item.key}`)}
+        <aside
+          className={`flex shrink-0 flex-col gap-4 border-e bg-card transition-[width] duration-300 ${
+            collapsed ? 'w-16 items-center p-3' : 'w-64 p-4'
+          }`}
+        >
+          <div className={`flex items-center gap-2 ${collapsed ? 'flex-col' : 'justify-between'}`}>
+            {!collapsed && (
+              <Link href="/" className="text-lg font-semibold">
+                {t('meta.title')}
+              </Link>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? t('nav.expand') : t('nav.collapse')}
+              title={collapsed ? t('nav.expand') : t('nav.collapse')}
+            >
+              {collapsed ? <PanelLeftOpen className="size-5" aria-hidden="true" /> : <PanelLeftClose className="size-5" aria-hidden="true" />}
+            </Button>
+          </div>
+          <nav aria-label={t('nav.menu')} className={`flex w-full flex-col gap-1 text-sm ${collapsed ? 'items-center' : ''}`}>
+            {menuFor(staffRole).map((item) => {
+              const Icon = MENU_ICONS[item.key];
+              const label = t(`menu.${item.key}`);
+              const rowClass = `flex items-center gap-3 rounded-md px-3 py-2 ${collapsed ? 'justify-center px-0' : ''}`;
+              return item.live ? (
+                <Link key={item.key} href={item.href} title={collapsed ? label : undefined} className={`${rowClass} hover:bg-muted`}>
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  {collapsed ? <span className="sr-only">{label}</span> : <span>{label}</span>}
                 </Link>
               ) : (
-                <div key={item.key} className="flex items-center justify-between rounded-md px-3 py-2 text-muted-foreground">
-                  <span>{t(`menu.${item.key}`)}</span>
-                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t('soon')}</span>
+                <div key={item.key} title={collapsed ? label : undefined} className={`${rowClass} text-muted-foreground`}>
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  {collapsed ? (
+                    <span className="sr-only">{label}</span>
+                  ) : (
+                    <>
+                      <span className="flex-1">{label}</span>
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs">{t('soon')}</span>
+                    </>
+                  )}
                 </div>
-              ),
-            )}
+              );
+            })}
           </nav>
         </aside>
 

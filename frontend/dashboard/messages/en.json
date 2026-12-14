@@ -4,6 +4,8 @@
     "description": "Staff dashboard for the clinic reservation system"
   },
   "nav": {
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
     "menu": "Menu",
     "signOut": "Sign out",
     "language": "Language"
