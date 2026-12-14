@@ -3,11 +3,12 @@
 import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
+import { DeskButton, DeskRow } from '@/components/dashboard/desk-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { apiFetch, ApiError } from '@/lib/api';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 
@@ -59,6 +60,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [paying, setPaying] = useState<DeskItem | null>(null);
   // The booking whose time is being changed (D-287).
   const [changing, setChanging] = useState<string | null>(null);
+  // The row whose action just finished, so it can flash once.
+  const [doneId, setDoneId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -96,6 +99,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     setBusy(item.id);
     try {
       await apiFetch(`/staff/appointments/${item.id}/${action}`, { method: 'POST' });
+      setDoneId(item.id);
+      window.setTimeout(() => setDoneId((current) => (current === item.id ? null : current)), 1200);
       await load();
     } catch (err) {
       setActionError(explain(err));
@@ -129,39 +134,39 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return (
       <div className="flex flex-wrap gap-2">
         {!HIDE_1_1_FEATURES && item.actions.pay && (
-          <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
+          <DeskButton whileHover={{ y: -1 }} whileTap={{ scale: 0.94 }} size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.confirm && (
-          <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
+          <DeskButton whileHover={{ y: -1 }} whileTap={{ scale: 0.94 }} size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
-          </Button>
+          </DeskButton>
         )}
         {canMove(item) && (
-          <Button
+          <DeskButton whileHover={{ y: -1 }} whileTap={{ scale: 0.94 }}
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => setChanging(changing === item.id ? null : item.id)}
           >
             {t('actions.changeTime')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.noShow && (
-          <Button
+          <DeskButton whileHover={{ y: -1 }} whileTap={{ scale: 0.94 }}
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => run(item, 'no-show')}
           >
             {t('actions.noShow')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.cancel && (
-          <Button size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
+          <DeskButton whileHover={{ y: -1 }} whileTap={{ scale: 0.94 }} size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
             {t('actions.cancel')}
-          </Button>
+          </DeskButton>
         )}
       </div>
     );
@@ -230,8 +235,17 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {day.items.map((item) => (
-                <TableRow key={item.id}>
+              {day.items.map((item, index) => (
+                <DeskRow
+                  key={item.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={
+                    doneId === item.id
+                      ? { opacity: 1, y: 0, backgroundColor: ['rgba(16, 185, 129, 0.22)', 'rgba(16, 185, 129, 0)'] }
+                      : { opacity: 1, y: 0 }
+                  }
+                  transition={{ duration: 0.28, delay: index * 0.03 }}
+                >
                   <TableCell className="font-medium">{item.patient.name}</TableCell>
                   <TableCell dir="ltr" className="font-mono">
                     {item.patient.phone}
@@ -244,29 +258,46 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                     {timeFormat(day.timeZone).format(new Date(item.startsAt))}
                   </TableCell>
                   <TableCell>
-                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
+                    <motion.span
+                      key={item.status}
+                      initial={{ scale: 0.8, opacity: 0.4 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 18 }}
+                      className={cn('inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}
+                    >
                       {statusLabel(item.status)}
-                    </span>
+                    </motion.span>
                   </TableCell>
                   <TableCell>{renderActions(item)}</TableCell>
-                </TableRow>
+                </DeskRow>
               ))}
             </TableBody>
           </Table>
         )}
 
-        {changingItem && (
-          <ChangeTimePanel
-            appointmentId={changingItem.id}
-            doctorId={changingItem.doctor.id}
-            currentStartsAt={changingItem.startsAt}
-            onDone={() => {
-              setChanging(null);
-              void load();
-            }}
-            onClose={() => setChanging(null)}
-          />
-        )}
+        <AnimatePresence initial={false}>
+          {changingItem && (
+            <motion.div
+              key={changingItem.id}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+            <ChangeTimePanel
+              appointmentId={changingItem.id}
+              doctorId={changingItem.doctor.id}
+              currentStartsAt={changingItem.startsAt}
+              onDone={() => {
+                setChanging(null);
+                void load();
+              }}
+              onClose={() => setChanging(null)}
+            />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
     </section>
   );
