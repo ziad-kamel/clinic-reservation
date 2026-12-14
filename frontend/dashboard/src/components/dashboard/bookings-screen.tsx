@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { DeskButton } from '@/components/dashboard/desk-button';
 import { ScrambleText } from '@/components/dashboard/scramble-text';
 import { SectionTitle } from '@/components/dashboard/section-title';
+import { CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
@@ -200,7 +201,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
       <section aria-labelledby="day-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionTitle id="day-title">{t('day.title')}</SectionTitle>
+          <SectionTitle id="day-title" icon={CalendarDays}>{t('day.title')}</SectionTitle>
           <label className="flex flex-col gap-1 text-sm">
             {t('day.date')}
             <input

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { LayoutDashboard } from 'lucide-react';
 import { useSession } from '@/components/dashboard/dashboard-shell';
 import { SectionTitle } from '@/components/dashboard/section-title';
 import { BookingsScreen } from '@/components/dashboard/bookings-screen';
@@ -21,7 +22,7 @@ export default function DashboardHomePage() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <SectionTitle as="h1">{t('home.welcome')}</SectionTitle>
+        <SectionTitle as="h1" icon={LayoutDashboard}>{t('home.welcome')}</SectionTitle>
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 

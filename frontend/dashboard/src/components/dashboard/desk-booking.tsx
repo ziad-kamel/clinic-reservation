@@ -7,8 +7,28 @@ import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
 import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
 import { SectionTitle } from '@/components/dashboard/section-title';
+import { CalendarPlus } from 'lucide-react';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
+
+// Emoji for each specialty button, picked from the English name. Unknown names get a stethoscope.
+const SPECIALTY_EMOJI: Array<[RegExp, string]> = [
+  [/cardio|heart/i, '❤️'],
+  [/dent/i, '🦷'],
+  [/eye|ophth/i, '👁️'],
+  [/child|pediat/i, '🧸'],
+  [/skin|derma/i, '🧴'],
+  [/bone|ortho/i, '🦴'],
+  [/ear|nose|ent\b/i, '👂'],
+  [/lab/i, '🧪'],
+  [/pregnan|obst|gyn|women/i, '🤰'],
+  [/brain|neuro/i, '🧠'],
+  [/stomach|digest|gastro|liver/i, '🫃'],
+];
+
+function specialtyEmoji(s: Specialty): string {
+  return SPECIALTY_EMOJI.find(([pattern]) => pattern.test(s.nameEn))?.[1] ?? '🩺';
+}
 type PublicDoctor = {
   id: string;
   fullName: string;
@@ -51,13 +71,13 @@ export function DeskBooking() {
 
   return (
     <div className="flex flex-col gap-3">
-      <SectionTitle>{t('title')}</SectionTitle>
+      <SectionTitle icon={CalendarPlus}>{t('title')}</SectionTitle>
       <p className="text-sm text-muted-foreground">{t('hint')}</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
         {specialties.map((s) => (
           <DeskButton key={s.id} variant={specialty?.id === s.id ? 'default' : 'outline'} onClick={() => setSpecialty(s)}>
-            {name(s)}
+            <span aria-hidden="true">{specialtyEmoji(s)}</span> {name(s)}
           </DeskButton>
         ))}
       </div>
