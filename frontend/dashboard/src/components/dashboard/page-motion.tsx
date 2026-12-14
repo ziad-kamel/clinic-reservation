@@ -28,8 +28,8 @@ export function PageMotion({ children }: Readonly<{ children: ReactNode }>) {
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.to(blobA.current, { x: 120, y: 90, scale: 1.12, duration: 12, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-      gsap.to(blobB.current, { x: -110, y: -80, scale: 0.9, duration: 15, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      gsap.to(blobA.current, { x: 220, y: 160, scale: 1.2, duration: 10, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+      gsap.to(blobB.current, { x: -200, y: -140, scale: 0.85, duration: 13, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     },
     { scope: page },
   );
@@ -41,10 +41,10 @@ export function PageMotion({ children }: Readonly<{ children: ReactNode }>) {
     function onMove(event: PointerEvent) {
       const nx = event.clientX / window.innerWidth - 0.5;
       const ny = event.clientY / window.innerHeight - 0.5;
-      toX[0](nx * -120);
-      toY[0](ny * -80);
-      toX[1](nx * 120);
-      toY[1](ny * 80);
+      toX[0](nx * -260);
+      toY[0](ny * -180);
+      toX[1](nx * 260);
+      toY[1](ny * 180);
     }
     window.addEventListener('pointermove', onMove);
     return () => window.removeEventListener('pointermove', onMove);
@@ -54,10 +54,10 @@ export function PageMotion({ children }: Readonly<{ children: ReactNode }>) {
     <>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div ref={glowA} className="absolute -start-24 -top-24">
-          <span ref={blobA} className="block size-[32rem] rounded-full bg-accent/60 blur-2xl" />
+          <span ref={blobA} className="block size-[36rem] rounded-full bg-[#40e0d0]/55 blur-3xl" />
         </div>
         <div ref={glowB} className="absolute -bottom-32 -end-24">
-          <span ref={blobB} className="block size-[34rem] rounded-full bg-primary/20 blur-2xl" />
+          <span ref={blobB} className="block size-[38rem] rounded-full bg-[#0B2A4A]/18 blur-3xl" />
         </div>
       </div>
       <div ref={page}>{children}</div>
