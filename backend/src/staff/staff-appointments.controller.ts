@@ -1,5 +1,6 @@
 import {
   Controller,
+  Body,
   Get,
   HttpCode,
   HttpStatus,
@@ -13,6 +14,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
 import { ListStaffAppointmentsQueryDto } from './dto/staff-appointments.dto';
+import { RescheduleAppointmentDto } from './dto/reschedule-appointment.dto';
 import { StaffAppointmentsService } from './staff-appointments.service';
 
 /** The staff desk's bookings (card 3.1). Staff role only. */
@@ -41,6 +43,17 @@ export class StaffAppointmentsController {
   @ApiConflictResponse({ description: 'The booking is already finished or cancelled' })
   cancel(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.appointments.act(actor, id, 'cancel');
+  }
+
+  @Post(':id/reschedule')
+  @HttpCode(HttpStatus.OK)
+  @ApiConflictResponse({ description: 'The visit has started, or the new time is no longer free' })
+  reschedule(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RescheduleAppointmentDto,
+  ) {
+    return this.appointments.reschedule(actor, id, dto.startsAt);
   }
 
   @Post(':id/no-show')

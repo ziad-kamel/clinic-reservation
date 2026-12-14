@@ -369,13 +369,35 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "noShow": "No-show",
-      "pay": "Record payment"
+      "pay": "Record payment",
+      "changeTime": "Change time"
     },
     "kind": {
       "appointment": "Appointment",
       "consultation": "Consultation"
     },
-    "queue": "Queue no. {number}"
+    "queue": "Queue no. {number}",
+    "changeTime": {
+      "date": "Day",
+      "loading": "Loading times…",
+      "noSlots": "No free times on this day.",
+      "close": "Close",
+      "errors": {
+        "slots": "Could not load the times.",
+        "taken": "That time is no longer free. Choose another.",
+        "invalid": "Choose a valid time in the future.",
+        "network": "Something went wrong. Please try again."
+      }
+    },
+    "table": {
+      "patient": "Patient",
+      "phone": "Phone",
+      "doctor": "Doctor",
+      "date": "Date",
+      "time": "Time",
+      "status": "Status",
+      "actions": "Actions"
+    }
   },
   "patients": {
     "title": "Patients",
