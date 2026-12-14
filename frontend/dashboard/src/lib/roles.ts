@@ -54,8 +54,8 @@ export const MENU: readonly MenuItem[] = [
   // Card 12.1: only the lab role opens the lab dashboard (D-234).
   { key: 'lab', href: '/lab', roles: ['lab'], live: true, hiddenIn11: true },
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
-  // Hidden in 1.1 with the lab area (Claude's reading, to confirm with ziad).
-  { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true, hiddenIn11: true },
+  // Card 12.2: front-desk lab test booking, on its own screen (no lab access). Kept in 1.1 (D-290).
+  { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
 ];
 
 // An item is shown only when it is not hidden by the 1.1 switch.
