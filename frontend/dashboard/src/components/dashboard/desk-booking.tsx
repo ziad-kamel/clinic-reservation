@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
+import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
 type PublicDoctor = {
@@ -60,11 +61,13 @@ export function DeskBooking() {
         ))}
       </div>
       {specialty && doctors && (
-        <DeskPanel
-          specialty={specialty}
-          doctors={doctors.filter((d) => d.specialty?.id === specialty.id && d.bookable)}
-          onClose={() => setSpecialty(null)}
-        />
+        <WipeCurtain key={specialty.id}>
+          <DeskPanel
+            specialty={specialty}
+            doctors={doctors.filter((d) => d.specialty?.id === specialty.id && d.bookable)}
+            onClose={() => setSpecialty(null)}
+          />
+        </WipeCurtain>
       )}
     </div>
   );
