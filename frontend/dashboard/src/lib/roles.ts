@@ -1,6 +1,8 @@
 // Staff roles and the dashboard menu. The backend enforces the same rules with @Roles() (D-132).
 // The frontend only hides and redirects, so a user can never see a page the backend would refuse.
 
+import { HIDE_1_1_FEATURES } from './version';
+
 export const ROLES = ['super_admin', 'manager', 'doctor', 'staff', 'marketer', 'lab'] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -22,7 +24,14 @@ export type MenuKey =
   | 'moneyOut';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
-export type MenuItem = { key: MenuKey; href: string; roles: readonly Role[]; live?: boolean };
+// hiddenIn11: part of the doctor or lab dashboard, hidden while HIDE_1_1_FEATURES is true (D-274).
+export type MenuItem = {
+  key: MenuKey;
+  href: string;
+  roles: readonly Role[];
+  live?: boolean;
+  hiddenIn11?: boolean;
+};
 
 // Each href is the route the screen will use. Items without live: true show as "coming soon".
 export const MENU: readonly MenuItem[] = [
@@ -32,24 +41,30 @@ export const MENU: readonly MenuItem[] = [
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
   { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true },
-  { key: 'today', href: '/today', roles: ['doctor'], live: true },
-  { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
+  { key: 'today', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
+  { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true, hiddenIn11: true },
   // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.
-  { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true },
+  { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
-  { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
+  { key: 'profile', href: '/profile', roles: ['doctor'], live: true, hiddenIn11: true },
   // Card 14.5: the doctor's own past paychecks.
-  { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true },
+  { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true, hiddenIn11: true },
   // Card 12.1: only the lab role opens the lab dashboard (D-234).
-  { key: 'lab', href: '/lab', roles: ['lab'], live: true },
+  { key: 'lab', href: '/lab', roles: ['lab'], live: true, hiddenIn11: true },
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
-  { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
+  // Hidden in 1.1 with the lab area (Claude's reading, to confirm with ziad).
+  { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true, hiddenIn11: true },
 ];
 
+// An item is shown only when it is not hidden by the 1.1 switch.
+export function isVisible(item: MenuItem): boolean {
+  return !(HIDE_1_1_FEATURES && item.hiddenIn11 === true);
+}
+
 export function menuFor(role: Role): MenuItem[] {
-  return MENU.filter((item) => item.roles.includes(role));
+  return MENU.filter((item) => isVisible(item) && item.roles.includes(role));
 }
 
 // The home page is open to every staff role. Any other path needs a menu item that allows the role.
@@ -58,6 +73,10 @@ export function canAccess(role: Role, pathname: string): boolean {
   if (pathname === '/' || pathname === '') {
     return true;
   }
-  const item = MENU.find((m) => pathname === m.href || pathname.startsWith(`${m.href}/`));
-  return item ? item.roles.includes(role) : false;
+  return MENU.some(
+    (m) =>
+      (pathname === m.href || pathname.startsWith(`${m.href}/`)) &&
+      isVisible(m) &&
+      m.roles.includes(role),
+  );
 }

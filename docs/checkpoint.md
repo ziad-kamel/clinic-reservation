@@ -920,3 +920,10 @@ Send me anything that does not match.
 - Trello: list "Version 1.1" with cards V1.1-1 to V1.1-4, V1.1-5a to V1.1-5c (patient refinements from ziad, 14 Dec), V1.1-6 to V1.1-10, each with a checklist.
 - No code changed in this docs PR. Code for the switch, the staff desk and payment removal starts after ziad approves the cards.
 - Next step: ziad merges the docs PR into `1.1` and approves the cards. Then the first card (V1.1-1, the switch) starts.
+
+## 14 Dec 2026: card V1.1-1, hide switch for the doctor and lab dashboards (D-274, D-289)
+
+- One switch: `HIDE_1_1_FEATURES` in `frontend/dashboard/src/lib/version.ts` (true in 1.1). With it on, the doctor items (today, schedule, prescriptions, profile, paychecks), the lab dashboard and the staff lab booking screen are removed from the menu and home tiles, and their pages refuse the role (redirect home). Items are marked `hiddenIn11` in `lib/roles.ts`. Code, tables and permissions are unchanged, and the API routes are unchanged (D-286).
+- Set the switch to false to bring them back.
+- Checks: type check and lint pass for the dashboard. A throwaway script (not committed) checked the menu and access for every role with the switch on and off. The dashboard has no test runner yet, so the switch tests are not in the repo.
+- For Ziad's test (dev, `npm run dev -w @clinic/dashboard`): log in as a doctor, a lab user and a staff user. Doctor and lab should see no menu entries and no home tiles. Opening `/today` or `/lab` should send them home. Staff should not see Lab booking. Manager, marketer and staff bookings should be as before.
