@@ -99,3 +99,80 @@
     font-family: var(--font-plex-arabic), var(--font-inter), 'Segoe UI', Tahoma, Arial, sans-serif;
   }
 }
+
+/* V1.1-7: staff desk motion. Brand colours kept. All of it is off under reduced motion. */
+.desk-backdrop {
+  background-image:
+    radial-gradient(circle at 15% 20%, rgb(64 224 208 / 0.14), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgb(11 42 74 / 0.08), transparent 50%);
+  background-size: 200% 200%;
+  animation: desk-drift 18s ease-in-out infinite;
+}
+
+@keyframes desk-drift {
+  0%,
+  100% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+}
+
+/* A panel that opens (change time) slides and fades in, so the list and the panel feel connected. */
+.desk-panel-enter {
+  animation: desk-panel-enter 260ms ease-out both;
+}
+
+@keyframes desk-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A row that just finished an action flashes green once. */
+.desk-row-done {
+  animation: desk-row-done 1.2s ease-out;
+}
+
+@keyframes desk-row-done {
+  from {
+    background-color: rgb(16 185 129 / 0.22);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* A status badge pops when the booking's status changes. */
+.desk-status-pop {
+  animation: desk-status-pop 400ms ease-out;
+}
+
+@keyframes desk-status-pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-backdrop,
+  .desk-panel-enter,
+  .desk-row-done,
+  .desk-status-pop {
+    animation: none;
+  }
+}

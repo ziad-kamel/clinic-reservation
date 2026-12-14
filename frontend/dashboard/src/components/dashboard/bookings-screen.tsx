@@ -3,6 +3,7 @@
 import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -59,6 +60,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [paying, setPaying] = useState<DeskItem | null>(null);
   // The booking whose time is being changed (D-287).
   const [changing, setChanging] = useState<string | null>(null);
+  // The row that just finished an action, so it can flash once (V1.1-7).
+  const [doneId, setDoneId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -96,6 +99,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     setBusy(item.id);
     try {
       await apiFetch(`/staff/appointments/${item.id}/${action}`, { method: 'POST' });
+      setDoneId(item.id);
+      window.setTimeout(() => setDoneId((current) => (current === item.id ? null : current)), 1200);
       await load();
     } catch (err) {
       setActionError(explain(err));
@@ -127,7 +132,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   function renderActions(item: DeskItem) {
     const isBusy = busy === item.id;
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {isBusy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" aria-label={t('loading')} />}
         {!HIDE_1_1_FEATURES && item.actions.pay && (
           <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
@@ -197,7 +203,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       )}
 
       <section aria-labelledby="day-title" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="desk-backdrop flex flex-wrap items-end justify-between gap-4 rounded-2xl p-4">
           <h2 id="day-title" className="text-lg font-semibold text-navy">
             {t('day.title')}
           </h2>
@@ -231,7 +237,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
             </TableHeader>
             <TableBody>
               {day.items.map((item) => (
-                <TableRow key={item.id}>
+                <TableRow key={item.id} className={cn(doneId === item.id && 'desk-row-done')}>
                   <TableCell className="font-medium">{item.patient.name}</TableCell>
                   <TableCell dir="ltr" className="font-mono">
                     {item.patient.phone}
@@ -244,7 +250,10 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                     {timeFormat(day.timeZone).format(new Date(item.startsAt))}
                   </TableCell>
                   <TableCell>
-                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
+                    <span
+                      key={`${item.id}-${item.status}`}
+                      className={cn('desk-status-pop inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}
+                    >
                       {statusLabel(item.status)}
                     </span>
                   </TableCell>
@@ -256,6 +265,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
         )}
 
         {changingItem && (
+          <div className="desk-panel-enter">
           <ChangeTimePanel
             appointmentId={changingItem.id}
             doctorId={changingItem.doctor.id}
@@ -266,6 +276,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
             }}
             onClose={() => setChanging(null)}
           />
+          </div>
         )}
       </section>
     </section>
