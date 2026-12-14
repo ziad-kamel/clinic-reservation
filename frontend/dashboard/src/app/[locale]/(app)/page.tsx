@@ -1,9 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { useTranslations } from 'next-intl';
 import {
   Banknote,
   BarChart3,
@@ -53,45 +50,24 @@ const MENU_ICONS: Record<MenuKey, LucideIcon> = {
 // Home page: an empty welcome for each role, with the modules that role will get.
 export default function DashboardHomePage() {
   const t = useTranslations();
-  const locale = useLocale();
   const session = useSession();
   const role = session.role;
-  const scope = useRef<HTMLElement>(null);
-
-  // Redesigned staff home (V1.1-7, GSAP): the sections rise in one after another, and the hero glows drift.
-  // Skipped when the user asks for less motion.
-  useGSAP(
-    () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      gsap.from('[data-reveal]', { opacity: 0, y: 22, duration: 0.6, stagger: 0.1, ease: 'power3.out', clearProps: 'transform,opacity' });
-      gsap.to('[data-glow]', { x: 46, y: 26, duration: 7, repeat: -1, yoyo: true, ease: 'sine.inOut', stagger: 1.4 });
-    },
-    { scope, dependencies: [role] },
-  );
 
   if (!role) {
     return null;
   }
 
-  const today = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-    dateStyle: 'full',
-    timeZone: 'Africa/Cairo',
-  }).format(new Date());
-
   return (
-    <section ref={scope} className="flex flex-col gap-6">
-      <div data-reveal className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:p-8">
-        <span aria-hidden="true" data-glow className="pointer-events-none absolute -end-16 -top-16 -z-10 size-72 rounded-full bg-bright-teal/40 blur-3xl" />
-        <span aria-hidden="true" data-glow className="pointer-events-none absolute -bottom-24 start-1/3 -z-10 size-64 rounded-full bg-white/15 blur-3xl" />
-        <p className="text-sm text-bright-teal">{t('home.role', { role: t(`roles.${role}`) })}</p>
-        <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{t('home.welcome')}</h1>
-        <p className="mt-2 text-sm text-white/80">{today}</p>
+    <section className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{t('home.welcome')}</h1>
+        <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
-      {role === 'staff' && <div data-reveal><DeskBooking /></div>}
+      {role === 'staff' && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
-      <div data-reveal className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-navy">{t('home.menuTitle')}</h2>
         <p className="text-sm text-muted-foreground">{t('home.menuHint')}</p>
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -133,7 +109,7 @@ export default function DashboardHomePage() {
         </ul>
       </div>
 
-      {role === 'staff' && <div data-reveal><BookingsScreen embedded /></div>}
+      {role === 'staff' && <BookingsScreen embedded />}
     </section>
   );
 }
