@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { DeskButton } from '@/components/dashboard/desk-button';
 import { ScrambleText } from '@/components/dashboard/scramble-text';
 import { SectionTitle } from '@/components/dashboard/section-title';
-import { CalendarDays } from 'lucide-react';
+import { CalendarCheck, CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
@@ -183,7 +183,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       )}
       {!embedded && (
         <div>
-          <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
+          <SectionTitle as="h1" icon={CalendarCheck}>t('title')</SectionTitle>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
       )}

@@ -1,5 +1,7 @@
 'use client';
 
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { UserRound } from 'lucide-react';
 import { DetailSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -129,7 +131,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold text-navy">{patient.fullName}</h1>
+        <SectionTitle as="h1" icon={UserRound}>patient.fullName</SectionTitle>
         <p className="text-muted-foreground" dir="ltr">
           {patient.phone}
         </p>

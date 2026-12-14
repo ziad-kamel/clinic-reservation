@@ -1,5 +1,7 @@
 'use client';
 
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { BarChart3 } from 'lucide-react';
 import { ReportSkeleton } from './loading-shapes';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -118,7 +120,7 @@ export function ReportsDashboardScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
+        <SectionTitle as="h1" icon={BarChart3}>t('title')</SectionTitle>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
       <ReportsTabs active="statistics" />
