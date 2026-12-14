@@ -4,6 +4,7 @@ import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
@@ -29,6 +30,15 @@ type DeskItem = {
 type ListResponse = { timeZone: string; items: DeskItem[] };
 
 type Action = 'confirm' | 'cancel' | 'no-show';
+
+// One colour per booking status, so the desk can read the board at a glance.
+const STATUS_STYLE: Record<DeskItem['status'], string> = {
+  pending: 'bg-amber-100 text-amber-900',
+  confirmed: 'bg-emerald-100 text-emerald-900',
+  completed: 'bg-sky-100 text-sky-900',
+  cancelled: 'bg-rose-100 text-rose-900',
+  no_show: 'bg-slate-200 text-slate-800',
+};
 
 // Today's date in clinic-friendly YYYY-MM-DD, from the browser's clock.
 function todayString(): string {
@@ -234,7 +244,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                     {timeFormat(day.timeZone).format(new Date(item.startsAt))}
                   </TableCell>
                   <TableCell>
-                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
                       {statusLabel(item.status)}
                     </span>
                   </TableCell>
