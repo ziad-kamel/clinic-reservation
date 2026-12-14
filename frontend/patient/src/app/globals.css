@@ -140,6 +140,55 @@
   }
 }
 
+/* V1.1-5b: the hero art floats up and down slowly. Off under reduced motion. */
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+/* V1.1-5b: hovering the hero makes the figure beat with a red glow. Off under reduced motion. */
+.hero-figure-beat {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.group:hover .hero-figure-beat {
+  animation: hero-figure-beat 1.2s ease-in-out infinite;
+}
+
+@keyframes hero-figure-beat {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 60, 90, 0));
+  }
+  15% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 14px rgba(255, 60, 90, 0.6));
+  }
+  30% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(255, 60, 90, 0.3));
+  }
+  45% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 0 14px rgba(255, 60, 90, 0.6));
+  }
+  60% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 60, 90, 0));
+  }
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 /* V1.1-5a: each page fades in when the route changes. */
 @keyframes page-enter {
   from {
@@ -159,6 +208,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-heartbeat,
   .hero-ecg,
+  .hero-float,
+  .hero-figure-beat,
+  .group:hover .hero-figure-beat,
   .page-enter {
     animation: none;
   }

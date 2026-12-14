@@ -16,7 +16,7 @@ export function LandingPage() {
   return (
     <section className="flex flex-col gap-10">
       {/* Hero band from the Figma "Patient home" frame: navy to teal. Concept D (arched panel, own art) approved by ziad 7 Dec 2026. Phrase option 2, key phrase in turquoise (#40e0d0, replaced amber per ziad 7 Dec 2026). */}
-      <div className="relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
+      <div className="group relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
         <div className="relative flex-1">
           <p className="text-2xl font-semibold leading-snug sm:text-4xl">
             {t('phraseLead')}{' '}
