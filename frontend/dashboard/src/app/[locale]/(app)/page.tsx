@@ -25,7 +25,6 @@ import { menuFor, type MenuKey } from '@/lib/roles';
 import { BookingsScreen } from '@/components/dashboard/bookings-screen';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
-import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
 import { Badge } from '@/components/ui/badge';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 
@@ -65,7 +64,6 @@ export default function DashboardHomePage() {
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
-      {role === 'staff' && <StaffHomeStats />}
       {role === 'staff' && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
