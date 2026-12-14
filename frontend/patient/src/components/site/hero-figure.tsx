@@ -8,7 +8,7 @@ export function HeroFigure({ className }: { className?: string }) {
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="600 40 420 300"
+      viewBox="560 12 520 356"
       fill="none"
       className={cn('hero-float h-auto w-56 shrink-0 sm:w-[380px] lg:w-[500px]', className)}
     >
