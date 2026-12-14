@@ -1,5 +1,7 @@
 'use client';
 
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { Stethoscope } from 'lucide-react';
 import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
@@ -94,7 +96,7 @@ export function SpecialtiesScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
+        <SectionTitle as="h1" icon={Stethoscope}>{t('title')}</SectionTitle>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { FlaskConical } from 'lucide-react';
 import { PickListSkeleton } from './loading-shapes';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -263,7 +265,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <SectionTitle as="h1" icon={FlaskConical}>{t('title')}</SectionTitle>
         <p className="text-muted-foreground">{t('hint')}</p>
       </div>
 

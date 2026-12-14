@@ -2,11 +2,33 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { DeskButton } from '@/components/dashboard/desk-button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
+import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { CalendarPlus } from 'lucide-react';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
+
+// Emoji for each specialty button, picked from the English name. Unknown names get a stethoscope.
+const SPECIALTY_EMOJI: Array<[RegExp, string]> = [
+  [/cardio|heart/i, '❤️'],
+  [/dent/i, '🦷'],
+  [/eye|ophth/i, '👁️'],
+  [/child|pediat/i, '🧸'],
+  [/skin|derma/i, '🧴'],
+  [/bone|ortho/i, '🦴'],
+  [/ear|nose|ent\b/i, '👂'],
+  [/lab/i, '🧪'],
+  [/pregnan|obst|gyn|women/i, '🤰'],
+  [/brain|neuro/i, '🧠'],
+  [/stomach|digest|gastro|liver/i, '🫃'],
+];
+
+function specialtyEmoji(s: Specialty): string {
+  return SPECIALTY_EMOJI.find(([pattern]) => pattern.test(s.nameEn))?.[1] ?? '🩺';
+}
 type PublicDoctor = {
   id: string;
   fullName: string;
@@ -49,22 +71,24 @@ export function DeskBooking() {
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">{t('title')}</h2>
+      <SectionTitle icon={CalendarPlus}>{t('title')}</SectionTitle>
       <p className="text-sm text-muted-foreground">{t('hint')}</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
         {specialties.map((s) => (
-          <Button key={s.id} variant={specialty?.id === s.id ? 'default' : 'outline'} onClick={() => setSpecialty(s)}>
-            {name(s)}
-          </Button>
+          <DeskButton key={s.id} variant={specialty?.id === s.id ? 'default' : 'outline'} onClick={() => setSpecialty(s)}>
+            <span aria-hidden="true">{specialtyEmoji(s)}</span> {name(s)}
+          </DeskButton>
         ))}
       </div>
       {specialty && doctors && (
-        <DeskPanel
-          specialty={specialty}
-          doctors={doctors.filter((d) => d.specialty?.id === specialty.id && d.bookable)}
-          onClose={() => setSpecialty(null)}
-        />
+        <WipeCurtain key={specialty.id}>
+          <DeskPanel
+            specialty={specialty}
+            doctors={doctors.filter((d) => d.specialty?.id === specialty.id && d.bookable)}
+            onClose={() => setSpecialty(null)}
+          />
+        </WipeCurtain>
       )}
     </div>
   );
@@ -124,7 +148,7 @@ function DeskPanel({
         <p>{t(`kind.${booked.kind}`)}</p>
         {booked.queueNumber !== null && <p className="text-2xl font-semibold">{t('booked.queue', { number: booked.queueNumber })}</p>}
         {createdNote && <p className="text-sm text-muted-foreground">{t('booked.newPatientNote')}</p>}
-        <Button onClick={onClose}>{t('booked.done')}</Button>
+        <DeskButton onClick={onClose}>{t('booked.done')}</DeskButton>
       </Panel>
     );
   }
@@ -251,7 +275,7 @@ function DeskPanel({
             <div className="flex flex-wrap gap-2">
               {slots.slots.map((s) => (
                 // Booked times are dimmed and cannot be chosen; free times stay active (card 10.7 follow-up).
-                <Button
+                <DeskButton
                   key={s.startsAt}
                   size="sm"
                   variant={startsAt === s.startsAt ? 'default' : 'outline'}
@@ -260,7 +284,7 @@ function DeskPanel({
                   onClick={() => setStartsAt(s.startsAt)}
                 >
                   {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(s.startsAt))}
-                </Button>
+                </DeskButton>
               ))}
             </div>
           )
@@ -278,9 +302,9 @@ function DeskPanel({
         {kind === 'appointment' && (
           <textarea value={complaint} onChange={(e) => setComplaint(e.target.value)} rows={2} maxLength={1000} placeholder={t('visit.complaint')} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
         )}
-        <Button onClick={book} disabled={busy || !patient || !startsAt || (kind === 'appointment' && complaint.trim().length < 2)}>
+        <DeskButton onClick={book} disabled={busy || !patient || !startsAt || (kind === 'appointment' && complaint.trim().length < 2)}>
           {busy ? t('visit.booking') : t('visit.book')}
-        </Button>
+        </DeskButton>
       </section>
     </Panel>
   );
@@ -300,7 +324,7 @@ function SearchPatient({ onSearch }: { onSearch: (q: string, typeId: string) => 
     >
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('patient.searchHint')} className="min-w-40 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm" />
       <PatientTypeFilter value={typeId} onChange={setTypeId} />
-      <Button type="submit" size="sm">{t('patient.search')}</Button>
+      <DeskButton type="submit" size="sm">{t('patient.search')}</DeskButton>
     </form>
   );
 }
@@ -321,8 +345,8 @@ function NewPatientForm({ busy, onSubmit, onCancel }: { busy: boolean; onSubmit:
       <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('patient.phone')} required className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
       <p className="text-xs text-muted-foreground">{t('patient.passwordNote')}</p>
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={busy}>{t('patient.create')}</Button>
-        <Button type="button" size="sm" variant="outline" onClick={onCancel}>{t('patient.cancel')}</Button>
+        <DeskButton type="submit" size="sm" disabled={busy}>{t('patient.create')}</DeskButton>
+        <DeskButton type="button" size="sm" variant="outline" onClick={onCancel}>{t('patient.cancel')}</DeskButton>
       </div>
     </form>
   );
@@ -334,7 +358,7 @@ function Panel({ title, onClose, children }: { title: string; onClose: () => voi
     <aside role="dialog" aria-label={title} className="fixed inset-y-0 end-0 z-40 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-s bg-background p-5 shadow-lg">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <Button variant="outline" size="sm" onClick={onClose}>{t('close')}</Button>
+        <DeskButton variant="outline" size="sm" onClick={onClose}>{t('close')}</DeskButton>
       </div>
       {children}
     </aside>
@@ -384,9 +408,9 @@ function MonthGrid({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between text-sm">
-        <Button type="button" size="sm" variant="outline" aria-label={t('calendar.prev')} onClick={() => onMonth(shiftMonth(month, -1))}>‹</Button>
+        <DeskButton type="button" size="sm" variant="outline" aria-label={t('calendar.prev')} onClick={() => onMonth(shiftMonth(month, -1))}>‹</DeskButton>
         <span className="font-medium">{label}</span>
-        <Button type="button" size="sm" variant="outline" aria-label={t('calendar.next')} onClick={() => onMonth(shiftMonth(month, 1))}>›</Button>
+        <DeskButton type="button" size="sm" variant="outline" aria-label={t('calendar.next')} onClick={() => onMonth(shiftMonth(month, 1))}>›</DeskButton>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs">
         {Array.from({ length: 7 }, (_, i) => (

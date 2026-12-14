@@ -1,9 +1,12 @@
 'use client';
 
-import { TableSkeleton } from './loading-shapes';
+import { JumpingDots } from '@/components/dashboard/jumping-dots';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { DeskButton } from '@/components/dashboard/desk-button';
+import { ScrambleText } from '@/components/dashboard/scramble-text';
+import { SectionTitle } from '@/components/dashboard/section-title';
+import { CalendarCheck, CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
@@ -40,6 +43,12 @@ const STATUS_STYLE: Record<DeskItem['status'], string> = {
   no_show: 'bg-slate-200 text-slate-800',
 };
 
+// Rows per table page, and the status options for the filter.
+const PAGE_SIZE = 10;
+const STATUSES: DeskItem['status'][] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
+const FIELD =
+  'h-11 rounded-2xl border border-primary/30 bg-card px-3 text-navy shadow-sm shadow-navy/5 transition hover:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none';
+
 // Today's date in clinic-friendly YYYY-MM-DD, from the browser's clock.
 function todayString(): string {
   const now = new Date();
@@ -59,14 +68,29 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [paying, setPaying] = useState<DeskItem | null>(null);
   // The booking whose time is being changed (D-287).
   const [changing, setChanging] = useState<string | null>(null);
+  // Search and filters for the day table (name, phone, doctor, status), and the table page.
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | DeskItem['status']>('all');
+  const [doctorFilter, setDoctorFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  // True while the day's bookings are being fetched. The table gives way to the jumping dots.
+  const [fetching, setFetching] = useState(false);
+
+  // Back to the first page whenever the day or a filter changes.
+  useEffect(() => {
+    setPage(1);
+  }, [date, query, statusFilter, doctorFilter]);
 
   const load = useCallback(async () => {
+    setFetching(true);
     try {
       const dayRes = await apiFetch<ListResponse>(`/staff/appointments?date=${date}`);
       setDay(dayRes);
       setLoadError(null);
     } catch {
       setLoadError(t('errors.load'));
+    } finally {
+      setFetching(false);
     }
   }, [date, t]);
 
@@ -115,6 +139,35 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
   const changingItem = day?.items.find((i) => i.id === changing) ?? null;
 
+  // Doctors that have bookings on this day, for the doctor filter.
+  const doctors = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const i of day?.items ?? []) map.set(i.doctor.id, i.doctor.name);
+    return [...map.entries()];
+  }, [day]);
+
+  // Bookings after the filters. Search matches the patient name, the doctor name, or the phone digits.
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const digits = q.replace(/\D/g, '');
+    return (day?.items ?? []).filter((i) => {
+      if (statusFilter !== 'all' && i.status !== statusFilter) return false;
+      if (doctorFilter !== 'all' && i.doctor.id !== doctorFilter) return false;
+      if (!q) return true;
+      return (
+        i.patient.name.toLowerCase().includes(q) ||
+        i.doctor.name.toLowerCase().includes(q) ||
+        (digits.length > 0 && i.patient.phone.replace(/\D/g, '').includes(digits))
+      );
+    });
+  }, [day, query, statusFilter, doctorFilter]);
+
+  // Only PAGE_SIZE bookings are shown per table page. The filters apply before paging.
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
   // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
   function canMove(item: DeskItem) {
     return (item.status === 'pending' || item.status === 'confirmed') && new Date(item.startsAt) > new Date();
@@ -129,39 +182,39 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return (
       <div className="flex flex-wrap gap-2">
         {!HIDE_1_1_FEATURES && item.actions.pay && (
-          <Button size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
+          <DeskButton size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.confirm && (
-          <Button size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
+          <DeskButton size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
-          </Button>
+          </DeskButton>
         )}
         {canMove(item) && (
-          <Button
+          <DeskButton
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => setChanging(changing === item.id ? null : item.id)}
           >
             {t('actions.changeTime')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.noShow && (
-          <Button
+          <DeskButton
             size="sm"
             variant="outline"
             disabled={isBusy}
             onClick={() => run(item, 'no-show')}
           >
             {t('actions.noShow')}
-          </Button>
+          </DeskButton>
         )}
         {item.actions.cancel && (
-          <Button size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
+          <DeskButton size="sm" variant="outline" disabled={isBusy} onClick={() => run(item, 'cancel')}>
             {t('actions.cancel')}
-          </Button>
+          </DeskButton>
         )}
       </div>
     );
@@ -180,7 +233,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       )}
       {!embedded && (
         <div>
-          <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
+          <SectionTitle as="h1" icon={CalendarCheck}>{t('title')}</SectionTitle>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
       )}
@@ -198,25 +251,79 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
       <section aria-labelledby="day-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="day-title" className="text-lg font-semibold text-navy">
-            {t('day.title')}
-          </h2>
-          <label className="flex flex-col gap-1 text-sm">
+          <SectionTitle id="day-title" icon={CalendarDays}>{t('day.title')}</SectionTitle>
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
             {t('day.date')}
-            <input
-              type="date"
-              dir="ltr"
-              value={date}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-            />
+            <span className="relative">
+              <CalendarDays aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-primary" />
+              <input
+                type="date"
+                dir="ltr"
+                value={date}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="h-11 w-56 cursor-pointer rounded-2xl border border-primary/30 bg-card ps-10 pe-3 text-navy shadow-sm shadow-navy/5 transition hover:border-primary hover:shadow-md focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 [&::-webkit-calendar-picker-indicator]:transition hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+              />
+            </span>
           </label>
         </div>
 
-        {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
-        {day && day.items.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
-
         {day && day.items.length > 0 && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.search')}
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('filters.searchPlaceholder')}
+                className={cn(FIELD, 'w-full')}
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.status')}
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | DeskItem['status'])}
+                className={cn(FIELD, 'cursor-pointer')}
+              >
+                <option value="all">{t('filters.all')}</option>
+                {STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {statusLabel(st)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.doctor')}
+              <select
+                value={doctorFilter}
+                onChange={(e) => setDoctorFilter(e.target.value)}
+                className={cn(FIELD, 'cursor-pointer')}
+              >
+                <option value="all">{t('filters.all')}</option>
+                {doctors.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {(day === null || fetching) && <JumpingDots label={t('loading')} />}
+        {!fetching && day && day.items.length === 0 && (
+          <p className="py-10 text-center text-xl font-medium text-muted-foreground">
+            <ScrambleText text={t('day.empty')} />
+          </p>
+        )}
+
+        {!fetching && day && day.items.length > 0 && filtered.length === 0 && (
+          <p className="py-8 text-center text-muted-foreground">{t('filters.noMatches')}</p>
+        )}
+
+        {!fetching && day && filtered.length > 0 && (
           <Table className="min-w-[52rem]">
             <TableHeader>
               <TableRow>
@@ -230,8 +337,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {day.items.map((item) => (
-                <TableRow key={item.id}>
+              {pageItems.map((item) => (
+                <TableRow key={item.id} className="hover:bg-primary/15">
                   <TableCell className="font-medium">{item.patient.name}</TableCell>
                   <TableCell dir="ltr" className="font-mono">
                     {item.patient.phone}
@@ -253,6 +360,32 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               ))}
             </TableBody>
           </Table>
+        )}
+
+        {!fetching && filtered.length > PAGE_SIZE && (
+          <nav aria-label={t('page.label')} className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">
+              {t('page.showing', {
+                from: pageStart + 1,
+                to: Math.min(pageStart + PAGE_SIZE, filtered.length),
+                total: filtered.length,
+              })}
+            </span>
+            <div className="flex items-center gap-2">
+              <DeskButton size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+                {t('page.previous')}
+              </DeskButton>
+              <span className="px-2 font-medium text-navy">{t('page.of', { current: currentPage, total: pageCount })}</span>
+              <DeskButton
+                size="sm"
+                variant="outline"
+                disabled={currentPage >= pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                {t('page.next')}
+              </DeskButton>
+            </div>
+          </nav>
         )}
 
         {changingItem && (
