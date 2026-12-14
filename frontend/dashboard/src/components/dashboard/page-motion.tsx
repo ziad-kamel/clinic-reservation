@@ -1,24 +1,45 @@
 'use client';
 
-import { motion, MotionConfig } from 'motion/react';
+import { useEffect } from 'react';
+import { motion, MotionConfig, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { usePathname } from '@/i18n/navigation';
 
-// Motion for the dashboard (V1.1-7). Each page fades and rises in when its route changes. Two soft brand blobs drift
-// slowly behind every page. Movement is off for people who ask for less motion (MotionConfig reducedMotion="user").
+// Motion for the dashboard (V1.1-7). Each page rises in when its route changes. The background glows follow the mouse,
+// so the page reacts as you move and hover. Movement is off for people who ask for less motion (reducedMotion="user").
 export function PageMotion({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
+
+  // Mouse position as 0..1 across the window, smoothed with a spring so the glows drift after the cursor.
+  const mouseX = useMotionValue(0.5);
+  const mouseY = useMotionValue(0.5);
+  const smoothX = useSpring(mouseX, { stiffness: 60, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 60, damping: 20 });
+
+  // Glows move opposite ways, so the background has depth. Each one moves a different distance.
+  const aX = useTransform(smoothX, [0, 1], [-160, 160]);
+  const aY = useTransform(smoothY, [0, 1], [-120, 120]);
+  const bX = useTransform(smoothX, [0, 1], [120, -120]);
+  const bY = useTransform(smoothY, [0, 1], [90, -90]);
+
+  useEffect(() => {
+    function onMove(event: PointerEvent) {
+      mouseX.set(event.clientX / window.innerWidth);
+      mouseY.set(event.clientY / window.innerHeight);
+    }
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [mouseX, mouseY]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <motion.span
-          className="absolute -start-24 -top-24 size-[32rem] rounded-full bg-accent/80 blur-2xl"
-          animate={{ x: [0, 140, 40, 0], y: [0, 80, 160, 0], scale: [1, 1.15, 0.95, 1] }}
-          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -start-24 -top-24 size-[32rem] rounded-full bg-accent/70 blur-2xl"
+          style={{ x: aX, y: aY }}
         />
         <motion.span
           className="absolute -bottom-32 -end-24 size-[34rem] rounded-full bg-primary/25 blur-2xl"
-          animate={{ x: [0, -160, -60, 0], y: [0, -120, -40, 0], scale: [1, 0.9, 1.12, 1] }}
-          transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ x: bX, y: bY }}
         />
       </div>
       <motion.div
