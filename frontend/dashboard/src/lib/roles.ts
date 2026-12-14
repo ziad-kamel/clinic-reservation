@@ -69,9 +69,22 @@ export function menuFor(role: Role): MenuItem[] {
 
 // The home page is open to every staff role. Any other path needs a menu item that allows the role.
 // Unknown paths are refused, so they redirect home.
+// Money report pages with no menu entry of their own (D-276). Hidden in 1.1 by path.
+const HIDDEN_IN_11_PATHS = ['/reports/daily', '/reports/monthly'] as const;
+
+function isHiddenPath(pathname: string): boolean {
+  return (
+    HIDE_1_1_FEATURES &&
+    HIDDEN_IN_11_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  );
+}
+
 export function canAccess(role: Role, pathname: string): boolean {
   if (pathname === '/' || pathname === '') {
     return true;
+  }
+  if (isHiddenPath(pathname)) {
+    return false;
   }
   return MENU.some(
     (m) =>

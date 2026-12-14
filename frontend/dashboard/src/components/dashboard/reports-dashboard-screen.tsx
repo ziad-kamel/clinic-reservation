@@ -15,6 +15,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { ReportsTabs } from './reports-financial-screen';
 import { ManagerPaychecks } from './manager-paychecks';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 /** Visits per patient type as horizontal bars (shadcn chart on recharts). Hover shows the share. */
 function ByTypeChart({ rows }: { rows: { name: string; visits: number; share: string }[] }) {
@@ -235,7 +236,7 @@ export function ReportsDashboardScreen() {
             </ul>
           </Card>
 
-          <ManagerPaychecks from={range.from} to={range.to} />
+          {!HIDE_1_1_FEATURES && <ManagerPaychecks from={range.from} to={range.to} />}
         </div>
       ) : null}
     </section>
