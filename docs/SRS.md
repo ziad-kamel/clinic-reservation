@@ -66,18 +66,18 @@ Version 1.1 is the release for two users: the patient, and the call-center staff
 
 | Area | In 1.1 | Hidden in 1.1 |
 |---|---|---|
-| Patient portal (3.1) | Registration, login, booking, appointments, cancellation, ratings, offers, price breakdown. Refinements: a placeholder, list pending from ziad (D-277, O-20) | Medical history (FR-P6), prescriptions (FR-P9), lab results |
+| Patient portal (3.1) | Registration, login, booking, appointments, cancellation, ratings, offers, price breakdown. Refinements: three cards from ziad's list (V1.1-5a to 5c, D-288) | Medical history (FR-P6), prescriptions (FR-P9), lab results |
 | Doctor workspace (3.2) | Nothing | Whole dashboard (D-274) |
 | Laboratory | Nothing | Whole dashboard (D-274) |
 | Staff (3.3) | Booking desk: today's and upcoming bookings, confirm, cancel, no-show, change of time, new booking, patient types, temporary password (D-278) | Test result upload (FR-S1, Claude's reading, see D-277) and all money features |
 | Manager (3.4) | Visit statistics (FR-M1 to FR-M3), offers report (FR-M7), creating staff accounts (D-279) | Financial report, money reports and their exports (FR-M4 to FR-M6, D-276) |
-| Marketer (3.7) | Offers: create, edit before start, end, remove. Doctor visit offers only (D-280) | Lab and medicine offer target types |
+| Marketer (3.7) | Offers: create, edit before start, end, remove, for doctor visit, lab and medicine target types (D-285) | Nothing |
 | Money (3.8) | Nothing | Doctor paychecks, money out, money in, cash position, receipts, payment status, patient settlement (D-275) |
 | Pricing (5, 7.6) | Doctor prices, patient-type discounts, offer discounts | Nothing |
 
-**How hiding works in 1.1.** One switch hides the doctor and laboratory dashboards, the money features, the money statistics, the patient's medical history, prescriptions and lab results, and the lab and medicine offer types. With the switch on, the navigation entries are removed, the URLs are blocked, and the API routes of hidden features return not found (D-274, D-283). Nothing is deleted, and turning the switch off brings the features back as they were.
+**How hiding works in 1.1.** One switch hides the doctor and laboratory dashboards, the money features, the money statistics, and the patient's medical history, prescriptions and lab results. With the switch on, the navigation entries are removed and the page URLs are blocked (D-274). The API routes are not changed, so the switch hides features in the app only and is not a security control (D-286). Nothing is deleted, and turning the switch off brings the features back as they were.
 
-**Acceptance for 1.1.** With the switch on, the patient and staff flows in the table work end to end, no hidden item appears in any navigation, and each hidden URL or API route returns not found. With the switch off, the full product works as it did before 1.1.
+**Acceptance for 1.1.** With the switch on, the patient and staff flows in the table work end to end, no hidden item appears in any navigation, and each hidden page URL returns not found. With the switch off, the full product works as it did before 1.1.
 
 ## 2. Overall Description
 
@@ -193,7 +193,7 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-O5** A marketer can edit an offer only before it starts. After it starts, the marketer can end it early or remove it. Removing an offer hides it immediately; the record is kept for reports.
 - **FR-O6** When a patient books, the system applies the active offer with the biggest percentage at the moment of booking. Only one offer applies to a booking.
 - **FR-O7** The applied offer and its percentage are stored on the appointment at booking time. Later changes to the offer (ending, removal) do not change existing bookings.
-- **FR-O8** The marketer sees a dashboard listing upcoming, active, ended, and removed offers. In 1.1, offers apply to doctor visits only; the lab and medicine target types are hidden (D-280).
+- **FR-O8** The marketer sees a dashboard listing upcoming, active, ended, and removed offers. In 1.1, offers keep all three target types: doctor visit, lab and medicine (D-285).
 
 ### 3.8 Money: Paychecks, Money Out and Money In (hidden in 1.1, D-275)
 
@@ -385,7 +385,7 @@ clinic-reservation/
 
 ### 7.14 Key API Endpoints
 
-In version 1.1, the routes of hidden features return not found while the switch is on (D-283). The routes are kept.
+In version 1.1, the hide switch does not change the API routes. Hidden features are hidden in the app and at their page URLs only (D-286).
 
 | Method | Path | Role | Purpose |
 |---|---|---|---|
@@ -473,10 +473,10 @@ In version 1.1, the routes of hidden features return not found while the switch 
 | O-15 | Should the home page money tiles match the cash position? | Resolved: yes. The tiles use the cash position figures (D-270) |
 | O-16 | Should change handed back count in the manager's money-out totals? | Resolved: no. Change stays out of the manager's totals, which cover money out entries only (D-269, BR-24) |
 | O-17 | What happens to a visit completed after its day's paycheck was paid? | Resolved: it rolls into the next clinic day's paycheck (BR-21, D-266) |
-| O-18 | Should visit statistics (FR-M1 to FR-M3) also be hidden? Ziad wrote "remove any thing related with the payment and stats" | Open: Claude's reading is that visit statistics stay and only money statistics are hidden (D-276). Ziad to confirm |
-| O-19 | What does "manage patient times" cover beyond the current staff screen? Is changing an existing booking's time in scope? | Open: Claude's reading is that a time change of an existing booking is part of the booking desk card if the screen cannot do it yet (D-278) |
-| O-20 | What are the patient refinements for 1.1? | Open: list pending from ziad. Card "Patient refinements" is a placeholder (D-277) |
-| O-21 | Are the lab and medicine offer types hidden in 1.1, and are the API routes off too? | Open: Claude's reading applied (D-280, D-283). Ziad to confirm |
+| O-18 | Should visit statistics (FR-M1 to FR-M3) also be hidden? Ziad wrote "remove any thing related with the payment and stats" | Resolved: visit statistics stay; only money statistics are hidden (D-276, D-284) |
+| O-19 | What does "manage patient times" cover beyond the current staff screen? Is changing an existing booking's time in scope? | Resolved: yes, changing an existing booking's time is in scope for the staff booking desk (D-287) |
+| O-20 | What are the patient refinements for 1.1? | Resolved: ziad's list is in the three cards V1.1-5a to 5c (D-288) |
+| O-21 | Are the lab and medicine offer types hidden in 1.1, and are the API routes off too? | Resolved: no to both. Offers keep all three target types (D-285). The API routes are not switched off (D-286) |
 
 ## 10. Acceptance Criteria
 
