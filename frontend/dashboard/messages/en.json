@@ -356,8 +356,7 @@
     "day": {
       "title": "Day board",
       "date": "Day",
-      "empty": "No visits on this day.",
-      "pendingElsewhere": "Waiting for confirmation on other days"
+      "empty": "No visits on this day."
     },
     "status": {
       "pending": "Pending",

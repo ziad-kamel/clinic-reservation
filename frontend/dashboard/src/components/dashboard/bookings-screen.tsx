@@ -29,11 +29,6 @@ type ListResponse = { timeZone: string; items: DeskItem[] };
 
 type Action = 'confirm' | 'cancel' | 'no-show';
 
-// The clinic-local day (YYYY-MM-DD) of an instant, in the clinic's time zone.
-function dayOf(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(instant));
-}
-
 // Today's date in clinic-friendly YYYY-MM-DD, from the browser's clock.
 function todayString(): string {
   const now = new Date();
@@ -47,7 +42,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const locale = useLocale();
   const [date, setDate] = useState<string>(todayString);
   const [day, setDay] = useState<ListResponse | null>(null);
-  const [pending, setPending] = useState<ListResponse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,12 +51,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
   const load = useCallback(async () => {
     try {
-      const [dayRes, pendingRes] = await Promise.all([
-        apiFetch<ListResponse>(`/staff/appointments?date=${date}`),
-        apiFetch<ListResponse>('/staff/appointments?status=pending'),
-      ]);
+      const dayRes = await apiFetch<ListResponse>(`/staff/appointments?date=${date}`);
       setDay(dayRes);
-      setPending(pendingRes);
       setLoadError(null);
     } catch {
       setLoadError(t('errors.load'));
@@ -83,11 +73,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     [locale],
   );
 
-  // Pending bookings on other days, so the desk sees every booking waiting for confirmation in one place.
-  const pendingElsewhere = useMemo(() => {
-    if (!pending) return [];
-    return pending.items.filter((item) => dayOf(item.startsAt, pending.timeZone) !== date);
-  }, [pending, date]);
 
   // Groups the day's bookings by doctor, keeping the time order inside each group.
   const byDoctor = useMemo(() => {
@@ -264,31 +249,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           ))}
         </div>
 
-        {pendingElsewhere.length > 0 && (
-          <article className="flex flex-col gap-3 rounded-2xl border border-dashed bg-card p-5">
-            <h3 className="font-semibold text-navy">{t('day.pendingElsewhere')}</h3>
-            <ul className="flex flex-col divide-y text-sm">
-              {pendingElsewhere.map((item) => (
-                <li key={item.id} className="flex flex-col gap-2 py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span dir="ltr" className="font-mono">
-                      {new Date(item.startsAt).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB', { timeZone: pending!.timeZone })}{' '}
-                      {timeFormat(pending!.timeZone).format(new Date(item.startsAt))}
-                    </span>
-                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                      {statusLabel(item.status)}
-                    </span>
-                  </div>
-                  <div>
-                    <span>{item.patient.name}</span>{' '}
-                    <span dir="ltr" className="text-muted-foreground">{item.doctor.name}</span>
-                  </div>
-                  {renderActions(item)}
-                </li>
-              ))}
-            </ul>
-          </article>
-        )}
       </section>
     </section>
   );
