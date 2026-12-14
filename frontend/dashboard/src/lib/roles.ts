@@ -38,7 +38,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
-  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
+  // Hidden in 1.1: the whole Reports page, including visit statistics and the offers report (D-293).
+  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
   { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },

@@ -70,7 +70,7 @@ Version 1.1 is the release for two users: the patient, and the call-center staff
 | Doctor workspace (3.2) | Nothing | Whole dashboard (D-274) |
 | Laboratory | Nothing | Whole dashboard (D-274) |
 | Staff (3.3) | Booking desk: today's and upcoming bookings, confirm, cancel, no-show, change of time, new booking, patient types, temporary password (D-278) | Test result upload (FR-S1, Claude's reading, see D-277) and all money features |
-| Manager (3.4) | Visit statistics (FR-M1 to FR-M3), offers report (FR-M7), creating staff accounts (D-279) | Financial report, money reports and their exports (FR-M4 to FR-M6, D-276) |
+| Manager (3.4) | Creating staff accounts (D-279) | The Reports page: visit statistics (FR-M1 to FR-M3), top doctors, offers report (FR-M7), D-293. Financial report, money reports and their exports (FR-M4 to FR-M6, D-276) |
 | Marketer (3.7) | Offers: create, edit before start, end, remove, for doctor visit, lab and medicine target types (D-285) | Nothing |
 | Money (3.8) | Nothing | Doctor paychecks, money out, money in, cash position, receipts, payment status, patient settlement (D-275) |
 | Pricing (5, 7.6) | Doctor prices, patient-type discounts, offer discounts | Nothing |

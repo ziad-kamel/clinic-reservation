@@ -939,4 +939,5 @@ Send me anything that does not match.
 
 - With the same switch: the doctor paychecks section on the manager statistics page is hidden; the daily and monthly money report pages (`/reports/daily`, `/reports/monthly`) are blocked by path and their tabs are removed. Visit statistics, top doctors, patient-type share and the offers report stay.
 - Checks: dashboard type check and lint pass. The access checks were run again with the switch on and off (throwaway script, not committed).
-- For Ziad's test: log in as manager. `/en/reports` should show visits, patients, visits by type and top doctors, with no doctor paychecks section. The tabs should be Statistics and Offers only. `/en/reports/daily` and `/en/reports/monthly` should send you home. `/en/reports/offers` should still open.
+- Ziad then chose to hide the whole manager Reports page in 1.1 (D-293). Visit statistics, top doctors and the offers report are hidden with it. `/en/reports` and its sub-pages send the manager home.
+- For Ziad's test: log in as manager. The menu should show Accounts, Specialties, Patient types only. `/en/reports`, `/en/reports/offers`, `/en/reports/daily` and `/en/reports/monthly` should send you home. The marketer's offers are unchanged.
