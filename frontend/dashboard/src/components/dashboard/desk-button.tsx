@@ -29,8 +29,8 @@ export function DeskButton({ className, children, onPointerDown, ...props }: Com
   return (
     <motion.span
       className="inline-flex"
-      whileHover={props.disabled ? undefined : { y: -2 }}
-      whileTap={props.disabled ? undefined : { scale: 0.95 }}
+      whileHover={props.disabled ? undefined : { y: -4, scale: 1.04 }}
+      whileTap={props.disabled ? undefined : { scale: 0.9 }}
       transition={{ type: 'spring', stiffness: 500, damping: 26 }}
     >
     <Button

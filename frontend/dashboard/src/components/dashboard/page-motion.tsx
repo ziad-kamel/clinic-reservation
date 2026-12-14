@@ -11,21 +11,21 @@ export function PageMotion({ children }: Readonly<{ children: React.ReactNode }>
     <MotionConfig reducedMotion="user">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <motion.span
-          className="absolute -start-32 -top-32 size-[28rem] rounded-full bg-accent/60 blur-3xl"
-          animate={{ x: [0, 70, 0], y: [0, 50, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -start-24 -top-24 size-[32rem] rounded-full bg-accent/80 blur-2xl"
+          animate={{ x: [0, 140, 40, 0], y: [0, 80, 160, 0], scale: [1, 1.15, 0.95, 1] }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.span
-          className="absolute -bottom-40 -end-32 size-[30rem] rounded-full bg-navy/10 blur-3xl"
-          animate={{ x: [0, -60, 0], y: [0, -40, 0] }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -bottom-32 -end-24 size-[34rem] rounded-full bg-primary/25 blur-2xl"
+          animate={{ x: [0, -160, -60, 0], y: [0, -120, -40, 0], scale: [1, 0.9, 1.12, 1] }}
+          transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }}
         />
       </div>
       <motion.div
         key={pathname}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.32, ease: 'easeOut' }}
+        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
       >
         {children}
       </motion.div>
