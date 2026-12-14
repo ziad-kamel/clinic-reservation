@@ -131,7 +131,7 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <SectionTitle as="h1" icon={UserRound}>patient.fullName</SectionTitle>
+        <SectionTitle as="h1" icon={UserRound}>{patient.fullName}</SectionTitle>
         <p className="text-muted-foreground" dir="ltr">
           {patient.phone}
         </p>

@@ -149,7 +149,7 @@ export function AccountsScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <SectionTitle as="h1" icon={UserCog}>t('title')</SectionTitle>
+        <SectionTitle as="h1" icon={UserCog}>{t('title')}</SectionTitle>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 

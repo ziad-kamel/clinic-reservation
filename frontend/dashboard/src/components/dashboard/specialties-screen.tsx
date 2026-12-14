@@ -96,7 +96,7 @@ export function SpecialtiesScreen() {
   return (
     <section className="flex flex-col gap-8">
       <div>
-        <SectionTitle as="h1" icon={Stethoscope}>t('title')</SectionTitle>
+        <SectionTitle as="h1" icon={Stethoscope}>{t('title')}</SectionTitle>
         <p className="text-muted-foreground">{t('subtitle')}</p>
       </div>
 

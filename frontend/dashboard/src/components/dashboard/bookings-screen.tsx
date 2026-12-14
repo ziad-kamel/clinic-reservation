@@ -183,7 +183,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       )}
       {!embedded && (
         <div>
-          <SectionTitle as="h1" icon={CalendarCheck}>t('title')</SectionTitle>
+          <SectionTitle as="h1" icon={CalendarCheck}>{t('title')}</SectionTitle>
           <p className="text-muted-foreground">{t('subtitle')}</p>
         </div>
       )}
