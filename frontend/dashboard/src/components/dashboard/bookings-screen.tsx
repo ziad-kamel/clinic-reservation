@@ -4,6 +4,7 @@ import { TableSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DeskButton } from '@/components/dashboard/desk-button';
+import { ScrambleText } from '@/components/dashboard/scramble-text';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
@@ -214,7 +215,11 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
         </div>
 
         {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
-        {day && day.items.length === 0 && <p className="text-muted-foreground">{t('day.empty')}</p>}
+        {day && day.items.length === 0 && (
+          <p className="text-muted-foreground">
+            <ScrambleText text={t('day.empty')} />
+          </p>
+        )}
 
         {day && day.items.length > 0 && (
           <Table className="min-w-[52rem]">
