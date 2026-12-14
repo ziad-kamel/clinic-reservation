@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import type { PatientSummary } from '@/components/dashboard/patients-screen';
 import { TestResultsSection } from '@/components/dashboard/test-results-section';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 type PatientType = {
   id: string;
@@ -223,7 +224,8 @@ export function PatientScreen({ id }: Readonly<{ id: string }>) {
           </Button>
         </div>
       </section>
-      <TestResultsSection patientId={patient.id} />
+      {/* Test result upload and view are hidden in 1.1 with the lab results (D-277). */}
+      {!HIDE_1_1_FEATURES && <TestResultsSection patientId={patient.id} />}
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { Link, useRouter } from '@/i18n/navigation';
 import { notifySessionChanged, usePatientSession } from './use-patient-session';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 // Header links: a signed-in patient sees their pages and can sign out; a visitor sees Sign in (card 2.6 fix).
 export function SiteNav() {
@@ -42,15 +43,19 @@ export function SiteNav() {
           <Link href="/appointments" className="hover:underline">
             {t('appointments')}
           </Link>
-          <Link href="/medical-history" className="hover:underline">
-            {t('medicalHistory')}
-          </Link>
-          <Link href="/prescriptions" className="hover:underline">
-            {t('prescriptions')}
-          </Link>
-          <Link href="/lab-results" className="hover:underline">
-            {t('labResults')}
-          </Link>
+          {!HIDE_1_1_FEATURES && (
+            <>
+              <Link href="/medical-history" className="hover:underline">
+                {t('medicalHistory')}
+              </Link>
+              <Link href="/prescriptions" className="hover:underline">
+                {t('prescriptions')}
+              </Link>
+              <Link href="/lab-results" className="hover:underline">
+                {t('labResults')}
+              </Link>
+            </>
+          )}
           <Button variant="outline" size="sm" onClick={signOut}>
             {t('signOut')}
           </Button>
