@@ -43,6 +43,12 @@ const STATUS_STYLE: Record<DeskItem['status'], string> = {
   no_show: 'bg-slate-200 text-slate-800',
 };
 
+// Rows per table page, and the status options for the filter.
+const PAGE_SIZE = 10;
+const STATUSES: DeskItem['status'][] = ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'];
+const FIELD =
+  'h-11 rounded-2xl border border-primary/30 bg-card px-3 text-navy shadow-sm shadow-navy/5 transition hover:border-primary focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none';
+
 // Today's date in clinic-friendly YYYY-MM-DD, from the browser's clock.
 function todayString(): string {
   const now = new Date();
@@ -62,6 +68,16 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [paying, setPaying] = useState<DeskItem | null>(null);
   // The booking whose time is being changed (D-287).
   const [changing, setChanging] = useState<string | null>(null);
+  // Search and filters for the day table (name, phone, doctor, status), and the table page.
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | DeskItem['status']>('all');
+  const [doctorFilter, setDoctorFilter] = useState('all');
+  const [page, setPage] = useState(1);
+
+  // Back to the first page whenever the day or a filter changes.
+  useEffect(() => {
+    setPage(1);
+  }, [date, query, statusFilter, doctorFilter]);
 
   const load = useCallback(async () => {
     try {
@@ -117,6 +133,35 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   }
 
   const changingItem = day?.items.find((i) => i.id === changing) ?? null;
+
+  // Doctors that have bookings on this day, for the doctor filter.
+  const doctors = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const i of day?.items ?? []) map.set(i.doctor.id, i.doctor.name);
+    return [...map.entries()];
+  }, [day]);
+
+  // Bookings after the filters. Search matches the patient name, the doctor name, or the phone digits.
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const digits = q.replace(/\D/g, '');
+    return (day?.items ?? []).filter((i) => {
+      if (statusFilter !== 'all' && i.status !== statusFilter) return false;
+      if (doctorFilter !== 'all' && i.doctor.id !== doctorFilter) return false;
+      if (!q) return true;
+      return (
+        i.patient.name.toLowerCase().includes(q) ||
+        i.doctor.name.toLowerCase().includes(q) ||
+        (digits.length > 0 && i.patient.phone.replace(/\D/g, '').includes(digits))
+      );
+    });
+  }, [day, query, statusFilter, doctorFilter]);
+
+  // Only PAGE_SIZE bookings are shown per table page. The filters apply before paging.
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
   // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
   function canMove(item: DeskItem) {
@@ -217,6 +262,51 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </label>
         </div>
 
+        {day && day.items.length > 0 && (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.search')}
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('filters.searchPlaceholder')}
+                className={cn(FIELD, 'w-full')}
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.status')}
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | DeskItem['status'])}
+                className={cn(FIELD, 'cursor-pointer')}
+              >
+                <option value="all">{t('filters.all')}</option>
+                {STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {statusLabel(st)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-navy">
+              {t('filters.doctor')}
+              <select
+                value={doctorFilter}
+                onChange={(e) => setDoctorFilter(e.target.value)}
+                className={cn(FIELD, 'cursor-pointer')}
+              >
+                <option value="all">{t('filters.all')}</option>
+                {doctors.map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
         {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
         {day && day.items.length === 0 && (
           <p className="py-10 text-center text-xl font-medium text-muted-foreground">
@@ -224,7 +314,11 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </p>
         )}
 
-        {day && day.items.length > 0 && (
+        {day && day.items.length > 0 && filtered.length === 0 && (
+          <p className="py-8 text-center text-muted-foreground">{t('filters.noMatches')}</p>
+        )}
+
+        {day && filtered.length > 0 && (
           <Table className="min-w-[52rem]">
             <TableHeader>
               <TableRow>
@@ -238,7 +332,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {day.items.map((item) => (
+              {pageItems.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.patient.name}</TableCell>
                   <TableCell dir="ltr" className="font-mono">
@@ -261,6 +355,32 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               ))}
             </TableBody>
           </Table>
+        )}
+
+        {filtered.length > PAGE_SIZE && (
+          <nav aria-label={t('page.label')} className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="text-muted-foreground">
+              {t('page.showing', {
+                from: pageStart + 1,
+                to: Math.min(pageStart + PAGE_SIZE, filtered.length),
+                total: filtered.length,
+              })}
+            </span>
+            <div className="flex items-center gap-2">
+              <DeskButton size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
+                {t('page.previous')}
+              </DeskButton>
+              <span className="px-2 font-medium text-navy">{t('page.of', { current: currentPage, total: pageCount })}</span>
+              <DeskButton
+                size="sm"
+                variant="outline"
+                disabled={currentPage >= pageCount}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                {t('page.next')}
+              </DeskButton>
+            </div>
+          </nav>
         )}
 
         {changingItem && (

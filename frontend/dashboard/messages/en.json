@@ -341,6 +341,21 @@
     "photoSaved": "Your photo is saved."
   },
   "bookings": {
+      "filters": {
+        "search": "Search",
+        "searchPlaceholder": "Name or phone",
+        "status": "Status",
+        "doctor": "Doctor",
+        "all": "All",
+        "noMatches": "No bookings match these filters."
+      },
+      "page": {
+        "label": "Table pages",
+        "previous": "Previous",
+        "next": "Next",
+        "of": "Page {current} of {total}",
+        "showing": "Showing {from} to {to} of {total}"
+      },
     "loading": "Loading…",
     "title": "Bookings",
     "subtitle": "The day's visits by doctor, and the visits waiting for confirmation.",
