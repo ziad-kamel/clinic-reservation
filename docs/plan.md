@@ -546,10 +546,24 @@ Version 1.1 is for the patient and the call-center staff, with the manager and m
 - [ ] Staff test result upload hidden (Claude's reading, D-277)
 - [ ] Appointments and ratings unchanged
 
-### V1.1-5 Patient refinements, list pending from ziad
-**Description:** Placeholder. Do not start until ziad sends the list. (D-277, O-20)
-- [ ] Ziad's list of refinements received
-- [ ] Split into one card per item
+### V1.1-5a Patient refinements: page transitions and hover effects
+**Description:** Smoother page transitions, and hover effects on buttons and cards in the patient app. (ziad, 14 Dec 2026)
+- [ ] Page transitions between patient pages
+- [ ] Hover effects on buttons
+- [ ] Hover effects on cards
+- [ ] Reduced motion respected
+
+### V1.1-5b Patient refinements: more visual hero and home section
+**Description:** A more visual hero and home section in the patient app. (ziad, 14 Dec 2026)
+- [ ] Visual hero design agreed with ziad before code (check medical wording, D-section landing phrase)
+- [ ] Home section layout updated
+- [ ] Arabic RTL and English layouts checked
+
+### V1.1-5c Patient refinements: booking flow with clearer progress
+**Description:** The booking steps show clearer progress. (ziad, 14 Dec 2026)
+- [ ] Progress indicator with the current step
+- [ ] Step labels in Arabic and English
+- [ ] Booking logic unchanged
 
 ### V1.1-6 Staff booking desk: one page, few steps
 **Description:** The call-center staff manage bookings and times on one page. (D-278)
