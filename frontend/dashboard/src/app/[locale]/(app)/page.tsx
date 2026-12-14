@@ -26,6 +26,7 @@ import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
 import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
 import { Badge } from '@/components/ui/badge';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 // One icon per menu item, so each box in the grid is easy to recognise.
 const MENU_ICONS: Record<MenuKey, LucideIcon> = {
@@ -65,7 +66,7 @@ export default function DashboardHomePage() {
 
       {role === 'staff' && <StaffHomeStats />}
       {role === 'staff' && <DeskBooking />}
-      {role === 'staff' && <MoneyOutPanel />}
+      {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-navy">{t('home.menuTitle')}</h2>

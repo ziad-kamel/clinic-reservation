@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import { LabReceiptDialog } from './lab-receipt-dialog';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 type Found = { id: string; fullName: string; phone: string };
 type Test = { id: string; nameAr: string; nameEn: string; price: number; outsourced?: boolean };
@@ -549,16 +550,20 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       {booked && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border bg-card px-4 py-3 text-sm">
           <p role="status">{t('booked', { total: money.format(booked.finalPrice) })}</p>
-          <Button variant="outline" onClick={() => setReceiptMode('pay')}>
-            {t('recordPayment')}
-          </Button>
-          <Button variant="outline" onClick={() => setReceiptMode('print')}>
-            {t('printReceipt')}
-          </Button>
+          {!HIDE_1_1_FEATURES && (
+            <>
+              <Button variant="outline" onClick={() => setReceiptMode('pay')}>
+                {t('recordPayment')}
+              </Button>
+              <Button variant="outline" onClick={() => setReceiptMode('print')}>
+                {t('printReceipt')}
+              </Button>
+            </>
+          )}
         </div>
       )}
 
-      {booked && receiptMode && (
+      {!HIDE_1_1_FEATURES && booked && receiptMode && (
         <LabReceiptDialog
           mode={receiptMode}
           receiptUrl={`${paths.bookings}/${booked.id}/receipt`}
