@@ -10,6 +10,7 @@ The same phases and cards are on the Trello board **Clinic Reservation System**:
 - **Manual test per phase.** The last card of each phase is a test script for ziad.
 - **Decisions** go in [decisions.md](decisions.md); requirement IDs (FR-, BR-, NFR-) refer to [SRS.md](SRS.md).
 - **Local only.** Everything runs locally against the Supabase dev project ([supabase-setup.md](supabase-setup.md)).
+- **Version 1.1.** Work for 1.1 branches from `1.1`, and its PRs merge into `1.1` (D-273). The 1.1 cards are in the section at the end of this file, and on the Trello list "Version 1.1".
 - **WhatsApp API last.** Anything that needs a Meta account (reminders, reset links) is in Phase 8. The wa.me handoff needs no account and ships in Phase 2.
 
 ## Repository layout
@@ -510,3 +511,93 @@ Requested by ziad on 2 Dec 2026. Each card is one PR, assigned to ziad.
 - [ ] Queue numbers restart each day
 - [ ] Payment, change and receipt printing
 - [ ] Landing page, search and offer carousel
+
+## Version 1.1 (14 Dec 2026, D-273 to D-288)
+
+Version 1.1 is for the patient and the call-center staff, with the manager and marketer (D-273). Doctor and lab dashboards, payment and money features, money statistics, and the patient's medical history, prescriptions and lab results are hidden by one switch, not deleted (D-274, D-275, D-276, D-277). The scope is in [SRS.md](SRS.md) section 1.5. Each card below is one PR into branch `1.1`. The cards are on the Trello list "Version 1.1", with a checklist on each card. No code changes start until ziad approves the cards (D-281).
+
+### V1.1-1 Hide switch: doctor and lab dashboards
+**Description:** One switch hides the doctor and lab dashboards in 1.1. (D-274)
+- [ ] One switch for the 1.1 hidden features
+- [ ] Doctor and lab entries removed from navigation when the switch is on
+- [ ] Doctor and lab URLs blocked when the switch is on
+- [ ] Code, tables and permissions unchanged
+- [ ] Tests for the switch on and off
+
+### V1.1-2 Hide payment and money features
+**Description:** Payment and money are hidden, pricing stays. (D-275)
+- [ ] Staff: no pay button, popup, amount paid, change or receipt
+- [ ] Staff home: money tiles and cash position hidden
+- [ ] Staff: money out and money in hidden
+- [ ] Doctor paycheck page hidden
+- [ ] Payment, money and paycheck API routes unchanged (D-286)
+- [ ] Doctor price, patient-type discount and offer discount still shown
+
+### V1.1-3 Hide money statistics in manager dashboard and reports
+**Description:** The manager keeps visit statistics and the offers report. (D-276)
+- [ ] Money figures removed from the manager dashboard
+- [ ] Financial, daily and monthly money reports hidden, with their PDF and Excel exports
+- [ ] Visit statistics, top doctors, patient-type share and offers report stay
+
+### V1.1-4 Hide patient medical history, prescriptions and lab results
+**Description:** The patient dashboard hides clinical parts. (D-277)
+- [ ] Medical history, prescriptions and lab results removed from the patient dashboard
+- [ ] Patient API routes unchanged (D-286)
+- [ ] Staff test result upload hidden (Claude's reading, D-277)
+- [ ] Appointments and ratings unchanged
+
+### V1.1-5a Patient refinements: page transitions and hover effects
+**Description:** Smoother page transitions, and hover effects on buttons and cards in the patient app. (ziad, 14 Dec 2026)
+- [ ] Page transitions between patient pages
+- [ ] Hover effects on buttons
+- [ ] Hover effects on cards
+- [ ] Reduced motion respected
+
+### V1.1-5b Patient refinements: more visual hero and home section
+**Description:** A more visual hero and home section in the patient app. (ziad, 14 Dec 2026)
+- [ ] Visual hero design agreed with ziad before code (any medical or advertising wording checked with ziad first)
+- [ ] Home section layout updated
+- [ ] Arabic RTL and English layouts checked
+
+### V1.1-5c Patient refinements: booking flow with clearer progress
+**Description:** The booking steps show clearer progress. (ziad, 14 Dec 2026)
+- [ ] Progress indicator with the current step
+- [ ] Step labels in Arabic and English
+- [ ] Booking logic unchanged
+
+### V1.1-6 Staff booking desk: one page, few steps
+**Description:** The call-center staff manage bookings and times on one page. (D-278)
+- [ ] One page: today's and upcoming bookings
+- [ ] Confirm, cancel and no-show from the same page
+- [ ] Change a booking's time (D-287)
+- [ ] Book a new appointment in three steps or fewer
+- [ ] Current layout and brand colours kept
+- [ ] Staff still cannot see clinical content (FR-S5)
+
+### V1.1-7 Staff desk interactivity
+**Description:** Buttons, backgrounds and motion so the desk does not feel static. (D-278)
+- [ ] Button states: hover, press, loading, done
+- [ ] Animated background and motion when a booking changes status
+- [ ] Smooth transitions between the list and the booking panel
+- [ ] Reduced motion respected
+- [ ] Arabic RTL and English layouts checked
+
+### V1.1-8 Offers: no change in 1.1
+**Description:** Offers keep all three target types: doctor visit, lab and medicine. (D-285)
+- [ ] Marketer form keeps all three target types
+- [ ] Booking applies offers for doctor visit, lab and medicine as before
+- [ ] Existing offers keep their data and show in the marketer's list
+
+### V1.1-9 Manager and marketer check
+**Description:** The two roles keep their work in 1.1. (D-279)
+- [ ] Manager keeps its view and creates staff accounts (FR-A1)
+- [ ] Marketer keeps the offers dashboard and actions
+- [ ] No hidden item reachable from manager or marketer navigation
+
+### V1.1-10 Manual test: version 1.1
+**Description:** ziad tests 1.1 by hand on dev.
+- [ ] Patient: book, see appointments, rate; no history, prescriptions or lab results
+- [ ] Staff: book, confirm, change a time; no money or pay button; desk is interactive
+- [ ] Manager: visit statistics and staff account creation; no money reports
+- [ ] Marketer: doctor visit, lab and medicine offers still work (D-285)
+- [ ] Switch off: doctor, lab and money features come back

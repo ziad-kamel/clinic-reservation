@@ -910,3 +910,13 @@ Send me anything that does not match.
 - Decisions for the phase are D-256 to D-271, including: late visits roll into the next clinic day's paycheck (D-266), patient settlement is a money out reason (D-268, D-271), the home money tiles match the cash position (D-270), and change handed back stays out of the manager's money-out totals (D-269).
 - Migrations this phase: `20261210100000_money_ledger`, `20261210120000_paycheck_visit_kinds`, `20261210140000_visit_completed_at`, `20261210160000_patient_settlement`. On dev, `npm run db:deploy` and `npm run db:generate -w @clinic/backend` must have been run after pulling.
 - Open items: none for the money phase. The SRS is version 1.3, and `docs/SRS.pdf` was regenerated for it.
+
+## 14 Dec 2026: version 1.1 scope, docs and Trello cards (D-273 to D-288)
+
+- Version 1.1 is for the patient and the call-center staff, with the manager and marketer. Main stays version 1. 1.1 work branches from `1.1` and merges into `1.1` (D-273).
+- Hidden in 1.1 (kept, not deleted): doctor and lab dashboards by one switch (D-274); payment and money features (D-275); money statistics and money reports (D-276); the patient's medical history, prescriptions and lab results (D-277). The switch hides them in the app and at their page URLs only. API routes are not changed (D-286).
+- In 1.1: the staff booking desk, made interactive but in the current layout and brand colours (D-278); manager visit statistics and staff account creation (D-279); marketer offers keep all three target types (D-285); pricing (doctor prices, type discounts, offer discounts).
+- SRS is revision 1.4 with the new section 1.5 (scope table and acceptance). Ziad answered O-18, O-19, O-20 and O-21 on 14 Dec (D-284 to D-288). Offers keep all three target types, and the API is not switched off.
+- Trello: list "Version 1.1" with cards V1.1-1 to V1.1-4, V1.1-5a to V1.1-5c (patient refinements from ziad, 14 Dec), V1.1-6 to V1.1-10, each with a checklist.
+- No code changed in this docs PR. Code for the switch, the staff desk and payment removal starts after ziad approves the cards.
+- Next step: ziad merges the docs PR into `1.1` and approves the cards. Then the first card (V1.1-1, the switch) starts.
