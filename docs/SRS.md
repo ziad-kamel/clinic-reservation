@@ -1,6 +1,6 @@
 # Software Requirements and Technical Specification: Clinic Reservation and Management System
 
-Version 1.3 | 10 December 2026
+Version 1.4 | 14 December 2026
 
 | Version | Date | Changes |
 |---|---|---|
@@ -8,6 +8,7 @@ Version 1.3 | 10 December 2026
 | 1.1 | 30 Nov 2026 | Added the Offers module and the Marketer role. Resolved prescription print header, hosting, Supabase region, uptime target and backup retention. Added the technical stack decisions. Updated data model, API, business rules and acceptance criteria. Every decision is logged in [decisions.md](decisions.md) |
 | 1.2 | 10 Dec 2026 | Added the money settlement module: doctor paychecks, money out and money in, the cash position and the manager money pages (section 3.8). Added business rules BR-18 to BR-24, the money data and endpoints, acceptance criteria, and open items O-14 to O-16. Resolved O-17 (late visits roll into the next day's paycheck). Every decision is logged in [decisions.md](decisions.md) |
 | 1.3 | 10 Dec 2026 | Added patient settlement as a money out reason: paying a patient the money left over for them, such as a balance or an overpayment (FR-P3, O-14, D-271). Every decision is logged in [decisions.md](decisions.md) |
+| 1.4 | 14 Dec 2026 | Added the version 1.1 scope (new section 1.5): version 1.1 is for the patient and the call-center staff with the manager and marketer. Doctor and lab dashboards, payment and money features, money statistics, and the patient's medical history, prescriptions and lab results are hidden, not deleted (D-273 to D-283). Marked each affected section "Hidden in 1.1" or "1.1". Added open items O-18 to O-21 | Every decision is logged in [decisions.md](decisions.md) |
 
 ## 1. Introduction
 
@@ -18,6 +19,8 @@ This document defines the requirements and the technical design for a web-based 
 ### 1.2 Scope
 
 The system serves one clinic with most medical specialties in its first release. It is designed so that it can later be sold to multiple clinics as a product, without a redesign of the data model.
+
+The list below describes the full product. Version 1.1 delivers part of it; section 1.5 says which parts are in 1.1 and which are hidden.
 
 The system covers:
 
@@ -57,6 +60,25 @@ The system does not cover billing, insurance claims, online payment processing, 
 - All times are shown in the clinic's time zone (Africa/Cairo) and stored in UTC.
 - Prices are in Egyptian pounds (EGP).
 
+### 1.5 Version 1.1 Scope
+
+Version 1.1 is the release for two users: the patient, and the call-center staff with the manager and marketer (D-273). The rest of this document describes the full product. Parts that are not in 1.1 are marked "Hidden in 1.1". They are kept in code, database and permissions, so they can come back in a later version.
+
+| Area | In 1.1 | Hidden in 1.1 |
+|---|---|---|
+| Patient portal (3.1) | Registration, login, booking, appointments, cancellation, ratings, offers, price breakdown. Refinements: a placeholder, list pending from ziad (D-277, O-20) | Medical history (FR-P6), prescriptions (FR-P9), lab results |
+| Doctor workspace (3.2) | Nothing | Whole dashboard (D-274) |
+| Laboratory | Nothing | Whole dashboard (D-274) |
+| Staff (3.3) | Booking desk: today's and upcoming bookings, confirm, cancel, no-show, change of time, new booking, patient types, temporary password (D-278) | Test result upload (FR-S1, Claude's reading, see D-277) and all money features |
+| Manager (3.4) | Visit statistics (FR-M1 to FR-M3), offers report (FR-M7), creating staff accounts (D-279) | Financial report, money reports and their exports (FR-M4 to FR-M6, D-276) |
+| Marketer (3.7) | Offers: create, edit before start, end, remove. Doctor visit offers only (D-280) | Lab and medicine offer target types |
+| Money (3.8) | Nothing | Doctor paychecks, money out, money in, cash position, receipts, payment status, patient settlement (D-275) |
+| Pricing (5, 7.6) | Doctor prices, patient-type discounts, offer discounts | Nothing |
+
+**How hiding works in 1.1.** One switch hides the doctor and laboratory dashboards, the money features, the money statistics, the patient's medical history, prescriptions and lab results, and the lab and medicine offer types. With the switch on, the navigation entries are removed, the URLs are blocked, and the API routes of hidden features return not found (D-274, D-283). Nothing is deleted, and turning the switch off brings the features back as they were.
+
+**Acceptance for 1.1.** With the switch on, the patient and staff flows in the table work end to end, no hidden item appears in any navigation, and each hidden URL or API route returns not found. With the switch off, the full product works as it did before 1.1.
+
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
@@ -81,6 +103,8 @@ WhatsApp is used in two ways: as a handoff link opened from the browser (no Meta
 | Marketer | Account created by super-admin or manager | Create, edit before start, end, and remove offers |
 | Super-admin | Product owner account | Create accounts, manage clinic setup, specialties, and patient types |
 | Visitor | None | View the public offers page and the doctor list |
+
+Version 1.1: the Doctor role has no dashboard in this version, and the laboratory role has none either. Both are hidden by one switch (D-274). Their accounts, permissions and data are kept. The active user classes in 1.1 are Patient, Staff, Manager and Marketer (super-admin stays for account setup).
 
 ### 2.3 Operating Environment
 
@@ -107,17 +131,17 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-P3** A patient chooses a doctor, a date, and a time slot. The system shows only dates and slots when the doctor is working.
 - **FR-P4** The system rejects any date or time outside the doctor's working schedule or time off, even if submitted directly to the API.
 - **FR-P5** When a booking is saved, it is stored with the status Pending. The patient is then sent to WhatsApp, opened on the clinic's chat with a prefilled message containing the appointment details (patient name, doctor, date, time, and final price), ready to send.
-- **FR-P6** Each patient has a saved medical history, which they can create and update. This history is separate from the visit record. Each update is kept as a new version; earlier versions are never deleted.
+- **FR-P6** Each patient has a saved medical history, which they can create and update. This history is separate from the visit record. Each update is kept as a new version; earlier versions are never deleted. **Hidden in 1.1** (D-277).
 - **FR-P7** For each appointment, the patient enters a free-text complaint describing the reason for the visit. This text is shown to the doctor during the consultation.
 - **FR-P8** Patients can cancel an appointment up to 2 hours before its start time.
-- **FR-P9** Patients can view their own appointments and their own past prescriptions.
+- **FR-P9** Patients can view their own appointments and their own past prescriptions. In 1.1 the prescriptions part is hidden (D-277); appointments stay.
 - **FR-P10** Patients can see the list of doctors ordered by average rating, from highest to lowest, when choosing a doctor.
 - **FR-P11** After a completed appointment, the patient sees a popup on the first login after completion, showing the doctor they visited and a 1 to 5 star rating control. The popup keeps appearing on later logins until the patient rates the visit. There is no expiry.
 - **FR-P12** Each completed appointment can be rated once. A signed-in patient can also rate a doctor without a visit, once per doctor (D-228). Ratings cannot be edited after submission. (assumed)
 - **FR-P13** A patient who forgets the password requests a reset link, which is sent by WhatsApp. The link expires after 15 minutes and can be used once. Until the WhatsApp Cloud API is live, staff reset a patient's password from the staff dashboard instead (see FR-S7).
 - **FR-P14** Before confirming a booking, the patient sees the price breakdown: doctor price, patient-type discount, offer discount (if any), and final price.
 
-### 3.2 Doctor Workspace
+### 3.2 Doctor Workspace (hidden in 1.1, D-274)
 
 - **FR-D1** Doctors log in with credentials created by the super-admin or manager.
 - **FR-D2** The doctor sees the patients who booked appointments with them for today and for upcoming dates.
@@ -129,9 +153,9 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-D8** Each doctor sets their own working days and hours, slot length, appointment price, and time off (full days or hour ranges).
 - **FR-D9** Doctors cannot view or change their own ratings. (assumed)
 
-### 3.3 Staff
+### 3.3 Staff (1.1: booking desk, D-278)
 
-- **FR-S1** Staff upload test results for a patient, and can link a result to an appointment.
+- **FR-S1** Staff upload test results for a patient, and can link a result to an appointment. Hidden in 1.1 with the lab results it feeds (D-277, Claude's reading).
 - **FR-S2** Staff view the day's appointments for all doctors, with a separate list of Pending bookings.
 - **FR-S3** Staff mark a Pending booking as Confirmed after the patient has confirmed by replying in WhatsApp.
 - **FR-S4** Staff can mark a booking as Cancelled, or as No-show after the appointment time.
@@ -144,9 +168,9 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-M1** The dashboard shows the number of patients who visited the clinic for a chosen day, month, or date range.
 - **FR-M2** The dashboard shows the top-rated doctor in each specialization, ranked by average rating.
 - **FR-M3** The dashboard shows patient statistics by patient type: number of visits for each type and each type's share of total visits.
-- **FR-M4** The financial report covers completed visits only. For each day, each month, and in total, it shows: gross amount (sum of price snapshots), patient-type discount amount, offer discount amount, and net amount.
-- **FR-M5** The manager can generate a detailed daily report and a detailed monthly report with the same measures as above.
-- **FR-M6** Every report can be exported as PDF and as Excel.
+- **FR-M4** The financial report covers completed visits only. For each day, each month, and in total, it shows: gross amount (sum of price snapshots), patient-type discount amount, offer discount amount, and net amount. Hidden in 1.1 (D-276).
+- **FR-M5** The manager can generate a detailed daily report and a detailed monthly report with the same measures as above. Hidden in 1.1 (D-276).
+- **FR-M6** Every report can be exported as PDF and as Excel. Hidden in 1.1 for the money reports (D-276); the visit statistics and offers report stay.
 - **FR-M7** An offers report shows, for each offer, the number of completed visits that used it and the total offer discount given.
 
 ### 3.5 Account Administration
@@ -169,9 +193,9 @@ Requirements are numbered for traceability. Items marked "(assumed)" were not st
 - **FR-O5** A marketer can edit an offer only before it starts. After it starts, the marketer can end it early or remove it. Removing an offer hides it immediately; the record is kept for reports.
 - **FR-O6** When a patient books, the system applies the active offer with the biggest percentage at the moment of booking. Only one offer applies to a booking.
 - **FR-O7** The applied offer and its percentage are stored on the appointment at booking time. Later changes to the offer (ending, removal) do not change existing bookings.
-- **FR-O8** The marketer sees a dashboard listing upcoming, active, ended, and removed offers.
+- **FR-O8** The marketer sees a dashboard listing upcoming, active, ended, and removed offers. In 1.1, offers apply to doctor visits only; the lab and medicine target types are hidden (D-280).
 
-### 3.8 Money: Paychecks, Money Out and Money In
+### 3.8 Money: Paychecks, Money Out and Money In (hidden in 1.1, D-275)
 
 - **FR-P1** The system works out each doctor's paycheck for a clinic day from the completed visits and the fee saved on each visit (BR-18 to BR-21). Staff pay it; the amount is never typed in.
 - **FR-P2** Staff pay a doctor's paycheck from the money-out popup on the staff dashboard. Paying it locks it. A locked paycheck cannot be changed, deleted, or paid again (BR-22).
@@ -361,6 +385,8 @@ clinic-reservation/
 
 ### 7.14 Key API Endpoints
 
+In version 1.1, the routes of hidden features return not found while the switch is on (D-283). The routes are kept.
+
 | Method | Path | Role | Purpose |
 |---|---|---|---|
 | POST | /auth/patients/register | Public | Register a patient |
@@ -447,6 +473,10 @@ clinic-reservation/
 | O-15 | Should the home page money tiles match the cash position? | Resolved: yes. The tiles use the cash position figures (D-270) |
 | O-16 | Should change handed back count in the manager's money-out totals? | Resolved: no. Change stays out of the manager's totals, which cover money out entries only (D-269, BR-24) |
 | O-17 | What happens to a visit completed after its day's paycheck was paid? | Resolved: it rolls into the next clinic day's paycheck (BR-21, D-266) |
+| O-18 | Should visit statistics (FR-M1 to FR-M3) also be hidden? Ziad wrote "remove any thing related with the payment and stats" | Open: Claude's reading is that visit statistics stay and only money statistics are hidden (D-276). Ziad to confirm |
+| O-19 | What does "manage patient times" cover beyond the current staff screen? Is changing an existing booking's time in scope? | Open: Claude's reading is that a time change of an existing booking is part of the booking desk card if the screen cannot do it yet (D-278) |
+| O-20 | What are the patient refinements for 1.1? | Open: list pending from ziad. Card "Patient refinements" is a placeholder (D-277) |
+| O-21 | Are the lab and medicine offer types hidden in 1.1, and are the API routes off too? | Open: Claude's reading applied (D-280, D-283). Ziad to confirm |
 
 ## 10. Acceptance Criteria
 
