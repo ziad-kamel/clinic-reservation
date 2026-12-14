@@ -140,9 +140,26 @@
   }
 }
 
+/* V1.1-5a: each page fades in when the route changes. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 320ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-heartbeat,
-  .hero-ecg {
+  .hero-ecg,
+  .page-enter {
     animation: none;
   }
 }

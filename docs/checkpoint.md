@@ -948,3 +948,10 @@ Send me anything that does not match.
 - The API is unchanged (D-286). Appointments, booking and ratings are unchanged.
 - Checks: type check and lint pass for both frontends.
 - For Ziad's test: log in as a patient. The menu should show Appointments and Sign out, with no medical history, prescriptions or lab results. Open `/en/medical-history`, `/en/prescriptions` and `/en/lab-results`: each should show a not found page. Log in as staff, open a patient's page: no test results section.
+
+## 14 Dec 2026: card V1.1-5a, patient page transitions and hover effects (D-295)
+
+- Patient app: each page fades in on a route change (`PageTransition` in the site layout, `page-enter` in `globals.css`). Buttons lift and press slightly on hover and press (`motion-safe`). The doctor list cards, the offers cards and the appointment cards lift slightly on hover.
+- Reduced motion turns all of this off (CSS guard and `motion-safe:` variants).
+- Checks: patient type check and lint pass. A production build was not run in this session.
+- For Ziad's test: on the patient site, move between Doctors, Offers and Appointments: the page should fade in. Hover a doctor card, an offer card or a button: it should lift slightly. With the system's reduced motion setting on, nothing should move.
