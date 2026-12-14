@@ -555,7 +555,7 @@ Version 1.1 is for the patient and the call-center staff, with the manager and m
 
 ### V1.1-5b Patient refinements: more visual hero and home section
 **Description:** A more visual hero and home section in the patient app. (ziad, 14 Dec 2026)
-- [ ] Visual hero design agreed with ziad before code (check medical wording, D-section landing phrase)
+- [ ] Visual hero design agreed with ziad before code (any medical or advertising wording checked with ziad first)
 - [ ] Home section layout updated
 - [ ] Arabic RTL and English layouts checked
 
