@@ -93,7 +93,7 @@ export function MyAppointments() {
 
   function card(item: Item, cancellable: boolean) {
     return (
-      <li key={item.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+      <li key={item.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge variant={statusVariant(item.status)}>{t(`status.${item.status}`)}</Badge>
           <span className="text-sm font-medium text-navy">{fmt(item.startsAt)}</span>

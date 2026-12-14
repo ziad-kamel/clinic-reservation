@@ -131,7 +131,7 @@ export function DoctorBrowse() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((d) => (
-            <li key={d.id} className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+            <li key={d.id} className="flex flex-col gap-4 rounded-lg border bg-card p-4 transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5">
               <div className="flex gap-4">
                 {d.photoUrl ? (
                   // Doctor photos come from the public bucket (D-211).
