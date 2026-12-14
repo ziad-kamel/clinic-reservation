@@ -18,6 +18,39 @@ type Preview = {
   offer: { titleAr: string; titleEn: string; discountPercent: number } | null;
 };
 
+// Three steps shown above the booking card (V1.1-5c): the time is already picked when this card shows.
+function BookingSteps({ current }: { current: 2 | 3 }) {
+  const t = useTranslations('booking.steps');
+  const items = [
+    { n: 1, label: t('time') },
+    { n: 2, label: t('details') },
+    { n: 3, label: t('confirm') },
+  ];
+  return (
+    <ol aria-label={t('label')} className="flex items-center gap-2 text-xs">
+      {items.map(({ n, label }, i) => {
+        const done = n < current;
+        const active = n === current;
+        return (
+          <li key={n} aria-current={active ? 'step' : undefined} className="flex flex-1 items-center gap-2">
+            <span
+              className={cn(
+                'flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold',
+                (done || active) && 'border-primary text-primary',
+                done && 'bg-primary text-white',
+              )}
+            >
+              {n}
+            </span>
+            <span className={cn(active ? 'font-semibold text-navy' : 'text-muted-foreground')}>{label}</span>
+            {i < items.length - 1 && <span className="ms-1 h-px flex-1 bg-muted" aria-hidden="true" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 // Books one free time (card 2.4). The booking is saved as pending, then the patient continues on WhatsApp (FR-P4, FR-P5).
 export function BookingPanel({
   doctorId,
@@ -118,6 +151,7 @@ export function BookingPanel({
   if (booked) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-6 text-sm shadow-sm shadow-navy/5">
+        <BookingSteps current={3} />
         <h3 className="text-lg font-semibold text-navy">{t('done.title')}</h3>
         <p>{t('when', { when })}</p>
         <p>{t(`kind.${booked.kind}`)}</p>
@@ -134,6 +168,7 @@ export function BookingPanel({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+      <BookingSteps current={2} />
       <h3 className="text-lg font-semibold text-navy">{t('title')}</h3>
       <p className="text-sm">{t('when', { when })}</p>
 

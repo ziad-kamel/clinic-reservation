@@ -215,7 +215,13 @@
       "queueHint": "Keep this number. Your place in the queue follows the order bookings were made that day.",
       "whatsapp": "Continue on WhatsApp to confirm with the clinic"
     },
-    "createAccount": "Create an account"
+    "createAccount": "Create an account",
+    "steps": {
+      "label": "Booking progress",
+      "time": "Pick a time",
+      "details": "Your details",
+      "confirm": "Confirm on WhatsApp"
+    }
   },
   "myAppointments": {
     "title": "My appointments",
