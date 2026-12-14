@@ -35,7 +35,8 @@ function todayString(): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export function BookingsScreen() {
+// embedded: shown on the staff home page (V1.1-6), so the page title is left out there.
+export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useTranslations('bookings');
   const locale = useLocale();
   const [date, setDate] = useState<string>(todayString);
@@ -155,10 +156,12 @@ export function BookingsScreen() {
           }}
         />
       )}
-      <div>
-        <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('subtitle')}</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-2xl font-semibold text-navy">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('subtitle')}</p>
+        </div>
+      )}
 
       {loadError && (
         <p role="alert" className="text-sm text-destructive">

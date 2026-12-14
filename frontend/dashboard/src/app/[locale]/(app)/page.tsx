@@ -22,6 +22,7 @@ import {
 import { useSession } from '@/components/dashboard/dashboard-shell';
 import { Link } from '@/i18n/navigation';
 import { menuFor, type MenuKey } from '@/lib/roles';
+import { BookingsScreen } from '@/components/dashboard/bookings-screen';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
 import { StaffHomeStats } from '@/components/dashboard/staff-home-stats';
@@ -65,6 +66,7 @@ export default function DashboardHomePage() {
       </div>
 
       {role === 'staff' && <StaffHomeStats />}
+      {role === 'staff' && <BookingsScreen embedded />}
       {role === 'staff' && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
