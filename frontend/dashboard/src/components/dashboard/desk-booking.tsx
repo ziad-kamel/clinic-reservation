@@ -6,6 +6,7 @@ import { DeskButton } from '@/components/dashboard/desk-button';
 import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
 import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
+import { SectionTitle } from '@/components/dashboard/section-title';
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
 type PublicDoctor = {
@@ -50,7 +51,7 @@ export function DeskBooking() {
 
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">{t('title')}</h2>
+      <SectionTitle>{t('title')}</SectionTitle>
       <p className="text-sm text-muted-foreground">{t('hint')}</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">

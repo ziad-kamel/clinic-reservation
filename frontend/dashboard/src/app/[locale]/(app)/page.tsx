@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/components/dashboard/dashboard-shell';
+import { SectionTitle } from '@/components/dashboard/section-title';
 import { BookingsScreen } from '@/components/dashboard/bookings-screen';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
@@ -20,7 +21,7 @@ export default function DashboardHomePage() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{t('home.welcome')}</h1>
+        <SectionTitle as="h1">{t('home.welcome')}</SectionTitle>
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
