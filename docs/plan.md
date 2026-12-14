@@ -537,7 +537,7 @@ Version 1.1 is for the patient and the call-center staff, with the manager and m
 **Description:** The manager keeps visit statistics and the offers report. (D-276)
 - [ ] Money figures removed from the manager dashboard
 - [ ] Financial, daily and monthly money reports hidden, with their PDF and Excel exports
-- [ ] Visit statistics, top doctors, patient-type share and offers report stay
+- [ ] Whole Reports page hidden in 1.1, including visit statistics, top doctors and the offers report (D-293)
 
 ### V1.1-4 Hide patient medical history, prescriptions and lab results
 **Description:** The patient dashboard hides clinical parts. (D-277)

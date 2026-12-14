@@ -934,3 +934,10 @@ Send me anything that does not match.
 - The API is unchanged (D-286). Pricing is shown as before.
 - Checks: dashboard type check and lint pass. The access checks for each role were run again with the switch on and off (throwaway script, not committed).
 - For Ziad's test: on the staff bookings screen there should be no Pay button. On the staff home page there should be no money in or out buttons and no cash position. Money out should not be in the manager's menu. On the lab booking screen after booking, only the booked total should show, with no record payment or print receipt buttons.
+
+## 14 Dec 2026: card V1.1-3, manager money statistics hidden (D-292)
+
+- With the same switch: the doctor paychecks section on the manager statistics page is hidden; the daily and monthly money report pages (`/reports/daily`, `/reports/monthly`) are blocked by path and their tabs are removed. Visit statistics, top doctors, patient-type share and the offers report stay.
+- Checks: dashboard type check and lint pass. The access checks were run again with the switch on and off (throwaway script, not committed).
+- Ziad then chose to hide the whole manager Reports page in 1.1 (D-293). Visit statistics, top doctors and the offers report are hidden with it. `/en/reports` and its sub-pages send the manager home.
+- For Ziad's test: log in as manager. The menu should show Accounts, Specialties, Patient types only. `/en/reports`, `/en/reports/offers`, `/en/reports/daily` and `/en/reports/monthly` should send you home. The marketer's offers are unchanged.

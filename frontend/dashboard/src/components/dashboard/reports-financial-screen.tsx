@@ -22,6 +22,7 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 // Financial reports (card 7.2, FR-M4, FR-M5). Completed visits only, with the stored snapshots (BR-9).
 type Money = {
@@ -83,12 +84,16 @@ type MonthlyData = {
 // The reports tabs shared by the statistics page and both financial pages.
 export function ReportsTabs({ active }: { active: 'statistics' | 'daily' | 'monthly' | 'offers' }) {
   const t = useTranslations('reports.tabs');
-  const tabs = [
+  const allTabs = [
     { key: 'statistics', href: '/reports' },
     { key: 'daily', href: '/reports/daily' },
     { key: 'monthly', href: '/reports/monthly' },
     { key: 'offers', href: '/reports/offers' },
   ] as const;
+  // The daily and monthly money reports are hidden in 1.1 (D-276). Statistics and offers stay.
+  const tabs = HIDE_1_1_FEATURES
+    ? allTabs.filter((tab) => tab.key !== 'daily' && tab.key !== 'monthly')
+    : allTabs;
   return (
     <nav aria-label={t('label')} className="flex flex-wrap gap-2">
       {tabs.map((tab) => (

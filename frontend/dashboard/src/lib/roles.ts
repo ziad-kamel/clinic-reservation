@@ -38,7 +38,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
-  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true },
+  // Hidden in 1.1: the whole Reports page, including visit statistics and the offers report (D-293).
+  { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
   { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   { key: 'today', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
@@ -69,9 +70,22 @@ export function menuFor(role: Role): MenuItem[] {
 
 // The home page is open to every staff role. Any other path needs a menu item that allows the role.
 // Unknown paths are refused, so they redirect home.
+// Money report pages with no menu entry of their own (D-276). Hidden in 1.1 by path.
+const HIDDEN_IN_11_PATHS = ['/reports/daily', '/reports/monthly'] as const;
+
+function isHiddenPath(pathname: string): boolean {
+  return (
+    HIDE_1_1_FEATURES &&
+    HIDDEN_IN_11_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  );
+}
+
 export function canAccess(role: Role, pathname: string): boolean {
   if (pathname === '/' || pathname === '') {
     return true;
+  }
+  if (isHiddenPath(pathname)) {
+    return false;
   }
   return MENU.some(
     (m) =>
