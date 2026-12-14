@@ -1,6 +1,6 @@
 'use client';
 
-import { TableSkeleton } from './loading-shapes';
+import { JumpingDots } from '@/components/dashboard/jumping-dots';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DeskButton } from '@/components/dashboard/desk-button';
@@ -73,6 +73,8 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [statusFilter, setStatusFilter] = useState<'all' | DeskItem['status']>('all');
   const [doctorFilter, setDoctorFilter] = useState('all');
   const [page, setPage] = useState(1);
+  // True while the day's bookings are being fetched. The table gives way to the jumping dots.
+  const [fetching, setFetching] = useState(false);
 
   // Back to the first page whenever the day or a filter changes.
   useEffect(() => {
@@ -80,12 +82,15 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   }, [date, query, statusFilter, doctorFilter]);
 
   const load = useCallback(async () => {
+    setFetching(true);
     try {
       const dayRes = await apiFetch<ListResponse>(`/staff/appointments?date=${date}`);
       setDay(dayRes);
       setLoadError(null);
     } catch {
       setLoadError(t('errors.load'));
+    } finally {
+      setFetching(false);
     }
   }, [date, t]);
 
@@ -307,18 +312,18 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </div>
         )}
 
-        {day === null && <TableSkeleton label={t('loading')} columns={7} rows={5} minWidth="min-w-[52rem]" />}
-        {day && day.items.length === 0 && (
+        {(day === null || fetching) && <JumpingDots label={t('loading')} />}
+        {!fetching && day && day.items.length === 0 && (
           <p className="py-10 text-center text-xl font-medium text-muted-foreground">
             <ScrambleText text={t('day.empty')} />
           </p>
         )}
 
-        {day && day.items.length > 0 && filtered.length === 0 && (
+        {!fetching && day && day.items.length > 0 && filtered.length === 0 && (
           <p className="py-8 text-center text-muted-foreground">{t('filters.noMatches')}</p>
         )}
 
-        {day && filtered.length > 0 && (
+        {!fetching && day && filtered.length > 0 && (
           <Table className="min-w-[52rem]">
             <TableHeader>
               <TableRow>
@@ -333,7 +338,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
             </TableHeader>
             <TableBody>
               {pageItems.map((item) => (
-                <TableRow key={item.id}>
+                <TableRow key={item.id} className="hover:bg-primary/15">
                   <TableCell className="font-medium">{item.patient.name}</TableCell>
                   <TableCell dir="ltr" className="font-mono">
                     {item.patient.phone}
@@ -357,7 +362,7 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
           </Table>
         )}
 
-        {filtered.length > PAGE_SIZE && (
+        {!fetching && filtered.length > PAGE_SIZE && (
           <nav aria-label={t('page.label')} className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">
               {t('page.showing', {
