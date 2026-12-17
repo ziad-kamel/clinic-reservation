@@ -12,7 +12,6 @@ import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 type Found = { id: string; fullName: string; phone: string };
 type Test = { id: string; nameAr: string; nameEn: string; price: number; outsourced?: boolean };
-type Chronic = { id: string; nameAr: string; nameEn: string };
 type Line = {
   labTestId: string;
   nameAr: string;
@@ -38,8 +37,8 @@ export interface LabBookingPaths {
   bookings: string;
   /** Adds a lab-to-lab test from the form, the "Other" button (card 12.11). */
   outsideTests: string;
-  /** The lab's chronic disease list, to pick from on a booking (card 12.12). */
-  chronicDiseases: string;
+  /** The main lab tests the front desk picks from in the drawer (card C, D-304). Only the front desk has it. */
+  mainTests?: string;
 }
 
 export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -49,7 +48,7 @@ export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
   book: '/staff/lab-bookings',
   bookings: '/staff/lab-bookings',
   outsideTests: '/staff/lab-tests/outside',
-  chronicDiseases: '/staff/lab-chronic-diseases',
+  mainTests: '/main-lab-tests',
 };
 
 export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -60,7 +59,6 @@ export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
   book: '/lab/bookings',
   bookings: '/lab/bookings',
   outsideTests: '/lab/tests/outside',
-  chronicDiseases: '/lab/chronic-diseases',
 };
 
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
@@ -73,6 +71,9 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [searched, setSearched] = useState(false);
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
+  // The main tests the front desk picks from in the drawer (card C, D-304).
+  const [mainList, setMainList] = useState<Test[] | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   // Gender is required at every lab booking and is saved on the patient (card 12.3).
   const [gender, setGender] = useState<Gender | null>(null);
@@ -87,16 +88,12 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [busy, setBusy] = useState(false);
   // The "Other" form for a test the clinic lab cannot run (card 12.11).
   const to = useTranslations('labOutside');
-  const tc = useTranslations('labChronic');
   const [otherOpen, setOtherOpen] = useState(false);
   const [otherEn, setOtherEn] = useState('');
   const [otherAr, setOtherAr] = useState('');
   const [otherPrice, setOtherPrice] = useState('');
   const [otherBusy, setOtherBusy] = useState(false);
   const [otherError, setOtherError] = useState<string | null>(null);
-  // The chronic diseases the patient has, picked from the lab's list (card 12.12).
-  const [chronicList, setChronicList] = useState<Chronic[]>([]);
-  const [chronicPicked, setChronicPicked] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     apiFetch<Test[]>(paths.tests)
@@ -104,11 +101,16 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       .catch(() => setError(t('errors.load')));
   }, [paths.tests, t]);
 
+  // Front desk only: the main tests the drawer offers (card C, D-304).
   useEffect(() => {
-    apiFetch<{ items: Chronic[] }>(paths.chronicDiseases)
-      .then((res) => setChronicList(res.items))
-      .catch(() => setChronicList([]));
-  }, [paths.chronicDiseases]);
+    if (!paths.mainTests) return;
+    apiFetch<{ items: Test[] }>(paths.mainTests)
+      .then((res) => setMainList(res.items))
+      .catch(() => {
+        setMainList([]);
+        setError(t('errors.load'));
+      });
+  }, [paths.mainTests, t]);
 
   // Patient search: at least two characters, by name or phone.
   useEffect(() => {
@@ -203,7 +205,6 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
     setError(null);
     setBooked(null);
     setPatient(p);
-    setChronicPicked(new Set());
     setQuery('');
     setFound([]);
     setSearched(false);
@@ -244,7 +245,6 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
           patientId: patient.id,
           testIds: [...picked],
           gender,
-          chronicDiseaseIds: [...chronicPicked],
         },
       });
       setBooked(result);
@@ -252,7 +252,6 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       setGender(null);
       setQuote(null);
       setPatient(null);
-      setChronicPicked(new Set());
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400 ? t('errors.unavailable') : t('errors.book'),
@@ -372,7 +371,79 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
 
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">{t('testsTitle')}</h2>
-        {tests === null ? (
+        {paths.mainTests ? (
+          <div className="flex flex-col gap-3">
+            {tests === null ? (
+              <PickListSkeleton label={t('loading')} />
+            ) : picked.size === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('mainDrawer.none')}</p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {tests
+                  .filter((test) => picked.has(test.id))
+                  .map((test) => (
+                    <li
+                      key={test.id}
+                      className="flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3 text-sm"
+                    >
+                      <span>{name(test)}</span>
+                      <span className="text-muted-foreground">{money.format(test.price)}</span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+            <div>
+              <Button variant="outline" size="sm" onClick={() => setDrawerOpen(true)}>
+                {t('mainDrawer.pick')}
+              </Button>
+            </div>
+            {drawerOpen && (
+              <div
+                className="fixed inset-0 z-50 flex justify-end bg-black/40"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <aside
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={t('mainDrawer.title')}
+                  className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto bg-background p-5 shadow-xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-medium">{t('mainDrawer.title')}</h3>
+                    <Button variant="outline" size="sm" onClick={() => setDrawerOpen(false)}>
+                      {t('mainDrawer.close')}
+                    </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{t('mainDrawer.hint')}</p>
+                  {mainList === null ? (
+                    <PickListSkeleton label={t('loading')} />
+                  ) : mainList.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t('mainDrawer.empty')}</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {mainList.map((test) => (
+                        <li key={test.id}>
+                          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border bg-card px-4 py-3 text-sm hover:bg-muted">
+                            <span className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={picked.has(test.id)}
+                                onChange={() => toggle(test.id)}
+                              />
+                              {name(test)}
+                            </span>
+                            <span className="text-muted-foreground">{money.format(test.price)}</span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </aside>
+              </div>
+            )}
+          </div>
+        ) : tests === null ? (
           <PickListSkeleton label={t('loading')} />
         ) : tests.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noTests')}</p>
@@ -470,34 +541,6 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
           </form>
         )}
       </div>
-
-      {chronicList.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-lg font-medium">{tc('chronicTitle')}</h2>
-          <p className="text-sm text-muted-foreground">{tc('chronicHint')}</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {chronicList.map((disease) => (
-              <li key={disease.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-md border bg-card px-4 py-2 text-sm hover:bg-muted">
-                  <input
-                    type="checkbox"
-                    checked={chronicPicked.has(disease.id)}
-                    onChange={() =>
-                      setChronicPicked((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(disease.id)) next.delete(disease.id);
-                        else next.add(disease.id);
-                        return next;
-                      })
-                    }
-                  />
-                  {name(disease)}
-                </label>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {quote && patient && (
         <div className="flex flex-col gap-2 rounded-md border bg-card p-4 text-sm">
