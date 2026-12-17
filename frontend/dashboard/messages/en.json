@@ -58,6 +58,7 @@
     "lab": "Lab"
   },
   "labBooking": {
+    "mainDrawer": {"pick": "Pick tests", "title": "Main tests", "hint": "Pick the tests to book for this patient. Only the tests the lab put on the main list show here.", "empty": "No main tests yet. Lab staff add them on the lab tests page.", "close": "Close", "none": "No tests picked yet."},
     "title": "Lab tests",
     "hint": "Find the patient, tick the tests, and book. The booking is saved at once.",
     "patientTitle": "Patient",

@@ -40,6 +40,8 @@ export interface LabBookingPaths {
   outsideTests: string;
   /** The lab's chronic disease list, to pick from on a booking (card 12.12). */
   chronicDiseases: string;
+  /** The main lab tests the front desk picks from in the drawer (card C, D-304). Only the front desk has it. */
+  mainTests?: string;
 }
 
 export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -50,6 +52,7 @@ export const DESK_LAB_BOOKING_PATHS: LabBookingPaths = {
   bookings: '/staff/lab-bookings',
   outsideTests: '/staff/lab-tests/outside',
   chronicDiseases: '/staff/lab-chronic-diseases',
+  mainTests: '/main-lab-tests',
 };
 
 export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
@@ -73,6 +76,9 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [searched, setSearched] = useState(false);
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
+  // The main tests the front desk picks from in the drawer (card C, D-304).
+  const [mainList, setMainList] = useState<Test[] | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   // Gender is required at every lab booking and is saved on the patient (card 12.3).
   const [gender, setGender] = useState<Gender | null>(null);
@@ -103,6 +109,17 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
       .then(setTests)
       .catch(() => setError(t('errors.load')));
   }, [paths.tests, t]);
+
+  // Front desk only: the main tests the drawer offers (card C, D-304).
+  useEffect(() => {
+    if (!paths.mainTests) return;
+    apiFetch<{ items: Test[] }>(paths.mainTests)
+      .then((res) => setMainList(res.items))
+      .catch(() => {
+        setMainList([]);
+        setError(t('errors.load'));
+      });
+  }, [paths.mainTests, t]);
 
   useEffect(() => {
     apiFetch<{ items: Chronic[] }>(paths.chronicDiseases)
@@ -372,7 +389,79 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
 
       <div className="flex flex-col gap-2">
         <h2 className="text-lg font-medium">{t('testsTitle')}</h2>
-        {tests === null ? (
+        {paths.mainTests ? (
+          <div className="flex flex-col gap-3">
+            {tests === null ? (
+              <PickListSkeleton label={t('loading')} />
+            ) : picked.size === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('mainDrawer.none')}</p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {tests
+                  .filter((test) => picked.has(test.id))
+                  .map((test) => (
+                    <li
+                      key={test.id}
+                      className="flex items-center justify-between gap-3 rounded-md border bg-card px-4 py-3 text-sm"
+                    >
+                      <span>{name(test)}</span>
+                      <span className="text-muted-foreground">{money.format(test.price)}</span>
+                    </li>
+                  ))}
+              </ul>
+            )}
+            <div>
+              <Button variant="outline" size="sm" onClick={() => setDrawerOpen(true)}>
+                {t('mainDrawer.pick')}
+              </Button>
+            </div>
+            {drawerOpen && (
+              <div
+                className="fixed inset-0 z-50 flex justify-end bg-black/40"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <aside
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={t('mainDrawer.title')}
+                  className="flex h-full w-full max-w-md flex-col gap-4 overflow-y-auto bg-background p-5 shadow-xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-medium">{t('mainDrawer.title')}</h3>
+                    <Button variant="outline" size="sm" onClick={() => setDrawerOpen(false)}>
+                      {t('mainDrawer.close')}
+                    </Button>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{t('mainDrawer.hint')}</p>
+                  {mainList === null ? (
+                    <PickListSkeleton label={t('loading')} />
+                  ) : mainList.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t('mainDrawer.empty')}</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {mainList.map((test) => (
+                        <li key={test.id}>
+                          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border bg-card px-4 py-3 text-sm hover:bg-muted">
+                            <span className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={picked.has(test.id)}
+                                onChange={() => toggle(test.id)}
+                              />
+                              {name(test)}
+                            </span>
+                            <span className="text-muted-foreground">{money.format(test.price)}</span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </aside>
+              </div>
+            )}
+          </div>
+        ) : tests === null ? (
           <PickListSkeleton label={t('loading')} />
         ) : tests.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noTests')}</p>
