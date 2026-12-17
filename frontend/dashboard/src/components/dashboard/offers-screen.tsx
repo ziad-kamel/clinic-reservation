@@ -65,7 +65,8 @@ type Draft = {
 // New offers default to a doctor appointment, the type every offer had before (D-231).
 const EMPTY_DRAFT: Draft = {
   targetType: 'appointment',
-  allLabTests: true,
+  // A new offer covers only the tests it names, so a lab offer never reaches every test by accident (D-308).
+  allLabTests: false,
   labTestIds: [],
   titleAr: '',
   titleEn: '',

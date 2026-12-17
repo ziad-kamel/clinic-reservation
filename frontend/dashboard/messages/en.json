@@ -668,7 +668,7 @@
     "labScope": {
       "title": "Which lab tests",
       "all": "All lab tests",
-      "none": "No lab tests yet. Add them on the lab test page first.",
+      "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
     }
   },

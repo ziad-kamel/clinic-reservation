@@ -69,6 +69,20 @@ export class LabService {
     private readonly audit: AuditService,
   ) {}
 
+  /**
+   * The biggest lab offer that covers each of these tests right now, before any patient-type discount. Used by the
+   * front desk's main tests drawer, which shows offer prices before a patient is chosen (card C fix, D-308).
+   */
+  async offerForEachTest(clinicId: string, now: Date, testIds: string[]): Promise<Map<string, LabOffer>> {
+    const offers = await this.activeLabOffers(this.prisma, clinicId, now);
+    const found = new Map<string, LabOffer>();
+    for (const id of testIds) {
+      const offer = offerForTest(offers, id);
+      if (offer) found.set(id, offer);
+    }
+    return found;
+  }
+
   /** The tests the clinic runs now, for the booking screens. */
   async listTests(clinicId: string) {
     const rows = await this.prisma.labTest.findMany({

@@ -319,9 +319,10 @@ export class OffersService {
   }
 
   /** The active lab tests of the clinic, for the offer form (card 12.13). */
+  /** The lab tests the marketer can pick for a lab offer: the active tests on the main list (card D, D-306). */
   async labTestOptions(actor: AuthUser) {
     const items = await this.prisma.labTest.findMany({
-      where: { clinicId: actor.clinicId, active: true },
+      where: { clinicId: actor.clinicId, active: true, isMain: true },
       orderBy: { nameEn: 'asc' },
       select: { id: true, nameAr: true, nameEn: true },
     });

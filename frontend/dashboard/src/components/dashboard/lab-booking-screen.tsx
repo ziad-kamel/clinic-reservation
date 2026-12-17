@@ -23,6 +23,8 @@ type Line = {
 };
 type Quote = { lines: Line[]; total: number; patientType: { nameAr: string; nameEn: string } };
 type Booked = { id: string; finalPrice: number };
+// A main test with the offer that covers it, before any patient-type discount (D-308).
+type MainTest = Test & { offerDiscountPercent: number | null; finalPrice: number };
 type Gender = 'male' | 'female';
 
 /** The API paths a booking form uses. The front desk and the lab use the same form on their own routes. */
@@ -61,6 +63,27 @@ export const LAB_LAB_BOOKING_PATHS: LabBookingPaths = {
   outsideTests: '/lab/tests/outside',
 };
 
+/** A main test's price in the drawer: the original, struck through with the discounted price under it when an offer applies. */
+function PriceStack({
+  original,
+  final,
+  money,
+}: {
+  original: number;
+  final: number | undefined;
+  money: Intl.NumberFormat;
+}) {
+  if (final === undefined || final >= original) {
+    return <span className="text-muted-foreground">{money.format(original)}</span>;
+  }
+  return (
+    <span className="flex flex-col items-end leading-tight">
+      <span className="text-xs text-muted-foreground line-through">{money.format(original)}</span>
+      <span className="font-medium">{money.format(final)}</span>
+    </span>
+  );
+}
+
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
 // choose the gender, and book. It is saved at once. There is no doctor and no time slot.
 export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
@@ -72,8 +95,10 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
   // The main tests the front desk picks from in the drawer (card C, D-304).
-  const [mainList, setMainList] = useState<Test[] | null>(null);
+  const [mainList, setMainList] = useState<MainTest[] | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // The prices of the main tests for the chosen patient, with offers and the patient type applied (card C fix).
+  const [drawerQuote, setDrawerQuote] = useState<Quote | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   // Gender is required at every lab booking and is saved on the patient (card 12.3).
   const [gender, setGender] = useState<Gender | null>(null);
@@ -104,13 +129,27 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   // Front desk only: the main tests the drawer offers (card C, D-304).
   useEffect(() => {
     if (!paths.mainTests) return;
-    apiFetch<{ items: Test[] }>(paths.mainTests)
+    apiFetch<{ items: MainTest[] }>(paths.mainTests)
       .then((res) => setMainList(res.items))
       .catch(() => {
         setMainList([]);
         setError(t('errors.load'));
       });
   }, [paths.mainTests, t]);
+
+  // With a patient chosen, the drawer shows each main test's price after offers and the patient type (D-307).
+  useEffect(() => {
+    if (!paths.mainTests || !drawerOpen || !patient || !mainList || mainList.length === 0) {
+      setDrawerQuote(null);
+      return;
+    }
+    apiFetch<Quote>(paths.preview, {
+      method: 'POST',
+      body: { patientId: patient.id, testIds: mainList.map((test) => test.id) },
+    })
+      .then(setDrawerQuote)
+      .catch(() => setDrawerQuote(null));
+  }, [drawerOpen, patient, mainList, paths.mainTests, paths.preview]);
 
   // Patient search: at least two characters, by name or phone.
   useEffect(() => {
@@ -433,7 +472,14 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
                               />
                               {name(test)}
                             </span>
-                            <span className="text-muted-foreground">{money.format(test.price)}</span>
+                            <PriceStack
+                              original={test.price}
+                              final={
+                                drawerQuote?.lines.find((line) => line.labTestId === test.id)?.finalPrice ??
+                                test.finalPrice
+                              }
+                              money={money}
+                            />
                           </label>
                         </li>
                       ))}
