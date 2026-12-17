@@ -106,7 +106,7 @@ export function OfferCarousel() {
                   <div key={offer.id}>
                   {/* Desktop: a fixed-height row with the image scaled to its frame. Mobile: the card grows with its text,
                       so nothing is cut off. */}
-                  <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:h-40 sm:flex-row">
+                  <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:min-h-[10rem] sm:flex-row">
                     {offer.imageUrl && (
                       <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-full sm:w-44">
                         {/* The image comes from the public bucket, so a plain img tag is enough. */}
