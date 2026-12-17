@@ -3,6 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from '@/components/ui/carousel';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
@@ -93,40 +101,74 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   );
 }
 
-// One square box with its own small carousel: it shows its share of the offers, one at a time, and turns on its own.
+// One square box with its own carousel of its share of the offers (D-311). It slides with the same embla carousel
+// as before: arrows, dots, a smooth slide, and it turns on its own every ROTATE_MS.
 function OfferBox({
   offers,
   t,
   locale,
   endsFormat,
 }: Omit<CardProps, 'offer'> & { offers: ActiveOffer[] }) {
-  const tBox = useTranslations('offers');
+  const [api, setApi] = useState<CarouselApi>();
   const [index, setIndex] = useState(0);
+  const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
+  // Track the visible offer so the dots follow both the timer and the arrows.
   useEffect(() => {
-    if (offers.length < 2) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % offers.length), ROTATE_MS);
-    return () => window.clearInterval(timer);
-  }, [offers.length]);
+    if (!api) return;
+    const onSelect = () => setIndex(api.selectedScrollSnap());
+    onSelect();
+    api.on('select', onSelect);
+    api.on('reInit', onSelect);
+    return () => {
+      api.off('select', onSelect);
+      api.off('reInit', onSelect);
+    };
+  }, [api]);
 
-  const shown = offers[index] ?? offers[0];
+  // Timed rotation inside the box: next offer, and back to the first after the last.
+  useEffect(() => {
+    if (!api || offers.length < 2) return;
+    const timer = window.setInterval(() => {
+      if (api.canScrollNext()) api.scrollNext();
+      else api.scrollTo(0);
+    }, ROTATE_MS);
+    return () => window.clearInterval(timer);
+  }, [api, offers.length]);
+
   return (
-    <div className="flex h-full flex-col gap-3 rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
-      <OfferCard offer={shown} t={t} locale={locale} endsFormat={endsFormat} />
-      {offers.length > 1 && (
-        <div className="mt-auto flex items-center justify-center gap-2" role="group" aria-label={tBox('title')}>
-          {offers.map((offer, i) => (
-            <button
-              key={offer.id}
-              type="button"
-              aria-label={`${i + 1} / ${offers.length}`}
-              aria-current={i === index}
-              onClick={() => setIndex(i)}
-              className={`h-2 w-2 rounded-full ${i === index ? 'bg-primary' : 'bg-muted-foreground/40'}`}
-            />
+    <div className="flex h-full flex-col rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
+      <Carousel setApi={setApi} opts={{ direction, align: 'start' }} className="w-full">
+        <CarouselContent>
+          {offers.map((offer) => (
+            <CarouselItem key={offer.id}>
+              <OfferCard offer={offer} t={t} locale={locale} endsFormat={endsFormat} />
+            </CarouselItem>
           ))}
-        </div>
-      )}
+        </CarouselContent>
+        {offers.length > 1 && (
+          <div
+            className="mt-3 flex items-center justify-center gap-3"
+            role="group"
+            aria-label={t('title')}
+          >
+            <CarouselPrevious aria-label={t('previous')} className="size-9" />
+            <div className="flex gap-2">
+              {offers.map((offer, i) => (
+                <button
+                  key={offer.id}
+                  type="button"
+                  aria-label={`${i + 1} / ${offers.length}`}
+                  aria-current={i === index}
+                  onClick={() => api?.scrollTo(i)}
+                  className={`h-2 w-2 rounded-full ${i === index ? 'bg-primary' : 'bg-muted-foreground/40'}`}
+                />
+              ))}
+            </div>
+            <CarouselNext aria-label={t('next')} className="size-9" />
+          </div>
+        )}
+      </Carousel>
     </div>
   );
 }
