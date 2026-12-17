@@ -118,6 +118,8 @@ export class LabService {
           clinicId: actor.clinicId,
           patientId,
           source,
+          // Online bookings wait for the front desk to confirm them (card F, D-313). Desk and lab bookings are confirmed now.
+          confirmedAt: source === 'patient' ? null : now,
           patientGender: gender,
           finalPrice: quote.total,
           items: {

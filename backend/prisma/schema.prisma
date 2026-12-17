@@ -544,6 +544,9 @@ model LabBooking {
   /// When the results were published (card 12.6, D-245). Set once; a published booking's results are locked.
   publishedAt         DateTime? @map("published_at") @db.Timestamptz(3)
   publishedByUserId   String?   @map("published_by_user_id") @db.Uuid
+  /// When the front desk confirmed an online-booked lab booking (card F, D-313). Desk and lab bookings are confirmed at once.
+  confirmedAt         DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  confirmedByUserId   String?   @map("confirmed_by_user_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

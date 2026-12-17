@@ -5,6 +5,7 @@ import { LabChronicDiseasesService } from './lab-chronic.service';
 import { LabOutsideService } from './lab-outside.service';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
+import { LabDayService } from './lab-day.service';
 import { LabTestsService } from './lab-tests.service';
 import {
   LabStaffController,
@@ -19,6 +20,7 @@ import {
   controllers: [StaffLabController, MeLabController, LabStaffController, MainLabTestsController],
   providers: [
     LabService,
+    LabDayService,
     LabReportService,
     LabTestsService,
     LabOutsideService,

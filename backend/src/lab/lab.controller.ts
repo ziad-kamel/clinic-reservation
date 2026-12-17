@@ -37,6 +37,8 @@ import { LabChronicDiseasesService } from './lab-chronic.service';
 import { ChronicDiseaseDto } from './dto/lab-chronic.dto';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
+import { LabDayService } from './lab-day.service';
+import { LabDayQueryDto } from './dto/lab-day.dto';
 import { LabTestsService } from './lab-tests.service';
 import { LabTestDto, SetMainLabTestDto } from './dto/lab-test.dto';
 
@@ -59,7 +61,20 @@ export class StaffLabController {
     private readonly lab: LabService,
     private readonly manage: LabTestsService,
     private readonly chronic: LabChronicDiseasesService,
+    private readonly labDay: LabDayService,
   ) {}
+
+  /** The lab bookings made on one clinic day, for the front desk's lab booking table (card F, D-313). */
+  @Get('lab-bookings')
+  dayBookings(@CurrentUser() actor: AuthUser, @Query() query: LabDayQueryDto) {
+    return this.labDay.dayBookings(actor.clinicId, query.date);
+  }
+
+  /** Confirms an online-booked lab booking at the front desk (card F, D-313). */
+  @Post('lab-bookings/:id/confirm')
+  confirmBooking(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.labDay.confirm(actor, id);
+  }
 
   /** The chronic diseases a booking can pick (card 12.12). */
   @Get('lab-chronic-diseases')

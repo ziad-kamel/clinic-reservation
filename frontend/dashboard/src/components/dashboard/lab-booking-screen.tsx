@@ -11,6 +11,7 @@ import { LabReceiptDialog } from './lab-receipt-dialog';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 import { DeskButton } from './desk-button';
 import { WipeCurtain } from './wipe-curtain';
+import { LabDayBoard } from './lab-day-board';
 import { Panel } from './desk-booking';
 
 type Found = { id: string; fullName: string; phone: string };
@@ -686,6 +687,7 @@ export function LabBookingScreen() {
       <div>
         <DeskButton onClick={() => setOpen(true)}>{t('bookButton')}</DeskButton>
       </div>
+      <LabDayBoard />
       {open && (
         <WipeCurtain>
           <Panel title={t('bookTitle')} onClose={() => setOpen(false)}>
