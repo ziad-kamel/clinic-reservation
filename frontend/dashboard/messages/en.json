@@ -45,7 +45,6 @@
     "today": "Today's patients",
     "lab": "Laboratory",
     "labBooking": "Lab tests",
-    "mainLabTests": "Main lab tests",
     "paychecks": "Paychecks",
     "moneyOut": "Money out"
   },
@@ -905,17 +904,6 @@
     "calculated": "Worked out from other tests",
     "calculatedWaiting": "Waiting for the other tests",
     "chronicLabel": "Chronic diseases"
-  },
-  "mainLabTests": {
-    "title": "Main lab tests",
-    "subtitle": "The lab tests the clinic highlights. Lab staff pick them, and front desk staff and marketers see them here with their price.",
-    "loading": "Loading the main lab tests",
-    "empty": "No main lab tests yet. Lab staff pick them on the lab tests page.",
-    "test": "Test",
-    "price": "Price",
-    "errors": {
-      "network": "Could not load the main lab tests. Try again."
-    }
   },
   "labTests": {
     "mainColumn": "Main list",

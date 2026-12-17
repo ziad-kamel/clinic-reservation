@@ -979,7 +979,7 @@ Next step: decide the V1.1-8 medicine item, then decide when 1.1 goes to main (z
 Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mqs4`, cut from `1.1`, PR base `1.1`. Decision D-302.
 
 - Lab staff add or take off the main list from the lab tests page, one switch per test (`PUT /lab/tests/:id/main`). Removed tests cannot be added.
-- Staff (front desk) and marketers see the main list with each test's name and price (`GET /main-lab-tests`, sorted by English name).
+- `GET /main-lab-tests` (staff and marketer) returns the main list, sorted by English name, for the staff and marketer screens. No screen uses it yet: the Main lab tests page was removed after Ziad's correction (17 Dec).
 - Migration `20261217100000_lab_main_tests` adds `lab_tests.is_main`, default false. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
 - Booking screens are not changed (cards C, D, E). Labels are Claude's draft, to check with Ziad.
 - Checks: backend type check, lint and tests pass (596 tests). Dashboard type check and lint pass. No browser run and no `next build` here.
