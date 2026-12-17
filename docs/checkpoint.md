@@ -973,3 +973,13 @@ Open at the end of the day:
 - Trello card V1.1-7 is marked complete.
 
 Next step: decide the V1.1-8 medicine item, then decide when 1.1 goes to main (ziad's call).
+
+# 17 Dec 2026: main lab tests list (card B)
+
+Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mqs4`, cut from `1.1`, PR base `1.1`. Decision D-302.
+
+- Lab staff add or take off the main list from the lab tests page, one switch per test (`PUT /lab/tests/:id/main`). Removed tests cannot be added.
+- Staff (front desk) and marketers see the main list with each test's name and price (`GET /main-lab-tests`, sorted by English name).
+- Migration `20261217100000_lab_main_tests` adds `lab_tests.is_main`, default false. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
+- Booking screens are not changed (cards C, D, E). Labels are Claude's draft, to check with Ziad.
+- Checks: backend type check, lint and tests pass (596 tests). Dashboard type check and lint pass. No browser run and no `next build` here.

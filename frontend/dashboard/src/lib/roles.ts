@@ -20,6 +20,7 @@ export type MenuKey =
   | 'profile'
   | 'lab'
   | 'labBooking'
+  | 'mainLabTests'
   | 'paychecks'
   | 'moneyOut';
 
@@ -57,6 +58,8 @@ export const MENU: readonly MenuItem[] = [
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access). Kept in 1.1 (D-290).
   { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
+  // Card B (D-302): the main lab tests list. Lab staff pick the tests; front-desk staff and marketers see them.
+  { key: 'mainLabTests', href: '/main-lab-tests', roles: ['staff', 'marketer'], live: true },
 ];
 
 // An item is shown only when it is not hidden by the 1.1 switch.

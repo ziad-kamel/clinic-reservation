@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsNumber,
   IsOptional,
@@ -81,4 +82,11 @@ export class LabTestDto {
   @ArrayMaxSize(3)
   @IsUUID('all', { each: true })
   sourceTestIds?: string[];
+}
+
+/** Adds a test to the main list or takes it off (card B). */
+export class SetMainLabTestDto {
+  @ApiProperty({ description: 'true to add the test to the main list, false to take it off' })
+  @IsBoolean()
+  main!: boolean;
 }

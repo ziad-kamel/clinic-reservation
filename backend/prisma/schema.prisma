@@ -492,6 +492,8 @@ model LabTest {
   formula   String?
   /// A test the clinic lab cannot run; it is sent to another lab (card 12.11). Shown on the lab-to-lab sheet.
   outsourced Boolean @default(false)
+  /// On the main list (card B, D-302): lab staff pick it, and staff and marketers see it. Any test kind can be main.
+  isMain    Boolean  @default(false) @map("is_main")
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)

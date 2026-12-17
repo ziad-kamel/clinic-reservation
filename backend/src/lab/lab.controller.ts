@@ -38,7 +38,7 @@ import { ChronicDiseaseDto } from './dto/lab-chronic.dto';
 import { LabReportService } from './lab-report.service';
 import { LabService } from './lab.service';
 import { LabTestsService } from './lab-tests.service';
-import { LabTestDto } from './dto/lab-test.dto';
+import { LabTestDto, SetMainLabTestDto } from './dto/lab-test.dto';
 
 /** Headers for a printable PDF: shown inline, never cached. */
 function pdfResponse(res: Response, bytes: Buffer, filename: string): StreamableFile {
@@ -105,6 +105,19 @@ export class StaffLabController {
   @Get('lab-bookings/:id/receipt')
   receipt(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.lab.receipt(actor.clinicId, id);
+  }
+}
+
+/** The main lab tests list (card B). Front-desk staff and marketers read it; lab staff pick it on the lab tests page. */
+@ApiTags('lab')
+@Roles('staff', 'marketer')
+@Controller('main-lab-tests')
+export class MainLabTestsController {
+  constructor(private readonly manage: LabTestsService) {}
+
+  @Get()
+  list(@CurrentUser() actor: AuthUser) {
+    return this.manage.mainList(actor.clinicId).then((items) => ({ items }));
   }
 }
 
@@ -257,6 +270,16 @@ export class LabStaffController {
   @Delete('tests/:id')
   removeTest(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.manage.remove(actor, id);
+  }
+
+  /** Adds a test to the main list or takes it off (card B). */
+  @Put('tests/:id/main')
+  setMainTest(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetMainLabTestDto,
+  ) {
+    return this.manage.setMain(actor, id, dto.main);
   }
 
   @Post('tests/:id/restore')

@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   ClipboardList,
   FlaskConical,
+  ListChecks,
   Pill,
   Percent,
   Stethoscope,
@@ -33,6 +34,7 @@ export const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   profile: UserRound,
   lab: FlaskConical,
   labBooking: CalendarPlus,
+  mainLabTests: ListChecks,
   paychecks: Wallet,
   moneyOut: Banknote,
 };

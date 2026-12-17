@@ -33,6 +33,7 @@ type ManagedTest = {
   formula: Formula | null;
   panelTestIds: string[];
   sourceTestIds: string[];
+  main: boolean;
   active: boolean;
 };
 
@@ -184,6 +185,24 @@ export function LabTestsScreen() {
       setRowError(
         err instanceof ApiError && (err.status === 409 || err.status === 400)
           ? err.serverMessage || t('errors.nameTaken')
+          : t('errors.network'),
+      );
+    } finally {
+      setRowBusy(null);
+    }
+  }
+
+  // Adds a test to the main list or takes it off (card B, D-302). Staff and marketers see that list.
+  async function toggleMain(test: ManagedTest) {
+    setRowBusy(test.id);
+    setRowError(null);
+    try {
+      await apiFetch(`/lab/tests/${test.id}/main`, { method: 'PUT', body: { main: !test.main } });
+      load();
+    } catch (err) {
+      setRowError(
+        err instanceof ApiError && err.status === 409 && err.serverMessage
+          ? err.serverMessage
           : t('errors.network'),
       );
     } finally {
@@ -365,6 +384,7 @@ export function LabTestsScreen() {
                 <th className="px-3 py-2 text-start font-medium">{t('price')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('normalRangeMale')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('normalRangeFemale')}</th>
+                <th className="px-3 py-2 text-start font-medium">{t('mainColumn')}</th>
                 <th className="px-3 py-2 text-start font-medium">{t('status')}</th>
                 <th className="px-3 py-2" />
               </tr>
@@ -378,6 +398,7 @@ export function LabTestsScreen() {
                   <td className="px-3 py-2 tabular-nums">{test.price.toFixed(2)}</td>
                   <td className="px-3 py-2">{test.normalRangeMale ?? '—'}</td>
                   <td className="px-3 py-2">{test.normalRangeFemale ?? '—'}</td>
+                  <td className="px-3 py-2">{test.main ? t('mainYes') : t('mainNo')}</td>
                   <td className="px-3 py-2">
                     <span className={test.active ? '' : 'text-muted-foreground'}>
                       {test.active ? t('active') : t('removed')}
@@ -388,6 +409,16 @@ export function LabTestsScreen() {
                       <Button variant="outline" size="sm" onClick={() => startEdit(test)}>
                         {t('edit')}
                       </Button>
+                      {test.active && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => toggleMain(test)}
+                          disabled={rowBusy === test.id}
+                        >
+                          {test.main ? t('mainRemove') : t('mainAdd')}
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         size="sm"

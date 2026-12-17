@@ -45,6 +45,7 @@
     "today": "Today's patients",
     "lab": "Laboratory",
     "labBooking": "Lab tests",
+    "mainLabTests": "Main lab tests",
     "paychecks": "Paychecks",
     "moneyOut": "Money out"
   },
@@ -905,7 +906,23 @@
     "calculatedWaiting": "Waiting for the other tests",
     "chronicLabel": "Chronic diseases"
   },
+  "mainLabTests": {
+    "title": "Main lab tests",
+    "subtitle": "The lab tests the clinic highlights. Lab staff pick them, and front desk staff and marketers see them here with their price.",
+    "loading": "Loading the main lab tests",
+    "empty": "No main lab tests yet. Lab staff pick them on the lab tests page.",
+    "test": "Test",
+    "price": "Price",
+    "errors": {
+      "network": "Could not load the main lab tests. Try again."
+    }
+  },
   "labTests": {
+    "mainColumn": "Main list",
+    "mainYes": "On the main list",
+    "mainNo": "Not on the main list",
+    "mainAdd": "Add to main list",
+    "mainRemove": "Take off main list",
     "title": "Lab tests",
     "subtitle": "The tests the lab offers. A removed test is no longer offered for new bookings. Past bookings and reports keep it as it was booked.",
     "back": "Back to booked tests",
