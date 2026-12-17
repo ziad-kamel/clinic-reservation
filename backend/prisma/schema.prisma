@@ -89,6 +89,8 @@ model Specialty {
   clinicId  String   @map("clinic_id") @db.Uuid
   nameAr    String   @map("name_ar")
   nameEn    String   @map("name_en")
+  /// One emoji shown beside the name at the front desk. Optional; empty shows the default stethoscope.
+  emoji     String?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

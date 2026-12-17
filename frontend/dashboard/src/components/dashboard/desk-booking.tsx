@@ -9,25 +9,11 @@ import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
 import { SectionTitle } from '@/components/dashboard/section-title';
 import { CalendarPlus } from 'lucide-react';
 
-type Specialty = { id: string; nameAr: string; nameEn: string };
+type Specialty = { id: string; nameAr: string; nameEn: string; emoji: string | null };
 
-// Emoji for each specialty button, picked from the English name. Unknown names get a stethoscope.
-const SPECIALTY_EMOJI: Array<[RegExp, string]> = [
-  [/cardio|heart/i, '❤️'],
-  [/dent/i, '🦷'],
-  [/eye|ophth/i, '👁️'],
-  [/child|pediat/i, '🧸'],
-  [/skin|derma/i, '🧴'],
-  [/bone|ortho/i, '🦴'],
-  [/ear|nose|ent\b/i, '👂'],
-  [/lab/i, '🧪'],
-  [/pregnan|obst|gyn|women/i, '🤰'],
-  [/brain|neuro/i, '🧠'],
-  [/stomach|digest|gastro|liver/i, '🫃'],
-];
-
+// The emoji comes from the specialty record (D-301). A specialty with no emoji shows a stethoscope.
 function specialtyEmoji(s: Specialty): string {
-  return SPECIALTY_EMOJI.find(([pattern]) => pattern.test(s.nameEn))?.[1] ?? '🩺';
+  return s.emoji || '🩺';
 }
 type PublicDoctor = {
   id: string;

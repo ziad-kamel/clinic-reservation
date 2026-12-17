@@ -205,13 +205,16 @@
     "newTitle": "New specialty",
     "fields": {
       "nameEn": "Name (English)",
-      "nameAr": "Name (Arabic)"
+      "nameAr": "Name (Arabic)",
+      "emoji": "Emoji (optional)"
     },
+    "emojiHint": "Type or paste one emoji. Leave it empty to show a stethoscope at the front desk.",
     "create": "Add specialty",
     "creating": "Adding…",
     "table": {
       "nameEn": "Name (English)",
       "nameAr": "Name (Arabic)",
+      "emoji": "Emoji",
       "actions": "Actions"
     },
     "edit": "Edit",
@@ -227,7 +230,8 @@
       "inUse": "Doctors use this specialty. Move them to another specialty first.",
       "notFound": "That specialty no longer exists.",
       "forbidden": "You are not allowed to do that.",
-      "network": "Something went wrong. Please try again."
+      "network": "Something went wrong. Please try again.",
+      "emoji": "Enter one emoji, or leave the field empty."
     }
   },
   "patientTypes": {

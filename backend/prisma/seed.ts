@@ -27,10 +27,10 @@ const patientTypes: { code: string; nameAr: string; nameEn: string; requiresOrga
 ];
 
 const specialties = [
-  { nameAr: 'طب عام', nameEn: 'General Practice' },
-  { nameAr: 'طب الأطفال', nameEn: 'Pediatrics' },
-  { nameAr: 'الجلدية', nameEn: 'Dermatology' },
-  { nameAr: 'طب الأسنان', nameEn: 'Dentistry' },
+  { nameAr: 'طب عام', nameEn: 'General Practice', emoji: '🩺' },
+  { nameAr: 'طب الأطفال', nameEn: 'Pediatrics', emoji: '🧸' },
+  { nameAr: 'الجلدية', nameEn: 'Dermatology', emoji: '🧴' },
+  { nameAr: 'طب الأسنان', nameEn: 'Dentistry', emoji: '🦷' },
 ];
 
 /** Stops with one clear line. Never prints secret values. */

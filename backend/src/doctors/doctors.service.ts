@@ -13,7 +13,7 @@ const PROFILE_SELECT = {
   consultationPrice: true,
   photoPath: true,
   slotMinutes: true,
-  specialty: { select: { id: true, nameAr: true, nameEn: true } },
+  specialty: { select: { id: true, nameAr: true, nameEn: true, emoji: true } },
   user: { select: { id: true, fullName: true, email: true } },
 } as const;
 
@@ -23,7 +23,7 @@ type ProfileRow = {
   consultationPrice: unknown;
   photoPath: string | null;
   slotMinutes: number | null;
-  specialty: { id: string; nameAr: string; nameEn: string } | null;
+  specialty: { id: string; nameAr: string; nameEn: string; emoji: string | null } | null;
   user: { id: string; fullName: string; email: string };
 };
 
