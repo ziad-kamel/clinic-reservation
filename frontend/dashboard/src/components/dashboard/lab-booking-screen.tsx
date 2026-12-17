@@ -9,6 +9,9 @@ import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import { LabReceiptDialog } from './lab-receipt-dialog';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
+import { DeskButton } from './desk-button';
+import { WipeCurtain } from './wipe-curtain';
+import { Panel } from './desk-booking';
 
 type Found = { id: string; fullName: string; phone: string };
 type Test = { id: string; nameAr: string; nameEn: string; price: number; outsourced?: boolean };
@@ -86,7 +89,7 @@ function PriceStack({
 
 // Lab test booking form (card 12.2, card 12.4). Find a patient, or register one, tick the tests, see the price,
 // choose the gender, and book. It is saved at once. There is no doctor and no time slot.
-export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
+export function LabBookingForm({ paths, embedded = false }: { paths: LabBookingPaths; embedded?: boolean }) {
   const t = useTranslations('labBooking');
   const locale = useLocale();
   const [query, setQuery] = useState('');
@@ -302,10 +305,13 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
 
   return (
     <section className="flex flex-col gap-6">
-      <div>
-        <SectionTitle as="h1" icon={FlaskConical}>{t('title')}</SectionTitle>
-        <p className="text-muted-foreground">{t('hint')}</p>
-      </div>
+      {/* In the front desk drawer the page title is already the screen's, so the form starts at the patient step. */}
+      {!embedded && (
+        <div>
+          <SectionTitle as="h1" icon={FlaskConical}>{t('title')}</SectionTitle>
+          <p className="text-muted-foreground">{t('hint')}</p>
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -666,7 +672,27 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   );
 }
 
-/** The front desk's lab booking screen (card 12.2). */
+/** The front desk's lab booking screen (card 12.2). Same simple layout as the front desk booking page (card A, D-312):
+ * a title and a Book a test button; the booking opens as a side drawer and continues there. */
 export function LabBookingScreen() {
-  return <LabBookingForm paths={DESK_LAB_BOOKING_PATHS} />;
+  const t = useTranslations('labBooking');
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="flex flex-col gap-6">
+      <div>
+        <SectionTitle as="h1" icon={FlaskConical}>{t('title')}</SectionTitle>
+        <p className="text-muted-foreground">{t('deskHint')}</p>
+      </div>
+      <div>
+        <DeskButton onClick={() => setOpen(true)}>{t('bookButton')}</DeskButton>
+      </div>
+      {open && (
+        <WipeCurtain>
+          <Panel title={t('bookTitle')} onClose={() => setOpen(false)}>
+            <LabBookingForm paths={DESK_LAB_BOOKING_PATHS} embedded />
+          </Panel>
+        </WipeCurtain>
+      )}
+    </section>
+  );
 }

@@ -338,7 +338,7 @@ function NewPatientForm({ busy, onSubmit, onCancel }: { busy: boolean; onSubmit:
   );
 }
 
-function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Panel({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const t = useTranslations('desk');
   return (
     <aside role="dialog" aria-label={title} className="fixed inset-y-0 end-0 z-40 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-s bg-background p-5 shadow-lg">
