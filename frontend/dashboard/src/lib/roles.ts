@@ -54,7 +54,8 @@ export const MENU: readonly MenuItem[] = [
   // Card 14.5: the doctor's own past paychecks.
   { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true, hiddenIn11: true },
   // Card 12.1: only the lab role opens the lab dashboard (D-234).
-  { key: 'lab', href: '/lab', roles: ['lab'], live: true, hiddenIn11: true },
+  // Visible in 1.1 so lab staff can manage the lab tests and the main list (D-303, ziad 17 Dec).
+  { key: 'lab', href: '/lab', roles: ['lab'], live: true },
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access). Kept in 1.1 (D-290).
   { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
