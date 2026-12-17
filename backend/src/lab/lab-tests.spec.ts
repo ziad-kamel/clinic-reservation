@@ -304,3 +304,50 @@ describe('LabTestsService panels and calculated tests (card 12.10)', () => {
     );
   });
 });
+
+describe('main lab tests list (card B, D-302)', () => {
+  it('adds an active test to the main list and records the audit', async () => {
+    const { tests, prisma, audit } = setup({ existing: row(), updated: row({ isMain: true }) });
+    const view = await tests.setMain(staff, 'test-1', true);
+    expect(prisma.labTest.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'test-1' }, data: { isMain: true } }),
+    );
+    expect(view.main).toBe(true);
+    expect(audit.record).toHaveBeenCalledWith(staff, 'update', 'lab_tests', 'test-1');
+  });
+
+  it('takes a test off the main list', async () => {
+    const { tests, prisma } = setup({ existing: row({ isMain: true }), updated: row({ isMain: false }) });
+    const view = await tests.setMain(staff, 'test-1', false);
+    expect(prisma.labTest.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { isMain: false } }),
+    );
+    expect(view.main).toBe(false);
+  });
+
+  it('refuses to add a removed test to the main list', async () => {
+    const { tests, prisma } = setup({ existing: row({ active: false }) });
+    await expect(tests.setMain(staff, 'test-1', true)).rejects.toBeInstanceOf(ConflictException);
+    expect(prisma.labTest.update).not.toHaveBeenCalled();
+  });
+
+  it('reports a test of another clinic as not found when marking it', async () => {
+    const { tests } = setup({ existing: null });
+    await expect(tests.setMain(staff, 'test-9', true)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('lists only active main tests, by English name, with the price as a number', async () => {
+    const { tests, prisma } = setup();
+    (prisma.labTest.findMany as jest.Mock).mockResolvedValueOnce([
+      { id: 'test-1', nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', price: { toString: () => '120.00' } },
+    ]);
+    const items = await tests.mainList('clinic-1');
+    expect(prisma.labTest.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { clinicId: 'clinic-1', active: true, isMain: true },
+        orderBy: { nameEn: 'asc' },
+      }),
+    );
+    expect(items).toEqual([{ id: 'test-1', nameAr: 'هيموجلوبين', nameEn: 'Hemoglobin', price: 120 }]);
+  });
+});

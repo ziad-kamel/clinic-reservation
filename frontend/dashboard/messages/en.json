@@ -906,6 +906,11 @@
     "chronicLabel": "Chronic diseases"
   },
   "labTests": {
+    "mainColumn": "Main list",
+    "mainYes": "On the main list",
+    "mainNo": "Not on the main list",
+    "mainAdd": "Add to main list",
+    "mainRemove": "Take off main list",
     "title": "Lab tests",
     "subtitle": "The tests the lab offers. A removed test is no longer offered for new bookings. Past bookings and reports keep it as it was booked.",
     "back": "Back to booked tests",

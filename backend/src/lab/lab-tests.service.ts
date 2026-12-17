@@ -27,6 +27,7 @@ const SELECT = {
   kind: true,
   formula: true,
   outsourced: true,
+  isMain: true,
   active: true,
 } as const;
 
@@ -41,6 +42,7 @@ interface TestRow {
   kind: string;
   formula: string | null;
   outsourced: boolean;
+  isMain: boolean;
   active: boolean;
 }
 
@@ -58,6 +60,8 @@ export interface ManagedLabTest {
   formula: LabFormula | null;
   /** A lab-to-lab test: the clinic lab cannot run it, so another lab does (card 12.11). */
   outsourced: boolean;
+  /** On the main list that staff and marketers see (card B). */
+  main: boolean;
   /** The tests under a panel (card 12.10). */
   panelTestIds: string[];
   /** The tests a calculated test takes its values from, in the order its formula uses them. */
@@ -136,10 +140,19 @@ function toView(row: TestRow, panelTestIds: string[], sourceTestIds: string[]): 
     kind: row.kind as LabTestKind,
     formula: isLabFormula(row.formula) ? row.formula : null,
     outsourced: row.outsourced,
+    main: row.isMain,
     panelTestIds,
     sourceTestIds,
     active: row.active,
   };
+}
+
+/** One test on the main list, as staff and marketers see it (card B). */
+export interface MainLabTest {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  price: number;
 }
 
 /**
@@ -259,6 +272,36 @@ export class LabTestsService {
     });
     await this.audit.record(actor, 'delete', 'lab_tests', id);
     return this.viewOf(actor.clinicId, row);
+  }
+
+  /** Adds a test to the main list or takes it off (card B, D-302). A removed test cannot be added. */
+  async setMain(actor: AuthUser, id: string, main: boolean): Promise<ManagedLabTest> {
+    const current = await this.findOne(actor.clinicId, id);
+    if (main && !current.active) {
+      throw new ConflictException('Restore this test before adding it to the main list.');
+    }
+    const row = await this.prisma.labTest.update({
+      where: { id },
+      data: { isMain: main },
+      select: SELECT,
+    });
+    await this.audit.record(actor, 'update', 'lab_tests', id);
+    return this.viewOf(actor.clinicId, row);
+  }
+
+  /** The main list staff and marketers see: active main tests only, by English name (card B). */
+  async mainList(clinicId: string): Promise<MainLabTest[]> {
+    const rows = await this.prisma.labTest.findMany({
+      where: { clinicId, active: true, isMain: true },
+      orderBy: { nameEn: 'asc' },
+      select: { id: true, nameAr: true, nameEn: true, price: true },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      nameAr: row.nameAr,
+      nameEn: row.nameEn,
+      price: Number(row.price),
+    }));
   }
 
   /** Puts a removed test back into new bookings. Refused if an active test now has the same English name. */
