@@ -63,6 +63,7 @@
     "bookButton": "Book a test",
     "bookTitle": "Book a test",
     "deskHint": "Press Book a test, find the patient, tick the tests, and book. The booking is saved at once.",
+    "day": {"title": "Lab bookings for the day", "date": "Day", "filter": "Status", "all": "All", "loading": "Loading...", "empty": "No lab bookings on this day.", "error": "We could not load the lab bookings. Please try again.", "confirmFailed": "We could not confirm this booking. Please try again.", "columns": {"patient": "Patient name", "phone": "Phone number", "test": "Test", "date": "Time", "status": "Status", "action": "Action"}, "status": {"waiting": "Waiting for confirmation", "confirmed": "Confirmed"}, "confirm": "Confirm", "previous": "Previous", "next": "Next", "pageOf": "Page {page} of {pageCount}"},
     "hint": "Find the patient, tick the tests, and book. The booking is saved at once.",
     "patientTitle": "Patient",
     "changePatient": "Change patient",

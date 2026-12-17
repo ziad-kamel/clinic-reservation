@@ -983,3 +983,10 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Migration `20261217100000_lab_main_tests` adds `lab_tests.is_main`, default false. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
 - Booking screens are not changed (cards C, D, E). Labels are Claude's draft, to check with Ziad.
 - Checks: backend type check, lint and tests pass (596 tests). Dashboard type check and lint pass. No browser run and no `next build` here.
+
+## 17 Dec 2026, card F: lab bookings day table on the front desk lab page (D-313)
+
+- The front desk lab booking page (`/lab-booking`) lists the lab bookings of one day: date picker (default today), status filter, 10 rows a page. Columns: patient name, phone number, test, time, status, action.
+- `GET /staff/lab-bookings?date=YYYY-MM-DD` and `POST /staff/lab-bookings/:id/confirm` (new). Online (patient) bookings start as "Waiting for confirmation" and the Confirm action confirms them. Desk and lab bookings are confirmed when made.
+- Migration `20261217110000_lab_booking_confirm` adds `lab_bookings.confirmed_at` and `confirmed_by_user_id`, and marks existing bookings as confirmed. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
+- Checks: backend type check, lint and lab tests pass (123 tests in src/lab, including the new confirm and day list spec). Dashboard type check and lint pass. No browser run here.
