@@ -200,7 +200,11 @@ export function OfferCarousel() {
   return (
     <section aria-labelledby="home-offers" className="flex flex-col gap-4">
       <SectionHeading id="home-offers" title={tLanding('sectionOffers')} />
-      <div className={`grid gap-4 ${boxes.length > 1 ? 'grid-cols-2' : ''}`}>
+      {/* Phones: one carousel with every offer (Ziad, 17 Dec). Wider screens: the split into two boxes (D-311). */}
+      <div className="sm:hidden">
+        <OfferBox offers={offers} t={t} locale={locale} endsFormat={endsFormat} />
+      </div>
+      <div className={`hidden gap-4 sm:grid ${boxes.length > 1 ? 'sm:grid-cols-2' : ''}`}>
         {boxes.map((box, boxIndex) => (
           <OfferBox
             key={box.map((offer) => offer.id).join('-') || `box-${boxIndex}`}
