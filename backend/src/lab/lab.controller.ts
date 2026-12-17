@@ -113,11 +113,29 @@ export class StaffLabController {
 @Roles('staff', 'marketer')
 @Controller('main-lab-tests')
 export class MainLabTestsController {
-  constructor(private readonly manage: LabTestsService) {}
+  constructor(
+    private readonly manage: LabTestsService,
+    private readonly lab: LabService,
+  ) {}
 
+  /** Each main test with its price, and the offer price when an offer covers it (no patient-type discount). */
   @Get()
-  list(@CurrentUser() actor: AuthUser) {
-    return this.manage.mainList(actor.clinicId).then((items) => ({ items }));
+  async list(@CurrentUser() actor: AuthUser) {
+    const tests = await this.manage.mainList(actor.clinicId);
+    const offers = await this.lab.offerForEachTest(
+      actor.clinicId,
+      new Date(),
+      tests.map((test) => test.id),
+    );
+    const items = tests.map((test) => {
+      const offer = offers.get(test.id);
+      const offerDiscountPercent = offer ? offer.discountPercent : null;
+      const finalPrice = offer
+        ? Math.round(test.price * (1 - offer.discountPercent / 100) * 100) / 100
+        : test.price;
+      return { ...test, offerDiscountPercent, finalPrice };
+    });
+    return { items };
   }
 }
 

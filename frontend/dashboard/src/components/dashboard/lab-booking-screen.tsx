@@ -23,6 +23,8 @@ type Line = {
 };
 type Quote = { lines: Line[]; total: number; patientType: { nameAr: string; nameEn: string } };
 type Booked = { id: string; finalPrice: number };
+// A main test with the offer that covers it, before any patient-type discount (D-308).
+type MainTest = Test & { offerDiscountPercent: number | null; finalPrice: number };
 type Gender = 'male' | 'female';
 
 /** The API paths a booking form uses. The front desk and the lab use the same form on their own routes. */
@@ -93,7 +95,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   const [patient, setPatient] = useState<Found | null>(null);
   const [tests, setTests] = useState<Test[] | null>(null);
   // The main tests the front desk picks from in the drawer (card C, D-304).
-  const [mainList, setMainList] = useState<Test[] | null>(null);
+  const [mainList, setMainList] = useState<MainTest[] | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // The prices of the main tests for the chosen patient, with offers and the patient type applied (card C fix).
   const [drawerQuote, setDrawerQuote] = useState<Quote | null>(null);
@@ -127,7 +129,7 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
   // Front desk only: the main tests the drawer offers (card C, D-304).
   useEffect(() => {
     if (!paths.mainTests) return;
-    apiFetch<{ items: Test[] }>(paths.mainTests)
+    apiFetch<{ items: MainTest[] }>(paths.mainTests)
       .then((res) => setMainList(res.items))
       .catch(() => {
         setMainList([]);
@@ -473,7 +475,8 @@ export function LabBookingForm({ paths }: { paths: LabBookingPaths }) {
                             <PriceStack
                               original={test.price}
                               final={
-                                drawerQuote?.lines.find((line) => line.labTestId === test.id)?.finalPrice
+                                drawerQuote?.lines.find((line) => line.labTestId === test.id)?.finalPrice ??
+                                test.finalPrice
                               }
                               money={money}
                             />
