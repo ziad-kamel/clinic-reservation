@@ -200,7 +200,7 @@ export function OfferCarousel() {
   return (
     <section aria-labelledby="home-offers" className="flex flex-col gap-4">
       <SectionHeading id="home-offers" title={tLanding('sectionOffers')} />
-      <div className={`grid gap-4 ${boxes.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+      <div className={`grid gap-4 ${boxes.length > 1 ? 'grid-cols-2' : ''}`}>
         {boxes.map((box, boxIndex) => (
           <OfferBox
             key={box.map((offer) => offer.id).join('-') || `box-${boxIndex}`}
