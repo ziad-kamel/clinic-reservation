@@ -298,6 +298,9 @@
     "percentOff": "{percent}% off",
     "endsAt": "Ends {when}",
     "bookNow": "Book now",
+    "bookLab": "Book this offer",
+    "labTestsTitle": "Lab tests in this offer",
+    "confirmBook": "Confirm booking",
     "types": {
       "appointment": "Doctor visit",
       "lab_test": "Lab test",

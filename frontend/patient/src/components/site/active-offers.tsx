@@ -7,6 +7,7 @@ import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { OfferCardsSkeleton } from './loading-shapes';
+import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -18,6 +19,8 @@ type ActiveOffer = {
   imageUrl: string | null;
   discountPercent: number;
   endsAt: string;
+  /** Lab offers only: the main lab tests this offer applies to (card E). */
+  tests?: LabOfferTest[];
 };
 
 // Offers running now, biggest discount first. The list is fetched on each visit, so an offer that has ended
@@ -71,6 +74,18 @@ export function ActiveOffers() {
               </h2>
               <p className="text-sm text-muted-foreground">{locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}</p>
               <p className="text-xs text-muted-foreground">{t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}</p>
+              {/* Lab offers list their main tests with the old and new price, and book from here (card E, D-309). */}
+              {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <LabOfferTestPrices tests={offer.tests} />
+                  <div>
+                    <LabOfferBook
+                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                      tests={offer.tests}
+                    />
+                  </div>
+                </div>
+              )}
               {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
               {isBookableOffer(offer.targetType) && (
                 <div className="mt-auto">

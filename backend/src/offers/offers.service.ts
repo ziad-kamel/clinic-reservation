@@ -24,6 +24,7 @@ import {
   type OfferStatus,
   type OfferTargetType,
 } from './offer.rules';
+import { offerForTest, type LabOffer } from '../lab/lab.rules';
 import { OFFER_IMAGE_STORE, type OfferImageStore } from './offer-image-store';
 import type { OfferFieldsDto } from './dto/offer.dto';
 
@@ -105,15 +106,37 @@ export class OffersService {
    * The offers patients see now: starts_at <= now < ends_at and not removed (FR-O3). Ended and removed offers
    * drop out by themselves, since the time is checked on every request (FR-O4). Biggest discount first.
    */
+  /**
+   * Offers running now. A lab offer also lists the main lab tests it applies to (card E, D-309): each main test is
+   * listed under the one offer that applies to it, and its price after that offer.
+   */
   async listActive(clinicId: string, now = new Date()) {
     const rows = await this.prisma.offer.findMany({
       where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
       select: OFFER_SELECT,
       orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
     });
+    const labOffers: LabOffer[] = rows
+      .filter((row) => row.targetType === 'lab_test')
+      .map((row) => ({
+        id: row.id,
+        titleAr: row.titleAr,
+        titleEn: row.titleEn,
+        endsAt: row.endsAt,
+        discountPercent: Number(row.discountPercent.toString()),
+        allLabTests: row.allLabTests,
+        labTestIds: row.labTests.map((link) => link.labTestId),
+      }));
+    const mainTests = labOffers.length
+      ? await this.prisma.labTest.findMany({
+          where: { clinicId, active: true, isMain: true },
+          orderBy: { nameEn: 'asc' },
+          select: { id: true, nameAr: true, nameEn: true, price: true },
+        })
+      : [];
     return rows.map((row) => {
       const dto = this.toDto(row, now);
-      return {
+      const base = {
         id: dto.id,
         targetType: dto.targetType,
         titleAr: dto.titleAr,
@@ -124,6 +147,20 @@ export class OffersService {
         discountPercent: dto.discountPercent,
         endsAt: dto.endsAt,
       };
+      if (row.targetType !== 'lab_test') return base;
+      const tests = mainTests
+        .filter((test) => offerForTest(labOffers, test.id)?.id === row.id)
+        .map((test) => {
+          const price = Number(test.price);
+          return {
+            id: test.id,
+            nameAr: test.nameAr,
+            nameEn: test.nameEn,
+            price,
+            finalPrice: Math.round(price * (1 - dto.discountPercent / 100) * 100) / 100,
+          };
+        });
+      return { ...base, tests };
     });
   }
 

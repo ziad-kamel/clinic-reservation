@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
-import { LabBookingPanel } from './lab-booking-panel';
 import { HeroFigure, HeroHeartPulse } from './hero-figure';
 import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
@@ -33,11 +32,6 @@ export function LandingPage() {
       </div>
 
       <OfferCarousel />
-
-      <section aria-labelledby="home-lab" className="flex flex-col gap-4">
-        <SectionHeading id="home-lab" title={t('sectionLab')} />
-        <LabBookingPanel />
-      </section>
 
       <section aria-labelledby="home-doctors" className="flex flex-col gap-4">
         <SectionHeading id="home-doctors" title={t('sectionDoctors')} />

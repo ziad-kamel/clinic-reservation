@@ -15,6 +15,7 @@ import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
+import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -26,29 +27,93 @@ type ActiveOffer = {
   imageUrl: string | null;
   discountPercent: number;
   endsAt: string;
+  /** Lab offers only: the main lab tests this offer applies to (card E). */
+  tests?: LabOfferTest[];
 };
 
-// Interval between offers, in milliseconds. Ziad asked for 5 to 10 seconds (D-209).
+// The offers sit in at most two boxes (D-310): 4 offers give 2 per box, 3 give 2 and 1, 2 give 1 per box, 1 fills one box.
+export function groupOffersIntoBoxes<T>(items: T[]): T[][] {
+  if (items.length === 0) return [];
+  const boxCount = Math.min(2, items.length);
+  const size = Math.ceil(items.length / boxCount);
+  const boxes: T[][] = [];
+  for (let i = 0; i < items.length; i += size) boxes.push(items.slice(i, i + size));
+  return boxes;
+}
+
+// Interval between offers inside a box, in milliseconds. Ziad asked for 5 to 10 seconds (D-209).
 const ROTATE_MS = 7000;
 
-// Active offers only (the API returns running offers), one at a time, repeating.
-// Built on the shadcn carousel (embla): arrows, dots and the timed rotation all drive the same embla instance.
-export function OfferCarousel() {
-  const t = useTranslations('offers');
-  const tLanding = useTranslations('landing');
-  const locale = useLocale();
-  const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
+type CardProps = {
+  offer: ActiveOffer;
+  t: ReturnType<typeof useTranslations<'offers'>>;
+  locale: string;
+  endsFormat: Intl.DateTimeFormat;
+};
+
+// One offer card. Lab offers list their main tests with both prices and a Book button (card E, D-309).
+function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
+  const title = locale === 'ar' ? offer.titleAr : offer.titleEn;
+  return (
+    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:flex-row sm:min-h-[10rem]">
+      {offer.imageUrl && (
+        <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-auto sm:w-36">
+          {/* The image comes from the public bucket, so a plain img tag is enough. */}
+          <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+              {t('percentOff', { percent: offer.discountPercent })}
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              {t(`types.${offer.targetType}`)}
+            </span>
+          </div>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}
+          </span>
+        </div>
+        <h2 className="text-base font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">
+          {locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}
+        </p>
+        {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <LabOfferTestPrices tests={offer.tests} />
+            <div>
+              <LabOfferBook offerTitle={title} tests={offer.tests} />
+            </div>
+          </div>
+        )}
+        {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
+        {isBookableOffer(offer.targetType) && (
+          <div className="mt-auto">
+            <Button asChild size="sm">
+              <Link href="/doctors">{t('bookNow')}</Link>
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// One square box with its own carousel of its share of the offers (D-311). It slides with the same embla carousel
+// as before: arrows, dots, a smooth slide, and it turns on its own every ROTATE_MS.
+function OfferBox({
+  offers,
+  t,
+  locale,
+  endsFormat,
+}: Omit<CardProps, 'offer'> & { offers: ActiveOffer[] }) {
   const [api, setApi] = useState<CarouselApi>();
   const [index, setIndex] = useState(0);
+  const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
-  useEffect(() => {
-    if (!CLINIC_ID) return;
-    apiFetch<ActiveOffer[]>(`/offers/active?clinicId=${CLINIC_ID}`)
-      .then(setOffers)
-      .catch(() => setOffers([]));
-  }, []);
-
-  // Track the visible slide so the dots follow both the timer and the arrows.
+  // Track the visible offer so the dots follow both the timer and the arrows.
   useEffect(() => {
     if (!api) return;
     const onSelect = () => setIndex(api.selectedScrollSnap());
@@ -61,75 +126,23 @@ export function OfferCarousel() {
     };
   }, [api]);
 
-  // Timed rotation: move to the next offer, and go back to the first one after the last.
+  // Timed rotation inside the box: next offer, and back to the first after the last.
   useEffect(() => {
-    if (!api || !offers || offers.length < 2) return;
+    if (!api || offers.length < 2) return;
     const timer = window.setInterval(() => {
       if (api.canScrollNext()) api.scrollNext();
       else api.scrollTo(0);
     }, ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [api, offers]);
-
-  if (!offers || offers.length === 0) return null;
-
-  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    hour12: true,
-  });
-  const direction = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [api, offers.length]);
 
   return (
-    <section aria-labelledby="home-offers" className="flex flex-col gap-4">
-      <SectionHeading id="home-offers" title={tLanding('sectionOffers')} />
+    <div className="flex h-full flex-col rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
       <Carousel setApi={setApi} opts={{ direction, align: 'start' }} className="w-full">
         <CarouselContent>
           {offers.map((offer) => (
             <CarouselItem key={offer.id}>
-              {/* Desktop: a fixed-height row with the image scaled to its frame. Mobile: the card grows with its text,
-                  so nothing is cut off. */}
-              <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:h-40 sm:flex-row">
-                {offer.imageUrl && (
-                  <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-full sm:w-44">
-                    {/* The image comes from the public bucket, so a plain img tag is enough. */}
-                    <img
-                      src={offer.imageUrl}
-                      alt=""
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                )}
-                <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-                        {t('percentOff', { percent: offer.discountPercent })}
-                      </span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {t(`types.${offer.targetType}`)}
-                      </span>
-                    </div>
-                    <span className="shrink-0 truncate text-xs text-muted-foreground">
-                      {t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}
-                    </span>
-                  </div>
-                  <h2 className="truncate text-base font-semibold">
-                    {locale === 'ar' ? offer.titleAr : offer.titleEn}
-                  </h2>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}
-                  </p>
-                  {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
-                  {isBookableOffer(offer.targetType) && (
-                    <div className="mt-auto">
-                      <Button asChild size="sm">
-                        <Link href="/doctors">{t('bookNow')}</Link>
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <OfferCard offer={offer} t={t} locale={locale} endsFormat={endsFormat} />
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -141,9 +154,9 @@ export function OfferCarousel() {
           >
             <CarouselPrevious aria-label={t('previous')} className="size-9" />
             <div className="flex gap-2">
-              {offers.map((o, i) => (
+              {offers.map((offer, i) => (
                 <button
-                  key={o.id}
+                  key={offer.id}
                   type="button"
                   aria-label={`${i + 1} / ${offers.length}`}
                   aria-current={i === index}
@@ -156,6 +169,52 @@ export function OfferCarousel() {
           </div>
         )}
       </Carousel>
+    </div>
+  );
+}
+
+// Active offers only (the API returns running offers). Two square boxes side by side; each box is its own small carousel
+// of its share of the offers (D-310). One offer fills one box.
+export function OfferCarousel() {
+  const t = useTranslations('offers');
+  const tLanding = useTranslations('landing');
+  const locale = useLocale();
+  const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
+
+  useEffect(() => {
+    if (!CLINIC_ID) return;
+    apiFetch<ActiveOffer[]>(`/offers/active?clinicId=${CLINIC_ID}`)
+      .then(setOffers)
+      .catch(() => setOffers([]));
+  }, []);
+
+  if (!offers || offers.length === 0) return null;
+
+  const endsFormat = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: true,
+  });
+  const boxes = groupOffersIntoBoxes(offers);
+
+  return (
+    <section aria-labelledby="home-offers" className="flex flex-col gap-4">
+      <SectionHeading id="home-offers" title={tLanding('sectionOffers')} />
+      {/* Phones: one carousel with every offer (Ziad, 17 Dec). Wider screens: the split into two boxes (D-311). */}
+      <div className="sm:hidden">
+        <OfferBox offers={offers} t={t} locale={locale} endsFormat={endsFormat} />
+      </div>
+      <div className={`hidden gap-4 sm:grid ${boxes.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+        {boxes.map((box, boxIndex) => (
+          <OfferBox
+            key={box.map((offer) => offer.id).join('-') || `box-${boxIndex}`}
+            offers={box}
+            t={t}
+            locale={locale}
+            endsFormat={endsFormat}
+          />
+        ))}
+      </div>
     </section>
   );
 }
