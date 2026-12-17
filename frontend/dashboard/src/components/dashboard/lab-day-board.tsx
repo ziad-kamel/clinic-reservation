@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { apiFetch } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 type DayItem = {
   id: string;
@@ -20,6 +21,12 @@ type DayResponse = { date: string; items: DayItem[] };
 type StatusFilter = 'all' | 'waiting' | 'confirmed';
 
 const PAGE_SIZE = 10;
+
+// The same colors as the front desk Day board (amber for waiting, like pending; green for confirmed).
+const STATUS_STYLE: Record<DayItem['status'], string> = {
+  waiting: 'bg-amber-100 text-amber-900',
+  confirmed: 'bg-emerald-100 text-emerald-900',
+};
 
 /** Today's date as the browser sees it, YYYY-MM-DD. */
 function todayString(): string {
@@ -155,7 +162,11 @@ export function LabDayBoard() {
                     <TableCell dir="ltr" className="whitespace-nowrap">
                       {timeFormat.format(new Date(item.createdAt))}
                     </TableCell>
-                    <TableCell>{t(`status.${item.status}`)}</TableCell>
+                    <TableCell>
+                      <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
+                        {t(`status.${item.status}`)}
+                      </span>
+                    </TableCell>
                     <TableCell>
                       {item.confirmable ? (
                         <Button
