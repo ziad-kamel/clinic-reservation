@@ -57,31 +57,31 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:flex-row sm:min-h-[10rem]">
       {offer.imageUrl && (
-        <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-auto sm:w-36">
+        <div className="relative flex h-20 w-full shrink-0 items-center justify-center bg-muted p-2 sm:h-auto sm:w-36 sm:p-3">
           {/* The image comes from the public bucket, so a plain img tag is enough. */}
           <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
         </div>
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3 text-sm sm:gap-1.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground sm:px-2.5 sm:text-xs">
               {t('percentOff', { percent: offer.discountPercent })}
             </span>
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-[11px] text-muted-foreground sm:text-xs">
               {t(`types.${offer.targetType}`)}
             </span>
           </div>
-          <span className="shrink-0 text-xs text-muted-foreground">
+          <span className="shrink-0 text-[11px] text-muted-foreground sm:text-xs">
             {t('endsAt', { when: endsFormat.format(new Date(offer.endsAt)) })}
           </span>
         </div>
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-sm font-semibold sm:text-base">{title}</h2>
+        <p className="text-xs text-muted-foreground sm:text-sm">
           {locale === 'ar' ? offer.descriptionAr : offer.descriptionEn}
         </p>
         {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 text-xs sm:text-sm">
             <LabOfferTestPrices tests={offer.tests} />
             <div>
               <LabOfferBook offerTitle={title} tests={offer.tests} />

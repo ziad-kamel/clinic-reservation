@@ -48,11 +48,11 @@ export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
     [locale],
   );
   return (
-    <ul className="flex flex-col gap-1 text-sm">
+    <ul className="flex flex-col gap-1 text-xs sm:text-sm">
       {tests.map((test) => (
-        <li key={test.id} className="flex items-baseline justify-between gap-3">
-          <span className="truncate">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
-          <span className="flex shrink-0 items-baseline gap-2">
+        <li key={test.id} className="flex items-baseline justify-between gap-2 sm:gap-3">
+          <span className="min-w-0 break-words">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
+          <span className="flex shrink-0 items-baseline gap-1.5 sm:gap-2">
             <span className="text-xs text-muted-foreground line-through">
               {money.format(test.price)}
             </span>
