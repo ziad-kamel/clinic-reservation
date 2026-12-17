@@ -27,7 +27,7 @@ export class DoctorBrowseService {
           consultationPrice: true,
           slotMinutes: true,
           photoPath: true,
-          specialty: { select: { id: true, nameAr: true, nameEn: true } },
+          specialty: { select: { id: true, nameAr: true, nameEn: true, emoji: true } },
           user: { select: { fullName: true } },
           // Weekly working windows, shown on the card (clinic local time, weekday 0 = Sunday).
           schedules: {

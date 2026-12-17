@@ -4,7 +4,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import type { SpecialtyDto } from './dto/specialty.dto';
 
-const SPECIALTY_SELECT = { id: true, nameAr: true, nameEn: true } as const;
+const SPECIALTY_SELECT = { id: true, nameAr: true, nameEn: true, emoji: true } as const;
 
 @Injectable()
 export class SpecialtiesService {
@@ -34,9 +34,11 @@ export class SpecialtiesService {
 
   async update(actor: AuthUser, id: string, dto: SpecialtyDto) {
     await this.findOwn(actor, id);
-    const names = this.clean(dto);
+    const { emoji, ...names } = this.clean(dto);
     await this.ensureNameFree(actor.clinicId, names.nameEn, id);
-    const specialty = await this.prisma.specialty.update({ where: { id }, data: names, select: SPECIALTY_SELECT });
+    // Leaving emoji out of the request keeps the current one; null clears it.
+    const data = dto.emoji === undefined ? names : { ...names, emoji };
+    const specialty = await this.prisma.specialty.update({ where: { id }, data, select: SPECIALTY_SELECT });
     await this.audit.record(actor, 'update', 'specialties', id);
     return specialty;
   }
@@ -69,7 +71,7 @@ export class SpecialtiesService {
     }
   }
 
-  private clean(dto: SpecialtyDto): { nameAr: string; nameEn: string } {
-    return { nameAr: dto.nameAr.trim(), nameEn: dto.nameEn.trim() };
+  private clean(dto: SpecialtyDto): { nameAr: string; nameEn: string; emoji: string | null } {
+    return { nameAr: dto.nameAr.trim(), nameEn: dto.nameEn.trim(), emoji: dto.emoji?.trim() || null };
   }
 }

@@ -19,4 +19,21 @@ describe('SpecialtyDto validation', () => {
     expect(await validate(build({ nameEn: 'a'.repeat(120) }))).toHaveLength(0);
     expect((await validate(build({ nameEn: 'a'.repeat(121) }))).length).toBeGreaterThan(0);
   });
+
+  it('treats the emoji as optional', async () => {
+    expect(await validate(build({}))).toHaveLength(0);
+    expect(await validate(build({ emoji: null }))).toHaveLength(0);
+  });
+
+  it('accepts one emoji, including variation selectors, skin tones and joined emoji', async () => {
+    for (const emoji of ['🦷', '❤️', '👁️', '👍🏽', '👨‍👩‍👧']) {
+      expect(await validate(build({ emoji }))).toHaveLength(0);
+    }
+  });
+
+  it('rejects text, empty strings and more than one emoji', async () => {
+    for (const emoji of ['', 'dentist', '🦷🦷', '🦷 tooth', '1']) {
+      expect((await validate(build({ emoji }))).length).toBeGreaterThan(0);
+    }
+  });
 });
