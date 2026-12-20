@@ -85,6 +85,27 @@
       "scoreHint": "The score is kept for this visit only. It resets when you reload the page.",
       "settingsHint": "Changing the mode or who starts begins a new game and clears the score."
     },
+    "memoryGame": {
+      "title": "Memory",
+      "intro": "Flip two cards at a time and find every matching pair.",
+      "level": "Level",
+      "easy": "Easy",
+      "hard": "Hard",
+      "levelHint": "Easy is 16 cards. Hard is 36 cards. Choosing a level starts a new game.",
+      "newGame": "New game",
+      "moves": "Moves",
+      "pairs": "Pairs",
+      "loading": "Setting up the cards…",
+      "pickFirst": "Pick a card to flip it.",
+      "pickSecond": "Pick a second card to look for its match.",
+      "match": "A match! Those two stay face up.",
+      "noMatch": "Not a match. They turn back when you pick the next card.",
+      "solved": "Solved in {moves} moves. Well done!",
+      "card": "Card {n}, face down",
+      "faceUp": "Card {n}, {picture}",
+      "howTo": "Pick one card, then a second one. If they show the same picture they stay face up. Find all the pairs in as few moves as you can. A move is two cards picked.",
+      "back": "Back to games"
+    },
     "sudoku": {
       "title": "Sudoku",
       "intro": "Fill the grid so every row, column and 3 by 3 box holds the numbers 1 to 9.",
