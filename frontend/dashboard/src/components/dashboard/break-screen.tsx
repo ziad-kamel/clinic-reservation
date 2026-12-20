@@ -4,10 +4,12 @@ import { useTranslations } from 'next-intl';
 import { Brain, Gamepad2, Grid3x3, Hash, Puzzle, type LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { SectionTitle } from '@/components/dashboard/section-title';
+import { Link } from '@/i18n/navigation';
 
-// The games on the break page. Each one is a placeholder for now: its card says "Coming soon" and does not open anything.
-const GAMES: ReadonlyArray<{ key: 'xo' | 'sudoku' | 'memory' | 'game2048'; icon: LucideIcon }> = [
-  { key: 'xo', icon: Grid3x3 },
+// The games on the break page. XO is live (card 131) and opens its own page. The others are placeholders:
+// their card says "Coming soon" and does not open anything yet.
+const GAMES: ReadonlyArray<{ key: 'xo' | 'sudoku' | 'memory' | 'game2048'; icon: LucideIcon; href?: string }> = [
+  { key: 'xo', icon: Grid3x3, href: '/break/xo' },
   { key: 'sudoku', icon: Hash },
   { key: 'memory', icon: Brain },
   { key: 'game2048', icon: Puzzle },
@@ -27,21 +29,32 @@ export function BreakScreen() {
       </div>
 
       <ul className="grid grid-cols-2 gap-4">
-        {GAMES.map(({ key, icon: Icon }) => {
+        {GAMES.map(({ key, icon: Icon, href }) => {
           const name = t(`break.games.${key}`);
-          return (
-            <li key={key}>
-              <Card className="h-full justify-between">
-                <div className="flex items-center gap-3 px-6">
-                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
-                    <Icon className="size-5" />
-                  </span>
-                  <h2 className="text-lg font-semibold text-navy">{name}</h2>
-                </div>
+          const tile = (
+            <Card className="h-full justify-between">
+              <div className="flex items-center gap-3 px-6">
+                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <h2 className="text-lg font-semibold text-navy">{name}</h2>
+              </div>
+              {href ? null : (
                 <div className="px-6">
                   <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{t('soon')}</span>
                 </div>
-              </Card>
+              )}
+            </Card>
+          );
+          return (
+            <li key={key}>
+              {href ? (
+                <Link href={href} className="block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  {tile}
+                </Link>
+              ) : (
+                tile
+              )}
             </li>
           );
         })}
