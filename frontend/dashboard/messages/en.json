@@ -106,6 +106,20 @@
       "howTo": "Pick one card, then a second one. If they show the same picture they stay face up. Find all the pairs in as few moves as you can. A move is two cards picked.",
       "back": "Back to games"
     },
+    "game2048": {
+      "title": "2048",
+      "intro": "Slide the tiles to join equal numbers and reach 2048.",
+      "score": "Score",
+      "best": "Best",
+      "newGame": "New game",
+      "hint": "Use the arrow keys, or swipe on the board.",
+      "reached": "You reached 2048! Keep going if you like, or start a new game.",
+      "gameOver": "No moves left. Game over. Start a new game to try again.",
+      "board": "2048 board, score {score}",
+      "howTo": "Slide all the tiles up, down, left or right. Two equal tiles that meet merge into one with double the number. A new tile appears after each move. The best score is saved on this device only.",
+      "back": "Back to games",
+      "loading": "Setting up the board…"
+    },
     "sudoku": {
       "title": "Sudoku",
       "intro": "Fill the grid so every row, column and 3 by 3 box holds the numbers 1 to 9.",
