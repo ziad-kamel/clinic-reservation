@@ -991,6 +991,11 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Migration `20261217110000_lab_booking_confirm` adds `lab_bookings.confirmed_at` and `confirmed_by_user_id`, and marks existing bookings as confirmed. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
 - Checks: backend type check, lint and lab tests pass (123 tests in src/lab, including the new confirm and day list spec). Dashboard type check and lint pass. No browser run here.
 
+# 20 Dec 2026: rating dialog position on the doctors page (PR 200)
+
+- PR 200 (branch `claude/fix-rating-popup`, base `1.1`) merged into `1.1` by Ziad. On the patient doctors page the rating dialog could open mid-page and its dim backdrop covered only part of the page.
+- Cause: the page fade-in in `frontend/patient/src/app/globals.css` used fill mode "both", so the page wrapper kept a transform after the fade. A transform makes the wrapper the containing block for fixed elements. The fill mode is now "backwards". The fade and slide look the same.
+
 # 20 Dec 2026: Break page shell and game picker (card 130)
 
 - PR 201 (branch `claude/break-page-shell`, cut from `1.1`, base `1.1`) merged into `1.1`. Trello card 130 marked complete.
@@ -1012,9 +1017,28 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 
 # 20 Dec 2026: Sudoku on the break page (card 132)
 
-- Branch `claude/sudoku-game`, cut from `1.1`, PR into `1.1`. The Sudoku card on the break page now opens `/break/sudoku` instead of "Coming soon": easy and medium puzzles, a new-puzzle button, a check button and a hint button. Decisions D-320 to D-322. Ziad asked, on the PR, for wrong numbers to show as they are typed (D-322), so the first version's check-only marking changed before merge.
+- Branch `claude/sudoku-game`, cut from `1.1`, PR into `1.1`. The Sudoku card on the break page now opens `/break/sudoku` instead of "Coming soon": easy and medium puzzles, a new-puzzle button, a check button and a hint button. Decisions D-320 to D-322. Ziad asked for wrong numbers to show as they are typed (D-322), so the first version's check-only marking changed before merge.
 - Puzzles are made in the browser (plain JS, no libraries, no server calls, about 2 ms each in a test run). Easy has about 41 clues, medium about 31. Every puzzle was checked to have exactly one answer.
 - Keyboard: type 1 to 9, Backspace or Delete clears, arrow keys move.
 - Board redesign (Ziad, 20 Dec, same PR): larger squares, rounded frame, every other 3 by 3 box lightly tinted, a clearer selected square. Behaviour unchanged. No motion. Single player. No timer and no motion, so nothing runs while the tab is hidden.
 - Arabic (default, right to left) and English labels. The Arabic labels are Claude's draft, to check with Ziad. The grid stays left to right in both languages.
 - Checks: dashboard type check, lint and `next build` pass. Logic checked with a script (clue counts, uniqueness of 15 puzzles, valid solutions). The page was run in headless Chromium with the API stubbed: typing, arrows, check, hint, levels, solve, no console errors, English and Arabic screens.
+
+# 20 Dec 2026: Memory cards, 2048, light-load rules and polish (cards 133 to 136)
+
+- Memory cards (card 133, PR 205, branch `claude/memory-game`): flip and match on Easy (4 by 4) and Hard (6 by 6), with a move counter. No timer and no motion. Route `/break/memory`. Merged into `1.1`, Trello card complete.
+- 2048 (card 134, PR 206, branch `claude/2048-game`): arrow keys and swipe. The best score is kept in the browser. Tiles change at once, no animation. Merged into `1.1`, Trello card complete.
+- Light-load rules (card 135, PR 207, branch `claude/break-light-load`): the XO computer move pauses while the tab is hidden. The game links do not prefetch, so a game's code loads only when it is opened. Merged into `1.1`, Trello card complete. The card's first description claimed a browser performance profile that had not been run; the card was corrected on 20 Dec.
+- Polish (card 136, PR 208, branch `claude/break-polish`): on phones the break tiles stack the icon above the name, and the Sudoku number pad fits the card. Merged into `1.1`, Trello card complete.
+
+# 20 Dec 2026: Break page limited to the staff role (PR 209, D-323)
+
+- PR 209 (branch `claude/break-staff-only`, base `1.1`) merged into `1.1` by Ziad. The Break item and its four games show for the staff role only. Manager, marketer, doctor, lab and super admin get no Break link, and the Break URLs send them home.
+- The role check is in `frontend/dashboard/src/lib/roles.ts`. No backend change, since the games run in the browser.
+
+# 20 Dec 2026: open items (not decided)
+
+- A performance profile of the break games on a real staff desk machine has not been run. Ziad to run it.
+- The Arabic labels for the break page and the four games are Claude's draft. Ziad to check.
+- The staff sidebar is a fixed 256 px column on phones on every staff page. It is the shared shell and was not changed. Ask Ziad before changing it.
+- Two images Ziad sent earlier had no text. Nothing was done with them.
