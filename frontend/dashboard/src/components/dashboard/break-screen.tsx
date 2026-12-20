@@ -6,11 +6,11 @@ import { Card } from '@/components/ui/card';
 import { SectionTitle } from '@/components/dashboard/section-title';
 import { Link } from '@/i18n/navigation';
 
-// The games on the break page. XO is live (card 131) and opens its own page. The others are placeholders:
+// The games on the break page. XO (card 131) and Sudoku (card 132) are live and open their own pages. The others are placeholders:
 // their card says "Coming soon" and does not open anything yet.
 const GAMES: ReadonlyArray<{ key: 'xo' | 'sudoku' | 'memory' | 'game2048'; icon: LucideIcon; href?: string }> = [
   { key: 'xo', icon: Grid3x3, href: '/break/xo' },
-  { key: 'sudoku', icon: Hash },
+  { key: 'sudoku', icon: Hash, href: '/break/sudoku' },
   { key: 'memory', icon: Brain },
   { key: 'game2048', icon: Puzzle },
 ];

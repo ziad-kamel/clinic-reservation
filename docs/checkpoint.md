@@ -1009,3 +1009,11 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Checks: dashboard type check, lint and `next build` pass. A 20,000-game simulation against a random player showed the computer never misses a win or a block, and every game ends. No browser run here.
 - 20 Dec follow-up (Ziad): two-player mode on the same device, and a "Who starts" control (you or the computer in computer mode; X or O in two-player mode). Changing mode or starter starts a new game and clears the score (D-318).
 - When the computer starts, the human can only draw. Ziad chose to leave it as is (D-319).
+
+# 20 Dec 2026: Sudoku on the break page (card 132)
+
+- Branch `claude/sudoku-game`, cut from `1.1`, PR into `1.1`. The Sudoku card on the break page now opens `/break/sudoku` instead of "Coming soon": easy and medium puzzles, a new-puzzle button, a check button and a hint button. Decisions D-320 and D-321.
+- Puzzles are made in the browser (plain JS, no libraries, no server calls, about 2 ms each in a test run). Easy has about 41 clues, medium about 31. Every puzzle was checked to have exactly one answer.
+- Keyboard: type 1 to 9, Backspace or Delete clears, arrow keys move. Single player. No timer and no motion, so nothing runs while the tab is hidden.
+- Arabic (default, right to left) and English labels. The Arabic labels are Claude's draft, to check with Ziad. The grid stays left to right in both languages.
+- Checks: dashboard type check, lint and `next build` pass. Logic checked with a script (clue counts, uniqueness of 15 puzzles, valid solutions). The page was run in headless Chromium with the API stubbed: typing, arrows, check, hint, levels, solve, no console errors, English and Arabic screens.
