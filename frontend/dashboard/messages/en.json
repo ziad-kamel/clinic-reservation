@@ -46,7 +46,18 @@
     "lab": "Laboratory",
     "labBooking": "Lab tests",
     "paychecks": "Paychecks",
-    "moneyOut": "Money out"
+    "moneyOut": "Money out",
+    "break": "Break"
+  },
+  "break": {
+    "title": "Break",
+    "intro": "Pick a game for a short break.",
+    "games": {
+      "xo": "XO",
+      "sudoku": "Sudoku",
+      "memory": "Memory",
+      "game2048": "2048"
+    }
   },
   "soon": "Coming soon",
   "roles": {
