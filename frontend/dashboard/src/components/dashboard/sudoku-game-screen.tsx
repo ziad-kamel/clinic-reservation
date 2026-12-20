@@ -167,7 +167,7 @@ export function SudokuGameScreen() {
             {status}
           </p>
 
-          <div dir="ltr" className="grid grid-cols-9 rounded-sm border-2 border-navy bg-card">
+          <div dir="ltr" className="grid grid-cols-9 overflow-hidden rounded-2xl border-2 border-navy bg-card shadow-sm">
             {Array.from({ length: 81 }, (_, i) => {
               const row = rowOf(i);
               const col = colOf(i);
@@ -182,15 +182,18 @@ export function SudokuGameScreen() {
               const borderRight = col % 3 === 2 && col < 8 ? 'border-r-2 border-navy' : 'border-r border-border';
               const borderBottom = row % 3 === 2 && row < 8 ? 'border-b-2 border-navy' : 'border-b border-border';
 
-              let background = 'bg-card';
+              // Every other 3 by 3 box gets a soft tint, so the boxes read at a glance.
+              const boxTint = (Math.floor(row / 3) + Math.floor(col / 3)) % 2 === 1 ? 'bg-muted/60' : 'bg-card';
+
+              let background = boxTint;
               if (isWrong) {
                 background = 'bg-destructive/10';
               } else if (isSelected) {
-                background = 'bg-primary/25';
+                background = 'bg-primary/25 ring-2 ring-inset ring-primary';
               } else if (sameDigit) {
                 background = 'bg-accent';
               } else if (related) {
-                background = 'bg-muted';
+                background = 'bg-accent/50';
               }
 
               // Correct entries are teal, wrong entries red, and the puzzle's own numbers navy and bold.
@@ -208,7 +211,7 @@ export function SudokuGameScreen() {
                   onClick={() => setSelected(i)}
                   aria-label={t('square', { row: row + 1, col: col + 1 })}
                   aria-pressed={isSelected}
-                  className={`flex size-9 items-center justify-center text-lg sm:size-10 sm:text-xl ${borderRight} ${borderBottom} ${background} ${text}`}
+                  className={`flex size-10 items-center justify-center text-xl sm:size-12 sm:text-2xl ${borderRight} ${borderBottom} ${background} ${text}`}
                 >
                   {value !== 0 ? value : ''}
                 </button>
@@ -216,7 +219,7 @@ export function SudokuGameScreen() {
             })}
           </div>
 
-          <div className="grid w-full grid-cols-5 gap-2 px-6">
+          <div className="grid w-[22.5rem] grid-cols-5 gap-2 sm:w-[27rem]">
             {DIGITS.map((d) => (
               <Button key={d} type="button" variant="outline" disabled={!canType} onClick={() => writeValue(d)} aria-label={t('digit', { n: d })}>
                 {d}
