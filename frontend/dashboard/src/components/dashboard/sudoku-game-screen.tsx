@@ -33,8 +33,10 @@ export function SudokuGameScreen() {
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [board, setBoard] = useState<Board>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [wrong, setWrong] = useState<number[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
+
+  // Wrong squares are worked out from the board on every change, so a wrong number turns red as soon as it is typed.
+  const wrong = puzzle === null ? [] : wrongSquares(board, puzzle.solution);
 
   // The first puzzle is made after the page opens (not during server rendering), so the screen stays the same on both sides.
   useEffect(() => {
@@ -53,7 +55,6 @@ export function SudokuGameScreen() {
     setPuzzle({ givens: made.puzzle, solution: made.solution });
     setBoard(made.puzzle.slice());
     setSelected(null);
-    setWrong([]);
     setNotice(null);
   }
 
@@ -65,8 +66,6 @@ export function SudokuGameScreen() {
     const next = board.slice();
     next[selected] = value;
     setBoard(next);
-    // Any change clears the marks from the last check, so they never point at old entries.
-    setWrong([]);
     setNotice(null);
   }
 
@@ -74,9 +73,7 @@ export function SudokuGameScreen() {
     if (puzzle === null) {
       return;
     }
-    const bad = wrongSquares(board, puzzle.solution);
-    setWrong(bad);
-    setNotice(bad.length === 0 ? 'checkedOk' : 'checkedWrong');
+    setNotice(wrongSquares(board, puzzle.solution).length === 0 ? 'checkedOk' : 'checkedWrong');
   }
 
   // Fills one square with its answer: the selected one if it is empty or wrong, else the first one that is not right yet.
@@ -93,7 +90,6 @@ export function SudokuGameScreen() {
     next[target] = puzzle.solution[target];
     setBoard(next);
     setSelected(target);
-    setWrong((w) => w.filter((i) => i !== target));
     setNotice('hint');
   }
 
@@ -130,6 +126,8 @@ export function SudokuGameScreen() {
     // The listener is rebuilt when the board, selection, puzzle or solved state changes, so it always sees the latest values.
   }, [board, selected, puzzle, solved]);
 
+  const selectedWrong = selected !== null && wrong.includes(selected);
+
   let status: string;
   let statusTone = 'text-navy';
   if (puzzle === null) {
@@ -137,6 +135,9 @@ export function SudokuGameScreen() {
   } else if (solved) {
     status = t('solved');
     statusTone = 'bg-accent text-primary';
+  } else if (selectedWrong) {
+    status = t('notCorrect');
+    statusTone = 'bg-destructive/10 text-destructive';
   } else if (notice === 'checkedWrong') {
     status = t('checkedWrong');
     statusTone = 'bg-destructive/10 text-destructive';
@@ -182,7 +183,9 @@ export function SudokuGameScreen() {
               const borderBottom = row % 3 === 2 && row < 8 ? 'border-b-2 border-navy' : 'border-b border-border';
 
               let background = 'bg-card';
-              if (isSelected) {
+              if (isWrong) {
+                background = 'bg-destructive/10';
+              } else if (isSelected) {
                 background = 'bg-primary/25';
               } else if (sameDigit) {
                 background = 'bg-accent';
@@ -190,9 +193,10 @@ export function SudokuGameScreen() {
                 background = 'bg-muted';
               }
 
+              // Correct entries are teal, wrong entries red, and the puzzle's own numbers navy and bold.
               let text = 'text-primary';
               if (isWrong) {
-                text = 'text-destructive';
+                text = 'text-destructive font-bold';
               } else if (given) {
                 text = 'text-navy font-bold';
               }

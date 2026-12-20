@@ -104,7 +104,8 @@
       "checkedWrong": "Some numbers are wrong. They are marked in red.",
       "hintGiven": "Hint: that square now shows its number.",
       "solved": "Solved! Well done.",
-      "howTo": "Tap a square, then tap a number or type it. Check marks wrong numbers in red. Hint fills one square with its answer.",
+      "howTo": "Tap a square, then tap a number or type it. A correct number shows in teal. A wrong number turns red, and a message says it is not correct. Hint fills one square with its answer.",
+      "notCorrect": "That is not the correct number for this square.",
       "keysHint": "Keyboard: type 1 to 9, Backspace clears a square, and the arrow keys move the selection.",
       "back": "Back to games"
     }

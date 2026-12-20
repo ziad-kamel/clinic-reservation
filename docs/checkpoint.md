@@ -1012,7 +1012,7 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 
 # 20 Dec 2026: Sudoku on the break page (card 132)
 
-- Branch `claude/sudoku-game`, cut from `1.1`, PR into `1.1`. The Sudoku card on the break page now opens `/break/sudoku` instead of "Coming soon": easy and medium puzzles, a new-puzzle button, a check button and a hint button. Decisions D-320 and D-321.
+- Branch `claude/sudoku-game`, cut from `1.1`, PR into `1.1`. The Sudoku card on the break page now opens `/break/sudoku` instead of "Coming soon": easy and medium puzzles, a new-puzzle button, a check button and a hint button. Decisions D-320 to D-322. Ziad asked, on the PR, for wrong numbers to show as they are typed (D-322), so the first version's check-only marking changed before merge.
 - Puzzles are made in the browser (plain JS, no libraries, no server calls, about 2 ms each in a test run). Easy has about 41 clues, medium about 31. Every puzzle was checked to have exactly one answer.
 - Keyboard: type 1 to 9, Backspace or Delete clears, arrow keys move. Single player. No timer and no motion, so nothing runs while the tab is hidden.
 - Arabic (default, right to left) and English labels. The Arabic labels are Claude's draft, to check with Ziad. The grid stays left to right in both languages.
