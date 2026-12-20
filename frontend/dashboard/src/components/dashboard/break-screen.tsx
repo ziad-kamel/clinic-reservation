@@ -36,11 +36,11 @@ export function BreakScreen() {
               {/* prefetch={false}: a game's code loads only when its link is clicked, not while the break page is open. */}
               <Link href={href} prefetch={false} className="block h-full rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <Card className="h-full justify-between">
-                  <div className="flex items-center gap-3 px-6">
+                  <div className="flex min-w-0 flex-col items-start gap-3 px-4 sm:flex-row sm:items-center sm:px-6">
                     <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
                       <Icon className="size-5" />
                     </span>
-                    <h2 className="text-lg font-semibold text-navy">{name}</h2>
+                    <h2 className="min-w-0 text-lg font-semibold text-navy">{name}</h2>
                   </div>
                 </Card>
               </Link>
