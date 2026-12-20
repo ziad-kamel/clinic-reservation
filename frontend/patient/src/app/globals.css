@@ -201,8 +201,10 @@
   }
 }
 
+/* "backwards" (not "both"): with "both" the wrapper keeps a transform after the fade, which makes it the
+   containing block for fixed elements such as the rating dialog and its backdrop. */
 .page-enter {
-  animation: page-enter 320ms ease-out both;
+  animation: page-enter 320ms ease-out backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
