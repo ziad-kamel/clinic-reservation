@@ -21,10 +21,10 @@ import {
 import type { Response } from 'express';
 import {
   ACCESS_TOKEN_TTL_SECONDS,
-  REFRESH_COOKIE_PATH,
   REFRESH_TOKEN_TTL_MS,
   accessCookieName,
   refreshCookieName,
+  refreshCookiePath,
   sessionTypeOf,
 } from './auth.constants';
 import { AuthService, Session } from './auth.service';
@@ -157,7 +157,7 @@ export class AuthController {
       httpOnly: true,
       sameSite: 'lax',
       secure,
-      path: REFRESH_COOKIE_PATH,
+      path: this.refreshPath(),
       maxAge: REFRESH_TOKEN_TTL_MS,
     });
   }
@@ -169,8 +169,12 @@ export class AuthController {
       httpOnly: true,
       sameSite: 'lax',
       secure,
-      path: REFRESH_COOKIE_PATH,
+      path: this.refreshPath(),
     });
+  }
+
+  private refreshPath(): string {
+    return refreshCookiePath(this.config.get<string>('API_PATH_PREFIX') ?? '');
   }
 
   private isProduction(): boolean {
