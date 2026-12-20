@@ -164,6 +164,18 @@ export function XoGameScreen() {
     status = t('yourTurn');
   }
 
+  // Colour only, no motion (Ziad, 20 Dec): the banner takes a colour for each result.
+  let statusTone: string;
+  if (outcome === 'X') {
+    statusTone = 'bg-accent text-primary';
+  } else if (outcome === 'O') {
+    statusTone = 'bg-destructive/10 text-destructive';
+  } else if (outcome === 'draw') {
+    statusTone = 'bg-muted text-navy';
+  } else {
+    statusTone = 'text-navy';
+  }
+
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -175,7 +187,7 @@ export function XoGameScreen() {
 
       <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-center">
         <Card className="w-full max-w-sm items-center py-6">
-          <p aria-live="polite" className="min-h-6 text-lg font-semibold text-navy">
+          <p aria-live="polite" className={`min-h-10 rounded-xl px-4 py-2 text-lg font-semibold ${statusTone}`}>
             {status}
           </p>
 
