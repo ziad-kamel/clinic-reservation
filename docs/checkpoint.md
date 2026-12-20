@@ -990,3 +990,12 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - `GET /staff/lab-bookings?date=YYYY-MM-DD` and `POST /staff/lab-bookings/:id/confirm` (new). Online (patient) bookings start as "Waiting for confirmation" and the Confirm action confirms them. Desk and lab bookings are confirmed when made.
 - Migration `20261217110000_lab_booking_confirm` adds `lab_bookings.confirmed_at` and `confirmed_by_user_id`, and marks existing bookings as confirmed. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
 - Checks: backend type check, lint and lab tests pass (123 tests in src/lab, including the new confirm and day list spec). Dashboard type check and lint pass. No browser run here.
+
+# 20 Dec 2026: Break page shell and game picker (card 130)
+
+- PR 201 (branch `claude/break-page-shell`, cut from `1.1`, base `1.1`) merged into `1.1`. Trello card 130 marked complete.
+- Adds a Break item to the staff sidebar for every staff role (menu key `break`, route `/break`). The page has a title, an intro line and one card per game: XO, Sudoku, Memory and 2048. The game cards are placeholders with a "Coming soon" tag and open nothing yet.
+- Labels are in Arabic (default, right to left) and English. The Arabic game names are Claude's draft, to check with Ziad.
+- Ziad asked for the game cards in a 2 by 2 grid. That change is the second commit on the branch.
+- No animation library and no new motion. The patient site and the API are not touched.
+- Checks: dashboard type check, lint and `next build` pass. No browser run was done here.
