@@ -1036,9 +1036,9 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - PR 209 (branch `claude/break-staff-only`, base `1.1`) merged into `1.1` by Ziad. The Break item and its four games show for the staff role only. Manager, marketer, doctor, lab and super admin get no Break link, and the Break URLs send them home.
 - The role check is in `frontend/dashboard/src/lib/roles.ts`. No backend change, since the games run in the browser.
 
-# 20 Dec 2026: open items (not decided)
+# 20 Dec 2026: open items (closed)
 
-- A performance profile of the break games on a real staff desk machine has not been run. Ziad to run it.
-- The Arabic labels for the break page and the four games are Claude's draft. Ziad to check.
-- The staff sidebar is a fixed 256 px column on phones on every staff page. It is the shared shell and was not changed. Ask Ziad before changing it.
-- Two images Ziad sent earlier had no text. Nothing was done with them.
+- Done: the performance profile of the break games on a staff desk machine. Ziad ran it on 20 Dec 2026 and confirmed it is done. No figures are recorded here.
+- Closed: the Arabic labels for the break page and the four games. Ziad says they need no changes.
+- Closed: the staff sidebar on phones (fixed 256 px column on every staff page). Ziad says it is fine now. The shared shell was not changed.
+- Closed: the two images Ziad sent earlier. They need nothing, so no action is taken.
