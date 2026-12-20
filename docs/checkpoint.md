@@ -999,3 +999,11 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Ziad asked for the game cards in a 2 by 2 grid. That change is the second commit on the branch.
 - No animation library and no new motion. The patient site and the API are not touched.
 - Checks: dashboard type check, lint and `next build` pass. No browser run was done here.
+
+# 20 Dec 2026: XO game on the break page (card 131)
+
+- Branch `claude/xo-game`, cut from `1.1`, PR into `1.1`. The XO card on the break page now opens `/break/xo`: tic-tac-toe against the computer (you are X and go first; the computer is O).
+- Restart button, and win, loss and draw counts for this visit (they reset on reload). Arabic and English labels, Arabic default and right to left.
+- Plain React, no libraries, no server calls, no animation. The computer answers after 0.4 seconds. Decisions D-314 and D-315.
+- The computer is beatable with a fork, so losses can happen. Its strength is Claude's choice (D-314), to check with Ziad.
+- Checks: dashboard type check, lint and `next build` pass. A 20,000-game simulation against a random player showed the computer never misses a win or a block, and every game ends. No browser run here.

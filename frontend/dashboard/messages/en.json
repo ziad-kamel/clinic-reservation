@@ -57,6 +57,22 @@
       "sudoku": "Sudoku",
       "memory": "Memory",
       "game2048": "2048"
+    },
+    "xo": {
+      "title": "XO",
+      "intro": "You are X and the computer is O. You go first.",
+      "yourTurn": "Your turn.",
+      "computerTurn": "The computer is thinking…",
+      "youWin": "You win!",
+      "computerWins": "The computer wins.",
+      "draw": "It's a draw.",
+      "square": "Square {n}",
+      "restart": "Restart",
+      "back": "Back to games",
+      "wins": "Wins",
+      "losses": "Losses",
+      "draws": "Draws",
+      "scoreHint": "The score is kept for this visit only. It resets when you reload the page."
     }
   },
   "soon": "Coming soon",
