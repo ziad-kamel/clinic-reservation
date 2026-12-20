@@ -58,35 +58,56 @@ function emptyIndexes(board: Board, from: number[]): number[] {
   return from.filter((i) => board[i] === null);
 }
 
-// A square that gives `mark` three in a row, or null.
-function winningSquare(board: Board, mark: Mark): number | null {
-  for (const i of emptyIndexes(board, [0, 1, 2, 3, 4, 5, 6, 7, 8])) {
+const ALL_SQUARES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+// Empty squares where `mark` would complete three in a row on its next move.
+function winningSquares(board: Board, mark: Mark): number[] {
+  return emptyIndexes(board, ALL_SQUARES).filter((i) => {
     const next = board.slice();
     next[i] = mark;
-    if (winnerOf(next) === mark) {
-      return i;
-    }
-  }
-  return null;
+    return winnerOf(next) === mark;
+  });
+}
+
+// Empty squares where `mark` would leave two different winning squares: the other side can block only one.
+function forkSquares(board: Board, mark: Mark): number[] {
+  return emptyIndexes(board, ALL_SQUARES).filter((i) => {
+    const next = board.slice();
+    next[i] = mark;
+    return winningSquares(next, mark).length >= 2;
+  });
 }
 
 function pickRandom(squares: number[]): number {
   return squares[Math.floor(Math.random() * squares.length)];
 }
 
-// The computer (O): win if it can, else block the player's win, else take the centre,
-// else a random free corner, else a random free side. Easy to beat with a fork, so it can lose.
+// The computer (O), in this order: win; block the player's win; make a fork; block the player's fork;
+// take the centre; if the player holds a corner, take the opposite corner; a random free corner; a random free side.
+// Forks are how a sharp player beats it, so it can lose.
 function computerSquare(board: Board): number {
-  const win = winningSquare(board, 'O');
-  if (win !== null) {
-    return win;
+  const win = winningSquares(board, 'O');
+  if (win.length > 0) {
+    return win[0];
   }
-  const block = winningSquare(board, 'X');
-  if (block !== null) {
-    return block;
+  const block = winningSquares(board, 'X');
+  if (block.length > 0) {
+    return block[0];
+  }
+  const fork = forkSquares(board, 'O');
+  if (fork.length > 0) {
+    return pickRandom(fork);
+  }
+  const playerFork = forkSquares(board, 'X');
+  if (playerFork.length > 0) {
+    return pickRandom(playerFork);
   }
   if (board[CENTRE] === null) {
     return CENTRE;
+  }
+  const opposite = CORNERS.filter((c) => board[c] === 'X' && board[8 - c] === null);
+  if (opposite.length > 0) {
+    return 8 - opposite[0];
   }
   const corners = emptyIndexes(board, CORNERS);
   if (corners.length > 0) {
