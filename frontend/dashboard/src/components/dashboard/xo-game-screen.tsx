@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { SectionTitle } from '@/components/dashboard/section-title';
 import { Link } from '@/i18n/navigation';
 
-// XO (tic-tac-toe) against the computer, for the break page (card 131). The player is X and goes first.
+// XO (tic-tac-toe) for the break page (card 131). Two modes: against the computer, or two players on this device.
 // Plain React and plain JS: no libraries, no server calls, no motion. The score lives in this component,
 // so it is kept for this visit only and resets on reload.
 
@@ -16,6 +16,9 @@ type Mark = 'X' | 'O';
 type Cell = Mark | null;
 type Board = Cell[];
 type Outcome = Mark | 'draw' | null;
+type Mode = 'computer' | 'two';
+type Starter = 'you' | 'computer';
+type Score = { X: number; O: number; draws: number };
 
 const LINES: ReadonlyArray<readonly [number, number, number]> = [
   [0, 1, 2],
@@ -27,10 +30,16 @@ const LINES: ReadonlyArray<readonly [number, number, number]> = [
   [0, 4, 8],
   [2, 4, 6],
 ];
+const ALL_SQUARES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const CORNERS = [0, 2, 6, 8];
 const SIDES = [1, 3, 5, 7];
 const CENTRE = 4;
 const COMPUTER_DELAY_MS = 400;
+const NO_SCORE: Score = { X: 0, O: 0, draws: 0 };
+
+function other(mark: Mark): Mark {
+  return mark === 'X' ? 'O' : 'X';
+}
 
 function emptyBoard(): Board {
   return Array<Cell>(9).fill(null);
@@ -58,8 +67,6 @@ function emptyIndexes(board: Board, from: number[]): number[] {
   return from.filter((i) => board[i] === null);
 }
 
-const ALL_SQUARES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-
 // Empty squares where `mark` would complete three in a row on its next move.
 function winningSquares(board: Board, mark: Mark): number[] {
   return emptyIndexes(board, ALL_SQUARES).filter((i) => {
@@ -82,30 +89,31 @@ function pickRandom(squares: number[]): number {
   return squares[Math.floor(Math.random() * squares.length)];
 }
 
-// The computer (O), in this order: win; block the player's win; make a fork; block the player's fork;
-// take the centre; if the player holds a corner, take the opposite corner; a random free corner; a random free side.
-// Forks are how a sharp player beats it, so it can lose.
-function computerSquare(board: Board): number {
-  const win = winningSquares(board, 'O');
+// The computer plays `me`, in this order: win; block the other side's win; make a fork; block the other
+// side's fork; take the centre; if the other side holds a corner, take the opposite corner; a random free
+// corner; a random free side. A perfect player cannot force a win against it, but it can still lose by chance.
+function computerSquare(board: Board, me: Mark): number {
+  const foe = other(me);
+  const win = winningSquares(board, me);
   if (win.length > 0) {
     return win[0];
   }
-  const block = winningSquares(board, 'X');
+  const block = winningSquares(board, foe);
   if (block.length > 0) {
     return block[0];
   }
-  const fork = forkSquares(board, 'O');
+  const fork = forkSquares(board, me);
   if (fork.length > 0) {
     return pickRandom(fork);
   }
-  const playerFork = forkSquares(board, 'X');
-  if (playerFork.length > 0) {
-    return pickRandom(playerFork);
+  const foeFork = forkSquares(board, foe);
+  if (foeFork.length > 0) {
+    return pickRandom(foeFork);
   }
   if (board[CENTRE] === null) {
     return CENTRE;
   }
-  const opposite = CORNERS.filter((c) => board[c] === 'X' && board[8 - c] === null);
+  const opposite = CORNERS.filter((c) => board[c] === foe && board[8 - c] === null);
   if (opposite.length > 0) {
     return 8 - opposite[0];
   }
@@ -116,32 +124,35 @@ function computerSquare(board: Board): number {
   return pickRandom(emptyIndexes(board, SIDES));
 }
 
-type Score = { wins: number; losses: number; draws: number };
-
 // Adds a finished game to the score. A game still in progress (null) changes nothing.
 function addResult(score: Score, result: Outcome): Score {
   if (result === null) {
     return score;
   }
-  if (result === 'X') {
-    return { ...score, wins: score.wins + 1 };
+  if (result === 'draw') {
+    return { ...score, draws: score.draws + 1 };
   }
-  if (result === 'O') {
-    return { ...score, losses: score.losses + 1 };
-  }
-  return { ...score, draws: score.draws + 1 };
+  return { ...score, [result]: score[result] + 1 };
 }
 
 export function XoGameScreen() {
   const t = useTranslations('break.xo');
+  const [mode, setMode] = useState<Mode>('computer');
+  const [starter, setStarter] = useState<Starter>('you');
+  const [twoFirst, setTwoFirst] = useState<Mark>('X');
   const [board, setBoard] = useState<Board>(emptyBoard);
-  const [score, setScore] = useState<Score>({ wins: 0, losses: 0, draws: 0 });
+  const [score, setScore] = useState<Score>(NO_SCORE);
+
+  // Computer mode: X always moves first. If you start, you are X; if the computer starts, you are O.
+  // Two-player mode: the player you pick starts (X or O).
+  const firstMark: Mark = mode === 'computer' ? 'X' : twoFirst;
+  const humanMark: Mark = starter === 'you' ? 'X' : 'O';
+  const computerMark = other(humanMark);
 
   const outcome = outcomeOf(board);
-  const xCount = board.filter((cell) => cell === 'X').length;
-  const oCount = board.filter((cell) => cell === 'O').length;
-  // X always goes first, so the computer is due when X has one more mark than O and the game is still on.
-  const computerTurn = outcome === null && xCount > oCount;
+  const movesMade = board.filter((cell) => cell !== null).length;
+  const turn: Mark = movesMade % 2 === 0 ? firstMark : other(firstMark);
+  const computerTurn = mode === 'computer' && outcome === null && turn === computerMark;
 
   // The computer answers after a short pause, so the player can see the board before its move.
   useEffect(() => {
@@ -150,20 +161,20 @@ export function XoGameScreen() {
     }
     const timer = window.setTimeout(() => {
       const next = board.slice();
-      next[computerSquare(board)] = 'O';
+      next[computerSquare(board, computerMark)] = computerMark;
       setBoard(next);
       // Each finished game is counted once: this move is the one that ends it.
       setScore((s) => addResult(s, outcomeOf(next)));
     }, COMPUTER_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [computerTurn, board]);
+  }, [computerTurn, board, computerMark]);
 
   function playSquare(i: number) {
     if (outcome !== null || computerTurn || board[i] !== null) {
       return;
     }
     const next = board.slice();
-    next[i] = 'X';
+    next[i] = turn;
     setBoard(next);
     setScore((s) => addResult(s, outcomeOf(next)));
   }
@@ -172,30 +183,58 @@ export function XoGameScreen() {
     setBoard(emptyBoard());
   }
 
-  let status: string;
-  if (outcome === 'X') {
-    status = t('youWin');
-  } else if (outcome === 'O') {
-    status = t('computerWins');
-  } else if (outcome === 'draw') {
-    status = t('draw');
-  } else if (computerTurn) {
-    status = t('computerTurn');
-  } else {
-    status = t('yourTurn');
+  // Changing the mode or who starts starts a new game and clears the score, so the counts always match the players.
+  function startOver() {
+    setBoard(emptyBoard());
+    setScore(NO_SCORE);
   }
 
-  // Colour only, no motion (Ziad, 20 Dec): the banner takes a colour for each result.
+  function changeMode(next: Mode) {
+    if (next !== mode) {
+      setMode(next);
+      startOver();
+    }
+  }
+
+  function changeStarter(next: Starter) {
+    if (next !== starter) {
+      setStarter(next);
+      startOver();
+    }
+  }
+
+  function changeTwoFirst(next: Mark) {
+    if (next !== twoFirst) {
+      setTwoFirst(next);
+      startOver();
+    }
+  }
+
+  let status: string;
   let statusTone: string;
-  if (outcome === 'X') {
-    statusTone = 'bg-accent text-primary';
-  } else if (outcome === 'O') {
-    statusTone = 'bg-destructive/10 text-destructive';
-  } else if (outcome === 'draw') {
+  if (outcome === 'draw') {
+    status = t('draw');
     statusTone = 'bg-muted text-navy';
+  } else if (outcome !== null) {
+    if (mode === 'two') {
+      status = t('won', { mark: outcome });
+      statusTone = 'bg-accent text-primary';
+    } else if (outcome === humanMark) {
+      status = t('youWin');
+      statusTone = 'bg-accent text-primary';
+    } else {
+      status = t('computerWins');
+      statusTone = 'bg-destructive/10 text-destructive';
+    }
+  } else if (mode === 'computer') {
+    status = computerTurn ? t('computerTurn') : t('yourTurn');
+    statusTone = 'text-navy';
   } else {
+    status = t('turnOf', { mark: turn });
     statusTone = 'text-navy';
   }
+
+  const modeButton = (active: boolean) => (active ? 'default' : 'outline');
 
   return (
     <section className="flex flex-col gap-6">
@@ -236,23 +275,101 @@ export function XoGameScreen() {
           </Button>
         </Card>
 
-        <Card className="w-full max-w-sm gap-3 py-6">
-          <dl className="grid grid-cols-3 gap-3 px-6 text-center">
-            <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
-              <dt className="text-sm text-muted-foreground">{t('wins')}</dt>
-              <dd className="text-2xl font-bold text-primary">{score.wins}</dd>
+        <div className="flex w-full max-w-sm flex-col gap-6">
+          <Card className="gap-4 py-6">
+            <div className="flex flex-col gap-2 px-6">
+              <span className="text-sm font-semibold text-navy">{t('mode')}</span>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={modeButton(mode === 'computer')}
+                  aria-pressed={mode === 'computer'}
+                  onClick={() => changeMode('computer')}
+                >
+                  {t('modeComputer')}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={modeButton(mode === 'two')}
+                  aria-pressed={mode === 'two'}
+                  onClick={() => changeMode('two')}
+                >
+                  {t('modeTwo')}
+                </Button>
+              </div>
             </div>
-            <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
-              <dt className="text-sm text-muted-foreground">{t('losses')}</dt>
-              <dd className="text-2xl font-bold text-navy">{score.losses}</dd>
+
+            <div className="flex flex-col gap-2 px-6">
+              <span className="text-sm font-semibold text-navy">{t('whoStarts')}</span>
+              <div className="flex flex-wrap gap-2">
+                {mode === 'computer' ? (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={modeButton(starter === 'you')}
+                      aria-pressed={starter === 'you'}
+                      onClick={() => changeStarter('you')}
+                    >
+                      {t('starterYou')}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={modeButton(starter === 'computer')}
+                      aria-pressed={starter === 'computer'}
+                      onClick={() => changeStarter('computer')}
+                    >
+                      {t('starterComputer')}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={modeButton(twoFirst === 'X')}
+                      aria-pressed={twoFirst === 'X'}
+                      onClick={() => changeTwoFirst('X')}
+                    >
+                      X
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={modeButton(twoFirst === 'O')}
+                      aria-pressed={twoFirst === 'O'}
+                      onClick={() => changeTwoFirst('O')}
+                    >
+                      O
+                    </Button>
+                  </>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('settingsHint')}</p>
             </div>
-            <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
-              <dt className="text-sm text-muted-foreground">{t('draws')}</dt>
-              <dd className="text-2xl font-bold text-navy">{score.draws}</dd>
-            </div>
-          </dl>
-          <p className="px-6 text-xs text-muted-foreground">{t('scoreHint')}</p>
-        </Card>
+          </Card>
+
+          <Card className="gap-3 py-6">
+            <dl className="grid grid-cols-3 gap-3 px-6 text-center">
+              <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
+                <dt className="text-sm text-muted-foreground">{mode === 'computer' ? t('yourWins') : t('xWins')}</dt>
+                <dd className="text-2xl font-bold text-primary">{mode === 'computer' ? score[humanMark] : score.X}</dd>
+              </div>
+              <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
+                <dt className="text-sm text-muted-foreground">{mode === 'computer' ? t('computerScore') : t('oWins')}</dt>
+                <dd className="text-2xl font-bold text-navy">{mode === 'computer' ? score[computerMark] : score.O}</dd>
+              </div>
+              <div className="flex flex-col gap-1 rounded-xl bg-accent px-2 py-3">
+                <dt className="text-sm text-muted-foreground">{t('draws')}</dt>
+                <dd className="text-2xl font-bold text-navy">{score.draws}</dd>
+              </div>
+            </dl>
+            <p className="px-6 text-xs text-muted-foreground">{t('scoreHint')}</p>
+          </Card>
+        </div>
       </div>
 
       <div>

@@ -1007,3 +1007,5 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Plain React, no libraries, no server calls, no animation. The computer answers after 0.4 seconds. Decisions D-314 and D-315.
 - The computer makes and blocks forks, so a perfect player cannot force a win, but can win by chance when the computer picks a losing square. Ziad chose this level (D-317, replaces the fork weakness in D-314).
 - Checks: dashboard type check, lint and `next build` pass. A 20,000-game simulation against a random player showed the computer never misses a win or a block, and every game ends. No browser run here.
+- 20 Dec follow-up (Ziad): two-player mode on the same device, and a "Who starts" control (you or the computer in computer mode; X or O in two-player mode). Changing mode or starter starts a new game and clears the score (D-318).
+- Found while testing: when the computer starts, a human cannot win, even by chance, with the current rules. The computer opens and plays on so that O cannot win. Ziad to decide how to make it beatable in that case (open question on PR 203).
