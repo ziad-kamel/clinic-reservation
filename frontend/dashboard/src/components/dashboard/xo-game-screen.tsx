@@ -155,18 +155,38 @@ export function XoGameScreen() {
   const computerTurn = mode === 'computer' && outcome === null && turn === computerMark;
 
   // The computer answers after a short pause, so the player can see the board before its move.
+  // The pause stops while the tab is hidden and starts again when the tab is shown.
   useEffect(() => {
     if (!computerTurn) {
       return;
     }
-    const timer = window.setTimeout(() => {
-      const next = board.slice();
-      next[computerSquare(board, computerMark)] = computerMark;
-      setBoard(next);
-      // Each finished game is counted once: this move is the one that ends it.
-      setScore((s) => addResult(s, outcomeOf(next)));
-    }, COMPUTER_DELAY_MS);
-    return () => window.clearTimeout(timer);
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        const next = board.slice();
+        next[computerSquare(board, computerMark)] = computerMark;
+        setBoard(next);
+        // Each finished game is counted once: this move is the one that ends it.
+        setScore((s) => addResult(s, outcomeOf(next)));
+      }, COMPUTER_DELAY_MS);
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        window.clearTimeout(timer);
+        timer = undefined;
+      } else if (timer === undefined) {
+        start();
+      }
+    };
+    if (!document.hidden) {
+      start();
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [computerTurn, board, computerMark]);
 
   function playSquare(i: number) {
