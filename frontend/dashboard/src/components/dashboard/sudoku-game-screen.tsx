@@ -219,7 +219,7 @@ export function SudokuGameScreen() {
             })}
           </div>
 
-          <div className="grid w-[22.5rem] grid-cols-5 gap-2 sm:w-[27rem]">
+          <div className="grid w-full max-w-[22.5rem] grid-cols-5 gap-2 sm:max-w-[27rem]">
             {DIGITS.map((d) => (
               <Button key={d} type="button" variant="outline" disabled={!canType} onClick={() => writeValue(d)} aria-label={t('digit', { n: d })}>
                 {d}
