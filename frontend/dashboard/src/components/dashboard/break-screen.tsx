@@ -26,7 +26,7 @@ export function BreakScreen() {
         <p className="text-muted-foreground">{t('break.intro')}</p>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-4">
         {GAMES.map(({ key, icon: Icon }) => {
           const name = t(`break.games.${key}`);
           return (
