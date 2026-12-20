@@ -33,4 +33,17 @@ describe('validateEnv', () => {
   it('rejects an out-of-range port', () => {
     expect(() => validateEnv({ ...valid, PORT: '70000' })).toThrow(/PORT/);
   });
+
+  it('defaults API_PATH_PREFIX to empty (direct calls, local development)', () => {
+    expect(validateEnv({ ...valid }).API_PATH_PREFIX).toBe('');
+  });
+
+  it('accepts a single path segment such as /api', () => {
+    expect(validateEnv({ ...valid, API_PATH_PREFIX: '/api' }).API_PATH_PREFIX).toBe('/api');
+  });
+
+  it('rejects a prefix with a trailing slash or no leading slash', () => {
+    expect(() => validateEnv({ ...valid, API_PATH_PREFIX: '/api/' })).toThrow(/API_PATH_PREFIX/);
+    expect(() => validateEnv({ ...valid, API_PATH_PREFIX: 'api' })).toThrow(/API_PATH_PREFIX/);
+  });
 });

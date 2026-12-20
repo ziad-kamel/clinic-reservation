@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  Matches,
   Max,
   MinLength,
   Min,
@@ -61,6 +62,16 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   STORAGE_BUCKET_TEST_RESULTS: string = 'test-results';
+
+  /**
+   * Path the API is served under when a frontend proxies it (production uses "/api" on the Vercel site).
+   * Empty when the browser calls the API directly, as in local development. Also moves the refresh cookie's path.
+   */
+  @IsString()
+  @Matches(/^(\/[A-Za-z0-9_-]+)?$/, {
+    message: 'API_PATH_PREFIX must be empty, or "/" followed by letters, digits, - or _ (no trailing slash)',
+  })
+  API_PATH_PREFIX: string = '';
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

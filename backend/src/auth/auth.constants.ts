@@ -21,8 +21,13 @@ export function sessionTypeOf(headers: IncomingHttpHeaders): SubjectType | undef
   return value === 'patient' || value === 'staff' ? value : undefined;
 }
 
-/** The refresh cookie is sent only to the auth routes. */
-export const REFRESH_COOKIE_PATH = '/auth';
+/**
+ * The refresh cookie is sent only to the auth routes. When the browser reaches the API through a path prefix
+ * (API_PATH_PREFIX, for example "/api" behind the frontend's proxy), the auth routes sit under that prefix too.
+ */
+export function refreshCookiePath(pathPrefix: string): string {
+  return `${pathPrefix}/auth`;
+}
 
 /** Access tokens last 15 minutes; refresh tokens 30 days (D-102). */
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
