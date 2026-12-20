@@ -43,17 +43,17 @@ export const MENU: readonly MenuItem[] = [
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
   { key: 'moneyOut', href: '/money-out', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
-  { key: 'today', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
-  // Kept in 1.1 so doctors can set their own working days and hours (ziad 20 Dec, D-324). The API only lets doctors edit it.
+  { key: 'today', href: '/today', roles: ['doctor'], live: true },
+  // Doctor pages are back in 1.1 (ziad 20 Dec, D-325). Schedule is where doctors set working days and hours.
   { key: 'schedule', href: '/schedule', roles: ['doctor'], live: true },
   // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.
-  { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true, hiddenIn11: true },
+  { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
-  { key: 'profile', href: '/profile', roles: ['doctor'], live: true, hiddenIn11: true },
+  { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
   // Card 14.5: the doctor's own past paychecks.
-  { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true, hiddenIn11: true },
+  { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true },
   // Card 12.1: only the lab role opens the lab dashboard (D-234).
   // Visible in 1.1 so lab staff can manage the lab tests and the main list (D-303, ziad 17 Dec).
   { key: 'lab', href: '/lab', roles: ['lab'], live: true },
