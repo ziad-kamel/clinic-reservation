@@ -59,8 +59,8 @@ export const MENU: readonly MenuItem[] = [
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access).
   // Card 12.2: front-desk lab test booking, on its own screen (no lab access). Kept in 1.1 (D-290).
   { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
-  // Break page (card 130, ziad 20 Dec): a games page for every staff role. The games are placeholders for now.
-  { key: 'break', href: '/break', roles: ROLES, live: true },
+  // Break page (card 130, ziad 20 Dec): a games page for the staff role only. The games are client-only, so no backend check is needed.
+  { key: 'break', href: '/break', roles: ['staff'], live: true },
 ];
 
 // An item is shown only when it is not hidden by the 1.1 switch.
