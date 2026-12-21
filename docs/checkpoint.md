@@ -1049,3 +1049,29 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Backend: `GET /doctors/:id/availability` also returns `windows` (one per working window, free while any slot in it is free). Booking takes the earliest free slot in the window when the window start is sent. The confirmation and WhatsApp message name the window. The double-booking rules and the exclusion constraint are unchanged. No schema change.
 - Frontend: patient `doctor-calendar.tsx` and `booking-panel.tsx`, and staff `desk-booking.tsx`. Arabic and English labels are Claude's draft (Arabic to check). The reschedule panel still lists slots.
 - Open for Ziad: D-328, the appointment lists still show the stored slot start.
+
+# 21 Dec 2026: login cookies, doctor pages, contact buttons, tab logo and the free-plan deployment (PRs 212 to 215, 217)
+
+- PR 212 (branch `claude/same-site-api-proxy`, merged into `1.1` by Ziad): the frontends serve the API through their own `/api` path in production (Next.js rewrites, used when `BACKEND_URL` is set at build). The login cookies are then same-site. The backend takes `API_PATH_PREFIX=/api` (it moves the refresh cookie path) and `TRUST_PROXY_HOPS=2` behind the proxy. Login, refresh and the current-user call were checked through the proxy locally. The login rate limit still needs a check after deploy.
+- PR 213 (branch `claude/vercel-typescript-deps`, merged by Ziad): TypeScript and `@types/node` moved into the frontends' dependencies, so the Vercel build passes. Vercel has no production-branch setting here, so `1.1` was made the GitHub default branch (Ziad's choice) for Vercel to build it.
+- PR 214 (branch `claude/project-thread-z2m50z`, merged into `1.1`): in version 1.1 doctor logins see the Schedule page.
+- PR 215 (same branch, merged into `1.1`): the doctor pages are back in version 1.1 (Today, Schedule, Profile, Prescriptions, Paychecks), as D-325 records. The contact buttons are always shown. Lab stays hidden.
+- PR 216 (doctor booking window, D-326 to D-328): see the 21 Dec entry above.
+- PR 217 (branch `claude/tab-logo-icon`, merged into `1.1`): the clinic mark is the favicon and Apple icon for the patient app and the dashboard. The tab titles are unchanged.
+
+## Deployment on the free plan (Trello cards 137 to 144, in progress)
+
+- Ziad's answers on 20 Dec, with no decision number yet: the demo is non-commercial; only test patients until the Egypt legal check (PDPL 151/2020); waiting about a minute after a quiet period is fine; no domain; production Supabase in Frankfurt; every merge to `1.1` goes live; Ziad runs the migrations by hand.
+- Production Supabase project created in Frankfurt on the Free plan. Whether the migrations and the seed have run on it is not confirmed.
+- Backend host: not confirmed. Render asked for a card even on its free plan, and Railway was offered as a no-card option.
+- Patient site on Vercel is live from branch `1.1` (commit 6626769). The Book buttons do not show yet: a doctor card shows Book only after that doctor sets a visit price and a slot length on the Profile page. Staff cannot set these.
+- The contact footer and the floating buttons did not show on production after `NEXT_PUBLIC_CLINIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CLINIC_FACEBOOK_URL` and `NEXT_PUBLIC_CLINIC_PHONE` were added in Vercel. Next.js bakes these values in at build time, so a new build without the build cache is needed. The result of that build is not confirmed.
+- Vercel environment values are entered without quote marks.
+
+## Open for Ziad (21 Dec)
+
+- Appointment lists show the real slot start, not the window (D-328).
+- Arabic window labels are a draft (D-326).
+- The second upload (a wide 329 by 58 image) is not used. Ask whether it should be the tab icon.
+- The tab title "Clinic Reservation" is unchanged.
+- Confirm on production: the migrations and seed ran, which backend host is used, that Book shows once a doctor sets a visit price and slot length, and that the contact footer shows after a fresh build.
