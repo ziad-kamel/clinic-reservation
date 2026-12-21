@@ -9,7 +9,10 @@ export class CreateAppointmentDto {
   @IsUUID()
   doctorId!: string;
 
-  @ApiProperty({ description: 'Start of the slot, as returned by GET /doctors/:id/availability' })
+  @ApiProperty({
+    description:
+      'Start of the working window the patient picked, as returned in windows by GET /doctors/:id/availability. The visit takes the earliest free slot in that window (D-326). A slot start from slots is also accepted.',
+  })
   @IsISO8601({ strict: true })
   startsAt!: string;
 

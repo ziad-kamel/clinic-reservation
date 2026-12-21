@@ -55,10 +55,13 @@ function BookingSteps({ current }: { current: 2 | 3 }) {
 export function BookingPanel({
   doctorId,
   startsAt,
+  endsAt,
   timeZone,
 }: {
   doctorId: string;
+  // The window the patient picked. The visit takes the first free slot in it (D-326).
   startsAt: string;
+  endsAt: string;
   timeZone: string;
 }) {
   const t = useTranslations('booking');
@@ -142,11 +145,10 @@ export function BookingPanel({
     );
   }
 
-  const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short', hour12: true,
-    timeZone,
-  }).format(new Date(startsAt));
+  const tag = locale === 'ar' ? 'ar-EG' : 'en-GB';
+  const timeFmt = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', hour12: true, timeZone });
+  const day = new Intl.DateTimeFormat(tag, { dateStyle: 'medium', timeZone }).format(new Date(startsAt));
+  const when = `${day}, ${t('windowRange', { from: timeFmt.format(new Date(startsAt)), to: timeFmt.format(new Date(endsAt)) })}`;
 
   if (booked) {
     return (

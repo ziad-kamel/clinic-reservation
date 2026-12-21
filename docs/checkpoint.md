@@ -1042,3 +1042,10 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Closed: the Arabic labels for the break page and the four games. Ziad says they need no changes.
 - Closed: the staff sidebar on phones (fixed 256 px column on every staff page). Ziad says it is fine now. The shared shell was not changed.
 - Closed: the two images Ziad sent earlier. They need nothing, so no action is taken.
+
+# 21 Dec 2026: doctor time as a window (branch `claude/doctor-time-window`, D-326 to D-328)
+
+- Ziad's request (20 Dec): when a doctor and a date are picked, the time shows only the doctor's working window ("9:00 PM to 10:00 PM"), not start times inside it (no 9:30). Applied to the patient doctor page booking and the staff new-appointment screen.
+- Backend: `GET /doctors/:id/availability` also returns `windows` (one per working window, free while any slot in it is free). Booking takes the earliest free slot in the window when the window start is sent. The confirmation and WhatsApp message name the window. The double-booking rules and the exclusion constraint are unchanged. No schema change.
+- Frontend: patient `doctor-calendar.tsx` and `booking-panel.tsx`, and staff `desk-booking.tsx`. Arabic and English labels are Claude's draft (Arabic to check). The reschedule panel still lists slots.
+- Open for Ziad: D-328, the appointment lists still show the stored slot start.

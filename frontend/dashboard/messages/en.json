@@ -910,6 +910,7 @@
     "visit": {
       "title": "Visit",
       "noSlots": "No free times on this day.",
+      "windowRange": "{from} to {to}",
       "complaint": "Reason for the visit",
       "booking": "Booking…",
       "book": "Book visit",

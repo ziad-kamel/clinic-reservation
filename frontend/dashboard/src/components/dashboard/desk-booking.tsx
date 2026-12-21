@@ -25,8 +25,17 @@ type PublicDoctor = {
 };
 type Found = { id: string; fullName: string; phone: string };
 type Slot = { startsAt: string; endsAt: string; free: boolean };
-type SlotsResponse = { timeZone: string; slots: Slot[] };
-type Booked = { queueNumber: number | null; startsAt: string; kind: string; timeZone: string; patientName: string };
+type DayWindow = { startsAt: string; endsAt: string; free: boolean };
+type SlotsResponse = { timeZone: string; slots: Slot[]; windows: DayWindow[] };
+// window is the working window the desk picked; the visit itself takes the first free slot in it (D-326).
+type Booked = {
+  queueNumber: number | null;
+  startsAt: string;
+  window: { startsAt: string; endsAt: string } | null;
+  kind: string;
+  timeZone: string;
+  patientName: string;
+};
 
 // Front desk booking (card 10.7, D-212, D-205, D-206): pick a specialty, then a side panel finds or adds the
 // patient, picks a doctor, day and time, and books. The desk sees the queue number at once.
@@ -99,7 +108,7 @@ function DeskPanel({
   const [bookable, setBookable] = useState<string[] | null>(null);
   const [date, setDate] = useState('');
   const [slots, setSlots] = useState<SlotsResponse | null>(null);
-  const [startsAt, setStartsAt] = useState('');
+  const [startsAt, setStartsAt] = useState(''); // the start of the window picked
   const [kind, setKind] = useState<'appointment' | 'consultation'>('appointment');
   const [complaint, setComplaint] = useState('');
   const [busy, setBusy] = useState(false);
@@ -130,7 +139,15 @@ function DeskPanel({
     return (
       <Panel title={t('booked.title')} onClose={onClose}>
         <p>{booked.patientName}</p>
-        <p>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true, timeZone: booked.timeZone }).format(new Date(booked.startsAt))}</p>
+        <p>
+          {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: booked.timeZone }).format(new Date(booked.startsAt))},{' '}
+          {booked.window
+            ? t('visit.windowRange', {
+                from: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: booked.timeZone }).format(new Date(booked.window.startsAt)),
+                to: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: booked.timeZone }).format(new Date(booked.window.endsAt)),
+              })
+            : new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', hour12: true, timeZone: booked.timeZone }).format(new Date(booked.startsAt))}
+        </p>
         <p>{t(`kind.${booked.kind}`)}</p>
         {booked.queueNumber !== null && <p className="text-2xl font-semibold">{t('booked.queue', { number: booked.queueNumber })}</p>}
         {createdNote && <p className="text-sm text-muted-foreground">{t('booked.newPatientNote')}</p>}
@@ -175,13 +192,17 @@ function DeskPanel({
     try {
       const body: Record<string, unknown> = { patientId: patient.id, doctorId, startsAt, kind };
       if (kind === 'appointment') body.complaint = complaint.trim();
-      const res = await apiFetch<{ appointment: { kind: string; queueNumber: number | null; startsAt: string }; timeZone?: string }>(
+      const res = await apiFetch<{
+        appointment: { kind: string; queueNumber: number | null; startsAt: string; window: { startsAt: string; endsAt: string } | null };
+        timeZone?: string;
+      }>(
         '/staff/bookings',
         { method: 'POST', body },
       );
       setBooked({
         queueNumber: res.appointment.queueNumber,
         startsAt: res.appointment.startsAt,
+        window: res.appointment.window,
         kind: res.appointment.kind,
         timeZone: slots?.timeZone ?? 'UTC',
         patientName: patient.fullName,
@@ -259,17 +280,20 @@ function DeskPanel({
             <p className="text-sm text-muted-foreground">{t('visit.noSlots')}</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {slots.slots.map((s) => (
-                // Booked times are dimmed and cannot be chosen; free times stay active (card 10.7 follow-up).
+              {slots.windows.map((w) => (
+                // The desk picks a working window, not a time inside it (D-326). A window with no free time is dimmed.
                 <DeskButton
-                  key={s.startsAt}
+                  key={w.startsAt}
                   size="sm"
-                  variant={startsAt === s.startsAt ? 'default' : 'outline'}
-                  disabled={!s.free}
-                  className={s.free ? undefined : 'opacity-40'}
-                  onClick={() => setStartsAt(s.startsAt)}
+                  variant={startsAt === w.startsAt ? 'default' : 'outline'}
+                  disabled={!w.free}
+                  className={w.free ? undefined : 'opacity-40'}
+                  onClick={() => setStartsAt(w.startsAt)}
                 >
-                  {new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(s.startsAt))}
+                  {t('visit.windowRange', {
+                    from: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(w.startsAt)),
+                    to: new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: slots.timeZone }).format(new Date(w.endsAt)),
+                  })}
                 </DeskButton>
               ))}
             </div>

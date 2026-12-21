@@ -98,3 +98,52 @@ export function fullDayGridForDay(input: DayInput): GridSlot[] {
   }
   return [...working, ...off].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 }
+
+/** A working window of one day. It is free when at least one of its slots is free (D-326). */
+export interface DayWindow extends Slot {
+  free: boolean;
+}
+
+/**
+ * The doctor's working windows for one clinic-local day, one entry each (D-326). The screens show these instead of
+ * every slot: a patient picks "9:00 PM to 10:00 PM", not 9:30. A window that is too short for one slot is not listed.
+ */
+export function windowsForDay(input: DayInput): DayWindow[] {
+  if (!input.slotMinutes) {
+    return [];
+  }
+  const weekday = weekdayOf(input.date);
+  const grid = slotGridForDay(input);
+  const windows: DayWindow[] = [];
+  for (const w of input.windows.filter((x) => x.weekday === weekday).sort((a, b) => a.startMinute - b.startMinute)) {
+    const startsAt = zonedTimeToUtc(input.date, w.startMinute, input.timeZone);
+    const endsAt = zonedTimeToUtc(input.date, w.endMinute, input.timeZone);
+    const inside = grid.filter((s) => s.startsAt >= startsAt && s.endsAt <= endsAt);
+    if (inside.length === 0) {
+      continue;
+    }
+    windows.push({ startsAt, endsAt, free: inside.some((s) => s.free) });
+  }
+  return windows;
+}
+
+/**
+ * The slot a booking takes, and the window it sits in (D-326). The screens send the window's start.
+ * A request for a free slot's own start books that slot, as before. A request for a window's start takes the earliest
+ * free slot in that window, so the second visit in a window goes to the next free slot. Anything else is not bookable.
+ */
+export function bookableSlotAt(input: DayInput, requested: Date): { slot: Slot; window: DayWindow } | null {
+  const free = slotsForDay(input);
+  const windows = windowsForDay(input);
+  const exact = free.find((s) => s.startsAt.getTime() === requested.getTime());
+  if (exact) {
+    const window = windows.find((w) => exact.startsAt >= w.startsAt && exact.endsAt <= w.endsAt);
+    return window ? { slot: exact, window } : null;
+  }
+  const window = windows.find((w) => w.startsAt.getTime() === requested.getTime());
+  if (!window) {
+    return null;
+  }
+  const slot = free.find((s) => s.startsAt >= window.startsAt && s.endsAt <= window.endsAt);
+  return slot ? { slot, window } : null;
+}
