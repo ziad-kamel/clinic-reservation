@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { PrismaService } from '../../prisma/prisma.service';
 import { DOCTOR_PHOTO_STORE, type DoctorPhotoStore } from '../doctor-photo-store';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../timezone';
-import { daysInMonth, fullDayGridForDay, slotsForDay, type Range, type WeeklyWindow } from './availability.rules';
+import { daysInMonth, fullDayGridForDay, slotsForDay, windowsForDay, type Range, type WeeklyWindow } from './availability.rules';
 import { compareByRating } from './doctor-ranking';
 
 type RatingStatRow = { doctor_id: string; avg_stars: string | number; rating_count: number };
@@ -71,18 +71,17 @@ export class DoctorBrowseService {
     const { windows, timeOff, busy } = await this.loadRange(ctx, dayStart, dayEnd);
     // Every working slot of the day. Booked, blocked and past slots come back with free = false, so the
     // screens can dim them and keep the free ones active (card 10.7 follow-up).
-    const grid = fullDayGridForDay({
-      date,
-      timeZone: ctx.timeZone,
-      windows,
-      slotMinutes: ctx.slotMinutes,
-      timeOff,
-      busy,
-      now,
-    });
+    const dayInput = { date, timeZone: ctx.timeZone, windows, slotMinutes: ctx.slotMinutes, timeOff, busy, now };
+    const grid = fullDayGridForDay(dayInput);
+    // The working windows of the day (D-326). The booking screens show these; the slots stay for reschedule.
     return {
       date,
       timeZone: ctx.timeZone,
+      windows: windowsForDay(dayInput).map((w) => ({
+        startsAt: w.startsAt.toISOString(),
+        endsAt: w.endsAt.toISOString(),
+        free: w.free,
+      })),
       slots: grid.map((s) => ({
         startsAt: s.startsAt.toISOString(),
         endsAt: s.endsAt.toISOString(),

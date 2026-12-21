@@ -160,6 +160,7 @@
     "noDates": "No free days this month.",
     "freeSlots": "Free times on {date}",
     "noSlots": "No free times on this day.",
+    "windowRange": "{from} to {to}",
     "bookingSoon": "Booking is coming in the next update.",
     "prev": "Previous month",
     "next": "Next month",
@@ -182,6 +183,7 @@
   "booking": {
     "title": "Book this visit",
     "when": "Your visit: {when}",
+    "windowRange": "{from} to {to}",
     "complaint": "What brings you in?",
     "complaintHint": "Describe your complaint in a few words. Your doctor sees it.",
     "priceTitle": "Price",

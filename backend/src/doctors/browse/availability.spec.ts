@@ -1,4 +1,4 @@
-import { daysInMonth, slotsForDay, weekdayOf, type DayInput } from './availability.rules';
+import { bookableSlotAt, daysInMonth, slotsForDay, weekdayOf, windowsForDay, type DayInput } from './availability.rules';
 
 const CAIRO = 'Africa/Cairo';
 const DATE = '2026-12-10'; // a clinic-local day; December is UTC+2 in Cairo
@@ -88,5 +88,60 @@ describe('calendar helpers', () => {
 
   it('works out the weekday of a clinic-local date', () => {
     expect(weekdayOf('2026-11-29')).toBe(0); // a Sunday
+  });
+});
+
+describe('working windows and the window a booking takes (D-326)', () => {
+  const at = (hhmm: string) => `2026-12-10T${hhmm}:00.000Z`; // Cairo is UTC+2 on this date
+  const WIN_09_11 = [{ weekday: WD, startMinute: 540, endMinute: 660 }];
+
+  it('lists one window per working window, not one entry per slot', () => {
+    const windows = windowsForDay(day());
+    expect(windows).toHaveLength(1);
+    expect(windows[0].startsAt.toISOString()).toBe(at('07:00'));
+    expect(windows[0].endsAt.toISOString()).toBe(at('09:00'));
+    expect(windows[0].free).toBe(true);
+  });
+
+  it('a window stays free while one of its slots is free, and is not free when all are taken', () => {
+    const oneBooked = [{ startsAt: new Date(at('07:00')), endsAt: new Date(at('07:30')) }];
+    expect(windowsForDay(day({ busy: oneBooked }))[0].free).toBe(true);
+    const allBooked = [{ startsAt: new Date(at('07:00')), endsAt: new Date(at('09:00')) }];
+    expect(windowsForDay(day({ busy: allBooked }))[0].free).toBe(false);
+  });
+
+  it('a window too short for one slot is not listed', () => {
+    expect(windowsForDay(day({ windows: [{ weekday: WD, startMinute: 540, endMinute: 550 }] }))).toEqual([]);
+  });
+
+  it('books the window start as the first slot when it is free', () => {
+    const found = bookableSlotAt(day(), new Date(at('07:00')));
+    expect(found?.slot.startsAt.toISOString()).toBe(at('07:00'));
+    expect(found?.window.endsAt.toISOString()).toBe(at('09:00'));
+  });
+
+  it('takes the next free slot in the window when the first one is booked', () => {
+    const busy = [{ startsAt: new Date(at('07:00')), endsAt: new Date(at('07:30')) }];
+    const found = bookableSlotAt(day({ busy }), new Date(at('07:00')));
+    expect(found?.slot.startsAt.toISOString()).toBe(at('07:30'));
+  });
+
+  it('a time inside a window that is not a slot start is not bookable', () => {
+    expect(bookableSlotAt(day(), new Date(at('07:15')))).toBeNull();
+  });
+
+  it('a window that is fully booked is not bookable', () => {
+    const busy = [{ startsAt: new Date(at('07:00')), endsAt: new Date(at('09:00')) }];
+    expect(bookableSlotAt(day({ busy }), new Date(at('07:00')))).toBeNull();
+  });
+
+  it('the window start that has passed is not bookable as itself, the later free slot is taken', () => {
+    const found = bookableSlotAt(day({ now: new Date(at('07:45')) }), new Date(at('07:00')));
+    expect(found?.slot.startsAt.toISOString()).toBe(at('08:00'));
+  });
+
+  it('a second working window on the same day is listed separately', () => {
+    const windows = windowsForDay(day({ windows: [...WIN_09_11, { weekday: WD, startMinute: 1140, endMinute: 1200 }] }));
+    expect(windows.map((w) => w.startsAt.toISOString())).toEqual([at('07:00'), at('17:00')]);
   });
 });

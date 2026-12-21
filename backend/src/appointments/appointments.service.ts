@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
-import { slotsForDay } from '../doctors/browse/availability.rules';
+import { bookableSlotAt, type DayWindow } from '../doctors/browse/availability.rules';
 import { weekdayOf } from '../doctors/browse/availability.rules';
 import { zonedTimeToUtc, nextDateString } from '../doctors/timezone';
 import {
@@ -17,6 +17,7 @@ import {
   isExclusionViolation,
   assertLocale,
   whatsappHandoffUrl,
+  windowLabel,
 } from './booking.rules';
 import { priceBreakdown } from './pricing';
 import { pickBiggestOffer } from '../offers/offer.rules';
@@ -108,6 +109,7 @@ export class AppointmentsService {
     // The offer is chosen at the moment of booking (BR-16). It is read inside the transaction, under the doctor lock.
     const bookedAt = new Date();
     let offer = null as ActiveOffer | null;
+    let visitWindow = null as DayWindow | null;
     let row: {
       id: string;
       startsAt: Date;
@@ -148,20 +150,17 @@ export class AppointmentsService {
           }),
         ]);
 
-        // Re-check the slot now, under the lock: it must be one the doctor offers today (D-157).
-        const free = slotsForDay({
-          date,
-          timeZone,
-          windows,
-          slotMinutes: doctor.slotMinutes,
-          timeOff,
-          busy,
-          now: new Date(),
-        });
-        const slot = free.find((s) => s.startsAt.getTime() === startsAt.getTime());
-        if (!slot) {
+        // Re-check the window now, under the lock: it must be one the doctor offers today (D-157). The visit takes the
+        // earliest free slot in that window (D-326).
+        const found = bookableSlotAt(
+          { date, timeZone, windows, slotMinutes: doctor.slotMinutes, timeOff, busy, now: new Date() },
+          startsAt,
+        );
+        if (!found) {
           throw new ConflictException(NO_LONGER_FREE);
         }
+        const { slot } = found;
+        visitWindow = found.window;
 
         offer = pickBiggestOffer(await this.activeOffers(tx, actor.clinicId, bookedAt));
         const price = priceBreakdown({
@@ -221,12 +220,8 @@ export class AppointmentsService {
       patient: patient.fullName,
       doctor: doctor.fullName,
       date: clinicDateOf(row.startsAt, timeZone),
-      time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-        timeZone,
-      }).format(row.startsAt),
+      // The message names the window the patient picked, not the slot the visit took (D-326).
+      time: windowLabel(visitWindow ?? row, locale, timeZone),
       price: Number(row.finalPrice),
       offer: offer
         ? { title: locale === 'ar' ? offer.titleAr : offer.titleEn, percent: offer.discountPercent }
@@ -239,6 +234,7 @@ export class AppointmentsService {
         queueNumber: row.queueNumber,
         startsAt: row.startsAt.toISOString(),
         endsAt: row.endsAt.toISOString(),
+        window: visitWindow ? { startsAt: visitWindow.startsAt.toISOString(), endsAt: visitWindow.endsAt.toISOString() } : null,
         status: row.status,
         priceSnapshot: Number(row.priceSnapshot),
         offerDiscountPercent: offer ? offer.discountPercent : null,

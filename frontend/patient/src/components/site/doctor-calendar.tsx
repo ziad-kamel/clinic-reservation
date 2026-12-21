@@ -8,10 +8,11 @@ import type { Doctor } from './doctor-browse';
 import { BookingPanel } from './booking-panel';
 import { CalendarSkeleton, SlotsSkeleton } from './loading-shapes';
 
-type Slot = { startsAt: string; endsAt: string; free: boolean };
+// A working window of the day: the patient picks the window, not a time inside it (D-326).
+type DayWindow = { startsAt: string; endsAt: string; free: boolean };
 
 // The doctor page: a month calendar where only working days with free times can be picked,
-// then the free times for the chosen day. Booking itself is card 2.4.
+// then the doctor's working windows for the chosen day (D-326). Booking itself is card 2.4.
 export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
   const t = useTranslations('doctors');
   const locale = useLocale();
@@ -19,8 +20,8 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
   const [dates, setDates] = useState<string[] | null>(null);
   const [timeZone, setTimeZone] = useState('Africa/Cairo');
   const [selected, setSelected] = useState<string | null>(null);
-  const [slots, setSlots] = useState<Slot[] | null>(null);
-  const [chosen, setChosen] = useState<Slot | null>(null);
+  const [windows, setWindows] = useState<DayWindow[] | null>(null);
+  const [chosen, setChosen] = useState<DayWindow | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,9 +36,9 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
 
   useEffect(() => {
     if (!selected) return;
-    setSlots(null);
-    apiFetch<{ slots: Slot[] }>(`/doctors/${doctor.id}/availability?clinicId=${CLINIC_ID}&date=${selected}`)
-      .then((r) => setSlots(r.slots))
+    setWindows(null);
+    apiFetch<{ windows: DayWindow[] }>(`/doctors/${doctor.id}/availability?clinicId=${CLINIC_ID}&date=${selected}`)
+      .then((r) => setWindows(r.windows))
       .catch(() => setError(t('errors.load')));
   }, [selected, doctor.id, t]);
 
@@ -61,7 +62,7 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
     const d = new Date(Date.UTC(y, m - 1 + delta, 1));
     setMonth(d.toISOString().slice(0, 7));
     setSelected(null);
-    setSlots(null);
+    setWindows(null);
     setChosen(null);
   }
 
@@ -114,24 +115,23 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
       {selected && (
         <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-sm shadow-navy/5">
           <h3 className="font-semibold text-navy">{t('freeSlots', { date: dayFmt.format(new Date(`${selected}T00:00:00Z`)) })}</h3>
-          {!slots ? (
+          {!windows ? (
             <SlotsSkeleton label={t('loading')} />
-          ) : slots.length === 0 ? (
+          ) : windows.length === 0 ? (
             <p className="text-muted-foreground">{t('noSlots')}</p>
           ) : (
             <ul className="flex flex-wrap gap-2">
-              {slots.map((s) => (
-                <li key={s.startsAt}>
-                  {/* Booked times are dimmed and cannot be chosen; free times stay active (card 10.7 follow-up). */}
+              {windows.map((w) => (
+                <li key={w.startsAt}>
+                  {/* A working window with no free time left is dimmed and cannot be chosen (card 10.7 follow-up). */}
                   <button
                     type="button"
-                    dir="ltr"
-                    disabled={!s.free}
-                    aria-pressed={chosen?.startsAt === s.startsAt}
-                    onClick={() => setChosen(s)}
-                    className={`h-10 rounded-xl border px-4 text-sm transition-colors ${s.free ? 'hover:border-primary hover:bg-accent' : 'cursor-not-allowed opacity-40'} ${chosen?.startsAt === s.startsAt ? 'border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary' : ''}`}
+                    disabled={!w.free}
+                    aria-pressed={chosen?.startsAt === w.startsAt}
+                    onClick={() => setChosen(w)}
+                    className={`h-10 rounded-xl border px-4 text-sm transition-colors ${w.free ? 'hover:border-primary hover:bg-accent' : 'cursor-not-allowed opacity-40'} ${chosen?.startsAt === w.startsAt ? 'border-primary bg-primary font-semibold text-primary-foreground hover:bg-primary' : ''}`}
                   >
-                    {timeFmt.format(new Date(s.startsAt))}
+                    {t('windowRange', { from: timeFmt.format(new Date(w.startsAt)), to: timeFmt.format(new Date(w.endsAt)) })}
                   </button>
                 </li>
               ))}
@@ -140,7 +140,9 @@ export function DoctorCalendar({ doctor }: { doctor: Doctor }) {
         </div>
       )}
 
-      {selected && chosen && <BookingPanel key={chosen.startsAt} doctorId={doctor.id} startsAt={chosen.startsAt} timeZone={timeZone} />}
+      {selected && chosen && (
+        <BookingPanel key={chosen.startsAt} doctorId={doctor.id} startsAt={chosen.startsAt} endsAt={chosen.endsAt} timeZone={timeZone} />
+      )}
     </section>
   );
 }

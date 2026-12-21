@@ -46,6 +46,22 @@ export function handoffMessage(locale: HandoffLocale, parts: {
   return `Hello, I have booked an appointment.\nPatient: ${parts.patient}\nDoctor: ${parts.doctor}\nDate: ${parts.date}\nTime: ${parts.time}${offerLine}\nPrice: ${price}`;
 }
 
+/**
+ * The working window the patient picked, as the words the patient sees: "9:00 PM to 10:00 PM" (D-326).
+ * The Arabic form is "من 9:00 م إلى 10:00 م".
+ */
+export function windowLabel(window: { startsAt: Date; endsAt: Date }, locale: HandoffLocale, timeZone: string): string {
+  const fmt = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone,
+  });
+  const from = fmt.format(window.startsAt);
+  const to = fmt.format(window.endsAt);
+  return locale === 'ar' ? `من ${from} إلى ${to}` : `${from} to ${to}`;
+}
+
 export function assertLocale(value: string | undefined): HandoffLocale {
   if (value === undefined || value === 'ar' || value === 'en') return value ?? 'ar';
   throw new BadRequestException('Locale must be ar or en.');

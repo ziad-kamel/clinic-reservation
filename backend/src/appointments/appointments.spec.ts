@@ -265,11 +265,24 @@ describe('booking (card 2.4)', () => {
   it('a slot already booked by someone else is refused (concurrent booking)', async () => {
     const { service, tx } = build({
       busy: [
+        { startsAt: new Date('2026-12-10T07:30:00Z'), endsAt: new Date('2026-12-10T08:00:00Z') },
+      ],
+    });
+    // 07:30 is inside the 07:00 to 09:00 window but is not the window start, so only its own slot can be asked for.
+    await expect(service.create(patient, { ...request, startsAt: '2026-12-10T07:30:00.000Z' })).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it('a window start that is already booked takes the next free slot in the window (D-326)', async () => {
+    const { service, tx } = build({
+      busy: [
         { startsAt: new Date('2026-12-10T07:00:00Z'), endsAt: new Date('2026-12-10T07:30:00Z') },
       ],
     });
-    await expect(service.create(patient, request)).rejects.toBeInstanceOf(ConflictException);
-    expect(tx.appointment.create).not.toHaveBeenCalled();
+    await service.create(patient, request);
+    expect(tx.appointment.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ startsAt: new Date('2026-12-10T07:30:00Z') }) }),
+    );
   });
 
   it('a booking that loses the race at the database is refused as a conflict', async () => {
