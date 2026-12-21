@@ -34,10 +34,11 @@ export function ContactFab({ contact }: { contact: ClinicContact }) {
               href={href}
               target={external ? '_blank' : undefined}
               rel={external ? 'noopener noreferrer' : undefined}
-              className="flex min-h-14 items-center gap-3 rounded-full border bg-card px-5 py-3 text-base font-semibold text-foreground shadow-lg transition-colors hover:bg-accent"
+              aria-label={label}
+              title={label}
+              className="flex size-12 items-center justify-center rounded-full border bg-card text-primary shadow-lg transition-colors hover:bg-accent"
             >
-              <Icon className="size-5 text-primary" aria-hidden="true" />
-              {label}
+              <Icon className="size-5" aria-hidden="true" />
             </a>
           </li>
         ))}
