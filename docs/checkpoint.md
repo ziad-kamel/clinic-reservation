@@ -1075,3 +1075,20 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - The second upload (a wide 329 by 58 image) is not used. Ask whether it should be the tab icon.
 - The tab title "Clinic Reservation" is unchanged.
 - Confirm on production: the migrations and seed ran, which backend host is used, that Book shows once a doctor sets a visit price and slot length, and that the contact footer shows after a fresh build.
+
+# 21 Dec 2026 afternoon: contact icons, Railway backend, Vercel live, Trello sweep (PRs 219 and 220)
+
+- PR 219 (branch `claude/patient-button-icon-only`, merged into `1.1` by Ziad): the patient contact buttons are icon-only.
+- PR 220 (branch `claude/contact-brand-icons`, merged into `1.1` by Ziad): the patient contact buttons use the WhatsApp and Facebook brand icons.
+- Backend host is Railway. This settles the "Backend host: not confirmed" line in the deployment section above. Settings: branch `1.1`, root directory `/`, watch paths `/backend/**`, build command `npm ci && npm run build -w @clinic/backend`, start command `npm run start:prod -w @clinic/backend`. Railway PR Environments are off. The Railway account is on a 30-day trial. Paid plan prices are not verified.
+- Vercel: Ziad confirmed the dashboard is live (21 Dec, about 14:41 UTC). Vercel builds every branch unless an Ignored Build Step is set. The command was given to Ziad; whether he set it is not confirmed.
+- Trello: the checklist sweep ticked 11 items on cards 12.1, 12.2, 12.7 and V1.1-7. The medicine item (V1.1-8) was ticked by mistake, so it was reverted and stays open. The card "Show doctor booking window" was added to the Version 1.1 list and marked complete. Deployment cards 137, 140, 141 and 144 are marked complete. Cards 138, 139, 142 and 143 are still open.
+- Card 140 text still says Render and TRUST_PROXY_HOPS=1. The actual host is Railway and TRUST_PROXY_HOPS=2. The card was not changed; Ziad to say.
+- No decision rows were added for Ziad's 20 Dec deployment answers (Ziad said no). Appointment lists keep the real slot start.
+
+## Open for Ziad (21 Dec afternoon)
+
+- Set or confirm the Ignored Build Step on Vercel.
+- Railway: deploy health and migrations (card 138).
+- Login test (card 139), smoke test (card 142), backup routine (card 143).
+- Card 140 text: Railway and TRUST_PROXY_HOPS=2, or keep as is.
