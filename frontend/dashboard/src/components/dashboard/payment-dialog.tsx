@@ -14,7 +14,7 @@ export type PriceBreakdown = {
   finalPrice: number;
 };
 
-type Receipt = {
+export type Receipt = {
   clinicName: string;
   timeZone: string;
   startsAt: string;
@@ -53,6 +53,37 @@ function BreakdownRows({ b, t }: { b: PriceBreakdown; t: (key: string, values?: 
   );
 }
 
+/** The printable receipt for one visit. Print CSS shows only this block. Used by the payment dialog and the front desk. */
+export function ReceiptSheet({ receipt }: { receipt: Receipt }) {
+  const t = useTranslations('payment');
+  const locale = useLocale();
+  const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hour12: true,
+    timeZone: receipt.timeZone,
+  }).format(new Date(receipt.startsAt));
+
+  return (
+    <>
+      {/* Print only the receipt: hide the rest of the page while printing. */}
+      <style>{`@media print { body * { visibility: hidden; } #receipt, #receipt * { visibility: visible; } #receipt { position: absolute; inset: 0; width: 80mm; margin: 0 auto; } }`}</style>
+      <div className="flex flex-col gap-2 text-center text-sm" id="receipt">
+        <p className="font-semibold">{receipt.clinicName}</p>
+        <p>{t('receipt.title')}</p>
+        <p>{when}</p>
+        {receipt.queueNumber !== null && <p>{t('receipt.queue', { number: receipt.queueNumber })}</p>}
+        <p>{receipt.patientName}</p>
+        <p>{receipt.doctorName}</p>
+        <p>{t(`kind.${receipt.kind}`)}</p>
+        <dl className="grid grid-cols-2 gap-1 text-start">
+          <BreakdownRows b={receipt.breakdown} t={t} />
+        </dl>
+      </div>
+    </>
+  );
+}
+
 // Records the full payment for one visit before it starts (card 10.8, D-207), then shows the receipt to print.
 // The desk does not type an amount paid or change (12 Dec 2026): the receipt shows the amount due, and the server
 // records that as paid. The price steps are the same on the dialog and on the receipt. The receipt is one narrow
@@ -65,7 +96,6 @@ export function PaymentDialog({
   onClose: () => void;
 }) {
   const t = useTranslations('payment');
-  const locale = useLocale();
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,15 +113,6 @@ export function PaymentDialog({
       setBusy(false);
     }
   }
-
-  const when = receipt
-    ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        hour12: true,
-        timeZone: receipt.timeZone,
-      }).format(new Date(receipt.startsAt))
-    : '';
 
   return (
     <aside role="dialog" aria-label={t('title')} className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
@@ -111,20 +132,7 @@ export function PaymentDialog({
           </>
         ) : (
           <>
-            {/* Print only the receipt: hide the rest of the page while printing. */}
-            <style>{`@media print { body * { visibility: hidden; } #receipt, #receipt * { visibility: visible; } #receipt { position: absolute; inset: 0; width: 80mm; margin: 0 auto; } }`}</style>
-            <div className="flex flex-col gap-2 text-center text-sm" id="receipt">
-              <p className="font-semibold">{receipt.clinicName}</p>
-              <p>{t('receipt.title')}</p>
-              <p>{when}</p>
-              {receipt.queueNumber !== null && <p>{t('receipt.queue', { number: receipt.queueNumber })}</p>}
-              <p>{receipt.patientName}</p>
-              <p>{receipt.doctorName}</p>
-              <p>{t(`kind.${receipt.kind}`)}</p>
-              <dl className="grid grid-cols-2 gap-1 text-start">
-                <BreakdownRows b={receipt.breakdown} t={t} />
-              </dl>
-            </div>
+            <ReceiptSheet receipt={receipt} />
             <div className="flex gap-2 print:hidden">
               <Button onClick={() => window.print()}>{t('receipt.print')}</Button>
               <Button variant="outline" onClick={onClose}>{t('receipt.done')}</Button>
