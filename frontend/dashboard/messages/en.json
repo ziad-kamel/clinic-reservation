@@ -787,7 +787,7 @@
       "endsAt": "Ends at",
       "image": "Image",
       "imageReplace": "Replace the image (optional)",
-      "amountOff": "Amount off"
+      "amountOff": "Offer price"
     },
     "offerTypeHint": "The types come from the Offer types page.",
     "choose": "Choose what the offer is for",
@@ -839,7 +839,7 @@
       "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
     },
-    "amountShown": "{amount} off"
+    "amountShown": "Price {amount}"
   },
   "offerTypes": {
     "title": "Offer types",
@@ -882,9 +882,9 @@
     },
     "discountMode": {
       "percent": "Percent off",
-      "amount": "Fixed amount off"
+      "amount": "Fixed offer price"
     },
-    "discountModeHint": "Percent off the visit price, or a fixed amount off it. Cannot change once the type has offers."
+    "discountModeHint": "Percent off the visit price, or a fixed offer price that replaces it for that visit. Cannot change once the type has offers."
   },
   "reports": {
     "title": "Reports",

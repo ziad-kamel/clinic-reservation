@@ -69,7 +69,7 @@ export class AppointmentsService {
       doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
       typeDiscountPercent: Number(patient.patientType.discountPercent),
       offerDiscountPercent: offer?.discountPercent ?? 0,
-      offerFixedAmount: offer?.discountAmount ?? 0,
+      offerFixedPrice: offer?.discountAmount ?? undefined,
     });
     return {
       doctorId,
@@ -172,7 +172,7 @@ export class AppointmentsService {
           doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
           offerDiscountPercent: offer?.discountPercent ?? 0,
-          offerFixedAmount: offer?.discountAmount ?? 0,
+          offerFixedPrice: offer?.discountAmount ?? undefined,
         });
 
         // Queue number for the visit's day, in booking order (D-206). The doctor lock above makes this safe.

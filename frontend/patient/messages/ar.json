@@ -331,7 +331,7 @@
         "save": "تعذر الحجز. حاول مرة أخرى."
       }
     },
-    "amountOff": "خصم {amount}"
+    "amountOff": "السعر {amount}"
   },
   "password": {
     "title": "غيّر كلمة المرور",

@@ -331,7 +331,7 @@
         "save": "Could not book. Please try again."
       }
     },
-    "amountOff": "{amount} off"
+    "amountOff": "Price {amount}"
   },
   "password": {
     "title": "Change your password",
