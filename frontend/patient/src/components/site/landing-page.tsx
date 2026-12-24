@@ -25,12 +25,12 @@ export function LandingPage() {
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred. */}
+      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred and sits in the lower part of the band. */}
       <div
         className={
           picture
-            ? 'group relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-navy bg-cover bg-center p-6 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10'
-            : 'group relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10'
+            ? 'group relative flex flex-col items-center justify-end overflow-hidden rounded-3xl bg-navy bg-cover bg-center p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 min-h-[260px] sm:min-h-[380px] sm:p-10 sm:pb-6'
+            : 'group relative flex flex-col items-center justify-end overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 min-h-[260px] sm:min-h-[380px] sm:p-10 sm:pb-6'
         }
         style={picture ? { backgroundImage: `url("${picture}")` } : undefined}
       >
