@@ -1,32 +1,50 @@
 import { checkOfferTypeInput, offerBookNow, offerTypeMatches } from './offer-type.rules';
 
 const SPECIALTY = '6f1f4c1e-2b7a-4c55-9d1e-3a8b7c6d5e4f';
+const SPECIALTY_2 = '7a2b5d2f-3c8b-4d66-8e2f-4b9c8d7e6f50';
+const names = { nameAr: 'باقة', nameEn: 'Package' };
 
 describe('checkOfferTypeInput', () => {
-  it('needs a specialty for a doctor visit type', () => {
-    expect(checkOfferTypeInput({ kind: 'appointment', specialtyId: null }).ok).toBe(false);
-    expect(checkOfferTypeInput({ kind: 'appointment', specialtyId: 'not-a-uuid' }).ok).toBe(false);
-  });
-
-  it('keeps the toggle on a doctor visit type', () => {
-    const on = checkOfferTypeInput({ kind: 'appointment', specialtyId: SPECIALTY, bookNow: true });
-    const off = checkOfferTypeInput({ kind: 'appointment', specialtyId: SPECIALTY, bookNow: false });
-    expect(on).toEqual({ ok: true, value: { kind: 'appointment', specialtyId: SPECIALTY, nameAr: null, nameEn: null, bookNow: true } });
-    expect(off.ok && off.value.bookNow).toBe(false);
-  });
-
-  it('needs both names for a medicine type and keeps its toggle', () => {
+  it('needs both names for every type', () => {
     expect(checkOfferTypeInput({ kind: 'medicine', nameAr: 'دواء', nameEn: '' }).ok).toBe(false);
-    const ok = checkOfferTypeInput({ kind: 'medicine', nameAr: ' دواء ', nameEn: 'Medicine', bookNow: true });
-    expect(ok).toEqual({
-      ok: true,
-      value: { kind: 'medicine', specialtyId: null, nameAr: 'دواء', nameEn: 'Medicine', bookNow: true },
+    expect(checkOfferTypeInput({ kind: 'appointment', nameAr: '', nameEn: 'Cardio', specialtyIds: [SPECIALTY] }).ok).toBe(false);
+  });
+
+  it('needs at least one specialty for a doctor visit type, and keeps the list', () => {
+    expect(checkOfferTypeInput({ kind: 'appointment', ...names, specialtyIds: [] }).ok).toBe(false);
+    expect(checkOfferTypeInput({ kind: 'appointment', ...names, specialtyIds: ['not-a-uuid'] }).ok).toBe(false);
+    const ok = checkOfferTypeInput({
+      kind: 'appointment',
+      ...names,
+      infoEn: ' Two visits ',
+      specialtyIds: [SPECIALTY, SPECIALTY_2, SPECIALTY],
+      bookNow: true,
+    });
+    expect(ok.ok && ok.value).toEqual({
+      kind: 'appointment',
+      nameAr: 'باقة',
+      nameEn: 'Package',
+      infoAr: '',
+      infoEn: 'Two visits',
+      specialtyIds: [SPECIALTY, SPECIALTY_2],
+      bookNow: true,
     });
   });
 
-  it('refuses an unknown kind and long names', () => {
-    expect(checkOfferTypeInput({ kind: 'lab_test' }).ok).toBe(false);
+  it('keeps the toggle off when asked, and drops specialties for medicine', () => {
+    const off = checkOfferTypeInput({ kind: 'appointment', ...names, specialtyIds: [SPECIALTY], bookNow: false });
+    expect(off.ok && off.value.bookNow).toBe(false);
+    const med = checkOfferTypeInput({ kind: 'medicine', ...names, specialtyIds: [SPECIALTY], bookNow: true });
+    expect(med).toEqual({
+      ok: true,
+      value: { kind: 'medicine', nameAr: 'باقة', nameEn: 'Package', infoAr: '', infoEn: '', specialtyIds: [], bookNow: true },
+    });
+  });
+
+  it('refuses an unknown kind and too-long names or info', () => {
+    expect(checkOfferTypeInput({ kind: 'lab_test', ...names }).ok).toBe(false);
     expect(checkOfferTypeInput({ kind: 'medicine', nameAr: 'a'.repeat(81), nameEn: 'x' }).ok).toBe(false);
+    expect(checkOfferTypeInput({ kind: 'medicine', ...names, infoEn: 'x'.repeat(501) }).ok).toBe(false);
   });
 });
 

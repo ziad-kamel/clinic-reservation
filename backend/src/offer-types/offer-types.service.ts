@@ -1,29 +1,31 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
-import { checkOfferTypeInput } from '../offers/offer-type.rules';
+import { checkOfferTypeInput, type OfferTypeInput } from '../offers/offer-type.rules';
 import type { OfferTypeDto } from './dto/offer-type.dto';
 
 const OFFER_TYPE_SELECT = {
   id: true,
   kind: true,
-  specialtyId: true,
   nameAr: true,
   nameEn: true,
+  infoAr: true,
+  infoEn: true,
   bookNow: true,
-  specialty: { select: { nameAr: true, nameEn: true } },
+  specialties: { select: { specialty: { select: { id: true, nameAr: true, nameEn: true } } } },
 } as const;
 
 type OfferTypeRow = {
   id: string;
   kind: string;
-  specialtyId: string | null;
-  nameAr: string | null;
-  nameEn: string | null;
+  nameAr: string;
+  nameEn: string;
+  infoAr: string;
+  infoEn: string;
   bookNow: boolean;
-  specialty: { nameAr: string; nameEn: string } | null;
+  specialties: { specialty: { id: string; nameAr: string; nameEn: string } }[];
 };
 
 /** The offer types of the clinic (card 3): the marketer adds, edits, and removes them, and sets Book now. */
@@ -34,7 +36,7 @@ export class OfferTypesService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Active offer types, plus the clinic's specialties for the appointment form. */
+  /** Active offer types, plus the clinic's specialties for the doctor visit form. */
   async list(actor: AuthUser) {
     const [rows, specialties] = await Promise.all([
       this.prisma.offerType.findMany({
@@ -54,13 +56,10 @@ export class OfferTypesService {
   async create(actor: AuthUser, dto: OfferTypeDto) {
     const check = checkOfferTypeInput(dto);
     if (!check.ok) throw new BadRequestException(check.reason);
-    await this.checkSpecialty(actor.clinicId, check.value.specialtyId, null);
+    await this.checkSpecialties(actor.clinicId, check.value.specialtyIds);
+    const id = randomUUID();
     const row = await this.prisma.offerType.create({
-      data: {
-        id: randomUUID(),
-        clinicId: actor.clinicId,
-        ...check.value,
-      },
+      data: this.fields(actor.clinicId, id, check.value),
       select: OFFER_TYPE_SELECT,
     });
     await this.audit.record(actor, 'create', 'offer_types', row.id);
@@ -68,45 +67,61 @@ export class OfferTypesService {
   }
 
   async update(actor: AuthUser, id: string, dto: OfferTypeDto) {
-    const current = await this.load(actor, id);
+    await this.load(actor, id);
     const check = checkOfferTypeInput(dto);
     if (!check.ok) throw new BadRequestException(check.reason);
-    await this.checkSpecialty(actor.clinicId, check.value.specialtyId, id);
-    const result = await this.prisma.offerType.updateMany({
+    await this.checkSpecialties(actor.clinicId, check.value.specialtyIds);
+    const { specialtyIds, ...fields } = check.value;
+    // The kind of an existing type does not change: an offer may already be tied to it, so it is not written here.
+    await this.prisma.offerType.updateMany({
       where: { id, clinicId: actor.clinicId, removedAt: null },
-      data: check.value,
+      data: {
+        nameAr: fields.nameAr,
+        nameEn: fields.nameEn,
+        infoAr: fields.infoAr,
+        infoEn: fields.infoEn,
+        bookNow: fields.bookNow,
+      },
     });
-    if (result.count === 0) throw new NotFoundException('Offer type not found.');
-    await this.audit.record(actor, 'update', 'offer_types', current.id);
+    await this.prisma.offerTypeSpecialty.deleteMany({ where: { offerTypeId: id, clinicId: actor.clinicId } });
+    if (specialtyIds.length > 0) {
+      await this.prisma.offerTypeSpecialty.createMany({
+        data: specialtyIds.map((specialtyId) => ({ clinicId: actor.clinicId, offerTypeId: id, specialtyId })),
+      });
+    }
+    await this.audit.record(actor, 'update', 'offer_types', id);
     return this.toDto(await this.load(actor, id));
   }
 
-  /** Removes an offer type. Offers that used it keep their own details (the type link is cleared by the database). */
+  /** Removes an offer type. Its record stays, so offers that used it keep their details. */
   async remove(actor: AuthUser, id: string, now = new Date()) {
     await this.load(actor, id);
-    const result = await this.prisma.offerType.updateMany({
+    await this.prisma.offerType.updateMany({
       where: { id, clinicId: actor.clinicId, removedAt: null },
       data: { removedAt: now },
     });
-    if (result.count === 0) throw new ConflictException('This offer type is already removed.');
     await this.audit.record(actor, 'delete', 'offer_types', id);
   }
 
-  private async checkSpecialty(clinicId: string, specialtyId: string | null, exceptId: string | null) {
-    if (!specialtyId) return;
-    const specialty = await this.prisma.specialty.findFirst({ where: { id: specialtyId, clinicId }, select: { id: true } });
-    if (!specialty) throw new BadRequestException('Choose a specialty from the list.');
-    const taken = await this.prisma.offerType.findFirst({
-      where: {
-        clinicId,
-        kind: 'appointment',
-        specialtyId,
-        removedAt: null,
-        ...(exceptId ? { NOT: { id: exceptId } } : {}),
+  private fields(clinicId: string, id: string, value: OfferTypeInput) {
+    const { specialtyIds, ...rest } = value;
+    return {
+      ...rest,
+      id,
+      clinicId,
+      specialties: {
+        create: specialtyIds.map((specialtyId) => ({ clinicId, specialtyId })),
       },
-      select: { id: true },
-    });
-    if (taken) throw new ConflictException('This specialty already has a doctor visit offer type.');
+    };
+  }
+
+  /** Every specialty must belong to this clinic. */
+  private async checkSpecialties(clinicId: string, specialtyIds: string[]) {
+    if (specialtyIds.length === 0) return;
+    const found = await this.prisma.specialty.count({ where: { clinicId, id: { in: specialtyIds } } });
+    if (found !== specialtyIds.length) {
+      throw new BadRequestException('Choose specialties from the list.');
+    }
   }
 
   private async load(actor: AuthUser, id: string): Promise<OfferTypeRow> {
@@ -122,12 +137,12 @@ export class OfferTypesService {
     return {
       id: row.id,
       kind: row.kind,
-      specialtyId: row.specialtyId,
-      specialtyNameAr: row.specialty?.nameAr ?? null,
-      specialtyNameEn: row.specialty?.nameEn ?? null,
       nameAr: row.nameAr,
       nameEn: row.nameEn,
+      infoAr: row.infoAr,
+      infoEn: row.infoEn,
       bookNow: row.bookNow,
+      specialties: row.specialties.map((link) => link.specialty),
     };
   }
 }

@@ -1,25 +1,27 @@
 /**
  * Offer type rules (card 3). Pure functions, so the rules are unit tested without a database.
- * An appointment type is one doctor specialty with a Book now toggle. A medicine type has its own names and a toggle,
- * but Book now never shows for it, because there is no medicine booking screen yet.
+ * Every offer type has a name and info. A doctor visit type lists the specialties it covers and has a Book now
+ * toggle. A medicine type has no specialties, and Book now never shows for it, because there is no medicine
+ * booking screen yet.
  */
 
 export const OFFER_TYPE_KINDS = ['appointment', 'medicine'] as const;
 export type OfferTypeKind = (typeof OFFER_TYPE_KINDS)[number];
 
 export const OFFER_TYPE_NAME_MAX = 80;
+export const OFFER_TYPE_INFO_MAX = 500;
 
 export interface OfferTypeInput {
-  kind: string;
-  specialtyId: string | null;
-  nameAr: string | null;
-  nameEn: string | null;
+  kind: OfferTypeKind;
+  nameAr: string;
+  nameEn: string;
+  infoAr: string;
+  infoEn: string;
+  specialtyIds: string[];
   bookNow: boolean;
 }
 
-export type OfferTypeCheck =
-  | { ok: true; value: OfferTypeInput }
-  | { ok: false; reason: string };
+export type OfferTypeCheck = { ok: true; value: OfferTypeInput } | { ok: false; reason: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,31 +29,18 @@ export function isOfferTypeKind(value: unknown): value is OfferTypeKind {
   return typeof value === 'string' && (OFFER_TYPE_KINDS as readonly string[]).includes(value);
 }
 
-/** Checks the marketer's form. An appointment type needs a specialty; a medicine type needs both names. */
+/** Checks the marketer's form. Names are required in both languages. A doctor visit type needs one specialty at least. */
 export function checkOfferTypeInput(input: {
   kind: unknown;
-  specialtyId?: unknown;
   nameAr?: unknown;
   nameEn?: unknown;
+  infoAr?: unknown;
+  infoEn?: unknown;
+  specialtyIds?: unknown;
   bookNow?: unknown;
 }): OfferTypeCheck {
   if (!isOfferTypeKind(input.kind)) {
     return { ok: false, reason: 'Choose doctor visit or medicine.' };
-  }
-  if (input.kind === 'appointment') {
-    if (typeof input.specialtyId !== 'string' || !UUID.test(input.specialtyId)) {
-      return { ok: false, reason: 'Choose a specialty from the list.' };
-    }
-    return {
-      ok: true,
-      value: {
-        kind: 'appointment',
-        specialtyId: input.specialtyId,
-        nameAr: null,
-        nameEn: null,
-        bookNow: input.bookNow !== false,
-      },
-    };
   }
   const nameAr = typeof input.nameAr === 'string' ? input.nameAr.trim() : '';
   const nameEn = typeof input.nameEn === 'string' ? input.nameEn.trim() : '';
@@ -61,11 +50,22 @@ export function checkOfferTypeInput(input: {
   if (nameAr.length > OFFER_TYPE_NAME_MAX || nameEn.length > OFFER_TYPE_NAME_MAX) {
     return { ok: false, reason: `Names can be ${OFFER_TYPE_NAME_MAX} characters at most.` };
   }
-  return {
-    ok: true,
-    // The toggle is kept, but Book now stays hidden for medicine until there is a medicine booking (see offerBookNow).
-    value: { kind: 'medicine', specialtyId: null, nameAr, nameEn, bookNow: input.bookNow !== false },
-  };
+  const infoAr = typeof input.infoAr === 'string' ? input.infoAr.trim() : '';
+  const infoEn = typeof input.infoEn === 'string' ? input.infoEn.trim() : '';
+  if (infoAr.length > OFFER_TYPE_INFO_MAX || infoEn.length > OFFER_TYPE_INFO_MAX) {
+    return { ok: false, reason: `Info can be ${OFFER_TYPE_INFO_MAX} characters at most.` };
+  }
+  const base = { kind: input.kind, nameAr, nameEn, infoAr, infoEn, bookNow: input.bookNow !== false };
+  if (input.kind === 'medicine') {
+    return { ok: true, value: { ...base, specialtyIds: [] } };
+  }
+  const ids = Array.isArray(input.specialtyIds)
+    ? [...new Set(input.specialtyIds.filter((id): id is string => typeof id === 'string'))]
+    : [];
+  if (ids.length === 0 || ids.some((id) => !UUID.test(id))) {
+    return { ok: false, reason: 'Choose at least one specialty from the list.' };
+  }
+  return { ok: true, value: { ...base, specialtyIds: ids } };
 }
 
 /**
@@ -81,11 +81,8 @@ export function offerBookNow(
   return offerType.kind === 'appointment' && offerType.bookNow;
 }
 
-/** An offer's type must match what the offer is for: a doctor visit offer takes an appointment type, and so on. */
-export function offerTypeMatches(
-  targetType: string,
-  offerType: { kind: string } | null,
-): boolean {
+/** An offer's type must match what the offer is for: a doctor visit offer takes a doctor visit type, and so on. */
+export function offerTypeMatches(targetType: string, offerType: { kind: string } | null): boolean {
   if (!offerType) return true;
   return offerType.kind === targetType;
 }

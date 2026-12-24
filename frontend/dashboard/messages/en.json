@@ -738,26 +738,31 @@
   },
   "offerTypes": {
     "title": "Offer types",
-    "subtitle": "The kinds of offer you run. A doctor visit type is one specialty. Turn Book now on or off for each doctor visit type.",
+    "subtitle": "The kinds of offer you run. Each one has a name and info. Doctor visit types list the specialties they cover.",
     "newTitle": "New offer type",
     "editTitle": "Edit offer type",
     "kinds": {
       "appointment": "Doctor visit",
       "medicine": "Medicine"
     },
+    "kindLocked": "The kind cannot be changed after it is saved.",
     "fields": {
       "kind": "Kind",
-      "specialty": "Specialty",
-      "specialtyPick": "Choose a specialty",
       "nameEn": "Name (English)",
       "nameAr": "Name (Arabic)",
+      "infoEn": "Info (English)",
+      "infoAr": "Info (Arabic)",
+      "specialties": "Specialties covered",
       "bookNow": "Show Book now on the patient site"
     },
-    "bookNowHint": "On: patients see a Book now button on this kind of offer. Off: they see the offer only.",
+    "infoHint": "The info shows under the name when you pick this type for an offer.",
+    "specialtiesHint": "Pick every specialty this type covers. At least one is needed.",
+    "specialtiesList": "Specialties",
+    "noSpecialties": "No specialties yet. Add them on the specialties page first.",
+    "bookNowHint": "On: patients see a Book now button on offers of this type. Off: they see the offer only.",
     "bookNowMedicineHint": "Medicine offers never show Book now yet, because there is no medicine booking. The toggle is saved for later.",
     "bookNowOn": "Book now on",
     "bookNowOff": "Book now off",
-    "noSpecialties": "No specialties yet. Add them on the specialties page first.",
     "create": "Add offer type",
     "saving": "Saving…",
     "save": "Save changes",
@@ -769,8 +774,7 @@
     "empty": "No offer types yet.",
     "errors": {
       "load": "Could not load offer types.",
-      "invalid": "Check the form. Pick a specialty, or write both names.",
-      "conflict": "This specialty already has a doctor visit offer type.",
+      "invalid": "Check the form. Write both names, and pick at least one specialty for a doctor visit.",
       "notFound": "That offer type no longer exists.",
       "forbidden": "You are not allowed to do that.",
       "network": "Something went wrong. Please try again."

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, apiUpload, ApiError } from '@/lib/api';
-import { offerTypeLabel, type OfferTypeOption } from './offer-types-screen';
+import { offerTypeInfo, offerTypeLabel, type OfferTypeOption } from './offer-types-screen';
 
 type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 
@@ -297,7 +297,12 @@ export function OffersScreen() {
                   </option>
                 ))}
             </select>
-            <span className="text-xs text-muted-foreground">{t('offerTypeHint')}</span>
+            <span className="text-xs text-muted-foreground">
+              {(() => {
+                const picked = offerTypes.find((type) => type.id === draft.offerTypeId);
+                return picked && offerTypeInfo(picked, locale) ? offerTypeInfo(picked, locale) : t('offerTypeHint');
+              })()}
+            </span>
           </label>
         )}
         {draft.targetType === 'lab_test' && (

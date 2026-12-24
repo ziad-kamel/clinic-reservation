@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsOptional, IsString } from 'class-validator';
 
 /** An offer type form. The fields are checked in checkOfferTypeInput, which returns the message the marketer sees. */
 export class OfferTypeDto {
@@ -7,22 +7,30 @@ export class OfferTypeDto {
   @IsString()
   kind!: string;
 
-  @ApiProperty({ required: false, description: 'Doctor visit types: the specialty' })
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  nameAr!: string;
+
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  nameEn!: string;
+
+  @ApiProperty({ required: false, maxLength: 500 })
   @IsOptional()
   @IsString()
-  specialtyId?: string;
+  infoAr?: string;
 
-  @ApiProperty({ required: false, maxLength: 80, description: 'Medicine types: name in Arabic' })
+  @ApiProperty({ required: false, maxLength: 500 })
   @IsOptional()
   @IsString()
-  nameAr?: string;
+  infoEn?: string;
 
-  @ApiProperty({ required: false, maxLength: 80, description: 'Medicine types: name in English' })
+  @ApiProperty({ required: false, type: [String], description: 'Doctor visit types: the specialties covered' })
   @IsOptional()
-  @IsString()
-  nameEn?: string;
+  @IsArray()
+  specialtyIds?: string[];
 
-  @ApiProperty({ required: false, default: true, description: 'Doctor visit types: show Book now on the patient site' })
+  @ApiProperty({ required: false, default: true, description: 'Show Book now on the patient site (doctor visits only)' })
   @IsOptional()
   @IsBoolean()
   bookNow?: boolean;

@@ -10,39 +10,54 @@ import { apiFetch, ApiError } from '@/lib/api';
 
 export type OfferTypeKind = 'appointment' | 'medicine';
 
-/** A kind of offer the marketer runs (card 3). Appointment types are one specialty; medicine types have names. */
+type Specialty = { id: string; nameAr: string; nameEn: string };
+
+/** A kind of offer the marketer runs (card 3). Doctor visit types list the specialties they cover. */
 export type OfferTypeOption = {
   id: string;
   kind: OfferTypeKind;
-  specialtyId: string | null;
-  specialtyNameAr: string | null;
-  specialtyNameEn: string | null;
-  nameAr: string | null;
-  nameEn: string | null;
+  nameAr: string;
+  nameEn: string;
+  infoAr: string;
+  infoEn: string;
   bookNow: boolean;
+  specialties: Specialty[];
 };
-
-type Specialty = { id: string; nameAr: string; nameEn: string };
 
 /** The name a type shows under, in the marketer's language. */
 export function offerTypeLabel(type: OfferTypeOption, locale: string): string {
-  if (type.kind === 'appointment') {
-    return (locale === 'ar' ? type.specialtyNameAr : type.specialtyNameEn) ?? '';
-  }
-  return (locale === 'ar' ? type.nameAr : type.nameEn) ?? '';
+  return locale === 'ar' ? type.nameAr : type.nameEn;
+}
+
+/** The info a type shows, in the marketer's language. */
+export function offerTypeInfo(type: OfferTypeOption, locale: string): string {
+  return locale === 'ar' ? type.infoAr : type.infoEn;
 }
 
 type Draft = {
   kind: OfferTypeKind;
-  specialtyId: string;
   nameAr: string;
   nameEn: string;
+  infoAr: string;
+  infoEn: string;
+  specialtyIds: string[];
   bookNow: boolean;
 };
 
-const EMPTY_DRAFT: Draft = { kind: 'appointment', specialtyId: '', nameAr: '', nameEn: '', bookNow: true };
+const EMPTY_DRAFT: Draft = {
+  kind: 'appointment',
+  nameAr: '',
+  nameEn: '',
+  infoAr: '',
+  infoEn: '',
+  specialtyIds: [],
+  bookNow: true,
+};
 
-const FIELD = 'h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
+const FIELD =
+  'h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
+const AREA =
+  'rounded-xl border border-input bg-background px-3 py-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
 
 export function OfferTypesScreen() {
   const t = useTranslations('offerTypes');
@@ -85,20 +100,30 @@ export function OfferTypesScreen() {
     setEditing(type);
     setDraft({
       kind: type.kind,
-      specialtyId: type.specialtyId ?? '',
-      nameAr: type.nameAr ?? '',
-      nameEn: type.nameEn ?? '',
+      nameAr: type.nameAr,
+      nameEn: type.nameEn,
+      infoAr: type.infoAr,
+      infoEn: type.infoEn,
+      specialtyIds: type.specialties.map((s) => s.id),
       bookNow: type.bookNow,
     });
     setFormKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function toggleSpecialty(id: string) {
+    setDraft({
+      ...draft,
+      specialtyIds: draft.specialtyIds.includes(id)
+        ? draft.specialtyIds.filter((x) => x !== id)
+        : [...draft.specialtyIds, id],
+    });
+  }
+
   function explain(err: unknown): string {
     if (err instanceof ApiError) {
       if (err.serverMessage) return err.serverMessage;
       if (err.status === 400) return t('errors.invalid');
-      if (err.status === 409) return t('errors.conflict');
       if (err.status === 404) return t('errors.notFound');
       if (err.status === 403) return t('errors.forbidden');
     }
@@ -108,10 +133,15 @@ export function OfferTypesScreen() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
-    const body =
-      draft.kind === 'appointment'
-        ? { kind: 'appointment', specialtyId: draft.specialtyId, bookNow: draft.bookNow }
-        : { kind: 'medicine', nameAr: draft.nameAr.trim(), nameEn: draft.nameEn.trim(), bookNow: draft.bookNow };
+    const body = {
+      kind: draft.kind,
+      nameAr: draft.nameAr.trim(),
+      nameEn: draft.nameEn.trim(),
+      infoAr: draft.infoAr.trim(),
+      infoEn: draft.infoEn.trim(),
+      specialtyIds: draft.kind === 'appointment' ? draft.specialtyIds : [],
+      bookNow: draft.bookNow,
+    };
     setBusy('save');
     try {
       if (editing) {
@@ -164,42 +194,50 @@ export function OfferTypesScreen() {
             <option value="appointment">{t('kinds.appointment')}</option>
             <option value="medicine">{t('kinds.medicine')}</option>
           </select>
+          {editing && <span className="text-xs text-muted-foreground">{t('kindLocked')}</span>}
         </label>
 
-        {draft.kind === 'appointment' ? (
-          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-            {t('fields.specialty')}
-            <select required value={draft.specialtyId} onChange={(e) => setDraft({ ...draft, specialtyId: e.target.value })} className={FIELD}>
-              <option value="" disabled>
-                {t('fields.specialtyPick')}
-              </option>
-              {specialties.map((specialty) => (
-                <option key={specialty.id} value={specialty.id}>
-                  {locale === 'ar' ? specialty.nameAr : specialty.nameEn}
-                </option>
-              ))}
-            </select>
-            {specialties.length === 0 && <span className="text-xs text-muted-foreground">{t('noSpecialties')}</span>}
-          </label>
-        ) : (
-          <>
-            <label className="flex flex-col gap-1 text-sm">
-              {t('fields.nameEn')}
-              <input required dir="ltr" maxLength={80} value={draft.nameEn} onChange={(e) => setDraft({ ...draft, nameEn: e.target.value })} className={FIELD} />
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              {t('fields.nameAr')}
-              <input required maxLength={80} value={draft.nameAr} onChange={(e) => setDraft({ ...draft, nameAr: e.target.value })} className={FIELD} />
-            </label>
-          </>
+        <label className="flex flex-col gap-1 text-sm">
+          {t('fields.nameEn')}
+          <input required dir="ltr" maxLength={80} value={draft.nameEn} onChange={(e) => setDraft({ ...draft, nameEn: e.target.value })} className={FIELD} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t('fields.nameAr')}
+          <input required maxLength={80} value={draft.nameAr} onChange={(e) => setDraft({ ...draft, nameAr: e.target.value })} className={FIELD} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t('fields.infoEn')}
+          <textarea dir="ltr" rows={3} maxLength={500} value={draft.infoEn} onChange={(e) => setDraft({ ...draft, infoEn: e.target.value })} className={AREA} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          {t('fields.infoAr')}
+          <textarea rows={3} maxLength={500} value={draft.infoAr} onChange={(e) => setDraft({ ...draft, infoAr: e.target.value })} className={AREA} />
+        </label>
+        <p className="text-xs text-muted-foreground sm:col-span-2">{t('infoHint')}</p>
+
+        {draft.kind === 'appointment' && (
+          <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
+            <legend className="px-1">{t('fields.specialties')}</legend>
+            {specialties.length === 0 ? (
+              <p className="text-muted-foreground">{t('noSpecialties')}</p>
+            ) : (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {specialties.map((specialty) => (
+                  <li key={specialty.id}>
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={draft.specialtyIds.includes(specialty.id)} onChange={() => toggleSpecialty(specialty.id)} />
+                      {locale === 'ar' ? specialty.nameAr : specialty.nameEn}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <span className="text-xs text-muted-foreground">{t('specialtiesHint')}</span>
+          </fieldset>
         )}
 
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
-          <input
-            type="checkbox"
-            checked={draft.bookNow}
-            onChange={(e) => setDraft({ ...draft, bookNow: e.target.checked })}
-          />
+          <input type="checkbox" checked={draft.bookNow} onChange={(e) => setDraft({ ...draft, bookNow: e.target.checked })} />
           {t('fields.bookNow')}
         </label>
         <p className="text-xs text-muted-foreground sm:col-span-2">
@@ -230,13 +268,19 @@ export function OfferTypesScreen() {
       {items && items.length > 0 && (
         <ul className="flex flex-col gap-3">
           {items.map((type) => (
-            <li key={type.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm shadow-navy/5">
+            <li key={type.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm shadow-navy/5">
               <div className="flex flex-col gap-1">
                 <p className="font-semibold text-navy">{offerTypeLabel(type, locale)}</p>
                 <p className="text-sm text-muted-foreground">
                   {t(`kinds.${type.kind}`)}
                   {type.kind === 'appointment' && ` · ${type.bookNow ? t('bookNowOn') : t('bookNowOff')}`}
                 </p>
+                {type.kind === 'appointment' && type.specialties.length > 0 && (
+                  <p className="text-sm">
+                    {t('specialtiesList')}: {type.specialties.map((s) => (locale === 'ar' ? s.nameAr : s.nameEn)).join(', ')}
+                  </p>
+                )}
+                {offerTypeInfo(type, locale) && <p className="text-sm text-muted-foreground">{offerTypeInfo(type, locale)}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => startEdit(type)}>
@@ -259,4 +303,3 @@ export function OfferTypesScreen() {
     </section>
   );
 }
-

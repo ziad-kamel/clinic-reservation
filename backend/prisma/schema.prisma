@@ -56,6 +56,7 @@ model Clinic {
   ratings                Rating[]
   offers                 Offer[]
   offerTypes             OfferType[]
+  offerTypeSpecialties   OfferTypeSpecialty[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -99,7 +100,7 @@ model Specialty {
 
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   doctors Doctor[]
-  offerTypes OfferType[]
+  offerTypeSpecialties OfferTypeSpecialty[]
 
   @@unique([clinicId, nameEn])
   @@map("specialties")
@@ -464,27 +465,46 @@ model Offer {
   @@map("offers")
 }
 
-/// A kind of offer the marketer can run (card 3). Appointment types are one doctor specialty; medicine types have
-/// their own names. bookNow is the toggle: on shows a Book now button on the patient site.
+/// A kind of offer the marketer can run (card 3). It has a name and info shown when the marketer picks it for an
+/// offer. A doctor visit type lists the specialties it covers; a medicine type has none. bookNow is the toggle:
+/// on shows a Book now button on the patient site (doctor visit types only).
 model OfferType {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId    String    @map("clinic_id") @db.Uuid
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId  String    @map("clinic_id") @db.Uuid
   /// appointment or medicine
-  kind        String
-  specialtyId String?   @map("specialty_id") @db.Uuid
-  nameAr      String?   @map("name_ar")
-  nameEn      String?   @map("name_en")
-  bookNow     Boolean   @default(true) @map("book_now")
-  removedAt   DateTime? @map("removed_at") @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  kind      String
+  nameAr    String    @map("name_ar")
+  nameEn    String    @map("name_en")
+  infoAr    String    @default("") @map("info_ar")
+  infoEn    String    @default("") @map("info_en")
+  bookNow   Boolean   @default(true) @map("book_now")
+  removedAt DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  clinic    Clinic     @relation(fields: [clinicId], references: [id])
-  specialty Specialty? @relation(fields: [specialtyId], references: [id])
-  offers    Offer[]
+  clinic      Clinic                @relation(fields: [clinicId], references: [id])
+  specialties OfferTypeSpecialty[]
+  offers      Offer[]
 
   @@index([clinicId])
   @@map("offer_types")
+}
+
+/// The specialties a doctor visit offer type covers (card 3).
+model OfferTypeSpecialty {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  offerTypeId String   @map("offer_type_id") @db.Uuid
+  specialtyId String   @map("specialty_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic    Clinic    @relation(fields: [clinicId], references: [id])
+  offerType OfferType @relation(fields: [offerTypeId], references: [id], onDelete: Cascade)
+  specialty Specialty @relation(fields: [specialtyId], references: [id])
+
+  @@unique([offerTypeId, specialtyId])
+  @@index([clinicId])
+  @@map("offer_type_specialties")
 }
 
 /// One payment per appointment, covering the full final price (D-207). Change is paid minus the final price.
