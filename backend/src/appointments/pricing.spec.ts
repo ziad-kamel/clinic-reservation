@@ -8,6 +8,12 @@ describe('priceBreakdown with a fixed-price offer (card 3 follow-up)', () => {
     expect(price.offerDiscountAmount).toBe(350);
   });
 
+  it('a fixed offer price above the doctor price still becomes the total (ziad, 24 Dec)', () => {
+    const price = priceBreakdown({ doctorPrice: 30, typeDiscountPercent: 10, offerFixedPrice: 200 });
+    expect(price.finalPrice).toBe(200);
+    expect(price.doctorPrice).toBe(30);
+  });
+
   it('a normal booking keeps the doctor price and the patient-type discount', () => {
     const price = priceBreakdown({ doctorPrice: 500, typeDiscountPercent: 10 });
     expect(price.finalPrice).toBe(450);

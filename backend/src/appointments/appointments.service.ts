@@ -62,9 +62,7 @@ export class AppointmentsService {
     requirePatient(actor);
     const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId, kind);
     const patient = await this.loadPatient(actor.clinicId, actor.subjectId);
-    const offer = pickBiggestOffer(
-      await this.activeOffers(this.prisma, actor.clinicId, new Date(), doctor.specialtyId),
-    );
+    const offer = await this.visitOffer(this.prisma, actor.clinicId, new Date(), doctor.specialtyId, kind);
     const price = priceBreakdown({
       doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
       typeDiscountPercent: Number(patient.patientType.discountPercent),
@@ -165,9 +163,7 @@ export class AppointmentsService {
         const { slot } = found;
         visitWindow = found.window;
 
-        offer = pickBiggestOffer(
-          await this.activeOffers(tx, actor.clinicId, bookedAt, doctor.specialtyId),
-        );
+        offer = await this.visitOffer(tx, actor.clinicId, bookedAt, doctor.specialtyId, kind);
         const price = priceBreakdown({
           doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
@@ -313,6 +309,23 @@ export class AppointmentsService {
    * first row is the one that applies (BR-15). `db` is the database or a transaction.
    * Only appointment offers count here: a lab or medicine offer never changes a doctor visit's price (D-233).
    */
+  /**
+   * The offer that applies to a booking. Offers are for doctor visits only (ziad, 24 Dec): a consultation never
+   * gets one, so it is priced at the consultation price.
+   */
+  private async visitOffer(
+    db: Pick<PrismaService, 'offer'>,
+    clinicId: string,
+    now: Date,
+    specialtyId: string | null,
+    kind: BookingKind,
+  ): Promise<ActiveOffer | null> {
+    if (kind !== 'appointment') {
+      return null;
+    }
+    return pickBiggestOffer(await this.activeOffers(db, clinicId, now, specialtyId));
+  }
+
   /**
    * The doctor visit offers that apply to this doctor. An offer applies only to the specialization of its offer type,
    * so a dentist never gets a discount that was made for internal medicine. Offers made before offer types have no
