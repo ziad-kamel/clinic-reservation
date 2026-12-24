@@ -298,12 +298,14 @@
     "empty": "There are no offers right now. Check back soon.",
     "loading": "Loading offers…",
     "percentOff": "{percent}% off",
+    "priceOnly": "Price {price}",
     "endsAt": "Ends {when}",
     "bookNow": "Book now",
     "bookLab": "Book this offer",
     "labTestsTitle": "Lab tests in this offer",
     "confirmBook": "Confirm booking",
     "types": {
+      "general": "General",
       "appointment": "Doctor visit",
       "lab_test": "Lab test",
       "medicine": "Medicine"

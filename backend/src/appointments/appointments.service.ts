@@ -316,7 +316,8 @@ export class AppointmentsService {
       select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
       orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
     });
-    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent.toString()) }));
+    // Only doctor visit offers are read here, and those always have a discount (general offers have a price instead).
+    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent?.toString() ?? 0) }));
   }
 
   private async clinicTimeZone(clinicId: string): Promise<string> {

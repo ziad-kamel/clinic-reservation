@@ -40,6 +40,7 @@
     "prescriptions": "Prescriptions",
     "bookings": "Bookings",
     "offers": "Offers",
+    "offerTypes": "Offer types",
     "profile": "My profile",
     "patients": "Patients",
     "today": "Today's patients",
@@ -737,25 +738,30 @@
   },
   "offers": {
     "title": "Offers",
-    "subtitle": "Promotions shown on the public offers page. Each one takes a percentage off every booking.",
+    "subtitle": "Promotions shown on the public offers page. Pick what the offer is for: a doctor visit or a general offer takes a discount or a price, and a lab offer takes a discount.",
     "newTitle": "New offer",
     "editTitle": "Edit offer",
     "editHint": "This offer has not started yet, so you can still change it.",
     "fields": {
-      "targetType": "What the offer is for",
+      "offerType": "What the offer is for",
       "titleEn": "Title (English)",
       "titleAr": "Title (Arabic)",
       "descriptionEn": "Description (English)",
       "descriptionAr": "Description (Arabic)",
       "discount": "Discount (%)",
+      "price": "Price",
       "startsAt": "Starts at",
       "endsAt": "Ends at",
       "image": "Image",
       "imageReplace": "Replace the image (optional)"
     },
-    "targetTypeHint": "Only a doctor visit offer gets a Book now button on the patient site. Lab and medicine offers show their details only.",
+    "offerTypeHint": "The types come from the Offer types page.",
+    "choose": "Choose what the offer is for",
+    "legacy": "(made before offer types)",
+    "removedType": "(removed type)",
     "types": {
       "appointment": "Doctor visit",
+      "general": "General",
       "lab_test": "Lab test",
       "medicine": "Medicine"
     },
@@ -771,6 +777,7 @@
     "remove": "Remove",
     "confirmRemove": "Confirm remove",
     "window": "{from} to {to}",
+    "priceShown": "Price {price}",
     "status": {
       "active": "Active now",
       "upcoming": "Upcoming",
@@ -781,7 +788,7 @@
     "loading": "Loading offers…",
     "errors": {
       "load": "Could not load offers.",
-      "invalid": "Check the form: titles, descriptions, a discount from 1 to 90 percent, and an end after the start.",
+      "invalid": "Check the form: titles, descriptions, a discount from 1 to 90 percent for a doctor visit or lab offer, a price above 0 for a general offer, and an end after the start.",
       "conflict": "This offer can no longer be changed that way. It may have started or been removed.",
       "notFound": "That offer no longer exists.",
       "forbidden": "You are not allowed to do that.",
@@ -789,13 +796,53 @@
       "imageRequired": "Choose an image for the offer.",
       "imageType": "Only JPEG, PNG and WebP images can be used.",
       "imageSize": "The image is larger than 2 MB.",
-      "saveMissing": "The request did not reach the offers service. Check that the API is running the latest version, then try again."
+      "saveMissing": "The request did not reach the offers service. Check that the API is running the latest version, then try again.",
+      "offerType": "Choose what the offer is for from the list."
     },
     "labScope": {
       "title": "Which lab tests",
       "all": "All lab tests",
       "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
+    }
+  },
+  "offerTypes": {
+    "title": "Offer types",
+    "subtitle": "The types the offers page picks from. A type with a specialization is a doctor visit offer, with a discount. A type without one is a general offer, with a price.",
+    "newTitle": "New offer type",
+    "editTitle": "Edit offer type",
+    "fields": {
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "specialty": "Specialization",
+      "bookNow": "Show Book now on the patient dashboard"
+    },
+    "general": "General (no specialization)",
+    "bookNowHint": "Only a doctor visit type can show Book now. A general type shows its price instead.",
+    "removeHint": "Removing a type hides it from the offers page. Offers already made with it keep running.",
+    "kind": {
+      "doctor": "Doctor visit",
+      "general": "General"
+    },
+    "bookNowOn": "Book now on",
+    "bookNowOff": "Book now off",
+    "create": "Add type",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "remove": "Remove",
+    "confirmRemove": "Confirm remove",
+    "empty": "No offer types yet.",
+    "loading": "Loading offer types…",
+    "errors": {
+      "load": "Could not load offer types.",
+      "invalid": "Write the name in Arabic and in English, using at most 80 characters.",
+      "conflict": "This type has offers, so it cannot change between a doctor visit and a general type. Make a new type instead.",
+      "notFound": "That offer type no longer exists.",
+      "forbidden": "You are not allowed to do that.",
+      "network": "Something went wrong. Please try again.",
+      "saveMissing": "The request did not reach the offer types service. Check that the API is running the latest version, then try again."
     }
   },
   "reports": {

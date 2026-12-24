@@ -298,12 +298,14 @@
     "empty": "لا توجد عروض الآن. تابعنا قريبًا.",
     "loading": "جارٍ تحميل العروض…",
     "percentOff": "خصم {percent}%",
+    "priceOnly": "السعر {price}",
     "endsAt": "ينتهي {when}",
     "bookNow": "احجز الآن",
     "bookLab": "احجز هذا العرض",
     "labTestsTitle": "فحوصات المختبر في هذا العرض",
     "confirmBook": "تأكيد الحجز",
     "types": {
+      "general": "عام",
       "appointment": "زيارة طبيب",
       "lab_test": "تحليل معملي",
       "medicine": "دواء"

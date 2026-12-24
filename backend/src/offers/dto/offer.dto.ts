@@ -22,9 +22,31 @@ export class OfferFieldsDto {
   @IsString()
   descriptionEn!: string;
 
-  @ApiProperty({ description: 'Percent off, 1 to 90, at most 2 decimals', example: '20' })
+  @ApiProperty({
+    required: false,
+    description: 'Doctor visit and lab offers: percent off, 1 to 90, at most 2 decimals. Ignored for a general type.',
+    example: '20',
+  })
+  @IsOptional()
   @IsString()
-  discountPercent!: string;
+  discountPercent?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'General offer types only: the price, above 0, at most 2 decimals.',
+    example: '150',
+  })
+  @IsOptional()
+  @IsString()
+  price?: string;
+
+  @ApiProperty({
+    required: false,
+    description: 'The offer type from /marketer/offer-types. Empty for lab offers and offers made without a type.',
+  })
+  @IsOptional()
+  @IsString()
+  offerTypeId?: string;
 
   @ApiProperty({ format: 'date-time' })
   @IsDateString()
@@ -35,9 +57,10 @@ export class OfferFieldsDto {
   endsAt!: string;
 
   @ApiProperty({
-    enum: ['appointment', 'lab_test', 'medicine'],
+    enum: ['appointment', 'general', 'lab_test', 'medicine'],
     required: false,
-    description: 'What the offer is for. Missing means appointment (D-231)',
+    description:
+      'What the offer is for. Set by the offer type when offerTypeId is sent. Lab offers send lab_test. Missing means appointment (D-231)',
   })
   @IsOptional()
   @IsString()

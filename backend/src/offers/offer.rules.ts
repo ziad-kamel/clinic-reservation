@@ -5,12 +5,18 @@
 
 export const OFFER_MIN_PERCENT = 1;
 export const OFFER_MAX_PERCENT = 90;
+export const OFFER_PRICE_MAX = 1000000;
 export const OFFER_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const OFFER_TITLE_MAX = 120;
 export const OFFER_DESCRIPTION_MAX = 500;
 
 /** What an offer is for (D-231, D-193). Existing offers are appointment offers (the column default). */
-export const OFFER_TARGET_TYPES = ['appointment', 'lab_test', 'medicine'] as const;
+/**
+ * appointment: a doctor visit offer (its type has a specialization). general: an offer with no specialization
+ * (medicine now, radiology later), which has a price instead of a discount. medicine: an older offer from before
+ * offer types, kept as it was.
+ */
+export const OFFER_TARGET_TYPES = ['appointment', 'lab_test', 'medicine', 'general'] as const;
 export type OfferTargetType = (typeof OFFER_TARGET_TYPES)[number];
 export const DEFAULT_OFFER_TARGET_TYPE: OfferTargetType = 'appointment';
 
@@ -59,7 +65,12 @@ export interface OfferInput {
   titleEn: string;
   descriptionAr: string;
   descriptionEn: string;
-  discountPercent: number;
+  /** Doctor visit and lab offers. General offers have none. */
+  discountPercent: number | null;
+  /** General offers: the price. Other offers have none. */
+  price: number | null;
+  /** The offer type the marketer picked (card 3). Empty for lab offers and for offers made before offer types. */
+  offerTypeId: string | null;
   startsAt: Date;
   endsAt: Date;
   targetType: OfferTargetType;
@@ -111,10 +122,17 @@ export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
   if (!isOfferTargetType(input.targetType)) {
     return {
       ok: false,
-      reason: 'Choose what the offer is for: a doctor visit, a lab test or a medicine.',
+      reason: 'Choose what the offer is for.',
     };
   }
-  if (!isPercent(input.discountPercent)) {
+  if (input.targetType === 'general') {
+    if (!isPrice(input.price)) {
+      return {
+        ok: false,
+        reason: `The price must be more than 0 and at most ${OFFER_PRICE_MAX}, with at most 2 decimals.`,
+      };
+    }
+  } else if (input.discountPercent === null || !isPercent(input.discountPercent)) {
     return {
       ok: false,
       reason: `The discount must be between ${OFFER_MIN_PERCENT} and ${OFFER_MAX_PERCENT} percent, with at most 2 decimals.`,
@@ -136,6 +154,13 @@ export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
 export function isPercent(value: number): boolean {
   if (!Number.isFinite(value)) return false;
   if (value < OFFER_MIN_PERCENT || value > OFFER_MAX_PERCENT) return false;
+  return Math.round(value * 100) === value * 100;
+}
+
+/** A price for a general offer: above 0, at most OFFER_PRICE_MAX, with at most two decimals. */
+export function isPrice(value: number | null | undefined): value is number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+  if (value <= 0 || value > OFFER_PRICE_MAX) return false;
   return Math.round(value * 100) === value * 100;
 }
 

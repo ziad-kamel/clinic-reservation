@@ -25,7 +25,11 @@ type ActiveOffer = {
   descriptionAr: string;
   descriptionEn: string;
   imageUrl: string | null;
-  discountPercent: number;
+  /** Doctor visit and lab offers. General offers have a price instead. */
+  discountPercent: number | null;
+  price: number | null;
+  /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
+  bookNow: boolean;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
@@ -66,7 +70,9 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-              {t('percentOff', { percent: offer.discountPercent })}
+              {offer.discountPercent !== null
+                ? t('percentOff', { percent: offer.discountPercent })
+                : t('priceOnly', { price: offer.price ?? '' })}
             </span>
             <span className="truncate text-xs text-muted-foreground">
               {t(`types.${offer.targetType}`)}
@@ -89,7 +95,7 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
           </div>
         )}
         {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
-        {isBookableOffer(offer.targetType) && (
+        {isBookableOffer(offer.targetType) && offer.bookNow && (
           <div className="mt-auto">
             <Button asChild size="sm">
               <Link href="/doctors">{t('bookNow')}</Link>
