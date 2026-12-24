@@ -1480,7 +1480,9 @@
     "totals": {
       "all": "Total bookings",
       "active": "Active bookings",
-      "cancelled": "Cancelled bookings"
+      "cancelled": "Cancelled bookings",
+      "lab": "Lab bookings",
+      "offers": "General offer bookings"
     },
     "columns": {
       "doctor": "Doctor",
@@ -1508,6 +1510,7 @@
       "noMatches": "No bookings match these filters."
     },
     "showingAll": "Showing all time.",
-    "showingPeriod": "Showing {from} to {to}, by the day the booking was made."
+    "showingPeriod": "Showing {from} to {to}, by the day the booking was made.",
+    "totalNote": "Lab and general offer bookings are not per doctor, so while a doctor or specialization filter is on, the total counts doctor visits only."
   }
 }
