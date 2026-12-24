@@ -55,9 +55,9 @@ type CardProps = {
 function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   const title = locale === 'ar' ? offer.titleAr : offer.titleEn;
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:flex-row sm:min-h-[10rem]">
+    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
       {offer.imageUrl && (
-        <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-auto sm:w-36">
+        <div className="relative flex aspect-video w-full shrink-0 items-center justify-center bg-muted p-3">
           {/* The image comes from the public bucket, so a plain img tag is enough. */}
           <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
         </div>
