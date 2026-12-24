@@ -1492,6 +1492,21 @@
     "loading": "Loading bookings…",
     "errors": {
       "load": "Could not load the bookings."
-    }
+    },
+    "filters": {
+      "period": "Period",
+      "periodAll": "All time",
+      "periodDay": "One day",
+      "periodMonth": "One month",
+      "day": "Day",
+      "month": "Month",
+      "doctor": "Doctor",
+      "specialization": "Specialization",
+      "all": "All",
+      "filtered": "filtered",
+      "noMatches": "No bookings match these filters."
+    },
+    "showingAll": "Showing all time.",
+    "showingPeriod": "Showing {from} to {to}, by the day the booking was made."
   }
 }

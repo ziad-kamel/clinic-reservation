@@ -1492,6 +1492,21 @@
     "loading": "جارٍ تحميل الحجوزات…",
     "errors": {
       "load": "تعذر تحميل الحجوزات."
-    }
+    },
+    "filters": {
+      "period": "الفترة",
+      "periodAll": "كل الوقت",
+      "periodDay": "يوم واحد",
+      "periodMonth": "شهر واحد",
+      "day": "اليوم",
+      "month": "الشهر",
+      "doctor": "الطبيب",
+      "specialization": "التخصص",
+      "all": "الكل",
+      "filtered": "مفلتر",
+      "noMatches": "لا توجد حجوزات تطابق هذه الفلاتر."
+    },
+    "showingAll": "العرض لكل الوقت.",
+    "showingPeriod": "العرض من {from} إلى {to}، حسب يوم إجراء الحجز."
   }
 }

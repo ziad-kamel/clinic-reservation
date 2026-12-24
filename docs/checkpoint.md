@@ -1104,6 +1104,6 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 
 ## 24 Dec 2026, card 4 on dev-1.1
 
-- Card 4 (branch `claude/manager-patient-booking-status`, PR open against `dev-1.1`): a new manager tab, Patient bookings, with the counts of patient bookings per doctor and per specialization. Active and cancelled are separate counts. All time for now; the date range filter is a later note. Backend: `GET /manager/patient-bookings` (super admin and manager). Decisions D-338 to D-340.
+- Card 4 (branch `claude/manager-patient-booking-status`, PR open against `dev-1.1`): a new manager tab, Patient bookings, with the counts of patient bookings per doctor and per specialization. Active and cancelled are separate counts. The tab can show all time, one day or one month, and filter by doctor and specialization (ziad asked for this in the thread, 24 Dec). Backend: `GET /manager/patient-bookings?from=&to=` (super admin and manager). Decisions D-338 to D-341.
 - No migration and no Supabase change.
 - The three open items from card 3 were decided by Ziad: keep the current state (a fixed price above the doctor's price is not refused, the currency display is unchanged, card 148's medicine item stays ticked as "toggle exists"). No code changes.
