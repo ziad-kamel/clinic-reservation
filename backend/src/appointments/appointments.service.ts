@@ -63,7 +63,7 @@ export class AppointmentsService {
     const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId, kind);
     const patient = await this.loadPatient(actor.clinicId, actor.subjectId);
     const offer = pickBiggestOffer(
-      await this.activeOffers(this.prisma, actor.clinicId, new Date()),
+      await this.activeOffers(this.prisma, actor.clinicId, new Date(), doctor.specialtyId),
     );
     const price = priceBreakdown({
       doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
@@ -165,7 +165,9 @@ export class AppointmentsService {
         const { slot } = found;
         visitWindow = found.window;
 
-        offer = pickBiggestOffer(await this.activeOffers(tx, actor.clinicId, bookedAt));
+        offer = pickBiggestOffer(
+          await this.activeOffers(tx, actor.clinicId, bookedAt, doctor.specialtyId),
+        );
         const price = priceBreakdown({
           doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
@@ -269,6 +271,7 @@ export class AppointmentsService {
         price: true,
         consultationPrice: true,
         slotMinutes: true,
+        specialtyId: true,
         user: { select: { fullName: true } },
       },
     });
@@ -286,6 +289,7 @@ export class AppointmentsService {
       price: doctor.price,
       consultationPrice: doctor.consultationPrice,
       slotMinutes: doctor.slotMinutes,
+      specialtyId: doctor.specialtyId,
       fullName: doctor.user.fullName,
     };
   }
@@ -309,15 +313,22 @@ export class AppointmentsService {
    * first row is the one that applies (BR-15). `db` is the database or a transaction.
    * Only appointment offers count here: a lab or medicine offer never changes a doctor visit's price (D-233).
    */
+  /**
+   * The doctor visit offers that apply to this doctor. An offer applies only to the specialization of its offer type,
+   * so a dentist never gets a discount that was made for internal medicine. Offers made before offer types have no
+   * type and still apply to every doctor visit.
+   */
   private async activeOffers(
     db: Pick<PrismaService, 'offer'>,
     clinicId: string,
     now: Date,
+    specialtyId: string | null,
   ): Promise<ActiveOffer[]> {
     const rows = await db.offer.findMany({
       where: {
         clinicId,
         targetType: 'appointment',
+        OR: [{ offerTypeId: null }, ...(specialtyId ? [{ offerType: { specialtyId } }] : [])],
         removedAt: null,
         startsAt: { lte: now },
         endsAt: { gt: now },
