@@ -20,6 +20,7 @@ export type MenuKey =
   | 'offers'
   | 'offerTypes'
   | 'otherBookings'
+  | 'patientBookings'
   | 'profile'
   | 'lab'
   | 'labBooking'
@@ -57,6 +58,8 @@ export const MENU: readonly MenuItem[] = [
   // Card 3 (24 Dec): the bookings of general offers, such as medicine and radiology, by day.
   { key: 'otherBookings', href: '/other-bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
+  // Card 4 (24 Dec): patient bookings per doctor and per specialization, active and cancelled apart.
+  { key: 'patientBookings', href: '/patient-bookings', roles: ['super_admin', 'manager'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
   // Card 3: the offer types the offers page picks from (name, specialization, Book now).
   { key: 'offerTypes', href: '/offer-types', roles: ['marketer'], live: true },

@@ -50,7 +50,8 @@
     "paychecks": "مستحقاتي",
     "moneyOut": "المبالغ المصروفة",
     "break": "الاستراحة",
-    "heroPicture": "صورة العيادة"
+    "heroPicture": "صورة العيادة",
+    "patientBookings": "حجوزات المرضى"
   },
   "break": {
     "title": "الاستراحة",
@@ -1469,6 +1470,28 @@
       "next": "التالي",
       "of": "صفحة {current} من {total}",
       "showing": "عرض {from} إلى {to} من {total}"
+    }
+  },
+  "patientBookings": {
+    "title": "حجوزات المرضى",
+    "subtitle": "عدد المرضى الذين حجزوا، لكل طبيب ولكل تخصص. الحجوزات النشطة والملغاة تُعد منفصلة. كل الوقت.",
+    "byDoctor": "لكل طبيب",
+    "bySpecialization": "لكل تخصص",
+    "totals": {
+      "active": "الحجوزات النشطة",
+      "cancelled": "الحجوزات الملغاة"
+    },
+    "columns": {
+      "doctor": "الطبيب",
+      "specialization": "التخصص",
+      "active": "نشطة",
+      "cancelled": "ملغاة"
+    },
+    "noSpecialty": "بدون تخصص",
+    "empty": "لا يوجد أطباء بعد.",
+    "loading": "جارٍ تحميل الحجوزات…",
+    "errors": {
+      "load": "تعذر تحميل الحجوزات."
     }
   }
 }
