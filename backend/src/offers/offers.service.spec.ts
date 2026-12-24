@@ -125,10 +125,11 @@ describe('OffersService.listActive', () => {
     const { service, prisma } = build(row());
     prisma.offer.findMany = jest
       .fn()
-      .mockResolvedValue([row({ startsAt: hours(-1), endsAt: hours(3) })]);
+      .mockResolvedValue([row({ targetType: 'appointment', startsAt: hours(-1), endsAt: hours(3) })]);
     const [offer] = await service.listActive('c1', NOW);
     expect(offer).toEqual({
       id: 'o1',
+      targetType: 'appointment',
       titleAr: 'عرض',
       titleEn: 'Offer',
       descriptionAr: 'وصف',
@@ -136,7 +137,30 @@ describe('OffersService.listActive', () => {
       imageUrl: 'https://example.test/o1.jpg',
       discountPercent: 20,
       endsAt: hours(3).toISOString(),
+      bookNow: true,
     });
     expect(offer).not.toHaveProperty('imagePath');
+  });
+
+  it('shows Book now only when the offer type has the toggle on (card 3)', async () => {
+    const { service, prisma } = build(row());
+    prisma.offer.findMany = jest.fn().mockResolvedValue([
+      row({
+        targetType: 'appointment',
+        offerType: { kind: 'appointment', bookNow: false },
+        startsAt: hours(-1),
+        endsAt: hours(3),
+      }),
+      row({
+        id: 'o2',
+        targetType: 'medicine',
+        offerType: { kind: 'medicine', bookNow: false },
+        startsAt: hours(-1),
+        endsAt: hours(3),
+      }),
+    ]);
+    const [doctor, medicine] = await service.listActive('c1', NOW);
+    expect(doctor.bookNow).toBe(false);
+    expect(medicine.bookNow).toBe(false);
   });
 });

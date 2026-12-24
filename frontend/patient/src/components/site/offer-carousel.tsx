@@ -13,13 +13,15 @@ import {
 } from '@/components/ui/carousel';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
-import { isBookableOffer, type OfferTargetType } from './offer-type';
+import type { OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 
 type ActiveOffer = {
   id: string;
   targetType: OfferTargetType;
+  /** Book now shows only for a doctor visit offer whose type has the toggle on (card 3). */
+  bookNow: boolean;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -89,7 +91,7 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
           </div>
         )}
         {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
-        {isBookableOffer(offer.targetType) && (
+        {offer.bookNow && (
           <div className="mt-auto">
             <Button asChild size="sm">
               <Link href="/doctors">{t('bookNow')}</Link>

@@ -5,13 +5,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { Link } from '@/i18n/navigation';
-import { isBookableOffer, type OfferTargetType } from './offer-type';
+import type { OfferTargetType } from './offer-type';
 import { OfferCardsSkeleton } from './loading-shapes';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 
 type ActiveOffer = {
   id: string;
   targetType: OfferTargetType;
+  /** Book now shows only for a doctor visit offer whose type has the toggle on (card 3). */
+  bookNow: boolean;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -87,7 +89,7 @@ export function ActiveOffers() {
                 </div>
               )}
               {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
-              {isBookableOffer(offer.targetType) && (
+              {offer.bookNow && (
                 <div className="mt-auto">
                   <Button asChild>
                     <Link href="/doctors">{t('bookNow')}</Link>

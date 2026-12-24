@@ -32,6 +32,7 @@ export const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   bookings: CalendarCheck,
   patients: Users,
   offers: Percent,
+  offerTypes: Tags,
   profile: UserRound,
   lab: FlaskConical,
   labBooking: CalendarPlus,

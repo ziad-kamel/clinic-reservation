@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, apiUpload, ApiError } from '@/lib/api';
+import { offerTypeLabel, type OfferTypeOption } from './offer-types-screen';
 
 type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 
@@ -19,6 +20,8 @@ type LabTestOption = { id: string; nameAr: string; nameEn: string };
 type Offer = {
   id: string;
   targetType: OfferTargetType;
+  /** The offer type (card 3). Null for lab offers and for offers made before offer types. */
+  offerTypeId: string | null;
   /** Lab offers: false when the offer covers only the tests in labTestIds (card 12.13). */
   allLabTests?: boolean;
   labTestIds?: string[];
@@ -51,6 +54,7 @@ function formatWhen(iso: string, locale: string): string {
 
 type Draft = {
   targetType: OfferTargetType;
+  offerTypeId: string;
   allLabTests: boolean;
   labTestIds: string[];
   titleAr: string;
@@ -65,6 +69,7 @@ type Draft = {
 // New offers default to a doctor appointment, the type every offer had before (D-231).
 const EMPTY_DRAFT: Draft = {
   targetType: 'appointment',
+  offerTypeId: '',
   // A new offer covers only the tests it names, so a lab offer never reaches every test by accident (D-308).
   allLabTests: false,
   labTestIds: [],
@@ -91,6 +96,7 @@ export function OffersScreen() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [labTests, setLabTests] = useState<LabTestOption[]>([]);
+  const [offerTypes, setOfferTypes] = useState<OfferTypeOption[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -110,6 +116,13 @@ export function OffersScreen() {
     apiFetch<{ items: LabTestOption[] }>('/marketer/offers/lab-tests')
       .then((res) => setLabTests(res.items))
       .catch(() => setLabTests([]));
+  }, []);
+
+  // The active offer types the form can pick from (card 3).
+  useEffect(() => {
+    apiFetch<{ items: OfferTypeOption[] }>('/marketer/offer-types')
+      .then((res) => setOfferTypes(res.items))
+      .catch(() => setOfferTypes([]));
   }, []);
 
   // The preview is a local object URL; it is released when the image changes or the screen closes.
@@ -144,6 +157,7 @@ export function OffersScreen() {
     setFormKey((k) => k + 1);
     setDraft({
       targetType: offer.targetType,
+      offerTypeId: offer.offerTypeId ?? '',
       allLabTests: offer.allLabTests ?? true,
       labTestIds: offer.labTestIds ?? [],
       titleAr: offer.titleAr,
@@ -198,6 +212,7 @@ export function OffersScreen() {
     }
     const body = new FormData();
     body.append('targetType', draft.targetType);
+    body.append('offerTypeId', draft.offerTypeId);
     body.append('allLabTests', draft.allLabTests ? 'true' : 'false');
     body.append('labTestIds', JSON.stringify(draft.labTestIds));
     body.append('titleAr', draft.titleAr.trim());
@@ -260,7 +275,7 @@ export function OffersScreen() {
 
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
           {t('fields.targetType')}
-          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
+          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType, offerTypeId: '' })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
             {TARGET_TYPES.map((type) => (
               <option key={type} value={type}>
                 {t(`types.${type}`)}
@@ -269,6 +284,22 @@ export function OffersScreen() {
           </select>
           <span className="text-xs text-muted-foreground">{t('targetTypeHint')}</span>
         </label>
+        {(draft.targetType === 'appointment' || draft.targetType === 'medicine') && (
+          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+            {t('fields.offerType')}
+            <select value={draft.offerTypeId} onChange={(e) => setDraft({ ...draft, offerTypeId: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
+              <option value="">{t('offerTypeNone')}</option>
+              {offerTypes
+                .filter((type) => type.kind === draft.targetType)
+                .map((type) => (
+                  <option key={type.id} value={type.id}>
+                    {offerTypeLabel(type, locale)}
+                  </option>
+                ))}
+            </select>
+            <span className="text-xs text-muted-foreground">{t('offerTypeHint')}</span>
+          </label>
+        )}
         {draft.targetType === 'lab_test' && (
           <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
             <legend className="px-1">{t('labScope.title')}</legend>
