@@ -7,7 +7,6 @@ import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
 import { WipeCurtain } from '@/components/dashboard/wipe-curtain';
 import { SectionTitle } from '@/components/dashboard/section-title';
-import { ReceiptSheet, type Receipt } from '@/components/dashboard/payment-dialog';
 import { CalendarPlus } from 'lucide-react';
 
 type Specialty = { id: string; nameAr: string; nameEn: string; emoji: string | null };
@@ -30,7 +29,6 @@ type DayWindow = { startsAt: string; endsAt: string; free: boolean };
 type SlotsResponse = { timeZone: string; slots: Slot[]; windows: DayWindow[] };
 // window is the working window the desk picked; the visit itself takes the first free slot in it (D-326).
 type Booked = {
-  id: string;
   queueNumber: number | null;
   startsAt: string;
   window: { startsAt: string; endsAt: string } | null;
@@ -117,10 +115,6 @@ function DeskPanel({
   const [error, setError] = useState<string | null>(null);
   const [booked, setBooked] = useState<Booked | null>(null);
   const [createdNote, setCreatedNote] = useState(false);
-  // The receipt of the booked visit, shown to print from the booked view (not the payment flow).
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
-  const [printBusy, setPrintBusy] = useState(false);
-  const [printError, setPrintError] = useState<string | null>(null);
 
   // Free times for the chosen doctor and day come from the public availability endpoint.
   // Days this doctor works and has free time, for the month shown. Other days are dimmed (D-205, 10.7 follow-up).
@@ -141,30 +135,6 @@ function DeskPanel({
       .catch(() => setError(t('errors.slots')));
   }, [doctorId, date, t]);
 
-  async function openReceipt(appointmentId: string) {
-    setPrintError(null);
-    setPrintBusy(true);
-    try {
-      setReceipt(await apiFetch<Receipt>(`/staff/appointments/${appointmentId}/receipt`));
-    } catch {
-      setPrintError(t('booked.printError'));
-    } finally {
-      setPrintBusy(false);
-    }
-  }
-
-  if (booked && receipt) {
-    return (
-      <Panel title={t('booked.title')} onClose={onClose}>
-        <ReceiptSheet receipt={receipt} />
-        <div className="flex gap-2 print:hidden">
-          <DeskButton onClick={() => window.print()}>{t('booked.printNow')}</DeskButton>
-          <DeskButton variant="outline" onClick={() => setReceipt(null)}>{t('booked.back')}</DeskButton>
-        </div>
-      </Panel>
-    );
-  }
-
   if (booked) {
     return (
       <Panel title={t('booked.title')} onClose={onClose}>
@@ -181,13 +151,7 @@ function DeskPanel({
         <p>{t(`kind.${booked.kind}`)}</p>
         {booked.queueNumber !== null && <p className="text-2xl font-semibold">{t('booked.queue', { number: booked.queueNumber })}</p>}
         {createdNote && <p className="text-sm text-muted-foreground">{t('booked.newPatientNote')}</p>}
-        {printError && <p role="alert" className="text-sm text-destructive">{printError}</p>}
-        <div className="flex flex-wrap gap-2">
-          <DeskButton variant="outline" disabled={printBusy} onClick={() => openReceipt(booked.id)}>
-            {printBusy ? t('booked.printing') : t('booked.printReceipt')}
-          </DeskButton>
-          <DeskButton onClick={onClose}>{t('booked.done')}</DeskButton>
-        </div>
+        <DeskButton onClick={onClose}>{t('booked.done')}</DeskButton>
       </Panel>
     );
   }
@@ -229,14 +193,13 @@ function DeskPanel({
       const body: Record<string, unknown> = { patientId: patient.id, doctorId, startsAt, kind };
       if (kind === 'appointment') body.complaint = complaint.trim();
       const res = await apiFetch<{
-        appointment: { id: string; kind: string; queueNumber: number | null; startsAt: string; window: { startsAt: string; endsAt: string } | null };
+        appointment: { kind: string; queueNumber: number | null; startsAt: string; window: { startsAt: string; endsAt: string } | null };
         timeZone?: string;
       }>(
         '/staff/bookings',
         { method: 'POST', body },
       );
       setBooked({
-        id: res.appointment.id,
         queueNumber: res.appointment.queueNumber,
         startsAt: res.appointment.startsAt,
         window: res.appointment.window,
