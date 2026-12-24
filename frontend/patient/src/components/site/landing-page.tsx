@@ -39,14 +39,12 @@ export function LandingPage() {
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band (card 1). With the clinic's picture, the band takes the picture's own shape, so the whole picture shows, and the text sits over its bottom part. Without one, the navy-to-teal gradient keeps the text in the lower part of the band. */}
+      {/* Hero band (card 1). With the clinic's picture, the whole picture fits inside the band (option a), with navy where it does not fill. Without one, the navy-to-teal gradient keeps the text in the lower part of the band. */}
       {picture ? (
-        <div className="group relative overflow-hidden rounded-3xl text-white shadow-lg shadow-navy/10">
-          {/* The picture is decorative: the text beside it says what the page is for. */}
-          <img src={picture} alt="" className="block h-auto w-full" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center p-6 pb-5 text-center sm:p-10 sm:pb-6">
-            {text}
-          </div>
+        <div className="group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-navy p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6">
+          {/* The whole picture fits inside the band. Where its shape differs, the navy background shows at the sides or top. The picture is decorative: the text says what the page is for. */}
+          <img src={picture} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          <div className="relative flex flex-col items-center">{text}</div>
         </div>
       ) : (
         <div className="group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6">
