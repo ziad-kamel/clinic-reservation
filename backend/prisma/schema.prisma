@@ -444,6 +444,8 @@ model Offer {
   imagePath       String    @map("image_path")
   /// Doctor visit and lab offers: percent off. General offers (no specialization) have none and use price.
   discountPercent Decimal?  @map("discount_percent") @db.Decimal(5, 2)
+  /// Doctor visit offers of an amount type: the fixed amount taken off the price. Empty for percent offers.
+  discountAmount  Decimal?  @map("discount_amount") @db.Decimal(10, 2)
   /// General offers: the price the offer sells for. Empty for doctor visit and lab offers.
   price           Decimal?  @map("price") @db.Decimal(10, 2)
   /// What the offer is for: appointment (doctor visit), lab_test or medicine (D-231). Only appointment offers apply to a booking (D-233).
@@ -480,6 +482,8 @@ model OfferType {
   /// The one specialization this type belongs to. Empty for a general type.
   specialtyId String?   @map("specialty_id") @db.Uuid
   bookNow     Boolean   @default(true) @map("book_now")
+  /// Doctor visit types only: 'percent' (percent off the price) or 'amount' (a fixed amount off the price).
+  discountMode String   @default("percent") @map("discount_mode")
   removedAt   DateTime? @map("removed_at") @db.Timestamptz(3)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)

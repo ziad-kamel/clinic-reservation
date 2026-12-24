@@ -17,9 +17,9 @@ describe('checkOfferTypeInput', () => {
 
   it('keeps one specialization, or none for a general type', () => {
     const doctor = checkOfferTypeInput({ ...names, specialtyId: SPECIALTY, bookNow: true });
-    expect(doctor).toEqual({ ok: true, value: { nameAr: 'كشف', nameEn: 'Checkup', specialtyId: SPECIALTY, bookNow: true } });
+    expect(doctor).toEqual({ ok: true, value: { nameAr: 'كشف', nameEn: 'Checkup', specialtyId: SPECIALTY, bookNow: true, discountMode: 'percent' } });
     const general = checkOfferTypeInput({ nameAr: ' أشعة ', nameEn: ' Radiology ', specialtyId: '', bookNow: false });
-    expect(general).toEqual({ ok: true, value: { nameAr: 'أشعة', nameEn: 'Radiology', specialtyId: null, bookNow: false } });
+    expect(general).toEqual({ ok: true, value: { nameAr: 'أشعة', nameEn: 'Radiology', specialtyId: null, bookNow: false, discountMode: 'percent' } });
   });
 
   it('refuses a specialty that is not an id, and long names', () => {

@@ -30,6 +30,8 @@ export class OfferFieldsDto {
   @IsOptional()
   @IsString()
   discountPercent?: string;
+  /** Doctor visit offers of an amount type: the fixed amount off the price. */
+  discountAmount?: string;
 
   @ApiProperty({
     required: false,

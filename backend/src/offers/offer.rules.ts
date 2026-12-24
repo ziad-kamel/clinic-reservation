@@ -65,8 +65,12 @@ export interface OfferInput {
   titleEn: string;
   descriptionAr: string;
   descriptionEn: string;
-  /** Doctor visit and lab offers. General offers have none. */
+  /** Doctor visit and lab offers. General offers have none. Empty for an amount offer. */
   discountPercent: number | null;
+  /** Doctor visit offers of an amount type: the fixed amount off the price. Empty for other offers. */
+  discountAmount: number | null;
+  /** True when the offer type takes a fixed amount off instead of a percent (see discountAmount). */
+  amountOff: boolean;
   /** General offers: the price. Other offers have none. */
   price: number | null;
   /** The offer type the marketer picked (card 3). Empty for lab offers and for offers made before offer types. */
@@ -130,6 +134,13 @@ export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
       return {
         ok: false,
         reason: `The price must be more than 0 and at most ${OFFER_PRICE_MAX}, with at most 2 decimals.`,
+      };
+    }
+  } else if (input.amountOff) {
+    if (!isPrice(input.discountAmount)) {
+      return {
+        ok: false,
+        reason: `The amount off must be more than 0 and at most ${OFFER_PRICE_MAX}, with at most 2 decimals.`,
       };
     }
   } else if (input.discountPercent === null || !isPercent(input.discountPercent)) {
@@ -202,20 +213,34 @@ export function offerImagePath(clinicId: string, offerId: string, extension: str
 /**
  * The offer a booking takes (BR-15): the biggest percentage wins, and when two are equal the one that ends first
  * is credited (the price is the same either way; this only decides which offer the reports count, D-68).
+ * A percent offer always comes before a fixed-amount offer, and between amount offers the bigger amount wins.
  * The caller passes only offers that are active at the moment of booking (BR-16).
  */
-export function pickBiggestOffer<T extends { discountPercent: number; endsAt: Date }>(
-  offers: readonly T[],
-): T | null {
+export function pickBiggestOffer<
+  T extends { discountPercent: number | null; discountAmount?: number | null; endsAt: Date },
+>(offers: readonly T[]): T | null {
   let best: T | null = null;
   for (const offer of offers) {
-    if (
-      best === null ||
-      offer.discountPercent > best.discountPercent ||
-      (offer.discountPercent === best.discountPercent && offer.endsAt < best.endsAt)
-    ) {
+    if (best === null || beatsOffer(offer, best)) {
       best = offer;
     }
   }
   return best;
+}
+
+function beatsOffer(
+  offer: { discountPercent: number | null; discountAmount?: number | null; endsAt: Date },
+  best: { discountPercent: number | null; discountAmount?: number | null; endsAt: Date },
+): boolean {
+  if (offer.discountPercent !== null && best.discountPercent !== null) {
+    return (
+      offer.discountPercent > best.discountPercent ||
+      (offer.discountPercent === best.discountPercent && offer.endsAt < best.endsAt)
+    );
+  }
+  if (offer.discountPercent !== null) return true;
+  if (best.discountPercent !== null) return false;
+  const amount = offer.discountAmount ?? 0;
+  const bestAmount = best.discountAmount ?? 0;
+  return amount > bestAmount || (amount === bestAmount && offer.endsAt < best.endsAt);
 }

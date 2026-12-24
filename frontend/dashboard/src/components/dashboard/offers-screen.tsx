@@ -27,6 +27,7 @@ type OfferTypeOption = {
   specialtyNameAr: string | null;
   specialtyNameEn: string | null;
   targetType: 'appointment' | 'general';
+  discountMode: 'percent' | 'amount';
 };
 
 type Offer = {
@@ -46,6 +47,7 @@ type Offer = {
   imageUrl: string | null;
   /** Doctor visit and lab offers. General offers have a price instead. */
   discountPercent: number | null;
+  discountAmount: number | null;
   price: number | null;
   startsAt: string;
   endsAt: string;
@@ -80,6 +82,7 @@ type Draft = {
   descriptionAr: string;
   descriptionEn: string;
   discountPercent: string;
+  discountAmount: string;
   price: string;
   startsAt: string;
   endsAt: string;
@@ -97,6 +100,7 @@ const EMPTY_DRAFT: Draft = {
   descriptionAr: '',
   descriptionEn: '',
   discountPercent: '',
+  discountAmount: '',
   price: '',
   startsAt: '',
   endsAt: '',
@@ -176,6 +180,9 @@ export function OffersScreen() {
   }, [offerTypes, editing, locale, t]);
   const pickedKind = kindOptions.find((option) => option.value === draft.pick)?.kind ?? null;
   const isGeneral = pickedKind === 'general';
+  // A doctor visit type of the amount mode takes a fixed amount off, not a percent (card 3 follow-up).
+  const pickedType = offerTypes.find((type) => `type:${type.id}` === draft.pick);
+  const isAmount = !isGeneral && (pickedType ? pickedType.discountMode === 'amount' : editing?.discountAmount != null);
   const isLab = pickedKind === 'lab_test';
 
   // The preview is a local object URL; it is released when the image changes or the screen closes.
@@ -221,6 +228,7 @@ export function OffersScreen() {
       descriptionAr: offer.descriptionAr,
       descriptionEn: offer.descriptionEn,
       discountPercent: offer.discountPercent === null ? '' : String(offer.discountPercent),
+      discountAmount: offer.discountAmount === null ? '' : String(offer.discountAmount),
       price: offer.price === null ? '' : String(offer.price),
       startsAt: toLocalInput(offer.startsAt),
       endsAt: toLocalInput(offer.endsAt),
@@ -281,7 +289,8 @@ export function OffersScreen() {
     body.append('titleEn', draft.titleEn.trim());
     body.append('descriptionAr', draft.descriptionAr.trim());
     body.append('descriptionEn', draft.descriptionEn.trim());
-    body.append('discountPercent', isGeneral ? '' : draft.discountPercent.trim());
+    body.append('discountPercent', isGeneral || isAmount ? '' : draft.discountPercent.trim());
+    body.append('discountAmount', isAmount ? draft.discountAmount.trim() : '');
     body.append('price', isGeneral ? draft.price.trim() : '');
     body.append('startsAt', new Date(draft.startsAt).toISOString());
     body.append('endsAt', new Date(draft.endsAt).toISOString());
@@ -410,6 +419,11 @@ export function OffersScreen() {
             {t('fields.price')}
             <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={INPUT} />
           </label>
+        ) : isAmount ? (
+          <label className="flex flex-col gap-1 text-sm">
+            {t('fields.amountOff')}
+            <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.discountAmount} onChange={(e) => setDraft({ ...draft, discountAmount: e.target.value })} className={INPUT} />
+          </label>
         ) : (
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.discount')}
@@ -478,7 +492,11 @@ export function OffersScreen() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium" dir="ltr">
                         {offer.titleEn} ·{' '}
-                        {offer.discountPercent !== null ? `${offer.discountPercent}%` : t('priceShown', { price: offer.price ?? '' })} ·{' '}
+                        {offer.discountPercent !== null
+                          ? `${offer.discountPercent}%`
+                          : offer.discountAmount !== null
+                            ? t('amountShown', { amount: offer.discountAmount })
+                            : t('priceShown', { price: offer.price ?? '' })} ·{' '}
                         {offer.offerTypeNameEn ?? t(`types.${offer.targetType}`)}
                       </p>
                       <p dir="rtl">{offer.titleAr}</p>

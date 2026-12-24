@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 
 /**
  * The fields of an offer type form (card 3). The names and the specialty are checked in checkOfferTypeInput, which
@@ -31,4 +31,14 @@ export class OfferTypeFieldsDto {
   @IsOptional()
   @IsBoolean()
   bookNow?: boolean;
+
+  @ApiProperty({
+    required: false,
+    enum: ['percent', 'amount'],
+    default: 'percent',
+    description: 'Doctor visit types: percent off the price, or a fixed amount off it. Cannot change once the type has offers.',
+  })
+  @IsOptional()
+  @IsIn(['percent', 'amount'])
+  discountMode?: 'percent' | 'amount';
 }

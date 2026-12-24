@@ -786,7 +786,8 @@
       "startsAt": "Starts at",
       "endsAt": "Ends at",
       "image": "Image",
-      "imageReplace": "Replace the image (optional)"
+      "imageReplace": "Replace the image (optional)",
+      "amountOff": "Amount off"
     },
     "offerTypeHint": "The types come from the Offer types page.",
     "choose": "Choose what the offer is for",
@@ -837,7 +838,8 @@
       "all": "All lab tests",
       "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
-    }
+    },
+    "amountShown": "{amount} off"
   },
   "offerTypes": {
     "title": "Offer types",
@@ -848,7 +850,8 @@
       "nameEn": "Name (English)",
       "nameAr": "Name (Arabic)",
       "specialty": "Specialization",
-      "bookNow": "Show Book now on the patient dashboard"
+      "bookNow": "Show Book now on the patient dashboard",
+      "discountMode": "Discount"
     },
     "general": "General (no specialization)",
     "bookNowHint": "A doctor visit type has Book now on by default, and a general type has it off by default. A general type with Book now on asks the patient for a name and phone in a popup, and its bookings show on the Other bookings page.",
@@ -876,7 +879,12 @@
       "forbidden": "You are not allowed to do that.",
       "network": "Something went wrong. Please try again.",
       "saveMissing": "The request did not reach the offer types service. Check that the API is running the latest version, then try again."
-    }
+    },
+    "discountMode": {
+      "percent": "Percent off",
+      "amount": "Fixed amount off"
+    },
+    "discountModeHint": "Percent off the visit price, or a fixed amount off it. Cannot change once the type has offers."
   },
   "reports": {
     "title": "Reports",

@@ -38,7 +38,8 @@ type OfferRow = {
   id: string;
   titleAr: string;
   titleEn: string;
-  discountPercent: { toString(): string };
+  discountPercent: { toString(): string } | null;
+  discountAmount?: { toString(): string } | null;
   endsAt: Date;
 };
 
@@ -306,6 +307,7 @@ const CAIRO_NOON_OFFERS: OfferRow[] = [
     titleAr: 'عشرة',
     titleEn: 'Ten',
     discountPercent: { toString: () => '10' },
+    discountAmount: null,
     endsAt: new Date('2026-12-20T00:00:00Z'),
   },
   {
@@ -313,6 +315,7 @@ const CAIRO_NOON_OFFERS: OfferRow[] = [
     titleAr: 'خمسة وعشرون',
     titleEn: 'Twenty-five',
     discountPercent: { toString: () => '25' },
+    discountAmount: null,
     endsAt: new Date('2026-12-15T00:00:00Z'),
   },
 ];

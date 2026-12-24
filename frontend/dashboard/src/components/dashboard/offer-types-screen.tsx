@@ -18,6 +18,7 @@ type OfferType = {
   specialtyNameEn: string | null;
   targetType: 'appointment' | 'general';
   bookNow: boolean;
+  discountMode: 'percent' | 'amount';
 };
 
 type Specialty = { id: string; nameAr: string; nameEn: string };
@@ -27,9 +28,10 @@ type Draft = {
   nameEn: string;
   specialtyId: string;
   bookNow: boolean;
+  discountMode: 'percent' | 'amount';
 };
 
-const EMPTY_DRAFT: Draft = { nameAr: '', nameEn: '', specialtyId: '', bookNow: true };
+const EMPTY_DRAFT: Draft = { nameAr: '', nameEn: '', specialtyId: '', bookNow: true, discountMode: 'percent' };
 
 const INPUT = 'h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
 
@@ -81,6 +83,7 @@ export function OfferTypesScreen() {
       nameEn: type.nameEn,
       specialtyId: type.specialtyId ?? '',
       bookNow: type.bookNow,
+      discountMode: type.discountMode,
     });
     setFormKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -115,6 +118,7 @@ export function OfferTypesScreen() {
       nameEn: draft.nameEn.trim(),
       specialtyId: draft.specialtyId === '' ? null : draft.specialtyId,
       bookNow: draft.bookNow,
+      discountMode: draft.discountMode,
     };
     setFormError(null);
     setBusy('save');
@@ -182,6 +186,20 @@ export function OfferTypesScreen() {
             ))}
           </select>
         </label>
+        {draft.specialtyId !== '' && (
+          <label className="flex flex-col gap-1 text-sm sm:col-span-2">
+            {t('fields.discountMode')}
+            <select
+              value={draft.discountMode}
+              onChange={(e) => setDraft({ ...draft, discountMode: e.target.value === 'amount' ? 'amount' : 'percent' })}
+              className={INPUT}
+            >
+              <option value="percent">{t('discountMode.percent')}</option>
+              <option value="amount">{t('discountMode.amount')}</option>
+            </select>
+            <span className="text-xs text-muted-foreground">{t('discountModeHint')}</span>
+          </label>
+        )}
         <div className="flex flex-col gap-1 text-sm sm:col-span-2">
           <label className="flex items-center gap-2">
             <input
@@ -232,6 +250,7 @@ export function OfferTypesScreen() {
                   <p dir="rtl">{type.nameAr}</p>
                   <p className="text-sm text-muted-foreground">
                     {typeLabel(type)}
+                    {type.targetType === 'appointment' && ` · ${t(`discountMode.${type.discountMode}`)}`}
                     {` · ${type.bookNow ? t('bookNowOn') : t('bookNowOff')}`}
                   </p>
                 </div>

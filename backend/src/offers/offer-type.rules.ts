@@ -7,11 +7,15 @@
 
 export const OFFER_TYPE_NAME_MAX = 80;
 
+/** A doctor visit type's discount: a percent off the price, or a fixed amount off it. */
+export type DiscountMode = 'percent' | 'amount';
+
 export interface OfferTypeInput {
   nameAr: string;
   nameEn: string;
   specialtyId: string | null;
   bookNow: boolean;
+  discountMode: DiscountMode;
 }
 
 export type OfferTypeCheck = { ok: true; value: OfferTypeInput } | { ok: false; reason: string };
@@ -24,6 +28,7 @@ export function checkOfferTypeInput(input: {
   nameEn?: unknown;
   specialtyId?: unknown;
   bookNow?: unknown;
+  discountMode?: unknown;
 }): OfferTypeCheck {
   const nameAr = typeof input.nameAr === 'string' ? input.nameAr.trim() : '';
   const nameEn = typeof input.nameEn === 'string' ? input.nameEn.trim() : '';
@@ -42,7 +47,12 @@ export function checkOfferTypeInput(input: {
   }
   // Book now is on by default for a doctor visit type, and off for a general type, unless the form says otherwise.
   const bookNow = typeof input.bookNow === 'boolean' ? input.bookNow : specialtyId !== null;
-  return { ok: true, value: { nameAr, nameEn, specialtyId, bookNow } };
+  // Percent off is the default. A general type has a price instead, so its mode is not used.
+  if (input.discountMode !== undefined && input.discountMode !== 'percent' && input.discountMode !== 'amount') {
+    return { ok: false, reason: 'Choose percent or a fixed amount.' };
+  }
+  const discountMode: DiscountMode = input.discountMode === 'amount' ? 'amount' : 'percent';
+  return { ok: true, value: { nameAr, nameEn, specialtyId, bookNow, discountMode } };
 }
 
 /** What an offer is for, from its type: a type with a specialization is a doctor visit, and one without is general. */
