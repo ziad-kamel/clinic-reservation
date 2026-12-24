@@ -50,7 +50,8 @@
     "paychecks": "Paychecks",
     "moneyOut": "Money out",
     "break": "Break",
-    "heroPicture": "Clinic picture"
+    "heroPicture": "Clinic picture",
+    "patientBookings": "Patient bookings"
   },
   "break": {
     "title": "Break",
@@ -1470,5 +1471,43 @@
       "of": "Page {current} of {total}",
       "showing": "Showing {from} to {to} of {total}"
     }
+  },
+  "patientBookings": {
+    "title": "Patient bookings",
+    "subtitle": "How many patients booked, per doctor and per specialization. Active and cancelled bookings are counted apart. All time.",
+    "byDoctor": "Per doctor",
+    "bySpecialization": "Per specialization",
+    "totals": {
+      "all": "Total bookings",
+      "active": "Active bookings",
+      "cancelled": "Cancelled bookings"
+    },
+    "columns": {
+      "doctor": "Doctor",
+      "specialization": "Specialization",
+      "active": "Active",
+      "cancelled": "Cancelled"
+    },
+    "noSpecialty": "No specialization",
+    "empty": "No doctors yet.",
+    "loading": "Loading bookings…",
+    "errors": {
+      "load": "Could not load the bookings."
+    },
+    "filters": {
+      "period": "Period",
+      "periodAll": "All time",
+      "periodDay": "One day",
+      "periodMonth": "One month",
+      "day": "Day",
+      "month": "Month",
+      "doctor": "Doctor",
+      "specialization": "Specialization",
+      "all": "All",
+      "filtered": "filtered",
+      "noMatches": "No bookings match these filters."
+    },
+    "showingAll": "Showing all time.",
+    "showingPeriod": "Showing {from} to {to}, by the day the booking was made."
   }
 }

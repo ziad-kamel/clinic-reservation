@@ -15,6 +15,7 @@ import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { HealthModule } from './health/health.module';
 import { LabModule } from './lab/lab.module';
+import { ManagerBookingsModule } from './manager-bookings/manager-bookings.module';
 import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { RatingsModule } from './ratings/ratings.module';
@@ -55,6 +56,7 @@ import { StaffModule } from './staff/staff.module';
     ClinicHeroModule,
     LabModule,
     ReportsModule,
+    ManagerBookingsModule,
     PaychecksModule,
     MoneyModule,
   ],
