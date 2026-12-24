@@ -225,7 +225,11 @@ export function PatientBookingsScreen() {
             {filtersOn && ` · ${t('filters.filtered')}`}
           </p>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
+              <p className="text-sm text-muted-foreground">{t('totals.all')}</p>
+              <p className="text-3xl font-semibold text-navy">{totals.active + totals.cancelled}</p>
+            </div>
             <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
               <p className="text-sm text-muted-foreground">{t('totals.active')}</p>
               <p className="text-3xl font-semibold text-navy">{totals.active}</p>

@@ -1478,6 +1478,7 @@
     "byDoctor": "Per doctor",
     "bySpecialization": "Per specialization",
     "totals": {
+      "all": "Total bookings",
       "active": "Active bookings",
       "cancelled": "Cancelled bookings"
     },
