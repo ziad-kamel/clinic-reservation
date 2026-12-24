@@ -42,7 +42,9 @@ export function LandingPage() {
       {/* Hero band (card 1). With the clinic's picture, the whole picture fits inside the band (option a), with navy where it does not fill. Without one, the navy-to-teal gradient keeps the text in the lower part of the band. */}
       {picture ? (
         <div className="group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-navy p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6">
-          {/* The whole picture fits inside the band. Where its shape differs, the navy background shows at the sides or top. The picture is decorative: the text says what the page is for. */}
+          {/* The whole picture fits inside the band. Where its shape differs, a blurred copy of the picture fills the sides or top. The picture is decorative: the text says what the page is for. */}
+          {/* Blurred copy of the picture fills the band behind it, so the sides or top are not plain navy. */}
+          <img src={picture} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
           <img src={picture} alt="" className="absolute inset-0 h-full w-full object-contain" />
           <div className="relative flex flex-col items-center">{text}</div>
         </div>
