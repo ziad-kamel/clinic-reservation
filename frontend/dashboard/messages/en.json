@@ -467,7 +467,6 @@
     "subtitle": "The day's visits by doctor, and the visits waiting for confirmation.",
     "errors": {
       "load": "Could not load bookings.",
-      "receipt": "The receipt could not be loaded. Please try again.",
       "conflict": "This booking cannot be changed that way now. Reload the page.",
       "forbidden": "You are not allowed to do that.",
       "notFound": "That booking no longer exists.",
@@ -494,11 +493,7 @@
       "cancel": "Cancel",
       "noShow": "No-show",
       "pay": "Record payment",
-      "changeTime": "Change time",
-      "printReceipt": "Print receipt",
-      "printing": "Preparing…",
-      "printNow": "Print",
-      "close": "Close"
+      "changeTime": "Change time"
     },
     "kind": {
       "appointment": "Appointment",

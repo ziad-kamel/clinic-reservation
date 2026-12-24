@@ -9,8 +9,7 @@ import { SectionTitle } from '@/components/dashboard/section-title';
 import { CalendarCheck, CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PaymentDialog, ReceiptSheet, type PriceBreakdown, type Receipt } from '@/components/dashboard/payment-dialog';
-import { Panel } from '@/components/dashboard/desk-booking';
+import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
 import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
 import { apiFetch, ApiError } from '@/lib/api';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
@@ -60,7 +59,6 @@ function todayString(): string {
 // embedded: shown on the staff home page (V1.1-6), so the page title is left out there.
 export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useTranslations('bookings');
-  const tPayment = useTranslations('payment');
   const locale = useLocale();
   const [date, setDate] = useState<string>(todayString);
   const [day, setDay] = useState<ListResponse | null>(null);
@@ -77,10 +75,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [page, setPage] = useState(1);
   // True while the day's bookings are being fetched. The table gives way to the jumping dots.
   const [fetching, setFetching] = useState(false);
-  // The receipt of one row, shown to print. Loaded from the same endpoint the payment dialog uses.
-  const [rowReceipt, setRowReceipt] = useState<Receipt | null>(null);
-  const [rowReceiptBusy, setRowReceiptBusy] = useState<string | null>(null);
-  const [rowReceiptError, setRowReceiptError] = useState<string | null>(null);
 
   // Back to the first page whenever the day or a filter changes.
   useEffect(() => {
@@ -143,18 +137,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return t('errors.network');
   }
 
-  async function openRowReceipt(item: DeskItem) {
-    setRowReceiptError(null);
-    setRowReceiptBusy(item.id);
-    try {
-      setRowReceipt(await apiFetch<Receipt>(`/staff/appointments/${item.id}/receipt`));
-    } catch {
-      setRowReceiptError(t('errors.receipt'));
-    } finally {
-      setRowReceiptBusy(null);
-    }
-  }
-
   const changingItem = day?.items.find((i) => i.id === changing) ?? null;
 
   // Doctors that have bookings on this day, for the doctor filter.
@@ -199,16 +181,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     const isBusy = busy === item.id;
     return (
       <div className="flex flex-wrap gap-2">
-        {item.status !== 'cancelled' && (
-          <DeskButton
-            size="sm"
-            variant="outline"
-            disabled={isBusy || rowReceiptBusy === item.id}
-            onClick={() => openRowReceipt(item)}
-          >
-            {rowReceiptBusy === item.id ? t('actions.printing') : t('actions.printReceipt')}
-          </DeskButton>
-        )}
         {!HIDE_1_1_FEATURES && item.actions.pay && (
           <DeskButton size="sm" disabled={isBusy} onClick={() => setPaying(item)}>
             {t('actions.pay')}
@@ -250,15 +222,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
   return (
     <section className="flex flex-col gap-8">
-      {rowReceipt && (
-        <Panel title={tPayment('receipt.title')} onClose={() => setRowReceipt(null)}>
-          <ReceiptSheet receipt={rowReceipt} />
-          <div className="flex gap-2 print:hidden">
-            <DeskButton onClick={() => window.print()}>{t('actions.printNow')}</DeskButton>
-            <DeskButton variant="outline" onClick={() => setRowReceipt(null)}>{t('actions.close')}</DeskButton>
-          </div>
-        </Panel>
-      )}
       {paying && (
         <PaymentDialog
           visit={{ id: paying.id, patientName: paying.patient.name, breakdown: paying.breakdown }}
@@ -283,11 +246,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
       {actionError && (
         <p role="alert" className="text-sm text-destructive">
           {actionError}
-        </p>
-      )}
-      {rowReceiptError && (
-        <p role="alert" className="text-sm text-destructive">
-          {rowReceiptError}
         </p>
       )}
 
