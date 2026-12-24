@@ -57,6 +57,7 @@ model Clinic {
   offers                 Offer[]
   offerTypes             OfferType[]
   offerTypeSpecialties   OfferTypeSpecialty[]
+  offerSpecialties       OfferSpecialty[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -101,6 +102,7 @@ model Specialty {
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   doctors Doctor[]
   offerTypeSpecialties OfferTypeSpecialty[]
+  offerSpecialties     OfferSpecialty[]
 
   @@unique([clinicId, nameEn])
   @@map("specialties")
@@ -457,6 +459,7 @@ model Offer {
 
   clinic       Clinic        @relation(fields: [clinicId], references: [id])
   offerType    OfferType?    @relation(fields: [offerTypeId], references: [id])
+  offerSpecialties OfferSpecialty[]
   appointments Appointment[]
   labBookingItems LabBookingItem[]
   labTests        OfferLabTest[]
@@ -478,6 +481,8 @@ model OfferType {
   infoAr    String    @default("") @map("info_ar")
   infoEn    String    @default("") @map("info_en")
   bookNow   Boolean   @default(true) @map("book_now")
+  /// Doctor visit types: the marketer picks the specialty on each offer, instead of the list below.
+  askSpecialty Boolean @default(false) @map("ask_specialty")
   removedAt DateTime? @map("removed_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -488,6 +493,23 @@ model OfferType {
 
   @@index([clinicId])
   @@map("offer_types")
+}
+
+/// The specialties one offer covers, when its type asks for them (card 3).
+model OfferSpecialty {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String   @map("clinic_id") @db.Uuid
+  offerId     String   @map("offer_id") @db.Uuid
+  specialtyId String   @map("specialty_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic    Clinic    @relation(fields: [clinicId], references: [id])
+  offer     Offer     @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  specialty Specialty @relation(fields: [specialtyId], references: [id])
+
+  @@unique([offerId, specialtyId])
+  @@index([clinicId])
+  @@map("offer_specialties")
 }
 
 /// The specialties a doctor visit offer type covers (card 3).

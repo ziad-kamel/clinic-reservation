@@ -25,6 +25,7 @@ function row(overrides: Partial<Record<string, unknown>> = {}) {
     removedAt: null,
     allLabTests: true,
     labTests: [],
+    offerSpecialties: [],
     ...overrides,
   };
 }
@@ -37,6 +38,10 @@ function build(current: Record<string, unknown>) {
       findMany: jest.fn().mockResolvedValue([]),
     },
     offerLabTest: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      createMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+    offerSpecialty: {
       deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       createMany: jest.fn().mockResolvedValue({ count: 0 }),
     },

@@ -34,4 +34,9 @@ export class OfferTypeDto {
   @IsOptional()
   @IsBoolean()
   bookNow?: boolean;
+
+  @ApiProperty({ required: false, default: false, description: 'Doctor visit types: the marketer picks the specialty on each offer' })
+  @IsOptional()
+  @IsBoolean()
+  askSpecialty?: boolean;
 }

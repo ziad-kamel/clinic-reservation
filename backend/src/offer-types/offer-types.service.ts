@@ -14,6 +14,7 @@ const OFFER_TYPE_SELECT = {
   infoAr: true,
   infoEn: true,
   bookNow: true,
+  askSpecialty: true,
   specialties: { select: { specialty: { select: { id: true, nameAr: true, nameEn: true } } } },
 } as const;
 
@@ -25,6 +26,7 @@ type OfferTypeRow = {
   infoAr: string;
   infoEn: string;
   bookNow: boolean;
+  askSpecialty: boolean;
   specialties: { specialty: { id: string; nameAr: string; nameEn: string } }[];
 };
 
@@ -81,6 +83,7 @@ export class OfferTypesService {
         infoAr: fields.infoAr,
         infoEn: fields.infoEn,
         bookNow: fields.bookNow,
+        askSpecialty: fields.askSpecialty,
       },
     });
     await this.prisma.offerTypeSpecialty.deleteMany({ where: { offerTypeId: id, clinicId: actor.clinicId } });
@@ -142,6 +145,7 @@ export class OfferTypesService {
       infoAr: row.infoAr,
       infoEn: row.infoEn,
       bookNow: row.bookNow,
+      askSpecialty: row.askSpecialty,
       specialties: row.specialties.map((link) => link.specialty),
     };
   }

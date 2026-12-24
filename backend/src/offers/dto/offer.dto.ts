@@ -53,6 +53,14 @@ export class OfferFieldsDto {
 
   @ApiProperty({
     required: false,
+    description: 'Offers whose type asks for the specialty: a JSON list of specialty ids (card 3).',
+  })
+  @IsOptional()
+  @IsString()
+  specialtyIds?: string;
+
+  @ApiProperty({
+    required: false,
     description:
       'Lab offers: "false" when the offer covers only the tests in labTestIds (card 12.13). Missing means all lab tests.',
   })

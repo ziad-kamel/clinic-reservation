@@ -753,9 +753,12 @@
       "infoEn": "Info (English)",
       "infoAr": "Info (Arabic)",
       "specialties": "Specialties covered",
-      "bookNow": "Show Book now on the patient site"
+      "bookNow": "Show Book now on the patient site",
+      "askSpecialty": "Marketer picks the specialty on each offer"
     },
     "infoHint": "The info shows under the name when you pick this type for an offer.",
+    "askSpecialtyHint": "The specialty list below is not used. Each offer asks for its own specialty.",
+    "askSpecialtyList": "Specialty picked on each offer",
     "specialtiesHint": "Pick every specialty this type covers. At least one is needed.",
     "specialtiesList": "Specialties",
     "noSpecialties": "No specialties yet. Add them on the specialties page first.",
@@ -801,6 +804,12 @@
     },
     "targetTypeHint": "Doctor visit and medicine offers take an offer type. Lab offers show their own test list.",
     "offerTypeNone": "No type (offer as before)",
+    "offerTypePick": "Choose an offer type",
+    "offerTypeKinds": {"appointment": "Doctor visit", "medicine": "Medicine"},
+    "legacy": {"appointment": "Doctor visit (older offer)", "medicine": "Medicine (older offer)"},
+    "specialtiesForOffer": "Specialties this offer covers",
+    "specialtiesForOfferHint": "Pick at least one specialty.",
+    "noSpecialties": "No specialties yet. Add them on the specialties page first.",
     "offerTypeHint": "Pick the type this offer belongs to. Its Book now setting decides whether patients can book from the offer.",
     "types": {
       "appointment": "Doctor visit",

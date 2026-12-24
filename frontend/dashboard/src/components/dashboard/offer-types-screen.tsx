@@ -21,6 +21,8 @@ export type OfferTypeOption = {
   infoAr: string;
   infoEn: string;
   bookNow: boolean;
+  /** Doctor visit types: the marketer picks the specialty on each offer. */
+  askSpecialty: boolean;
   specialties: Specialty[];
 };
 
@@ -42,6 +44,7 @@ type Draft = {
   infoEn: string;
   specialtyIds: string[];
   bookNow: boolean;
+  askSpecialty: boolean;
 };
 
 const EMPTY_DRAFT: Draft = {
@@ -52,6 +55,7 @@ const EMPTY_DRAFT: Draft = {
   infoEn: '',
   specialtyIds: [],
   bookNow: true,
+  askSpecialty: false,
 };
 
 const FIELD =
@@ -106,6 +110,7 @@ export function OfferTypesScreen() {
       infoEn: type.infoEn,
       specialtyIds: type.specialties.map((s) => s.id),
       bookNow: type.bookNow,
+      askSpecialty: type.askSpecialty,
     });
     setFormKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -139,8 +144,9 @@ export function OfferTypesScreen() {
       nameEn: draft.nameEn.trim(),
       infoAr: draft.infoAr.trim(),
       infoEn: draft.infoEn.trim(),
-      specialtyIds: draft.kind === 'appointment' ? draft.specialtyIds : [],
+      specialtyIds: draft.kind === 'appointment' && !draft.askSpecialty ? draft.specialtyIds : [],
       bookNow: draft.bookNow,
+      askSpecialty: draft.kind === 'appointment' && draft.askSpecialty,
     };
     setBusy('save');
     try {
@@ -216,6 +222,14 @@ export function OfferTypesScreen() {
         <p className="text-xs text-muted-foreground sm:col-span-2">{t('infoHint')}</p>
 
         {draft.kind === 'appointment' && (
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" checked={draft.askSpecialty} onChange={(e) => setDraft({ ...draft, askSpecialty: e.target.checked })} />
+            {t('fields.askSpecialty')}
+          </label>
+        )}
+        {draft.kind === 'appointment' && draft.askSpecialty && <p className="text-xs text-muted-foreground sm:col-span-2">{t('askSpecialtyHint')}</p>}
+
+        {draft.kind === 'appointment' && !draft.askSpecialty && (
           <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
             <legend className="px-1">{t('fields.specialties')}</legend>
             {specialties.length === 0 ? (
@@ -275,7 +289,10 @@ export function OfferTypesScreen() {
                   {t(`kinds.${type.kind}`)}
                   {type.kind === 'appointment' && ` · ${type.bookNow ? t('bookNowOn') : t('bookNowOff')}`}
                 </p>
-                {type.kind === 'appointment' && type.specialties.length > 0 && (
+                {type.kind === 'appointment' && type.askSpecialty && (
+                  <p className="text-sm">{t('askSpecialtyList')}</p>
+                )}
+                {type.kind === 'appointment' && !type.askSpecialty && type.specialties.length > 0 && (
                   <p className="text-sm">
                     {t('specialtiesList')}: {type.specialties.map((s) => (locale === 'ar' ? s.nameAr : s.nameEn)).join(', ')}
                   </p>

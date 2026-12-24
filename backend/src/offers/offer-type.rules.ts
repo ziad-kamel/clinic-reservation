@@ -19,6 +19,7 @@ export interface OfferTypeInput {
   infoEn: string;
   specialtyIds: string[];
   bookNow: boolean;
+  askSpecialty: boolean;
 }
 
 export type OfferTypeCheck = { ok: true; value: OfferTypeInput } | { ok: false; reason: string };
@@ -38,6 +39,7 @@ export function checkOfferTypeInput(input: {
   infoEn?: unknown;
   specialtyIds?: unknown;
   bookNow?: unknown;
+  askSpecialty?: unknown;
 }): OfferTypeCheck {
   if (!isOfferTypeKind(input.kind)) {
     return { ok: false, reason: 'Choose doctor visit or medicine.' };
@@ -57,15 +59,29 @@ export function checkOfferTypeInput(input: {
   }
   const base = { kind: input.kind, nameAr, nameEn, infoAr, infoEn, bookNow: input.bookNow !== false };
   if (input.kind === 'medicine') {
-    return { ok: true, value: { ...base, specialtyIds: [] } };
+    return { ok: true, value: { ...base, specialtyIds: [], askSpecialty: false } };
+  }
+  const askSpecialty = input.askSpecialty === true;
+  // When the specialty is picked on each offer, the type keeps no list of its own.
+  if (askSpecialty) {
+    return { ok: true, value: { ...base, specialtyIds: [], askSpecialty: true } };
   }
   const ids = Array.isArray(input.specialtyIds)
     ? [...new Set(input.specialtyIds.filter((id): id is string => typeof id === 'string'))]
     : [];
   if (ids.length === 0 || ids.some((id) => !UUID.test(id))) {
-    return { ok: false, reason: 'Choose at least one specialty from the list.' };
+    return { ok: false, reason: 'Choose at least one specialty from the list, or turn on the specialty toggle.' };
   }
-  return { ok: true, value: { ...base, specialtyIds: ids } };
+  return { ok: true, value: { ...base, specialtyIds: ids, askSpecialty: false } };
+}
+
+/** The specialties an offer names, when its type asks for them. At least one, all valid ids, no repeats. */
+export function checkOfferSpecialties(ids: string[]): { ok: true; value: string[] } | { ok: false; reason: string } {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0 || unique.some((id) => !UUID.test(id))) {
+    return { ok: false, reason: 'Choose at least one specialty for this offer.' };
+  }
+  return { ok: true, value: unique };
 }
 
 /**

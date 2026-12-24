@@ -1,4 +1,4 @@
-import { checkOfferTypeInput, offerBookNow, offerTypeMatches } from './offer-type.rules';
+import { checkOfferSpecialties, checkOfferTypeInput, offerBookNow, offerTypeMatches } from './offer-type.rules';
 
 const SPECIALTY = '6f1f4c1e-2b7a-4c55-9d1e-3a8b7c6d5e4f';
 const SPECIALTY_2 = '7a2b5d2f-3c8b-4d66-8e2f-4b9c8d7e6f50';
@@ -28,6 +28,7 @@ describe('checkOfferTypeInput', () => {
       infoEn: 'Two visits',
       specialtyIds: [SPECIALTY, SPECIALTY_2],
       bookNow: true,
+      askSpecialty: false,
     });
   });
 
@@ -37,7 +38,16 @@ describe('checkOfferTypeInput', () => {
     const med = checkOfferTypeInput({ kind: 'medicine', ...names, specialtyIds: [SPECIALTY], bookNow: true });
     expect(med).toEqual({
       ok: true,
-      value: { kind: 'medicine', nameAr: 'باقة', nameEn: 'Package', infoAr: '', infoEn: '', specialtyIds: [], bookNow: true },
+      value: {
+        kind: 'medicine',
+        nameAr: 'باقة',
+        nameEn: 'Package',
+        infoAr: '',
+        infoEn: '',
+        specialtyIds: [],
+        bookNow: true,
+        askSpecialty: false,
+      },
     });
   });
 
@@ -45,6 +55,23 @@ describe('checkOfferTypeInput', () => {
     expect(checkOfferTypeInput({ kind: 'lab_test', ...names }).ok).toBe(false);
     expect(checkOfferTypeInput({ kind: 'medicine', nameAr: 'a'.repeat(81), nameEn: 'x' }).ok).toBe(false);
     expect(checkOfferTypeInput({ kind: 'medicine', ...names, infoEn: 'x'.repeat(501) }).ok).toBe(false);
+  });
+});
+
+describe('askSpecialty', () => {
+  it('needs no specialty list when the specialty is picked on the offer', () => {
+    const r = checkOfferTypeInput({ kind: 'appointment', ...names, specialtyIds: [], askSpecialty: true });
+    expect(r.ok && r.value).toMatchObject({ askSpecialty: true, specialtyIds: [] });
+  });
+
+  it('still needs a list when the toggle is off', () => {
+    expect(checkOfferTypeInput({ kind: 'appointment', ...names, specialtyIds: [], askSpecialty: false }).ok).toBe(false);
+  });
+
+  it('checks the specialties sent with an offer', () => {
+    expect(checkOfferSpecialties([]).ok).toBe(false);
+    expect(checkOfferSpecialties(['nope']).ok).toBe(false);
+    expect(checkOfferSpecialties([SPECIALTY, SPECIALTY])).toEqual({ ok: true, value: [SPECIALTY] });
   });
 });
 

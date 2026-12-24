@@ -26,7 +26,7 @@ import {
 } from './offer.rules';
 import { offerForTest, type LabOffer } from '../lab/lab.rules';
 import { OFFER_IMAGE_STORE, type OfferImageStore } from './offer-image-store';
-import { offerBookNow, offerTypeMatches } from './offer-type.rules';
+import { checkOfferSpecialties, offerBookNow } from './offer-type.rules';
 import type { OfferFieldsDto } from './dto/offer.dto';
 
 export interface UploadedOfferImage {
@@ -56,6 +56,7 @@ const OFFER_SELECT = {
   targetType: true,
   offerTypeId: true,
   offerType: { select: { kind: true, bookNow: true } },
+  offerSpecialties: { select: { specialtyId: true } },
   allLabTests: true,
   labTests: { select: { labTestId: true } },
   startsAt: true,
@@ -74,6 +75,7 @@ type OfferRow = {
   targetType: string;
   offerTypeId: string | null;
   offerType: { kind: string; bookNow: boolean } | null;
+  offerSpecialties: { specialtyId: string }[];
   allLabTests: boolean;
   labTests: { labTestId: string }[];
   startsAt: Date;
@@ -178,10 +180,12 @@ export class OffersService {
     now = new Date(),
   ) {
     const input = this.parseFields(fields);
+    const type = await this.resolveOfferType(actor.clinicId, fields.offerTypeId);
+    if (type) input.targetType = type.kind as OfferTargetType;
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
     const scope = await this.checkLabTests(actor.clinicId, input);
-    const offerTypeId = await this.checkOfferType(actor.clinicId, fields.offerTypeId, input.targetType);
+    const specialtyIds = await this.offerSpecialtyIds(actor.clinicId, type, fields.specialtyIds);
     if (!image) throw new BadRequestException('Choose an image for the offer.');
     const imageCheck = checkOfferImage(image.buffer);
     if (!imageCheck.ok) throw new BadRequestException(imageCheck.reason);
@@ -203,10 +207,13 @@ export class OffersService {
           imagePath,
           discountPercent: input.discountPercent,
           targetType: input.targetType,
-          offerTypeId,
+          offerTypeId: type?.id ?? null,
           allLabTests: scope.allLabTests,
           labTests: {
             create: scope.labTestIds.map((labTestId) => ({ clinicId: actor.clinicId, labTestId })),
+          },
+          offerSpecialties: {
+            create: specialtyIds.map((specialtyId) => ({ clinicId: actor.clinicId, specialtyId })),
           },
           startsAt: input.startsAt,
           endsAt: input.endsAt,
@@ -237,10 +244,12 @@ export class OffersService {
       );
     }
     const input = this.parseFields(fields);
+    const type = await this.resolveOfferType(actor.clinicId, fields.offerTypeId);
+    if (type) input.targetType = type.kind as OfferTargetType;
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
     const scope = await this.checkLabTests(actor.clinicId, input);
-    const offerTypeId = await this.checkOfferType(actor.clinicId, fields.offerTypeId, input.targetType);
+    const specialtyIds = await this.offerSpecialtyIds(actor.clinicId, type, fields.specialtyIds);
 
     let imagePath: string | undefined;
     if (image) {
@@ -259,7 +268,7 @@ export class OffersService {
         descriptionEn: input.descriptionEn.trim(),
         discountPercent: input.discountPercent,
         targetType: input.targetType,
-        offerTypeId,
+        offerTypeId: type?.id ?? null,
         allLabTests: scope.allLabTests,
         startsAt: input.startsAt,
         endsAt: input.endsAt,
@@ -281,6 +290,13 @@ export class OffersService {
           offerId: id,
           labTestId,
         })),
+      });
+    }
+    // The specialties of the offer are replaced with the ones the form sent (card 3).
+    await this.prisma.offerSpecialty.deleteMany({ where: { offerId: id, clinicId: actor.clinicId } });
+    if (specialtyIds.length > 0) {
+      await this.prisma.offerSpecialty.createMany({
+        data: specialtyIds.map((specialtyId) => ({ clinicId: actor.clinicId, offerId: id, specialtyId })),
       });
     }
     if (imagePath && imagePath !== current.imagePath) {
@@ -350,26 +366,33 @@ export class OffersService {
     };
   }
 
-  /**
-   * The offer type the form picked (card 3). Lab offers have none. The type must exist, be active, and be of the
-   * same kind as the offer. An empty pick is an offer with no type, as before card 3.
-   */
-  private async checkOfferType(
+  /** The offer type the form picked (card 3). Null for lab offers and older offers, which pick no type. */
+  private async resolveOfferType(
     clinicId: string,
     raw: string | undefined,
-    targetType: OfferTargetType,
-  ): Promise<string | null> {
+  ): Promise<{ id: string; kind: string; askSpecialty: boolean } | null> {
     const id = raw?.trim();
-    if (!id || targetType === 'lab_test') return null;
+    if (!id) return null;
     const type = await this.prisma.offerType.findFirst({
       where: { id, clinicId, removedAt: null },
-      select: { kind: true },
+      select: { id: true, kind: true, askSpecialty: true },
     });
     if (!type) throw new BadRequestException('Choose an offer type from the list.');
-    if (!offerTypeMatches(targetType, type)) {
-      throw new BadRequestException('That offer type is for a different kind of offer.');
-    }
-    return id;
+    return type;
+  }
+
+  /** The specialties this offer covers, when its type asks for them on each offer (card 3). */
+  private async offerSpecialtyIds(
+    clinicId: string,
+    type: { askSpecialty: boolean } | null,
+    raw: string | undefined,
+  ): Promise<string[]> {
+    if (!type || !type.askSpecialty) return [];
+    const check = checkOfferSpecialties(parseIds(raw));
+    if (!check.ok) throw new BadRequestException(check.reason);
+    const found = await this.prisma.specialty.count({ where: { clinicId, id: { in: check.value } } });
+    if (found !== check.value.length) throw new BadRequestException('Choose specialties from the list.');
+    return check.value;
   }
 
   /** The active lab tests a lab offer names must all exist in this clinic (card 12.13). */
@@ -420,6 +443,7 @@ export class OffersService {
       discountPercent: Number(row.discountPercent.toString()),
       targetType: row.targetType,
       offerTypeId: row.offerTypeId,
+      specialtyIds: row.offerSpecialties.map((link) => link.specialtyId),
       bookNow: offerBookNow(row.targetType, row.offerType),
       allLabTests: row.allLabTests,
       labTestIds: row.labTests.map((link) => link.labTestId),
