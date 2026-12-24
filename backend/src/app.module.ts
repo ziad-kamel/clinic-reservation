@@ -7,6 +7,8 @@ import { DoctorsModule } from './doctors/doctors.module';
 import { DoctorWorkspaceModule } from './doctor-workspace/doctor-workspace.module';
 import { MedicalHistoryModule } from './medical-history/medical-history.module';
 import { OffersModule } from './offers/offers.module';
+import { OfferTypesModule } from './offer-types/offer-types.module';
+import { OfferBookingsModule } from './offer-bookings/offer-bookings.module';
 import { ClinicHeroModule } from './clinic-hero/clinic-hero.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
@@ -48,6 +50,8 @@ import { StaffModule } from './staff/staff.module';
     DoctorWorkspaceModule,
     RatingsModule,
     OffersModule,
+    OfferTypesModule,
+    OfferBookingsModule,
     ClinicHeroModule,
     LabModule,
     ReportsModule,

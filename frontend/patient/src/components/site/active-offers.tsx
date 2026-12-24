@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { OfferCardsSkeleton } from './loading-shapes';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
+import { GeneralOfferBook } from './general-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -17,7 +18,11 @@ type ActiveOffer = {
   descriptionAr: string;
   descriptionEn: string;
   imageUrl: string | null;
-  discountPercent: number;
+  /** Doctor visit and lab offers. General offers have a price instead. */
+  discountPercent: number | null;
+  price: number | null;
+  /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
+  bookNow: boolean;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
@@ -67,7 +72,11 @@ export function ActiveOffers() {
               <img src={offer.imageUrl} alt="" className="h-48 w-full object-cover" />
             )}
             <div className="flex flex-1 flex-col gap-3 p-5">
-              <p className="text-3xl font-bold text-primary">{t('percentOff', { percent: offer.discountPercent })}</p>
+              <p className="text-3xl font-bold text-primary">
+                {offer.discountPercent !== null
+                  ? t('percentOff', { percent: offer.discountPercent })
+                  : t('priceOnly', { price: offer.price ?? '' })}
+              </p>
               <p className="text-xs font-medium text-muted-foreground">{t(`types.${offer.targetType}`)}</p>
               <h2 className="text-lg font-medium">
                 {locale === 'ar' ? offer.titleAr : offer.titleEn}
@@ -86,12 +95,20 @@ export function ActiveOffers() {
                   </div>
                 </div>
               )}
-              {/* Only doctor appointment offers can be booked; lab and medicine offers show their details only (D-232). */}
-              {isBookableOffer(offer.targetType) && (
+              {/* Only a doctor visit offer whose type has Book now can be booked; other offers show their details only (D-232, card 3). */}
+              {isBookableOffer(offer.targetType) && offer.bookNow && (
                 <div className="mt-auto">
-                  <Button asChild>
-                    <Link href="/doctors">{t('bookNow')}</Link>
-                  </Button>
+                  {offer.targetType === 'general' ? (
+                    <GeneralOfferBook
+                      offerId={offer.id}
+                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                      price={offer.price}
+                    />
+                  ) : (
+                    <Button asChild>
+                      <Link href="/doctors">{t('bookNow')}</Link>
+                    </Button>
+                  )}
                 </div>
               )}
             </div>
