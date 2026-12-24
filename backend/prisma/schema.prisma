@@ -55,9 +55,6 @@ model Clinic {
   prescriptions          Prescription[]
   ratings                Rating[]
   offers                 Offer[]
-  offerTypes             OfferType[]
-  offerTypeSpecialties   OfferTypeSpecialty[]
-  offerSpecialties       OfferSpecialty[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -101,8 +98,6 @@ model Specialty {
 
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   doctors Doctor[]
-  offerTypeSpecialties OfferTypeSpecialty[]
-  offerSpecialties     OfferSpecialty[]
 
   @@unique([clinicId, nameEn])
   @@map("specialties")
@@ -446,8 +441,6 @@ model Offer {
   discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
   /// What the offer is for: appointment (doctor visit), lab_test or medicine (D-231). Only appointment offers apply to a booking (D-233).
   targetType      String    @default("appointment") @map("target_type")
-  /// The offer type the marketer picked (appointment or medicine offers). Empty for lab offers and older offers.
-  offerTypeId     String?   @map("offer_type_id") @db.Uuid
   /// Lab offers only: true covers every lab test, false covers the tests listed in offer_lab_tests (card 12.13).
   allLabTests     Boolean   @default(true) @map("all_lab_tests")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
@@ -458,75 +451,12 @@ model Offer {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   clinic       Clinic        @relation(fields: [clinicId], references: [id])
-  offerType    OfferType?    @relation(fields: [offerTypeId], references: [id])
-  offerSpecialties OfferSpecialty[]
   appointments Appointment[]
   labBookingItems LabBookingItem[]
   labTests        OfferLabTest[]
 
   @@index([clinicId, startsAt])
   @@map("offers")
-}
-
-/// A kind of offer the marketer can run (card 3). It has a name and info shown when the marketer picks it for an
-/// offer. A doctor visit type lists the specialties it covers; a medicine type has none. bookNow is the toggle:
-/// on shows a Book now button on the patient site (doctor visit types only).
-model OfferType {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId  String    @map("clinic_id") @db.Uuid
-  /// appointment or medicine
-  kind      String
-  nameAr    String    @map("name_ar")
-  nameEn    String    @map("name_en")
-  infoAr    String    @default("") @map("info_ar")
-  infoEn    String    @default("") @map("info_en")
-  bookNow   Boolean   @default(true) @map("book_now")
-  /// Doctor visit types: the marketer picks the specialty on each offer, instead of the list below.
-  askSpecialty Boolean @default(false) @map("ask_specialty")
-  removedAt DateTime? @map("removed_at") @db.Timestamptz(3)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  clinic      Clinic                @relation(fields: [clinicId], references: [id])
-  specialties OfferTypeSpecialty[]
-  offers      Offer[]
-
-  @@index([clinicId])
-  @@map("offer_types")
-}
-
-/// The specialties one offer covers, when its type asks for them (card 3).
-model OfferSpecialty {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId    String   @map("clinic_id") @db.Uuid
-  offerId     String   @map("offer_id") @db.Uuid
-  specialtyId String   @map("specialty_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  clinic    Clinic    @relation(fields: [clinicId], references: [id])
-  offer     Offer     @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  specialty Specialty @relation(fields: [specialtyId], references: [id])
-
-  @@unique([offerId, specialtyId])
-  @@index([clinicId])
-  @@map("offer_specialties")
-}
-
-/// The specialties a doctor visit offer type covers (card 3).
-model OfferTypeSpecialty {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  clinicId    String   @map("clinic_id") @db.Uuid
-  offerTypeId String   @map("offer_type_id") @db.Uuid
-  specialtyId String   @map("specialty_id") @db.Uuid
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  clinic    Clinic    @relation(fields: [clinicId], references: [id])
-  offerType OfferType @relation(fields: [offerTypeId], references: [id], onDelete: Cascade)
-  specialty Specialty @relation(fields: [specialtyId], references: [id])
-
-  @@unique([offerTypeId, specialtyId])
-  @@index([clinicId])
-  @@map("offer_type_specialties")
 }
 
 /// One payment per appointment, covering the full final price (D-207). Change is paid minus the final price.

@@ -18,7 +18,6 @@ export type MenuKey =
   | 'bookings'
   | 'patients'
   | 'offers'
-  | 'offerTypes'
   | 'profile'
   | 'lab'
   | 'labBooking'
@@ -55,7 +54,6 @@ export const MENU: readonly MenuItem[] = [
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
-  { key: 'offerTypes', href: '/offer-types', roles: ['marketer'], live: true },
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
   // Card 14.5: the doctor's own past paychecks.
   { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true },

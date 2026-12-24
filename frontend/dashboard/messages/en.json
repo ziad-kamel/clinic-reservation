@@ -40,7 +40,6 @@
     "prescriptions": "Prescriptions",
     "bookings": "Bookings",
     "offers": "Offers",
-    "offerTypes": "Offer types",
     "profile": "My profile",
     "patients": "Patients",
     "today": "Today's patients",
@@ -736,53 +735,6 @@
       "prescriptionsLink": "All prescriptions"
     }
   },
-  "offerTypes": {
-    "title": "Offer types",
-    "subtitle": "The kinds of offer you run. Each one has a name and info. Doctor visit types list the specialties they cover.",
-    "newTitle": "New offer type",
-    "editTitle": "Edit offer type",
-    "kinds": {
-      "appointment": "Doctor visit",
-      "medicine": "Medicine"
-    },
-    "kindLocked": "The kind cannot be changed after it is saved.",
-    "fields": {
-      "kind": "Kind",
-      "nameEn": "Name (English)",
-      "nameAr": "Name (Arabic)",
-      "infoEn": "Info (English)",
-      "infoAr": "Info (Arabic)",
-      "specialties": "Specialties covered",
-      "bookNow": "Show Book now on the patient site",
-      "askSpecialty": "Marketer picks the specialty on each offer"
-    },
-    "infoHint": "The info shows under the name when you pick this type for an offer.",
-    "askSpecialtyHint": "The specialty list below is not used. Each offer asks for its own specialty.",
-    "askSpecialtyList": "Specialty picked on each offer",
-    "specialtiesHint": "Pick every specialty this type covers. At least one is needed.",
-    "specialtiesList": "Specialties",
-    "noSpecialties": "No specialties yet. Add them on the specialties page first.",
-    "bookNowHint": "On: patients see a Book now button on offers of this type. Off: they see the offer only.",
-    "bookNowMedicineHint": "Medicine offers never show Book now yet, because there is no medicine booking. The toggle is saved for later.",
-    "bookNowOn": "Book now on",
-    "bookNowOff": "Book now off",
-    "create": "Add offer type",
-    "saving": "Saving…",
-    "save": "Save changes",
-    "cancel": "Cancel",
-    "edit": "Edit",
-    "remove": "Remove",
-    "confirmRemove": "Confirm remove",
-    "loading": "Loading offer types…",
-    "empty": "No offer types yet.",
-    "errors": {
-      "load": "Could not load offer types.",
-      "invalid": "Check the form. Write both names, and pick at least one specialty for a doctor visit.",
-      "notFound": "That offer type no longer exists.",
-      "forbidden": "You are not allowed to do that.",
-      "network": "Something went wrong. Please try again."
-    }
-  },
   "offers": {
     "title": "Offers",
     "subtitle": "Promotions shown on the public offers page. Each one takes a percentage off every booking.",
@@ -791,7 +743,6 @@
     "editHint": "This offer has not started yet, so you can still change it.",
     "fields": {
       "targetType": "What the offer is for",
-      "offerType": "Offer type",
       "titleEn": "Title (English)",
       "titleAr": "Title (Arabic)",
       "descriptionEn": "Description (English)",
@@ -802,15 +753,7 @@
       "image": "Image",
       "imageReplace": "Replace the image (optional)"
     },
-    "targetTypeHint": "Doctor visit and medicine offers take an offer type. Lab offers show their own test list.",
-    "offerTypeNone": "No type (offer as before)",
-    "offerTypePick": "Choose an offer type",
-    "offerTypeKinds": {"appointment": "Doctor visit", "medicine": "Medicine"},
-    "legacy": {"appointment": "Doctor visit (older offer)", "medicine": "Medicine (older offer)"},
-    "specialtiesForOffer": "Specialties this offer covers",
-    "specialtiesForOfferHint": "Pick at least one specialty.",
-    "noSpecialties": "No specialties yet. Add them on the specialties page first.",
-    "offerTypeHint": "Pick the type this offer belongs to. Its Book now setting decides whether patients can book from the offer.",
+    "targetTypeHint": "Only a doctor visit offer gets a Book now button on the patient site. Lab and medicine offers show their details only.",
     "types": {
       "appointment": "Doctor visit",
       "lab_test": "Lab test",

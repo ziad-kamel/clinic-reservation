@@ -1,2 +1,6 @@
-/** What an offer is for (D-231). Whether a patient can book from it is set by the offer type (card 3, bookNow). */
+/** What an offer is for (D-231). Only a doctor appointment offer can be booked from the site (D-232). */
 export type OfferTargetType = 'appointment' | 'lab_test' | 'medicine';
+
+export function isBookableOffer(targetType: OfferTargetType): boolean {
+  return targetType === 'appointment';
+}
