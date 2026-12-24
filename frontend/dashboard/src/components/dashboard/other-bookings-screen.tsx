@@ -16,6 +16,8 @@ type OtherBooking = {
   signedIn: boolean;
   offerTitleAr: string;
   offerTitleEn: string;
+  offerDescriptionAr: string;
+  offerDescriptionEn: string;
   price: number;
 };
 
@@ -108,7 +110,12 @@ export function OtherBookingsScreen() {
                 <TableCell>{time.format(new Date(item.createdAt))}</TableCell>
                 <TableCell>{item.fullName}</TableCell>
                 <TableCell dir="ltr">{item.phone}</TableCell>
-                <TableCell>{locale === 'ar' ? item.offerTitleAr : item.offerTitleEn}</TableCell>
+                <TableCell>
+                  <p className="font-medium">{locale === 'ar' ? item.offerTitleAr : item.offerTitleEn}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {locale === 'ar' ? item.offerDescriptionAr : item.offerDescriptionEn}
+                  </p>
+                </TableCell>
                 <TableCell>{money.format(item.price)}</TableCell>
                 <TableCell>{item.signedIn ? t('signedIn') : t('guest')}</TableCell>
               </TableRow>

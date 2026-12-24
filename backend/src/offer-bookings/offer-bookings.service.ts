@@ -81,6 +81,8 @@ export class OfferBookingsService {
         offerTitleAr: true,
         offerTitleEn: true,
         priceSnapshot: true,
+        // The description is the offer's current one, read from the offer it was booked on.
+        offer: { select: { descriptionAr: true, descriptionEn: true } },
       },
     });
     return {
@@ -93,6 +95,8 @@ export class OfferBookingsService {
         signedIn: row.patientId !== null,
         offerTitleAr: row.offerTitleAr,
         offerTitleEn: row.offerTitleEn,
+        offerDescriptionAr: row.offer.descriptionAr,
+        offerDescriptionEn: row.offer.descriptionEn,
         price: Number(row.priceSnapshot.toString()),
       })),
     };
