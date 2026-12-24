@@ -23,29 +23,36 @@ export function LandingPage() {
       .catch(() => setPicture(null));
   }, []);
 
+  const text = (
+    <div className="relative max-w-2xl">
+      <p className="text-2xl font-semibold leading-snug sm:text-4xl">
+        {t('phraseLead')}{' '}
+        <span className="text-[#40e0d0]">{t('phraseHighlight')}</span>
+      </p>
+      {session.status === 'patient' && (
+        <p className="mt-3 text-base text-bright-teal sm:text-lg">
+          {t('welcomeBack', { name: session.name })}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred and sits in the lower part of the band. */}
-      <div
-        className={
-          picture
-            ? 'group relative flex flex-col items-center justify-end overflow-hidden rounded-3xl bg-navy bg-cover bg-center p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 min-h-[260px] sm:min-h-[380px] sm:p-10 sm:pb-6'
-            : 'group relative flex flex-col items-center justify-end overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 min-h-[260px] sm:min-h-[380px] sm:p-10 sm:pb-6'
-        }
-        style={picture ? { backgroundImage: `url("${picture}")` } : undefined}
-      >
-        <div className="relative max-w-2xl">
-          <p className="text-2xl font-semibold leading-snug sm:text-4xl">
-            {t('phraseLead')}{' '}
-            <span className="text-[#40e0d0]">{t('phraseHighlight')}</span>
-          </p>
-          {session.status === 'patient' && (
-            <p className="mt-3 text-base text-bright-teal sm:text-lg">
-              {t('welcomeBack', { name: session.name })}
-            </p>
-          )}
+      {/* Hero band (card 1). With the clinic's picture, the band takes the picture's own shape, so the whole picture shows, and the text sits over its bottom part. Without one, the navy-to-teal gradient keeps the text in the lower part of the band. */}
+      {picture ? (
+        <div className="group relative overflow-hidden rounded-3xl text-white shadow-lg shadow-navy/10">
+          {/* The picture is decorative: the text beside it says what the page is for. */}
+          <img src={picture} alt="" className="block h-auto w-full" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center p-6 pb-5 text-center sm:p-10 sm:pb-6">
+            {text}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6">
+          {text}
+        </div>
+      )}
 
       <OfferCarousel />
 
