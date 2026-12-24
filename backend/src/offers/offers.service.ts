@@ -24,6 +24,7 @@ import {
   type OfferStatus,
   type OfferTargetType,
 } from './offer.rules';
+import { offerBookNow, offerTargetFor } from './offer-type.rules';
 import { offerForTest, type LabOffer } from '../lab/lab.rules';
 import { OFFER_IMAGE_STORE, type OfferImageStore } from './offer-image-store';
 import type { OfferFieldsDto } from './dto/offer.dto';
@@ -31,6 +32,11 @@ import type { OfferFieldsDto } from './dto/offer.dto';
 export interface UploadedOfferImage {
   buffer: Buffer;
   mimetype: string;
+}
+
+/** A decimal column as a number. General offers have no discount, and offers without a price have no price. */
+function decimalOrNull(value: { toString(): string } | null): number | null {
+  return value === null ? null : Number(value.toString());
 }
 
 /** A JSON list of ids from a form field. Anything else is no ids. */
@@ -52,7 +58,11 @@ const OFFER_SELECT = {
   descriptionEn: true,
   imagePath: true,
   discountPercent: true,
+  discountAmount: true,
+  price: true,
   targetType: true,
+  offerTypeId: true,
+  offerType: { select: { nameAr: true, nameEn: true, bookNow: true, discountMode: true } },
   allLabTests: true,
   labTests: { select: { labTestId: true } },
   startsAt: true,
@@ -67,8 +77,12 @@ type OfferRow = {
   descriptionAr: string;
   descriptionEn: string;
   imagePath: string;
-  discountPercent: { toString(): string };
+  discountPercent: { toString(): string } | null;
+  discountAmount: { toString(): string } | null;
+  price: { toString(): string } | null;
   targetType: string;
+  offerTypeId: string | null;
+  offerType: { nameAr: string; nameEn: string; bookNow: boolean; discountMode: string } | null;
   allLabTests: boolean;
   labTests: { labTestId: string }[];
   startsAt: Date;
@@ -114,7 +128,7 @@ export class OffersService {
     const rows = await this.prisma.offer.findMany({
       where: { clinicId, removedAt: null, startsAt: { lte: now }, endsAt: { gt: now } },
       select: OFFER_SELECT,
-      orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+      orderBy: [{ discountPercent: { sort: 'desc', nulls: 'last' } }, { endsAt: 'asc' }],
     });
     const labOffers: LabOffer[] = rows
       .filter((row) => row.targetType === 'lab_test')
@@ -123,7 +137,7 @@ export class OffersService {
         titleAr: row.titleAr,
         titleEn: row.titleEn,
         endsAt: row.endsAt,
-        discountPercent: Number(row.discountPercent.toString()),
+        discountPercent: decimalOrNull(row.discountPercent) ?? 0,
         allLabTests: row.allLabTests,
         labTestIds: row.labTests.map((link) => link.labTestId),
       }));
@@ -145,6 +159,9 @@ export class OffersService {
         descriptionEn: dto.descriptionEn,
         imageUrl: dto.imageUrl,
         discountPercent: dto.discountPercent,
+        discountAmount: dto.discountAmount,
+        price: dto.price,
+        bookNow: dto.bookNow,
         endsAt: dto.endsAt,
       };
       if (row.targetType !== 'lab_test') return base;
@@ -157,7 +174,7 @@ export class OffersService {
             nameAr: test.nameAr,
             nameEn: test.nameEn,
             price,
-            finalPrice: Math.round(price * (1 - dto.discountPercent / 100) * 100) / 100,
+            finalPrice: Math.round(price * (1 - (dto.discountPercent ?? 0) / 100) * 100) / 100,
           };
         });
       return { ...base, tests };
@@ -170,7 +187,7 @@ export class OffersService {
     image: UploadedOfferImage | undefined,
     now = new Date(),
   ) {
-    const input = this.parseFields(fields);
+    const input = await this.resolveInput(actor.clinicId, this.parseFields(fields));
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
     const scope = await this.checkLabTests(actor.clinicId, input);
@@ -194,7 +211,10 @@ export class OffersService {
           descriptionEn: input.descriptionEn.trim(),
           imagePath,
           discountPercent: input.discountPercent,
+          discountAmount: input.discountAmount,
+          price: input.price,
           targetType: input.targetType,
+          offerTypeId: input.offerTypeId,
           allLabTests: scope.allLabTests,
           labTests: {
             create: scope.labTestIds.map((labTestId) => ({ clinicId: actor.clinicId, labTestId })),
@@ -227,7 +247,7 @@ export class OffersService {
         'This offer has started, so it can no longer be edited. You can end it or remove it.',
       );
     }
-    const input = this.parseFields(fields);
+    const input = await this.resolveInput(actor.clinicId, this.parseFields(fields));
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
     const scope = await this.checkLabTests(actor.clinicId, input);
@@ -248,7 +268,10 @@ export class OffersService {
         descriptionAr: input.descriptionAr.trim(),
         descriptionEn: input.descriptionEn.trim(),
         discountPercent: input.discountPercent,
+        discountAmount: input.discountAmount,
+        price: input.price,
         targetType: input.targetType,
+        offerTypeId: input.offerTypeId,
         allLabTests: scope.allLabTests,
         startsAt: input.startsAt,
         endsAt: input.endsAt,
@@ -321,22 +344,65 @@ export class OffersService {
 
   private parseFields(fields: OfferFieldsDto): OfferInput {
     const discountPercent = Number(fields.discountPercent);
+    const price = fields.price?.trim() ? Number(fields.price) : null;
     return {
       titleAr: fields.titleAr,
       titleEn: fields.titleEn,
       descriptionAr: fields.descriptionAr,
       descriptionEn: fields.descriptionEn,
       discountPercent:
-        Number.isFinite(discountPercent) && fields.discountPercent.trim() !== ''
+        Number.isFinite(discountPercent) && fields.discountPercent?.trim() !== ''
           ? discountPercent
           : Number.NaN,
+      discountAmount:
+        fields.discountAmount?.trim() && Number.isFinite(Number(fields.discountAmount))
+          ? Number(fields.discountAmount)
+          : Number.NaN,
+      amountOff: false,
+      price: price !== null && Number.isFinite(price) ? price : Number.NaN,
       // A form without a type is an appointment offer, as every offer was before D-231. A wrong value is refused by checkOfferInput.
       targetType: (fields.targetType?.trim() || DEFAULT_OFFER_TARGET_TYPE) as OfferTargetType,
+      offerTypeId: fields.offerTypeId?.trim() || null,
       startsAt: new Date(fields.startsAt),
       endsAt: new Date(fields.endsAt),
       allLabTests: fields.allLabTests !== 'false',
       labTestIds: parseIds(fields.labTestIds),
     };
+  }
+
+  /**
+   * An offer made from an offer type takes its kind from the type: a type with a specialization is a doctor visit
+   * (percent off), one without is general (a price). A general offer has no discount, and a doctor visit offer has
+   * no price. Lab offers and offers made without a type keep the kind they were sent with.
+   */
+  private async resolveInput(clinicId: string, input: OfferInput): Promise<OfferInput> {
+    if (input.offerTypeId === null) {
+      if (input.targetType === 'general') {
+        throw new BadRequestException('Choose an offer type from the list.');
+      }
+      return { ...input, price: null, discountAmount: null, amountOff: false };
+    }
+    const type = await this.prisma.offerType.findFirst({
+      where: { id: input.offerTypeId, clinicId, removedAt: null },
+      select: { id: true, specialtyId: true, discountMode: true },
+    });
+    if (!type) throw new BadRequestException('Choose an offer type from the list.');
+    const targetType = offerTargetFor(type.specialtyId);
+    if (targetType === 'general') {
+      return {
+        ...input,
+        targetType,
+        offerTypeId: type.id,
+        discountPercent: null,
+        discountAmount: null,
+        amountOff: false,
+      };
+    }
+    // A doctor visit type takes either a percent or a fixed amount, as the type says (card 3 follow-up).
+    const amountOff = type.discountMode === 'amount';
+    return amountOff
+      ? { ...input, targetType, offerTypeId: type.id, price: null, discountPercent: null, amountOff }
+      : { ...input, targetType, offerTypeId: type.id, price: null, discountAmount: null, amountOff };
   }
 
   /** The active lab tests a lab offer names must all exist in this clinic (card 12.13). */
@@ -384,8 +450,15 @@ export class OffersService {
       descriptionEn: row.descriptionEn,
       imagePath: row.imagePath,
       imageUrl: this.images.publicUrl(row.imagePath),
-      discountPercent: Number(row.discountPercent.toString()),
+      discountPercent: decimalOrNull(row.discountPercent),
+      discountAmount: decimalOrNull(row.discountAmount),
+      price: decimalOrNull(row.price),
       targetType: row.targetType,
+      offerTypeId: row.offerTypeId,
+      offerTypeNameAr: row.offerType?.nameAr ?? null,
+      offerTypeNameEn: row.offerType?.nameEn ?? null,
+      discountMode: row.offerType?.discountMode === 'amount' ? 'amount' : 'percent',
+      bookNow: offerBookNow(row.targetType, row.offerType),
       allLabTests: row.allLabTests,
       labTestIds: row.labTests.map((link) => link.labTestId),
       startsAt: row.startsAt.toISOString(),

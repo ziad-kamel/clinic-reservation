@@ -26,7 +26,8 @@ export default function DashboardHomePage() {
         <p className="text-muted-foreground">{t('home.role', { role: t(`roles.${role}`) })}</p>
       </div>
 
-      {role === 'staff' && <DeskBooking />}
+      {/* Front desk booking is hidden in 1.1 (card 2). Only the patient dashboard books visits. Code kept. */}
+      {role === 'staff' && !HIDE_1_1_FEATURES && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
 
       {role === 'staff' && <BookingsScreen embedded />}

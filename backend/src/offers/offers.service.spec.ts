@@ -20,6 +20,11 @@ function row(overrides: Partial<Record<string, unknown>> = {}) {
     descriptionEn: 'Desc',
     imagePath: 'c1/o1.jpg',
     discountPercent: { toString: () => '20' },
+    discountAmount: null,
+    price: null,
+    targetType: 'appointment',
+    offerTypeId: null,
+    offerType: null,
     startsAt: hours(2),
     endsAt: hours(5),
     removedAt: null,
@@ -116,7 +121,7 @@ describe('OffersService.listActive', () => {
     expect(prisma.offer.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { clinicId: 'c1', removedAt: null, startsAt: { lte: NOW }, endsAt: { gt: NOW } },
-        orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+        orderBy: [{ discountPercent: { sort: 'desc', nulls: 'last' } }, { endsAt: 'asc' }],
       }),
     );
   });
@@ -134,7 +139,11 @@ describe('OffersService.listActive', () => {
       descriptionAr: 'وصف',
       descriptionEn: 'Desc',
       imageUrl: 'https://example.test/o1.jpg',
+      targetType: 'appointment',
       discountPercent: 20,
+      discountAmount: null,
+      price: null,
+      bookNow: true,
       endsAt: hours(3).toISOString(),
     });
     expect(offer).not.toHaveProperty('imagePath');

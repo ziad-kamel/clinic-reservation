@@ -1,35 +1,98 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
-import { HeroFigure, HeroHeartPulse } from './hero-figure';
 import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
+
+type HeroPicture = { url: string | null };
 
 // Home page for everyone, signed in or not (D-209): a clinic card, the offers, the lab test booking (card 12.2), then the doctor cards with search (D-229).
 export function LandingPage() {
   const t = useTranslations('landing');
   const session = usePatientSession();
+  // The clinic's picture (card 1). Null when none is uploaded: the hero keeps its gradient.
+  const [picture, setPicture] = useState<string | null>(null);
+  // Text colour for the picture hero: white on a dark picture, navy on a light one (read from the picture's lower part).
+  const [textTone, setTextTone] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    apiFetch<HeroPicture>(`/clinic/hero?clinicId=${CLINIC_ID}`)
+      .then((result) => setPicture(result.url))
+      .catch(() => setPicture(null));
+  }, []);
+
+  useEffect(() => {
+    if (!picture) return;
+    let cancelled = false;
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const width = 64;
+        const height = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * width));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, width, height);
+        // The text sits over the lower part of the picture, so only that part is read.
+        const top = Math.floor(height * 0.7);
+        const data = ctx.getImageData(0, top, width, height - top).data;
+        let total = 0;
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          total += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+          count += 1;
+        }
+        setTextTone(count > 0 && total / count > 150 ? 'dark' : 'light');
+      } catch {
+        // The picture could not be read: keep white text.
+        setTextTone('light');
+      }
+    };
+    img.onerror = () => setTextTone('light');
+    img.src = picture;
+    return () => {
+      cancelled = true;
+    };
+  }, [picture]);
+
+  const text = (
+    <div className="relative max-w-2xl">
+      <p className="text-2xl font-semibold leading-snug sm:text-4xl">
+        {t('phraseLead')}{' '}
+        <span className={textTone === 'dark' ? 'text-primary' : 'text-[#40e0d0]'}>{t('phraseHighlight')}</span>
+      </p>
+      {session.status === 'patient' && (
+        <p className={`mt-3 text-base sm:text-lg ${textTone === 'dark' ? 'text-primary' : 'text-bright-teal'}`}>
+          {t('welcomeBack', { name: session.name })}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band from the Figma "Patient home" frame: navy to teal. Concept D (arched panel, own art) approved by ziad 7 Dec 2026. Phrase option 2, key phrase in turquoise (#40e0d0, replaced amber per ziad 7 Dec 2026). */}
-      <div className="group relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
-        <div className="relative flex-1">
-          <p className="text-2xl font-semibold leading-snug sm:text-4xl">
-            {t('phraseLead')}{' '}
-            <span className="text-[#40e0d0]">{t('phraseHighlight')}</span>
-          </p>
-          {session.status === 'patient' && (
-            <p className="mt-3 text-base text-bright-teal sm:text-lg">
-              {t('welcomeBack', { name: session.name })}
-            </p>
-          )}
+      {/* Hero band (card 1). With the clinic's picture, the whole picture fits inside the band (option a), with navy where it does not fill. Without one, the navy-to-teal gradient keeps the text in the lower part of the band. */}
+      {picture ? (
+        <div className={`group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-navy p-6 pb-5 text-center shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6 ${textTone === 'dark' ? 'text-navy' : 'text-white'}`}>
+          {/* The whole picture fits inside the band. Where its shape differs, a blurred copy of the picture fills the sides or top. The picture is decorative: the text says what the page is for. */}
+          {/* Blurred copy of the picture fills the band behind it, so the sides or top are not plain navy. */}
+          <img src={picture} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl" />
+          <img src={picture} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          <div className="relative flex flex-col items-center">{text}</div>
         </div>
-        <HeroFigure className="self-end sm:self-center" />
-        <HeroHeartPulse className="mx-auto sm:absolute sm:bottom-6 sm:start-8 sm:mx-0" />
-      </div>
+      ) : (
+        <div className="group relative flex min-h-[260px] flex-col items-center justify-end overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 pb-5 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10 sm:pb-6">
+          {text}
+        </div>
+      )}
 
       <OfferCarousel />
 

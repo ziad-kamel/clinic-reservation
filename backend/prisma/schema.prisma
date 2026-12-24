@@ -37,6 +37,8 @@ model Clinic {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name      String
   timezone  String   @default("Africa/Cairo")
+  // The one picture for the patient home hero (card 1). Empty means the gradient stays.
+  heroImagePath String? @map("hero_image_path")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -53,6 +55,8 @@ model Clinic {
   prescriptions          Prescription[]
   ratings                Rating[]
   offers                 Offer[]
+  offerTypes             OfferType[]
+  offerBookings          OfferBooking[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -96,6 +100,7 @@ model Specialty {
 
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   doctors Doctor[]
+  offerTypes OfferType[]
 
   @@unique([clinicId, nameEn])
   @@map("specialties")
@@ -142,6 +147,7 @@ model Patient {
   appointments   Appointment[]
   testResults    TestResult[]
   labBookings    LabBooking[]
+  offerBookings  OfferBooking[]
   prescriptions  Prescription[]
   ratings        Rating[]
 
@@ -436,9 +442,16 @@ model Offer {
   descriptionAr   String    @map("description_ar")
   descriptionEn   String    @map("description_en")
   imagePath       String    @map("image_path")
-  discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
+  /// Doctor visit and lab offers: percent off. General offers (no specialization) have none and use price.
+  discountPercent Decimal?  @map("discount_percent") @db.Decimal(5, 2)
+  /// Doctor visit offers of an amount type: the fixed amount taken off the price. Empty for percent offers.
+  discountAmount  Decimal?  @map("discount_amount") @db.Decimal(10, 2)
+  /// General offers: the price the offer sells for. Empty for doctor visit and lab offers.
+  price           Decimal?  @map("price") @db.Decimal(10, 2)
   /// What the offer is for: appointment (doctor visit), lab_test or medicine (D-231). Only appointment offers apply to a booking (D-233).
   targetType      String    @default("appointment") @map("target_type")
+  /// The offer type the marketer picked. Empty for lab offers and for offers made before offer types.
+  offerTypeId     String?   @map("offer_type_id") @db.Uuid
   /// Lab offers only: true covers every lab test, false covers the tests listed in offer_lab_tests (card 12.13).
   allLabTests     Boolean   @default(true) @map("all_lab_tests")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
@@ -449,12 +462,38 @@ model Offer {
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  offerType    OfferType?   @relation(fields: [offerTypeId], references: [id])
   appointments Appointment[]
   labBookingItems LabBookingItem[]
   labTests        OfferLabTest[]
+  offerBookings   OfferBooking[]
 
   @@index([clinicId, startsAt])
   @@map("offers")
+}
+
+/// A kind of offer the marketer runs (card 3). A type has one specialization, or none for a general type (medicine,
+/// and later radiology). Its name is what the offers list shows. bookNow is the patient dashboard button toggle.
+model OfferType {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId    String    @map("clinic_id") @db.Uuid
+  nameAr      String    @map("name_ar")
+  nameEn      String    @map("name_en")
+  /// The one specialization this type belongs to. Empty for a general type.
+  specialtyId String?   @map("specialty_id") @db.Uuid
+  bookNow     Boolean   @default(true) @map("book_now")
+  /// Doctor visit types only: 'percent' (percent off the price) or 'amount' (a fixed amount off the price).
+  discountMode String   @default("percent") @map("discount_mode")
+  removedAt   DateTime? @map("removed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id])
+  specialty Specialty? @relation(fields: [specialtyId], references: [id])
+  offers    Offer[]
+
+  @@index([clinicId])
+  @@map("offer_types")
 }
 
 /// One payment per appointment, covering the full final price (D-207). Change is paid minus the final price.
@@ -682,4 +721,27 @@ model OfferLabTest {
   @@unique([offerId, labTestId])
   @@index([clinicId])
   @@map("offer_lab_tests")
+}
+
+/// A patient's booking of a general offer (card 3, ziad 24 Dec): a name and phone, from the account when signed in.
+model OfferBooking {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId      String   @map("clinic_id") @db.Uuid
+  offerId       String   @map("offer_id") @db.Uuid
+  /// The signed-in patient, when there is one. Empty for a guest booking.
+  patientId     String?  @map("patient_id") @db.Uuid
+  fullName      String   @map("full_name")
+  phone         String
+  /// The offer's title and price when it was booked, so the record stays right if the offer changes.
+  offerTitleAr  String   @map("offer_title_ar")
+  offerTitleEn  String   @map("offer_title_en")
+  priceSnapshot Decimal  @map("price_snapshot") @db.Decimal(10, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic   @relation(fields: [clinicId], references: [id])
+  offer   Offer    @relation(fields: [offerId], references: [id])
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, createdAt])
+  @@map("offer_bookings")
 }

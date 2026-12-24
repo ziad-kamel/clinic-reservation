@@ -7,11 +7,15 @@ import { DoctorsModule } from './doctors/doctors.module';
 import { DoctorWorkspaceModule } from './doctor-workspace/doctor-workspace.module';
 import { MedicalHistoryModule } from './medical-history/medical-history.module';
 import { OffersModule } from './offers/offers.module';
+import { OfferTypesModule } from './offer-types/offer-types.module';
+import { OfferBookingsModule } from './offer-bookings/offer-bookings.module';
+import { ClinicHeroModule } from './clinic-hero/clinic-hero.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { HealthModule } from './health/health.module';
 import { LabModule } from './lab/lab.module';
+import { ManagerBookingsModule } from './manager-bookings/manager-bookings.module';
 import { PatientTypesModule } from './patient-types/patient-types.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { RatingsModule } from './ratings/ratings.module';
@@ -47,8 +51,12 @@ import { StaffModule } from './staff/staff.module';
     DoctorWorkspaceModule,
     RatingsModule,
     OffersModule,
+    OfferTypesModule,
+    OfferBookingsModule,
+    ClinicHeroModule,
     LabModule,
     ReportsModule,
+    ManagerBookingsModule,
     PaychecksModule,
     MoneyModule,
   ],

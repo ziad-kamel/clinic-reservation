@@ -10,6 +10,7 @@ export type MenuKey =
   | 'accounts'
   | 'specialties'
   | 'patientTypes'
+  | 'heroPicture'
   | 'reports'
   | 'schedule'
   | 'today'
@@ -17,6 +18,9 @@ export type MenuKey =
   | 'bookings'
   | 'patients'
   | 'offers'
+  | 'offerTypes'
+  | 'otherBookings'
+  | 'patientBookings'
   | 'profile'
   | 'lab'
   | 'labBooking'
@@ -39,6 +43,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
+  // Card 1: one clinic picture for the patient home hero. The manager uploads it.
+  { key: 'heroPicture', href: '/hero-picture', roles: ['manager'], live: true },
   // Hidden in 1.1: the whole Reports page, including visit statistics and the offers report (D-293).
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
@@ -49,8 +55,14 @@ export const MENU: readonly MenuItem[] = [
   // D-223: the doctor's Prescriptions entry opens Today, where each visit has its prescriptions.
   { key: 'prescriptions', href: '/today', roles: ['doctor'], live: true },
   { key: 'bookings', href: '/bookings', roles: ['staff'], live: true },
+  // Card 3 (24 Dec): the bookings of general offers, such as medicine and radiology, by day.
+  { key: 'otherBookings', href: '/other-bookings', roles: ['staff'], live: true },
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
+  // Card 4 (24 Dec): patient bookings per doctor and per specialization, active and cancelled apart.
+  { key: 'patientBookings', href: '/patient-bookings', roles: ['super_admin', 'manager'], live: true },
   { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
+  // Card 3: the offer types the offers page picks from (name, specialization, Book now).
+  { key: 'offerTypes', href: '/offer-types', roles: ['marketer'], live: true },
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
   // Card 14.5: the doctor's own past paychecks.
   { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true },

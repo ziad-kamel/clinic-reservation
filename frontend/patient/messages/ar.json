@@ -223,7 +223,8 @@
       "time": "اختر الوقت",
       "details": "بياناتك",
       "confirm": "تأكيد عبر واتساب"
-    }
+    },
+    "offerAmountDiscount": "العرض: {title}"
   },
   "myAppointments": {
     "title": "مواعيدي",
@@ -298,12 +299,14 @@
     "empty": "لا توجد عروض الآن. تابعنا قريبًا.",
     "loading": "جارٍ تحميل العروض…",
     "percentOff": "خصم {percent}%",
+    "priceOnly": "السعر {price}",
     "endsAt": "ينتهي {when}",
     "bookNow": "احجز الآن",
     "bookLab": "احجز هذا العرض",
     "labTestsTitle": "فحوصات المختبر في هذا العرض",
     "confirmBook": "تأكيد الحجز",
     "types": {
+      "general": "عام",
       "appointment": "زيارة طبيب",
       "lab_test": "تحليل معملي",
       "medicine": "دواء"
@@ -313,7 +316,22 @@
       "config": "لم يتم إعداد الموقع للعيادة بعد."
     },
     "previous": "العرض السابق",
-    "next": "العرض التالي"
+    "next": "العرض التالي",
+    "booking": {
+      "close": "إغلاق",
+      "priceLine": "السعر {price}",
+      "name": "الاسم",
+      "phone": "رقم الهاتف",
+      "confirm": "تأكيد الحجز",
+      "saving": "جارٍ الحجز…",
+      "done": "تم استلام حجزك. شكرًا لك.",
+      "errors": {
+        "invalid": "اكتب اسمًا ورقم هاتف صحيحين.",
+        "unavailable": "لا يمكن حجز هذا العرض الآن.",
+        "save": "تعذر الحجز. حاول مرة أخرى."
+      }
+    },
+    "amountOff": "السعر {amount}"
   },
   "password": {
     "title": "غيّر كلمة المرور",

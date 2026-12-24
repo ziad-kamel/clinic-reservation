@@ -16,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
+import { GeneralOfferBook } from './general-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -25,7 +26,13 @@ type ActiveOffer = {
   descriptionAr: string;
   descriptionEn: string;
   imageUrl: string | null;
-  discountPercent: number;
+  /** Doctor visit and lab offers. General offers have a price instead. */
+  discountPercent: number | null;
+  /** Doctor visit offers of an amount type: the fixed amount off the price. */
+  discountAmount: number | null;
+  price: number | null;
+  /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
+  bookNow: boolean;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
@@ -55,9 +62,9 @@ type CardProps = {
 function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   const title = locale === 'ar' ? offer.titleAr : offer.titleEn;
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:flex-row sm:min-h-[10rem]">
+    <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
       {offer.imageUrl && (
-        <div className="relative flex h-24 w-full shrink-0 items-center justify-center bg-muted p-3 sm:h-auto sm:w-36">
+        <div className="relative flex aspect-video w-full shrink-0 items-center justify-center bg-muted p-3">
           {/* The image comes from the public bucket, so a plain img tag is enough. */}
           <img src={offer.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
         </div>
@@ -66,7 +73,11 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-              {t('percentOff', { percent: offer.discountPercent })}
+              {offer.discountPercent !== null
+                ? t('percentOff', { percent: offer.discountPercent })
+                : offer.discountAmount !== null
+                  ? t('amountOff', { amount: offer.discountAmount })
+                  : t('priceOnly', { price: offer.price ?? '' })}
             </span>
             <span className="truncate text-xs text-muted-foreground">
               {t(`types.${offer.targetType}`)}
@@ -89,11 +100,15 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
           </div>
         )}
         {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
-        {isBookableOffer(offer.targetType) && (
+        {isBookableOffer(offer.targetType) && offer.bookNow && (
           <div className="mt-auto">
-            <Button asChild size="sm">
-              <Link href="/doctors">{t('bookNow')}</Link>
-            </Button>
+            {offer.targetType === 'general' ? (
+              <GeneralOfferBook offerId={offer.id} offerTitle={title} price={offer.price} />
+            ) : (
+              <Button asChild size="sm">
+                <Link href="/doctors">{t('bookNow')}</Link>
+              </Button>
+            )}
           </div>
         )}
       </div>

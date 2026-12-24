@@ -223,7 +223,8 @@
       "time": "Pick a time",
       "details": "Your details",
       "confirm": "Confirm on WhatsApp"
-    }
+    },
+    "offerAmountDiscount": "Offer: {title}"
   },
   "myAppointments": {
     "title": "My appointments",
@@ -298,12 +299,14 @@
     "empty": "There are no offers right now. Check back soon.",
     "loading": "Loading offers…",
     "percentOff": "{percent}% off",
+    "priceOnly": "Price {price}",
     "endsAt": "Ends {when}",
     "bookNow": "Book now",
     "bookLab": "Book this offer",
     "labTestsTitle": "Lab tests in this offer",
     "confirmBook": "Confirm booking",
     "types": {
+      "general": "General",
       "appointment": "Doctor visit",
       "lab_test": "Lab test",
       "medicine": "Medicine"
@@ -313,7 +316,22 @@
       "config": "The clinic is not set up for the site yet."
     },
     "previous": "Previous offer",
-    "next": "Next offer"
+    "next": "Next offer",
+    "booking": {
+      "close": "Close",
+      "priceLine": "Price {price}",
+      "name": "Name",
+      "phone": "Phone",
+      "confirm": "Confirm booking",
+      "saving": "Booking…",
+      "done": "Your booking is in. Thank you.",
+      "errors": {
+        "invalid": "Write a valid name and phone number.",
+        "unavailable": "This offer cannot be booked right now.",
+        "save": "Could not book. Please try again."
+      }
+    },
+    "amountOff": "Price {amount}"
   },
   "password": {
     "title": "Change your password",

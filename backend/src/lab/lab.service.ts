@@ -819,7 +819,7 @@ export class LabService {
       titleAr: row.titleAr,
       titleEn: row.titleEn,
       endsAt: row.endsAt,
-      discountPercent: Number(row.discountPercent.toString()),
+      discountPercent: Number(row.discountPercent?.toString() ?? 0),
       allLabTests: row.allLabTests,
       labTestIds: row.labTests.map((link) => link.labTestId),
     }));

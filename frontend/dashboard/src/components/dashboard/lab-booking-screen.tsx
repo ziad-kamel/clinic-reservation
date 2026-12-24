@@ -684,11 +684,14 @@ export function LabBookingScreen() {
         <SectionTitle as="h1" icon={FlaskConical}>{t('title')}</SectionTitle>
         <p className="text-muted-foreground">{t('deskHint')}</p>
       </div>
-      <div>
-        <DeskButton onClick={() => setOpen(true)}>{t('bookButton')}</DeskButton>
-      </div>
+      {/* Lab booking functionality is hidden in 1.1 (card 2). The day table below stays visible. Code kept. */}
+      {!HIDE_1_1_FEATURES && (
+        <div>
+          <DeskButton onClick={() => setOpen(true)}>{t('bookButton')}</DeskButton>
+        </div>
+      )}
       <LabDayBoard />
-      {open && (
+      {!HIDE_1_1_FEATURES && open && (
         <WipeCurtain>
           <Panel title={t('bookTitle')} onClose={() => setOpen(false)}>
             <LabBookingForm paths={DESK_LAB_BOOKING_PATHS} embedded />

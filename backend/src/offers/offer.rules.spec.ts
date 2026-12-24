@@ -27,9 +27,13 @@ const validInput: OfferInput = {
   descriptionAr: 'خصم على كل الحجوزات',
   descriptionEn: 'Off every booking',
   discountPercent: 20,
+  discountAmount: null,
+  amountOff: false,
   startsAt: hours(1),
   endsAt: hours(24),
   targetType: 'appointment',
+  price: null,
+  offerTypeId: null,
 };
 
 describe('offer status', () => {
@@ -171,6 +175,32 @@ describe('offerImagePath', () => {
   });
 });
 
+describe('fixed-amount offers (card 3 follow-up)', () => {
+  const base = {
+    titleAr: 'عرض',
+    titleEn: 'Offer',
+    descriptionAr: 'وصف',
+    descriptionEn: 'Desc',
+    startsAt: hours(1),
+    endsAt: hours(24),
+    targetType: 'appointment' as const,
+    price: null,
+    offerTypeId: null,
+    discountAmount: 50,
+    amountOff: true,
+    discountPercent: null,
+  };
+
+  it('accepts an amount off without a percent', () => {
+    expect(checkOfferInput(base, NOW)).toEqual({ ok: true });
+  });
+
+  it('refuses an amount that is not above 0', () => {
+    expect(checkOfferInput({ ...base, discountAmount: 0 }, NOW)).toMatchObject({ ok: false });
+    expect(checkOfferInput({ ...base, discountAmount: null }, NOW)).toMatchObject({ ok: false });
+  });
+});
+
 describe('pickBiggestOffer (BR-15)', () => {
   const offer = (id: string, discountPercent: number, endHours: number) => ({
     id,
@@ -188,5 +218,43 @@ describe('pickBiggestOffer (BR-15)', () => {
 
   it('returns null when no offer is given', () => {
     expect(pickBiggestOffer([])).toBeNull();
+  });
+
+  it('a percent offer comes before a fixed-amount offer, however big the amount', () => {
+    const amount = (id: string, discountAmount: number, endHours: number) => ({
+      id,
+      discountPercent: null,
+      discountAmount,
+      endsAt: hours(endHours),
+    });
+    expect(pickBiggestOffer([amount('cash', 500, 3), offer('pct', 5, 9)])?.id).toBe('pct');
+  });
+
+  it('between fixed-amount offers, the bigger amount wins', () => {
+    const amount = (id: string, discountAmount: number) => ({
+      id,
+      discountPercent: null,
+      discountAmount,
+      endsAt: hours(4),
+    });
+    expect(pickBiggestOffer([amount('small', 50), amount('big', 120)])?.id).toBe('big');
+  });
+});
+
+describe('general offers (card 3)', () => {
+  const general = { ...validInput, targetType: 'general' as const, discountPercent: null };
+
+  it('needs a price, not a discount', () => {
+    expect(checkOfferInput({ ...general, price: 150 }, NOW).ok).toBe(true);
+    expect(checkOfferInput({ ...general, price: 149.99 }, NOW).ok).toBe(true);
+    expect(checkOfferInput({ ...general, price: null }, NOW).ok).toBe(false);
+    expect(checkOfferInput({ ...general, price: 0 }, NOW).ok).toBe(false);
+    expect(checkOfferInput({ ...general, price: 1.234 }, NOW).ok).toBe(false);
+    expect(checkOfferInput({ ...general, price: Number.NaN }, NOW).ok).toBe(false);
+  });
+
+  it('keeps the discount rule for doctor visit and lab offers', () => {
+    expect(checkOfferInput({ ...validInput, discountPercent: null }, NOW).ok).toBe(false);
+    expect(checkOfferInput({ ...validInput, discountPercent: 20, price: null }, NOW).ok).toBe(true);
   });
 });

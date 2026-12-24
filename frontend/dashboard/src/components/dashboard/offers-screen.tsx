@@ -10,15 +10,33 @@ import { apiFetch, apiUpload, ApiError } from '@/lib/api';
 
 type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
 
-/** What the offer is for (D-231). Only doctor appointment offers are booked; the others show details only (D-232). */
-type OfferTargetType = 'appointment' | 'lab_test' | 'medicine';
-const TARGET_TYPES: OfferTargetType[] = ['appointment', 'lab_test', 'medicine'];
+/**
+ * What the offer is for (D-231, card 3). appointment: a doctor visit with a discount, booked with Book now when its type
+ * says so. general: a type with no specialization (medicine now, radiology later), with a price. lab_test: a lab offer
+ * with a discount. medicine: an offer made before offer types, kept as it was.
+ */
+type OfferTargetType = 'appointment' | 'general' | 'lab_test' | 'medicine';
 
 type LabTestOption = { id: string; nameAr: string; nameEn: string };
+
+/** An offer type from the Offer types page, as the offers form lists it. */
+type OfferTypeOption = {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  specialtyNameAr: string | null;
+  specialtyNameEn: string | null;
+  targetType: 'appointment' | 'general';
+  discountMode: 'percent' | 'amount';
+};
 
 type Offer = {
   id: string;
   targetType: OfferTargetType;
+  /** The offer type the offer was made from. Empty for lab offers and for offers made before offer types. */
+  offerTypeId: string | null;
+  offerTypeNameAr: string | null;
+  offerTypeNameEn: string | null;
   /** Lab offers: false when the offer covers only the tests in labTestIds (card 12.13). */
   allLabTests?: boolean;
   labTestIds?: string[];
@@ -27,7 +45,10 @@ type Offer = {
   descriptionAr: string;
   descriptionEn: string;
   imageUrl: string | null;
-  discountPercent: number;
+  /** Doctor visit and lab offers. General offers have a price instead. */
+  discountPercent: number | null;
+  discountAmount: number | null;
+  price: number | null;
   startsAt: string;
   endsAt: string;
   removedAt: string | null;
@@ -49,8 +70,11 @@ function formatWhen(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', hour12: true }).format(new Date(iso));
 }
 
+/** One choice of "What the offer is for": a type ("type:<id>"), lab tests, or a kind of offer made before types. */
+type KindOption = { value: string; label: string; kind: OfferTargetType };
+
 type Draft = {
-  targetType: OfferTargetType;
+  pick: string;
   allLabTests: boolean;
   labTestIds: string[];
   titleAr: string;
@@ -58,13 +82,16 @@ type Draft = {
   descriptionAr: string;
   descriptionEn: string;
   discountPercent: string;
+  discountAmount: string;
+  price: string;
   startsAt: string;
   endsAt: string;
 };
 
-// New offers default to a doctor appointment, the type every offer had before (D-231).
+const INPUT = 'h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none';
+
 const EMPTY_DRAFT: Draft = {
-  targetType: 'appointment',
+  pick: '',
   // A new offer covers only the tests it names, so a lab offer never reaches every test by accident (D-308).
   allLabTests: false,
   labTestIds: [],
@@ -73,6 +100,8 @@ const EMPTY_DRAFT: Draft = {
   descriptionAr: '',
   descriptionEn: '',
   discountPercent: '',
+  discountAmount: '',
+  price: '',
   startsAt: '',
   endsAt: '',
 };
@@ -91,6 +120,7 @@ export function OffersScreen() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [labTests, setLabTests] = useState<LabTestOption[]>([]);
+  const [offerTypes, setOfferTypes] = useState<OfferTypeOption[]>([]);
 
   const load = useCallback(async () => {
     try {
@@ -111,6 +141,49 @@ export function OffersScreen() {
       .then((res) => setLabTests(res.items))
       .catch(() => setLabTests([]));
   }, []);
+
+  // The offer types the form picks from (card 3). The Offer types page adds and edits them.
+  useEffect(() => {
+    apiFetch<{ items: OfferTypeOption[] }>('/marketer/offer-types')
+      .then((res) => setOfferTypes(res.items))
+      .catch(() => setOfferTypes([]));
+  }, []);
+
+  // What the offer is for: the active offer types, then lab tests. An offer made before types, or from a type that
+  // was removed, keeps its own choice so the marketer can still save it.
+  const kindOptions = useMemo<KindOption[]>(() => {
+    const options: KindOption[] = offerTypes.map((type) => {
+      const name = locale === 'ar' ? type.nameAr : type.nameEn;
+      const place =
+        type.targetType === 'general'
+          ? t('types.general')
+          : (locale === 'ar' ? type.specialtyNameAr : type.specialtyNameEn) ?? t('types.appointment');
+      return { value: `type:${type.id}`, label: `${name} · ${place}`, kind: type.targetType };
+    });
+    if (editing?.offerTypeId && !offerTypes.some((type) => type.id === editing.offerTypeId)) {
+      const name = (locale === 'ar' ? editing.offerTypeNameAr : editing.offerTypeNameEn) ?? '';
+      options.push({
+        value: `type:${editing.offerTypeId}`,
+        label: `${name} ${t('removedType')}`,
+        kind: editing.targetType,
+      });
+    }
+    options.push({ value: 'lab_test', label: t('types.lab_test'), kind: 'lab_test' });
+    if (editing && !editing.offerTypeId && editing.targetType !== 'lab_test') {
+      options.push({
+        value: `legacy:${editing.targetType}`,
+        label: `${t(`types.${editing.targetType}`)} ${t('legacy')}`,
+        kind: editing.targetType,
+      });
+    }
+    return options;
+  }, [offerTypes, editing, locale, t]);
+  const pickedKind = kindOptions.find((option) => option.value === draft.pick)?.kind ?? null;
+  const isGeneral = pickedKind === 'general';
+  // A doctor visit type of the amount mode takes a fixed amount off, not a percent (card 3 follow-up).
+  const pickedType = offerTypes.find((type) => `type:${type.id}` === draft.pick);
+  const isAmount = !isGeneral && (pickedType ? pickedType.discountMode === 'amount' : editing?.discountAmount != null);
+  const isLab = pickedKind === 'lab_test';
 
   // The preview is a local object URL; it is released when the image changes or the screen closes.
   useEffect(() => {
@@ -143,14 +216,20 @@ export function OffersScreen() {
     setImage(null);
     setFormKey((k) => k + 1);
     setDraft({
-      targetType: offer.targetType,
+      pick: offer.offerTypeId
+        ? `type:${offer.offerTypeId}`
+        : offer.targetType === 'lab_test'
+          ? 'lab_test'
+          : `legacy:${offer.targetType}`,
       allLabTests: offer.allLabTests ?? true,
       labTestIds: offer.labTestIds ?? [],
       titleAr: offer.titleAr,
       titleEn: offer.titleEn,
       descriptionAr: offer.descriptionAr,
       descriptionEn: offer.descriptionEn,
-      discountPercent: String(offer.discountPercent),
+      discountPercent: offer.discountPercent === null ? '' : String(offer.discountPercent),
+      discountAmount: offer.discountAmount === null ? '' : String(offer.discountAmount),
+      price: offer.price === null ? '' : String(offer.price),
       startsAt: toLocalInput(offer.startsAt),
       endsAt: toLocalInput(offer.endsAt),
     });
@@ -192,19 +271,27 @@ export function OffersScreen() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!draft.pick || !pickedKind) {
+      setFormError(t('errors.offerType'));
+      return;
+    }
     if (!editing && !image) {
       setFormError(t('errors.imageRequired'));
       return;
     }
     const body = new FormData();
-    body.append('targetType', draft.targetType);
+    // A type sends its id, and the server takes the kind from the type. Lab and older offers send their kind.
+    body.append('offerTypeId', draft.pick.startsWith('type:') ? draft.pick.slice('type:'.length) : '');
+    body.append('targetType', pickedKind);
     body.append('allLabTests', draft.allLabTests ? 'true' : 'false');
     body.append('labTestIds', JSON.stringify(draft.labTestIds));
     body.append('titleAr', draft.titleAr.trim());
     body.append('titleEn', draft.titleEn.trim());
     body.append('descriptionAr', draft.descriptionAr.trim());
     body.append('descriptionEn', draft.descriptionEn.trim());
-    body.append('discountPercent', draft.discountPercent.trim());
+    body.append('discountPercent', isGeneral || isAmount ? '' : draft.discountPercent.trim());
+    body.append('discountAmount', isAmount ? draft.discountAmount.trim() : '');
+    body.append('price', isGeneral ? draft.price.trim() : '');
     body.append('startsAt', new Date(draft.startsAt).toISOString());
     body.append('endsAt', new Date(draft.endsAt).toISOString());
     if (image) body.append('image', image);
@@ -259,17 +346,20 @@ export function OffersScreen() {
         {editing && <p className="text-sm text-muted-foreground sm:col-span-2">{t('editHint')}</p>}
 
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          {t('fields.targetType')}
-          <select value={draft.targetType} onChange={(e) => setDraft({ ...draft, targetType: e.target.value as OfferTargetType })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
-            {TARGET_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`types.${type}`)}
+          {t('fields.offerType')}
+          <select required value={draft.pick} onChange={(e) => setDraft({ ...draft, pick: e.target.value })} className={INPUT}>
+            <option value="" disabled>
+              {t('choose')}
+            </option>
+            {kindOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
-          <span className="text-xs text-muted-foreground">{t('targetTypeHint')}</span>
+          <span className="text-xs text-muted-foreground">{t('offerTypeHint')}</span>
         </label>
-        {draft.targetType === 'lab_test' && (
+        {isLab && (
           <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
             <legend className="px-1">{t('labScope.title')}</legend>
             <label className="flex items-center gap-2">
@@ -324,10 +414,22 @@ export function OffersScreen() {
           {t('fields.descriptionAr')}
           <textarea required rows={3} maxLength={500} value={draft.descriptionAr} onChange={(e) => setDraft({ ...draft, descriptionAr: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          {t('fields.discount')}
-          <input required type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
-        </label>
+        {isGeneral ? (
+          <label className="flex flex-col gap-1 text-sm">
+            {t('fields.price')}
+            <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={INPUT} />
+          </label>
+        ) : isAmount ? (
+          <label className="flex flex-col gap-1 text-sm">
+            {t('fields.amountOff')}
+            <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.discountAmount} onChange={(e) => setDraft({ ...draft, discountAmount: e.target.value })} className={INPUT} />
+          </label>
+        ) : (
+          <label className="flex flex-col gap-1 text-sm">
+            {t('fields.discount')}
+            <input required type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className={INPUT} />
+          </label>
+        )}
         <div className="grid gap-4 sm:grid-cols-2 sm:col-span-1">
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.startsAt')}
@@ -389,7 +491,13 @@ export function OffersScreen() {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="font-medium" dir="ltr">
-                        {offer.titleEn} · {offer.discountPercent}% · {t(`types.${offer.targetType}`)}
+                        {offer.titleEn} ·{' '}
+                        {offer.discountPercent !== null
+                          ? `${offer.discountPercent}%`
+                          : offer.discountAmount !== null
+                            ? t('amountShown', { amount: offer.discountAmount })
+                            : t('priceShown', { price: offer.price ?? '' })} ·{' '}
+                        {offer.offerTypeNameEn ?? t(`types.${offer.targetType}`)}
                       </p>
                       <p dir="rtl">{offer.titleAr}</p>
                       <p className="text-sm text-muted-foreground">

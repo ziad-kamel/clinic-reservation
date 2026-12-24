@@ -1092,3 +1092,18 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Railway: deploy health and migrations (card 138).
 - Login test (card 139), smoke test (card 142), backup routine (card 143).
 - Card 140 text: Railway and TRUST_PROXY_HOPS=2, or keep as is.
+
+## 24 Dec 2026, cards 1 to 3 on dev-1.1
+
+- Card 1, PR 224 (branch `claude/hero-picture-card-1`, merged): the clinic hero picture on the patient home page.
+- Card 2, PR 223 (branch `claude/hide-booking-card-2`, merged): staff front desk and lab booking hidden in 1.1.
+- PR 222 (branch `claude/front-desk-print-receipt`, merged into `dev-1.1`): the offer card picture on top in the home carousel. The print receipt work was reverted before merge.
+- Card 3, PR 225 (branch `claude/marketer-offer-types-card-3`, merged): marketer offer types editor with the Book now toggle, the general type with a price, the booking popup for general offers, and the staff Other bookings page. Trello card 148 is ticked and complete. Decisions D-329 to D-333.
+- Card 3 follow-up, PR 226 (same branch, merged): a doctor visit type takes a percent off or a fixed offer price (D-334). Percent offers come before fixed-price offers (D-335). Offers apply only to the doctors of their type's specialization (D-336). A fixed-price offer is the total for the visit and replaces the doctor price (D-337). Migration `20261224180000_offer_discount_amount` needs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
+- Open for Ziad: the currency shown on prices. Test the card 3 flows in the thread.
+
+## 24 Dec 2026, card 4 on dev-1.1
+
+- Card 4 (branch `claude/manager-patient-booking-status`, PR open against `dev-1.1`): a new manager tab, Patient bookings, with the counts of patient bookings per doctor and per specialization. Active and cancelled are separate counts. The tab can show all time, one day or one month, and filter by doctor and specialization (ziad asked for this in the thread, 24 Dec). Backend: `GET /manager/patient-bookings?from=&to=` (super admin and manager). Decisions D-338 to D-341.
+- No migration and no Supabase change.
+- The three open items from card 3 were decided by Ziad: keep the current state (a fixed price above the doctor's price is not refused, the currency display is unchanged, card 148's medicine item stays ticked as "toggle exists"). No code changes.
