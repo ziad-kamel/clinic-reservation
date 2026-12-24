@@ -16,7 +16,9 @@ export class ManagerBookingsService {
 
     const window = query.from && query.to ? await this.window(clinicId, query.from, query.to) : null;
 
-    const [doctors, grouped] = await Promise.all([
+    const createdAt = window ? { gte: window.startsAt, lt: window.endsBefore } : undefined;
+
+    const [doctors, grouped, labBookings, generalOfferBookings] = await Promise.all([
       this.prisma.doctor.findMany({
         where: { clinicId },
         select: {
@@ -27,12 +29,13 @@ export class ManagerBookingsService {
       }),
       this.prisma.appointment.groupBy({
         by: ['doctorId', 'status'],
-        where: {
-          clinicId,
-          ...(window ? { createdAt: { gte: window.startsAt, lt: window.endsBefore } } : {}),
-        },
+        where: { clinicId, ...(createdAt ? { createdAt } : {}) },
         _count: { _all: true },
       }),
+      // Lab bookings have no cancel state, so each one counts as a booking. Each lab booking is one booking, not one per test.
+      this.prisma.labBooking.count({ where: { clinicId, ...(createdAt ? { createdAt } : {}) } }),
+      // General offer bookings (medicine, radiology and so on), one per booking.
+      this.prisma.offerBooking.count({ where: { clinicId, ...(createdAt ? { createdAt } : {}) } }),
     ]);
 
     const rows: StatusCountRow[] = grouped.map((row) => ({
@@ -46,7 +49,14 @@ export class ManagerBookingsService {
       rows,
     );
 
-    return { ...report, period: window ? { from: window.from, to: window.to } : null };
+    const doctorBookings = report.totals.active + report.totals.cancelled;
+    return {
+      ...report,
+      other: { labBookings, generalOfferBookings },
+      // Every booking on the system: doctor visits and consultations, lab bookings and general offer bookings.
+      allBookings: doctorBookings + labBookings + generalOfferBookings,
+      period: window ? { from: window.from, to: window.to } : null,
+    };
   }
 
   private async window(clinicId: string, from: string, to: string) {
