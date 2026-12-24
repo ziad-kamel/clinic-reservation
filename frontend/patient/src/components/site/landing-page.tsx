@@ -25,7 +25,7 @@ export function LandingPage() {
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred, with a dark layer over a picture so it stays readable. */}
+      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred. */}
       <div
         className={
           picture
@@ -34,7 +34,6 @@ export function LandingPage() {
         }
         style={picture ? { backgroundImage: `url("${picture}")` } : undefined}
       >
-        {picture && <div aria-hidden="true" className="absolute inset-0 bg-navy/60" />}
         <div className="relative max-w-2xl">
           <p className="text-2xl font-semibold leading-snug sm:text-4xl">
             {t('phraseLead')}{' '}
