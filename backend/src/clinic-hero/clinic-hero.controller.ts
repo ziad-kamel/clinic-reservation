@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   Put,
   Query,
@@ -44,5 +45,12 @@ export class ClinicHeroController {
   })
   upload(@CurrentUser() actor: AuthUser, @UploadedFile() image: UploadedHeroImage | undefined) {
     return this.hero.upload(actor, image);
+  }
+
+  /** Removes the picture. The patient home shows the gradient again. */
+  @Roles('manager')
+  @Delete('manager/clinic/hero')
+  remove(@CurrentUser() actor: AuthUser) {
+    return this.hero.remove(actor);
   }
 }

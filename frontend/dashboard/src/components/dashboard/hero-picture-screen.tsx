@@ -20,6 +20,7 @@ export function HeroPictureScreen() {
   const [file, setFile] = useState<File | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [removed, setRemoved] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -49,6 +50,21 @@ export function HeroPictureScreen() {
     setFile(next);
   }
 
+  async function removePicture() {
+    setFormError(null);
+    setSaved(false);
+    setBusy(true);
+    try {
+      const updated = await apiFetch<HeroPicture>('/manager/clinic/hero', { method: 'DELETE' });
+      setPicture(updated);
+      setRemoved(true);
+    } catch {
+      setFormError(t('errors.remove'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file) {
@@ -65,6 +81,7 @@ export function HeroPictureScreen() {
       setPicture(updated);
       setFile(null);
       setSaved(true);
+      setRemoved(false);
       event.currentTarget.reset();
     } catch (err) {
       const message = err instanceof ApiError && err.serverMessage ? err.serverMessage : null;
@@ -99,6 +116,18 @@ export function HeroPictureScreen() {
           />
         ) : (
           <p className="text-sm text-muted-foreground">{t('none')}</p>
+        )}
+        {picture?.url && (
+          <div>
+            <Button type="button" variant="outline" disabled={busy} onClick={removePicture}>
+              {busy ? t('removing') : t('remove')}
+            </Button>
+          </div>
+        )}
+        {removed && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t('removed')}
+          </p>
         )}
       </div>
 

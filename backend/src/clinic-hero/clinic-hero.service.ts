@@ -54,4 +54,20 @@ export class ClinicHeroService {
     }
     return { url: this.images.publicUrl(path) };
   }
+
+  /** Manager removes the picture. The patient home goes back to the gradient. */
+  async remove(actor: AuthUser): Promise<HeroPicture> {
+    const current = await this.prisma.clinic.findUnique({
+      where: { id: actor.clinicId },
+      select: { heroImagePath: true },
+    });
+    if (current?.heroImagePath) {
+      await this.prisma.clinic.update({
+        where: { id: actor.clinicId },
+        data: { heroImagePath: null },
+      });
+      await this.images.remove(current.heroImagePath).catch(() => undefined);
+    }
+    return { url: null };
+  }
 }

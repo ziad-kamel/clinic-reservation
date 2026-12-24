@@ -319,8 +319,12 @@
       "save": "The picture could not be saved. Try again.",
       "type": "Only JPEG, PNG and WebP images can be uploaded.",
       "size": "The image is larger than 2 MB.",
-      "required": "Choose a picture first."
-    }
+      "required": "Choose a picture first.",
+      "remove": "The picture could not be removed. Try again."
+    },
+    "remove": "Remove picture (back to the gradient)",
+    "removing": "Removing…",
+    "removed": "Picture removed. The patient home shows the gradient again."
   },
   "specialties": {
     "title": "Specialties",

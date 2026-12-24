@@ -46,6 +46,24 @@ describe('ClinicHeroService', () => {
     expect(images.remove).toHaveBeenCalledWith('clinic-hero/old.jpg');
   });
 
+  it('removes the picture and its file, so the gradient returns', async () => {
+    const { service, prisma, images } = setup('clinic-hero/current.png');
+    const result = await service.remove(actor);
+    expect(prisma.clinic.update).toHaveBeenCalledWith({
+      where: { id: actor.clinicId },
+      data: { heroImagePath: null },
+    });
+    expect(images.remove).toHaveBeenCalledWith('clinic-hero/current.png');
+    expect(result).toEqual({ url: null });
+  });
+
+  it('removing when there is no picture does nothing', async () => {
+    const { service, prisma, images } = setup(null);
+    await expect(service.remove(actor)).resolves.toEqual({ url: null });
+    expect(prisma.clinic.update).not.toHaveBeenCalled();
+    expect(images.remove).not.toHaveBeenCalled();
+  });
+
   it('refuses a missing file and a non-image file', async () => {
     const { service, images } = setup();
     await expect(service.upload(actor, undefined)).rejects.toBeInstanceOf(BadRequestException);
