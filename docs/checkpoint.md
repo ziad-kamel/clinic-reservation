@@ -1114,3 +1114,7 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Offers apply to doctor visits only. A consultation takes no offer (D-342).
 - Decision D-343 records that a fixed offer price overrides the visit price, even when higher.
 - Known, not fixed here: the reports recompute a fixed-price visit's offer discount from the percent only, so the net in reports can differ from the amount paid.
+
+## 24 Dec 2026, manager total covers all bookings
+
+- The Patient bookings tab now also counts lab bookings and general offer bookings, and shows a total of every booking on the system (ziad, 24 Dec). Decision D-344.

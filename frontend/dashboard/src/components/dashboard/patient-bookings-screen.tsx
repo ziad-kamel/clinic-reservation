@@ -29,6 +29,8 @@ type Report = {
   totals: Counts;
   doctors: DoctorBookings[];
   specialties: SpecialtyBookings[];
+  other: { labBookings: number; generalOfferBookings: number };
+  allBookings: number;
   period: { from: string; to: string } | null;
 };
 
@@ -61,6 +63,17 @@ function periodRange(mode: PeriodMode, day: string, month: string): { from: stri
   if (mode === 'day') return { from: day, to: day };
   if (mode === 'month') return monthRange(month);
   return null;
+}
+
+
+// One number on the summary row.
+function Tile({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-3xl font-semibold text-navy">{value}</p>
+    </div>
+  );
 }
 
 /**
@@ -135,6 +148,9 @@ export function PatientBookingsScreen() {
   }, [filteredDoctors]);
 
   const filtersOn = doctorFilter !== 'all' || specialtyFilter !== 'all';
+
+  // Every booking on the system. Lab and general offer bookings are not per doctor, so they count only with no doctor filter.
+  const allTotal = totals.active + totals.cancelled + (filtersOn ? 0 : (report?.other.labBookings ?? 0) + (report?.other.generalOfferBookings ?? 0));
 
   return (
     <section className="flex flex-col gap-6">
@@ -226,19 +242,13 @@ export function PatientBookingsScreen() {
           </p>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('totals.all')}</p>
-              <p className="text-3xl font-semibold text-navy">{totals.active + totals.cancelled}</p>
-            </div>
-            <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('totals.active')}</p>
-              <p className="text-3xl font-semibold text-navy">{totals.active}</p>
-            </div>
-            <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm shadow-navy/5">
-              <p className="text-sm text-muted-foreground">{t('totals.cancelled')}</p>
-              <p className="text-3xl font-semibold text-navy">{totals.cancelled}</p>
-            </div>
+            <Tile label={t('totals.all')} value={allTotal} />
+            <Tile label={t('totals.active')} value={totals.active} />
+            <Tile label={t('totals.cancelled')} value={totals.cancelled} />
+            <Tile label={t('totals.lab')} value={filtersOn ? 0 : report.other.labBookings} />
+            <Tile label={t('totals.offers')} value={filtersOn ? 0 : report.other.generalOfferBookings} />
           </div>
+          {filtersOn && <p className="text-sm text-muted-foreground">{t('totalNote')}</p>}
 
           <h2 className="text-lg font-semibold text-navy">{t('byDoctor')}</h2>
           {filteredDoctors.length === 0 ? (
