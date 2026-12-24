@@ -37,6 +37,8 @@ model Clinic {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name      String
   timezone  String   @default("Africa/Cairo")
+  // The one picture for the patient home hero (card 1). Empty means the gradient stays.
+  heroImagePath String? @map("hero_image_path")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
