@@ -1118,3 +1118,27 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 ## 24 Dec 2026, manager total covers all bookings
 
 - The Patient bookings tab now also counts lab bookings and general offer bookings, and shows a total of every booking on the system (ziad, 24 Dec). Decision D-344.
+
+## 24 Dec 2026, day summary (cards 1 to 4, PRs 222 to 234)
+
+Cards and PRs, all into `dev-1.1` unless noted:
+- Card 1, PR 224: clinic hero picture on the patient home (merged).
+- Card 2, PR 223: staff front desk and lab booking hidden in 1.1 (merged).
+- PR 222: offer card picture on top in the home carousel (merged).
+- Card 3, PR 225: marketer offer types, general offers, Other bookings page (merged). Trello card 148 complete.
+- PR 226: percent or fixed offer, specialization-only offers, fixed price for the visit (merged). Migration `20261224180000_offer_discount_amount`.
+- PR 228: checkpoint entry for cards 1 to 3 (merged).
+- Card 4, PR 229: manager Patient bookings tab, with day and month filters and doctor and specialization filters (merged). Trello card 149 complete.
+- PR 231: a fixed offer price above the doctor price saves as the visit price, and consultations take no offer. Migration `20261224190000_appointment_offer_price`. Decisions D-342 and D-343 (merged).
+- PR 233: the manager total covers lab bookings and general offer bookings too (merged). Decision D-344.
+- Into `1.1`: PR 230 (the first batch), PR 232 (the offer fix), PR 234 (the manager total). Each merge deploys to production.
+
+Production steps still with ziad:
+- `npm run db:deploy` on the production database for `20261224190000_appointment_offer_price` (and the earlier migrations if not yet run). Then `npm run db:generate -w @clinic/backend`.
+
+Decisions for the open items from card 3 (ziad, 24 Dec): keep the current state. A fixed price above the doctor price is allowed (D-343). The currency display is unchanged (D-345). Card 148's medicine item stays ticked as "toggle exists" (D-346).
+
+Known, not fixed:
+- Reports recompute a fixed-price visit's offer discount from the percent only, so report nets can differ from the amount paid.
+- A fixed price above the doctor price shows a negative "offer discount" in the price breakdown. The stored final price is right.
+
