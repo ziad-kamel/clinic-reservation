@@ -1446,6 +1446,21 @@
     "guest": "زائر",
     "errors": {
       "load": "تعذر تحميل الحجوزات."
+    },
+    "filters": {
+      "search": "بحث",
+      "searchPlaceholder": "الاسم أو الهاتف",
+      "offer": "العرض",
+      "bookedAs": "حجز كـ",
+      "all": "الكل",
+      "noMatches": "لا توجد حجوزات تطابق هذه الفلاتر."
+    },
+    "page": {
+      "label": "صفحات الجدول",
+      "previous": "السابق",
+      "next": "التالي",
+      "of": "صفحة {current} من {total}",
+      "showing": "عرض {from} إلى {to} من {total}"
     }
   }
 }

@@ -1446,6 +1446,21 @@
     "guest": "Guest",
     "errors": {
       "load": "Could not load the bookings."
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Name or phone",
+      "offer": "Offer",
+      "bookedAs": "Booked as",
+      "all": "All",
+      "noMatches": "No bookings match these filters."
+    },
+    "page": {
+      "label": "Table pages",
+      "previous": "Previous",
+      "next": "Next",
+      "of": "Page {current} of {total}",
+      "showing": "Showing {from} to {to} of {total}"
     }
   }
 }
