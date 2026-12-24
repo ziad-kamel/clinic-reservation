@@ -7,6 +7,7 @@ import {
   ClipboardList,
   FlaskConical,
   Gamepad2,
+  ImageIcon,
   Pill,
   Percent,
   Stethoscope,
@@ -37,4 +38,5 @@ export const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   paychecks: Wallet,
   moneyOut: Banknote,
   break: Gamepad2,
+  heroPicture: ImageIcon,
 };

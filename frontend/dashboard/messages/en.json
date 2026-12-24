@@ -47,7 +47,8 @@
     "labBooking": "Lab tests",
     "paychecks": "Paychecks",
     "moneyOut": "Money out",
-    "break": "Break"
+    "break": "Break",
+    "heroPicture": "Clinic picture"
   },
   "break": {
     "title": "Break",
@@ -300,6 +301,26 @@
       "network": "Something went wrong. Please try again."
     },
     "noSpecialty": "Not set yet"
+  },
+  "heroPicture": {
+    "title": "Clinic picture",
+    "subtitle": "One picture for the whole clinic. It shows at the top of the patient home page. Without a picture, the page keeps its colour background.",
+    "currentTitle": "Current picture",
+    "currentAlt": "Clinic picture",
+    "none": "No picture yet. The patient home keeps its colour background.",
+    "loading": "Loading…",
+    "uploadTitle": "Upload a new picture",
+    "chooseLabel": "Choose a picture (JPEG, PNG or WebP, 2 MB at most)",
+    "upload": "Upload picture",
+    "uploading": "Uploading…",
+    "saved": "Picture saved. The patient home shows it now.",
+    "errors": {
+      "load": "The current picture could not be loaded.",
+      "save": "The picture could not be saved. Try again.",
+      "type": "Only JPEG, PNG and WebP images can be uploaded.",
+      "size": "The image is larger than 2 MB.",
+      "required": "Choose a picture first."
+    }
   },
   "specialties": {
     "title": "Specialties",

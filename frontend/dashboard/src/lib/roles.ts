@@ -10,6 +10,7 @@ export type MenuKey =
   | 'accounts'
   | 'specialties'
   | 'patientTypes'
+  | 'heroPicture'
   | 'reports'
   | 'schedule'
   | 'today'
@@ -39,6 +40,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'accounts', href: '/accounts', roles: ['super_admin', 'manager'], live: true },
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
+  // Card 1: one clinic picture for the patient home hero. The manager uploads it.
+  { key: 'heroPicture', href: '/hero-picture', roles: ['manager'], live: true },
   // Hidden in 1.1: the whole Reports page, including visit statistics and the offers report (D-293).
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.

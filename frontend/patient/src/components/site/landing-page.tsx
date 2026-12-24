@@ -1,22 +1,41 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
-import { HeroFigure, HeroHeartPulse } from './hero-figure';
 import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
+
+type HeroPicture = { url: string | null };
 
 // Home page for everyone, signed in or not (D-209): a clinic card, the offers, the lab test booking (card 12.2), then the doctor cards with search (D-229).
 export function LandingPage() {
   const t = useTranslations('landing');
   const session = usePatientSession();
+  // The clinic's picture (card 1). Null when none is uploaded: the hero keeps its gradient.
+  const [picture, setPicture] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<HeroPicture>(`/clinic/hero?clinicId=${CLINIC_ID}`)
+      .then((result) => setPicture(result.url))
+      .catch(() => setPicture(null));
+  }, []);
 
   return (
     <section className="flex flex-col gap-10">
-      {/* Hero band from the Figma "Patient home" frame: navy to teal. Concept D (arched panel, own art) approved by ziad 7 Dec 2026. Phrase option 2, key phrase in turquoise (#40e0d0, replaced amber per ziad 7 Dec 2026). */}
-      <div className="group relative flex flex-col gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
-        <div className="relative flex-1">
+      {/* Hero band (card 1): the clinic's uploaded picture, or the navy-to-teal gradient when none is uploaded. The text is centred, with a dark layer over a picture so it stays readable. */}
+      <div
+        className={
+          picture
+            ? 'group relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-navy bg-cover bg-center p-6 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10'
+            : 'group relative flex flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-r from-navy to-primary p-6 text-center text-white shadow-lg shadow-navy/10 sm:min-h-[380px] sm:p-10'
+        }
+        style={picture ? { backgroundImage: `url("${picture}")` } : undefined}
+      >
+        {picture && <div aria-hidden="true" className="absolute inset-0 bg-navy/60" />}
+        <div className="relative max-w-2xl">
           <p className="text-2xl font-semibold leading-snug sm:text-4xl">
             {t('phraseLead')}{' '}
             <span className="text-[#40e0d0]">{t('phraseHighlight')}</span>
@@ -27,8 +46,6 @@ export function LandingPage() {
             </p>
           )}
         </div>
-        <HeroFigure className="self-end sm:self-center" />
-        <HeroHeartPulse className="mx-auto sm:absolute sm:bottom-6 sm:start-8 sm:mx-0" />
       </div>
 
       <OfferCarousel />
