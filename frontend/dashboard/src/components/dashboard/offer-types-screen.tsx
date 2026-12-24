@@ -168,7 +168,12 @@ export function OfferTypesScreen() {
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
           {t('fields.specialty')}
-          <select value={draft.specialtyId} onChange={(e) => setDraft({ ...draft, specialtyId: e.target.value })} className={INPUT}>
+          <select
+            value={draft.specialtyId}
+            // A doctor visit type turns Book now on by default; a general type turns it off. Either can be changed.
+            onChange={(e) => setDraft({ ...draft, specialtyId: e.target.value, bookNow: e.target.value !== '' })}
+            className={INPUT}
+          >
             <option value="">{t('general')}</option>
             {specialties.map((s) => (
               <option key={s.id} value={s.id}>
@@ -182,7 +187,6 @@ export function OfferTypesScreen() {
             <input
               type="checkbox"
               checked={draft.bookNow}
-              disabled={draft.specialtyId === ''}
               onChange={(e) => setDraft({ ...draft, bookNow: e.target.checked })}
             />
             {t('fields.bookNow')}
@@ -228,7 +232,7 @@ export function OfferTypesScreen() {
                   <p dir="rtl">{type.nameAr}</p>
                   <p className="text-sm text-muted-foreground">
                     {typeLabel(type)}
-                    {type.targetType === 'appointment' && ` · ${type.bookNow ? t('bookNowOn') : t('bookNowOff')}`}
+                    {` · ${type.bookNow ? t('bookNowOn') : t('bookNowOff')}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

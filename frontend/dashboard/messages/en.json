@@ -41,6 +41,7 @@
     "bookings": "Bookings",
     "offers": "Offers",
     "offerTypes": "Offer types",
+    "otherBookings": "Other bookings",
     "profile": "My profile",
     "patients": "Patients",
     "today": "Today's patients",
@@ -157,12 +158,44 @@
     "lab": "Lab"
   },
   "labBooking": {
-    "mainDrawer": {"pick": "Pick tests", "title": "Main tests", "hint": "Pick the tests to book for this patient. Only the tests the lab put on the main list show here.", "empty": "No main tests yet. Lab staff add them on the lab tests page.", "close": "Close", "none": "No tests picked yet."},
+    "mainDrawer": {
+      "pick": "Pick tests",
+      "title": "Main tests",
+      "hint": "Pick the tests to book for this patient. Only the tests the lab put on the main list show here.",
+      "empty": "No main tests yet. Lab staff add them on the lab tests page.",
+      "close": "Close",
+      "none": "No tests picked yet."
+    },
     "title": "Lab tests",
     "bookButton": "Book a test",
     "bookTitle": "Book a test",
     "deskHint": "Press Book a test, find the patient, tick the tests, and book. The booking is saved at once.",
-    "day": {"title": "Lab bookings for the day", "date": "Day", "filter": "Status", "all": "All", "loading": "Loading...", "empty": "No lab bookings on this day.", "error": "We could not load the lab bookings. Please try again.", "confirmFailed": "We could not confirm this booking. Please try again.", "columns": {"patient": "Patient name", "phone": "Phone number", "test": "Test", "date": "Time", "status": "Status", "action": "Action"}, "status": {"waiting": "Waiting for confirmation", "confirmed": "Confirmed"}, "confirm": "Confirm", "previous": "Previous", "next": "Next", "pageOf": "Page {page} of {pageCount}"},
+    "day": {
+      "title": "Lab bookings for the day",
+      "date": "Day",
+      "filter": "Status",
+      "all": "All",
+      "loading": "Loading...",
+      "empty": "No lab bookings on this day.",
+      "error": "We could not load the lab bookings. Please try again.",
+      "confirmFailed": "We could not confirm this booking. Please try again.",
+      "columns": {
+        "patient": "Patient name",
+        "phone": "Phone number",
+        "test": "Test",
+        "date": "Time",
+        "status": "Status",
+        "action": "Action"
+      },
+      "status": {
+        "waiting": "Waiting for confirmation",
+        "confirmed": "Confirmed"
+      },
+      "confirm": "Confirm",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pageCount}"
+    },
     "hint": "Find the patient, tick the tests, and book. The booking is saved at once.",
     "patientTitle": "Patient",
     "changePatient": "Change patient",
@@ -473,21 +506,21 @@
     "photoSaved": "Your photo is saved."
   },
   "bookings": {
-      "filters": {
-        "search": "Search",
-        "searchPlaceholder": "Name or phone",
-        "status": "Status",
-        "doctor": "Doctor",
-        "all": "All",
-        "noMatches": "No bookings match these filters."
-      },
-      "page": {
-        "label": "Table pages",
-        "previous": "Previous",
-        "next": "Next",
-        "of": "Page {current} of {total}",
-        "showing": "Showing {from} to {to} of {total}"
-      },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Name or phone",
+      "status": "Status",
+      "doctor": "Doctor",
+      "all": "All",
+      "noMatches": "No bookings match these filters."
+    },
+    "page": {
+      "label": "Table pages",
+      "previous": "Previous",
+      "next": "Next",
+      "of": "Page {current} of {total}",
+      "showing": "Showing {from} to {to} of {total}"
+    },
     "loading": "Loading…",
     "title": "Bookings",
     "subtitle": "The day's visits by doctor, and the visits waiting for confirmation.",
@@ -818,7 +851,7 @@
       "bookNow": "Show Book now on the patient dashboard"
     },
     "general": "General (no specialization)",
-    "bookNowHint": "Only a doctor visit type can show Book now. A general type shows its price instead.",
+    "bookNowHint": "A doctor visit type has Book now on by default, and a general type has it off by default. A general type with Book now on asks the patient for a name and phone in a popup, and its bookings show on the Other bookings page.",
     "removeHint": "Removing a type hides it from the offers page. Offers already made with it keep running.",
     "kind": {
       "doctor": "Doctor visit",
@@ -1393,6 +1426,26 @@
       "otherIncome": "Other income typed in at the desk today.",
       "change": "Change handed back on payments today. New payments are saved at the full price with no change, so this is normally zero.",
       "category": "Money out recorded today of this type."
+    }
+  },
+  "otherBookings": {
+    "title": "Other bookings",
+    "subtitle": "Bookings of general offers, such as medicine and radiology. Pick a day to see them.",
+    "day": "Day",
+    "empty": "No other bookings on this day.",
+    "loading": "Loading bookings…",
+    "columns": {
+      "time": "Time",
+      "name": "Name",
+      "phone": "Phone",
+      "offer": "Offer",
+      "price": "Price",
+      "bookedAs": "Booked as"
+    },
+    "signedIn": "Signed-in patient",
+    "guest": "Guest",
+    "errors": {
+      "load": "Could not load the bookings."
     }
   }
 }

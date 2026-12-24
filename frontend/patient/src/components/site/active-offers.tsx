@@ -8,6 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { OfferCardsSkeleton } from './loading-shapes';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
+import { GeneralOfferBook } from './general-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -97,9 +98,17 @@ export function ActiveOffers() {
               {/* Only a doctor visit offer whose type has Book now can be booked; other offers show their details only (D-232, card 3). */}
               {isBookableOffer(offer.targetType) && offer.bookNow && (
                 <div className="mt-auto">
-                  <Button asChild>
-                    <Link href="/doctors">{t('bookNow')}</Link>
-                  </Button>
+                  {offer.targetType === 'general' ? (
+                    <GeneralOfferBook
+                      offerId={offer.id}
+                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                      price={offer.price}
+                    />
+                  ) : (
+                    <Button asChild>
+                      <Link href="/doctors">{t('bookNow')}</Link>
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

@@ -315,7 +315,21 @@
       "config": "The clinic is not set up for the site yet."
     },
     "previous": "Previous offer",
-    "next": "Next offer"
+    "next": "Next offer",
+    "booking": {
+      "close": "Close",
+      "priceLine": "Price {price}",
+      "name": "Name",
+      "phone": "Phone",
+      "confirm": "Confirm booking",
+      "saving": "Booking…",
+      "done": "Your booking is in. Thank you.",
+      "errors": {
+        "invalid": "Write a valid name and phone number.",
+        "unavailable": "This offer cannot be booked right now.",
+        "save": "Could not book. Please try again."
+      }
+    }
   },
   "password": {
     "title": "Change your password",

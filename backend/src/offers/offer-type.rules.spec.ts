@@ -9,6 +9,12 @@ describe('checkOfferTypeInput', () => {
     expect(checkOfferTypeInput({ nameAr: '', nameEn: 'Checkup' }).ok).toBe(false);
   });
 
+  it('turns Book now on by default for a doctor visit type and off for a general type', () => {
+    expect(checkOfferTypeInput({ ...names, specialtyId: SPECIALTY })).toMatchObject({ ok: true, value: { bookNow: true } });
+    expect(checkOfferTypeInput({ ...names, specialtyId: null })).toMatchObject({ ok: true, value: { bookNow: false } });
+    expect(checkOfferTypeInput({ ...names, specialtyId: null, bookNow: true })).toMatchObject({ ok: true, value: { bookNow: true } });
+  });
+
   it('keeps one specialization, or none for a general type', () => {
     const doctor = checkOfferTypeInput({ ...names, specialtyId: SPECIALTY, bookNow: true });
     expect(doctor).toEqual({ ok: true, value: { nameAr: 'كشف', nameEn: 'Checkup', specialtyId: SPECIALTY, bookNow: true } });
@@ -30,15 +36,16 @@ describe('offerTargetFor', () => {
 });
 
 describe('offerBookNow', () => {
-  it('is never on for lab, medicine or general offers', () => {
+  it('is never on for lab or medicine offers', () => {
     expect(offerBookNow('lab_test', { bookNow: true })).toBe(false);
     expect(offerBookNow('medicine', { bookNow: true })).toBe(false);
-    expect(offerBookNow('general', { bookNow: true })).toBe(false);
   });
 
-  it('follows the toggle of a doctor visit type', () => {
+  it('follows the toggle of a doctor visit or general type', () => {
     expect(offerBookNow('appointment', { bookNow: true })).toBe(true);
     expect(offerBookNow('appointment', { bookNow: false })).toBe(false);
+    expect(offerBookNow('general', { bookNow: true })).toBe(true);
+    expect(offerBookNow('general', { bookNow: false })).toBe(false);
   });
 
   it('keeps doctor visit offers without a type bookable, as before', () => {

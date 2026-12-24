@@ -40,7 +40,9 @@ export function checkOfferTypeInput(input: {
     }
     specialtyId = input.specialtyId.trim();
   }
-  return { ok: true, value: { nameAr, nameEn, specialtyId, bookNow: input.bookNow !== false } };
+  // Book now is on by default for a doctor visit type, and off for a general type, unless the form says otherwise.
+  const bookNow = typeof input.bookNow === 'boolean' ? input.bookNow : specialtyId !== null;
+  return { ok: true, value: { nameAr, nameEn, specialtyId, bookNow } };
 }
 
 /** What an offer is for, from its type: a type with a specialization is a doctor visit, and one without is general. */
@@ -49,11 +51,12 @@ export function offerTargetFor(specialtyId: string | null): 'appointment' | 'gen
 }
 
 /**
- * Whether a patient sees Book now on an offer. Only a doctor visit offer whose type has the toggle on. An offer with
- * no type (made before offer types) keeps the old behaviour: doctor visit offers are bookable.
+ * Whether a patient sees Book now on an offer. Doctor visit and general offers follow their type's toggle. Lab and
+ * medicine offers never show it. An offer with no type (made before offer types) keeps the old behaviour: a doctor
+ * visit offer is bookable.
  */
 export function offerBookNow(targetType: string, offerType: { bookNow: boolean } | null): boolean {
-  if (targetType !== 'appointment') return false;
-  if (!offerType) return true;
+  if (targetType !== 'appointment' && targetType !== 'general') return false;
+  if (!offerType) return targetType === 'appointment';
   return offerType.bookNow;
 }

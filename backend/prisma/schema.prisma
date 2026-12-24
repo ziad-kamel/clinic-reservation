@@ -56,6 +56,7 @@ model Clinic {
   ratings                Rating[]
   offers                 Offer[]
   offerTypes             OfferType[]
+  offerBookings          OfferBooking[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -146,6 +147,7 @@ model Patient {
   appointments   Appointment[]
   testResults    TestResult[]
   labBookings    LabBooking[]
+  offerBookings  OfferBooking[]
   prescriptions  Prescription[]
   ratings        Rating[]
 
@@ -462,6 +464,7 @@ model Offer {
   appointments Appointment[]
   labBookingItems LabBookingItem[]
   labTests        OfferLabTest[]
+  offerBookings   OfferBooking[]
 
   @@index([clinicId, startsAt])
   @@map("offers")
@@ -714,4 +717,27 @@ model OfferLabTest {
   @@unique([offerId, labTestId])
   @@index([clinicId])
   @@map("offer_lab_tests")
+}
+
+/// A patient's booking of a general offer (card 3, ziad 24 Dec): a name and phone, from the account when signed in.
+model OfferBooking {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId      String   @map("clinic_id") @db.Uuid
+  offerId       String   @map("offer_id") @db.Uuid
+  /// The signed-in patient, when there is one. Empty for a guest booking.
+  patientId     String?  @map("patient_id") @db.Uuid
+  fullName      String   @map("full_name")
+  phone         String
+  /// The offer's title and price when it was booked, so the record stays right if the offer changes.
+  offerTitleAr  String   @map("offer_title_ar")
+  offerTitleEn  String   @map("offer_title_en")
+  priceSnapshot Decimal  @map("price_snapshot") @db.Decimal(10, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic   @relation(fields: [clinicId], references: [id])
+  offer   Offer    @relation(fields: [offerId], references: [id])
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, createdAt])
+  @@map("offer_bookings")
 }

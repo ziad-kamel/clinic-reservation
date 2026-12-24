@@ -16,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
+import { GeneralOfferBook } from './general-offer-book';
 
 type ActiveOffer = {
   id: string;
@@ -97,9 +98,13 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
         {isBookableOffer(offer.targetType) && offer.bookNow && (
           <div className="mt-auto">
-            <Button asChild size="sm">
-              <Link href="/doctors">{t('bookNow')}</Link>
-            </Button>
+            {offer.targetType === 'general' ? (
+              <GeneralOfferBook offerId={offer.id} offerTitle={title} price={offer.price} />
+            ) : (
+              <Button asChild size="sm">
+                <Link href="/doctors">{t('bookNow')}</Link>
+              </Button>
+            )}
           </div>
         )}
       </div>
