@@ -41,7 +41,9 @@ interface ActiveOffer {
   id: string;
   titleAr: string;
   titleEn: string;
-  discountPercent: number;
+  /** Null for an amount offer, which has a fixed amount instead. */
+  discountPercent: number | null;
+  discountAmount: number | null;
   endsAt: Date;
 }
 
@@ -61,12 +63,13 @@ export class AppointmentsService {
     const doctor = await this.loadBookableDoctor(actor.clinicId, doctorId, kind);
     const patient = await this.loadPatient(actor.clinicId, actor.subjectId);
     const offer = pickBiggestOffer(
-      await this.activeOffers(this.prisma, actor.clinicId, new Date()),
+      await this.activeOffers(this.prisma, actor.clinicId, new Date(), doctor.specialtyId),
     );
     const price = priceBreakdown({
       doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
       typeDiscountPercent: Number(patient.patientType.discountPercent),
       offerDiscountPercent: offer?.discountPercent ?? 0,
+      offerFixedPrice: offer?.discountAmount ?? undefined,
     });
     return {
       doctorId,
@@ -162,11 +165,14 @@ export class AppointmentsService {
         const { slot } = found;
         visitWindow = found.window;
 
-        offer = pickBiggestOffer(await this.activeOffers(tx, actor.clinicId, bookedAt));
+        offer = pickBiggestOffer(
+          await this.activeOffers(tx, actor.clinicId, bookedAt, doctor.specialtyId),
+        );
         const price = priceBreakdown({
           doctorPrice: Number(kind === 'consultation' ? doctor.consultationPrice : doctor.price),
           typeDiscountPercent: Number(patient.patientType.discountPercent),
           offerDiscountPercent: offer?.discountPercent ?? 0,
+          offerFixedPrice: offer?.discountAmount ?? undefined,
         });
 
         // Queue number for the visit's day, in booking order (D-206). The doctor lock above makes this safe.
@@ -192,7 +198,7 @@ export class AppointmentsService {
             priceSnapshot: price.doctorPrice,
             typeDiscountPercent: price.typeDiscountPercent,
             offerId: offer?.id ?? null,
-            offerDiscountPercent: offer ? offer.discountPercent : null,
+            offerDiscountPercent: offer?.discountPercent ?? null,
             finalPrice: price.finalPrice,
           },
           select: {
@@ -224,7 +230,12 @@ export class AppointmentsService {
       time: windowLabel(visitWindow ?? row, locale, timeZone),
       price: Number(row.finalPrice),
       offer: offer
-        ? { title: locale === 'ar' ? offer.titleAr : offer.titleEn, percent: offer.discountPercent }
+        ? {
+            title: locale === 'ar' ? offer.titleAr : offer.titleEn,
+            ...(offer.discountPercent !== null
+              ? { percent: offer.discountPercent }
+              : { amount: offer.discountAmount ?? 0 }),
+          }
         : undefined,
     });
     return {
@@ -237,7 +248,7 @@ export class AppointmentsService {
         window: visitWindow ? { startsAt: visitWindow.startsAt.toISOString(), endsAt: visitWindow.endsAt.toISOString() } : null,
         status: row.status,
         priceSnapshot: Number(row.priceSnapshot),
-        offerDiscountPercent: offer ? offer.discountPercent : null,
+        offerDiscountPercent: offer?.discountPercent ?? null,
         finalPrice: Number(row.finalPrice),
         offer: offer ? offerSummary(offer) : null,
       },
@@ -260,6 +271,7 @@ export class AppointmentsService {
         price: true,
         consultationPrice: true,
         slotMinutes: true,
+        specialtyId: true,
         user: { select: { fullName: true } },
       },
     });
@@ -277,6 +289,7 @@ export class AppointmentsService {
       price: doctor.price,
       consultationPrice: doctor.consultationPrice,
       slotMinutes: doctor.slotMinutes,
+      specialtyId: doctor.specialtyId,
       fullName: doctor.user.fullName,
     };
   }
@@ -300,24 +313,35 @@ export class AppointmentsService {
    * first row is the one that applies (BR-15). `db` is the database or a transaction.
    * Only appointment offers count here: a lab or medicine offer never changes a doctor visit's price (D-233).
    */
+  /**
+   * The doctor visit offers that apply to this doctor. An offer applies only to the specialization of its offer type,
+   * so a dentist never gets a discount that was made for internal medicine. Offers made before offer types have no
+   * type and still apply to every doctor visit.
+   */
   private async activeOffers(
     db: Pick<PrismaService, 'offer'>,
     clinicId: string,
     now: Date,
+    specialtyId: string | null,
   ): Promise<ActiveOffer[]> {
     const rows = await db.offer.findMany({
       where: {
         clinicId,
         targetType: 'appointment',
+        OR: [{ offerTypeId: null }, ...(specialtyId ? [{ offerType: { specialtyId } }] : [])],
         removedAt: null,
         startsAt: { lte: now },
         endsAt: { gt: now },
       },
-      select: { id: true, titleAr: true, titleEn: true, discountPercent: true, endsAt: true },
-      orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
+      select: { id: true, titleAr: true, titleEn: true, discountPercent: true, discountAmount: true, endsAt: true },
+      orderBy: [{ discountPercent: { sort: 'desc', nulls: 'last' } }, { endsAt: 'asc' }],
     });
-    // Only doctor visit offers are read here, and those always have a discount (general offers have a price instead).
-    return rows.map((row) => ({ ...row, discountPercent: Number(row.discountPercent?.toString() ?? 0) }));
+    // Only doctor visit offers are read here. Each has a percent or a fixed amount, never both (general offers have a price).
+    return rows.map((row) => ({
+      ...row,
+      discountPercent: row.discountPercent ? Number(row.discountPercent.toString()) : null,
+      discountAmount: row.discountAmount ? Number(row.discountAmount.toString()) : null,
+    }));
   }
 
   private async clinicTimeZone(clinicId: string): Promise<string> {
@@ -339,5 +363,6 @@ function offerSummary(offer: ActiveOffer) {
     titleAr: offer.titleAr,
     titleEn: offer.titleEn,
     discountPercent: offer.discountPercent,
+    discountAmount: offer.discountAmount,
   };
 }

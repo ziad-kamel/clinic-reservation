@@ -20,6 +20,8 @@ type ActiveOffer = {
   imageUrl: string | null;
   /** Doctor visit and lab offers. General offers have a price instead. */
   discountPercent: number | null;
+  /** Doctor visit offers of an amount type: the fixed amount off the price. */
+  discountAmount: number | null;
   price: number | null;
   /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
   bookNow: boolean;
@@ -75,7 +77,9 @@ export function ActiveOffers() {
               <p className="text-3xl font-bold text-primary">
                 {offer.discountPercent !== null
                   ? t('percentOff', { percent: offer.discountPercent })
-                  : t('priceOnly', { price: offer.price ?? '' })}
+                  : offer.discountAmount !== null
+                    ? t('amountOff', { amount: offer.discountAmount })
+                    : t('priceOnly', { price: offer.price ?? '' })}
               </p>
               <p className="text-xs font-medium text-muted-foreground">{t(`types.${offer.targetType}`)}</p>
               <h2 className="text-lg font-medium">

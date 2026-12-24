@@ -223,7 +223,8 @@
       "time": "اختر الوقت",
       "details": "بياناتك",
       "confirm": "تأكيد عبر واتساب"
-    }
+    },
+    "offerAmountDiscount": "العرض: {title}"
   },
   "myAppointments": {
     "title": "مواعيدي",
@@ -329,7 +330,8 @@
         "unavailable": "لا يمكن حجز هذا العرض الآن.",
         "save": "تعذر الحجز. حاول مرة أخرى."
       }
-    }
+    },
+    "amountOff": "السعر {amount}"
   },
   "password": {
     "title": "غيّر كلمة المرور",

@@ -223,7 +223,8 @@
       "time": "Pick a time",
       "details": "Your details",
       "confirm": "Confirm on WhatsApp"
-    }
+    },
+    "offerAmountDiscount": "Offer: {title}"
   },
   "myAppointments": {
     "title": "My appointments",
@@ -329,7 +330,8 @@
         "unavailable": "This offer cannot be booked right now.",
         "save": "Could not book. Please try again."
       }
-    }
+    },
+    "amountOff": "Price {amount}"
   },
   "password": {
     "title": "Change your password",

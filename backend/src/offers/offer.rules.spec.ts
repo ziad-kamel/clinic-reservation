@@ -27,6 +27,8 @@ const validInput: OfferInput = {
   descriptionAr: 'خصم على كل الحجوزات',
   descriptionEn: 'Off every booking',
   discountPercent: 20,
+  discountAmount: null,
+  amountOff: false,
   startsAt: hours(1),
   endsAt: hours(24),
   targetType: 'appointment',
@@ -173,6 +175,32 @@ describe('offerImagePath', () => {
   });
 });
 
+describe('fixed-amount offers (card 3 follow-up)', () => {
+  const base = {
+    titleAr: 'عرض',
+    titleEn: 'Offer',
+    descriptionAr: 'وصف',
+    descriptionEn: 'Desc',
+    startsAt: hours(1),
+    endsAt: hours(24),
+    targetType: 'appointment' as const,
+    price: null,
+    offerTypeId: null,
+    discountAmount: 50,
+    amountOff: true,
+    discountPercent: null,
+  };
+
+  it('accepts an amount off without a percent', () => {
+    expect(checkOfferInput(base, NOW)).toEqual({ ok: true });
+  });
+
+  it('refuses an amount that is not above 0', () => {
+    expect(checkOfferInput({ ...base, discountAmount: 0 }, NOW)).toMatchObject({ ok: false });
+    expect(checkOfferInput({ ...base, discountAmount: null }, NOW)).toMatchObject({ ok: false });
+  });
+});
+
 describe('pickBiggestOffer (BR-15)', () => {
   const offer = (id: string, discountPercent: number, endHours: number) => ({
     id,
@@ -190,6 +218,26 @@ describe('pickBiggestOffer (BR-15)', () => {
 
   it('returns null when no offer is given', () => {
     expect(pickBiggestOffer([])).toBeNull();
+  });
+
+  it('a percent offer comes before a fixed-amount offer, however big the amount', () => {
+    const amount = (id: string, discountAmount: number, endHours: number) => ({
+      id,
+      discountPercent: null,
+      discountAmount,
+      endsAt: hours(endHours),
+    });
+    expect(pickBiggestOffer([amount('cash', 500, 3), offer('pct', 5, 9)])?.id).toBe('pct');
+  });
+
+  it('between fixed-amount offers, the bigger amount wins', () => {
+    const amount = (id: string, discountAmount: number) => ({
+      id,
+      discountPercent: null,
+      discountAmount,
+      endsAt: hours(4),
+    });
+    expect(pickBiggestOffer([amount('small', 50), amount('big', 120)])?.id).toBe('big');
   });
 });
 

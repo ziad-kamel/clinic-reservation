@@ -31,14 +31,20 @@ export function handoffMessage(locale: HandoffLocale, parts: {
   date: string;
   time: string;
   price: number;
-  /** The offer the booking took, in the message's language (card 6.3). Omitted when none applied. */
-  offer?: { title: string; percent: number };
+  /** The offer the booking took, in the message's language (card 6.3). Omitted when none applied. Give a percent, or the price for a fixed-price offer. */
+  offer?: { title: string; percent?: number; amount?: number };
 }): string {
   const price = parts.price.toFixed(2);
-  const offerLine = parts.offer
+  const offer = parts.offer;
+  const saving = offer?.percent !== undefined
+    ? `${offer.percent}%`
+    : locale === 'ar'
+      ? `سعر العرض ${offer?.amount ?? ''}`
+      : `offer price ${offer?.amount ?? ''}`;
+  const offerLine = offer
     ? locale === 'ar'
-      ? `\nالعرض: ${parts.offer.title} (${parts.offer.percent}%)`
-      : `\nOffer: ${parts.offer.title} (${parts.offer.percent}%)`
+      ? `\nالعرض: ${offer.title} (${saving})`
+      : `\nOffer: ${offer.title} (${saving})`
     : '';
   if (locale === 'ar') {
     return `مرحبًا، حجزت موعدًا.\nالمريض: ${parts.patient}\nالطبيب: ${parts.doctor}\nالتاريخ: ${parts.date}\nالوقت: ${parts.time}${offerLine}\nالسعر: ${price}`;

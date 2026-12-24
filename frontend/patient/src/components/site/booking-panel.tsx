@@ -15,7 +15,7 @@ type Preview = {
   offerDiscountAmount: number;
   finalPrice: number;
   patientType: { nameAr: string; nameEn: string };
-  offer: { titleAr: string; titleEn: string; discountPercent: number } | null;
+  offer: { titleAr: string; titleEn: string; discountPercent: number | null } | null;
 };
 
 // Three steps shown above the booking card (V1.1-5c): the time is already picked when this card shows.
@@ -205,7 +205,9 @@ export function BookingPanel({
           {preview.offer && (
             <>
               <dt className="text-muted-foreground">
-                {t('offerDiscount', { title: locale === 'ar' ? preview.offer.titleAr : preview.offer.titleEn, percent: preview.offerDiscountPercent })}
+                {preview.offer.discountPercent !== null
+                  ? t('offerDiscount', { title: locale === 'ar' ? preview.offer.titleAr : preview.offer.titleEn, percent: preview.offerDiscountPercent })
+                  : t('offerAmountDiscount', { title: locale === 'ar' ? preview.offer.titleAr : preview.offer.titleEn })}
               </dt>
               <dd>-{preview.offerDiscountAmount.toFixed(2)}</dd>
             </>

@@ -14,6 +14,7 @@ import { priceBreakdown } from './pricing';
 
 const CLINIC = '11111111-1111-4111-8111-111111111111';
 const DOCTOR = '77777777-7777-4777-8777-777777777777';
+const DOCTOR_SPECIALTY = '6f1f4c1e-2b7a-4c55-9d1e-3a8b7c6d5e4f';
 const PATIENT = '44444444-4444-4444-8444-444444444444';
 const APPT = '88888888-8888-4888-8888-888888888888';
 const DATE = '2026-12-10'; // Cairo is UTC+2 in December: 09:00 local is 07:00 UTC
@@ -38,7 +39,8 @@ type OfferRow = {
   id: string;
   titleAr: string;
   titleEn: string;
-  discountPercent: { toString(): string };
+  discountPercent: { toString(): string } | null;
+  discountAmount?: { toString(): string } | null;
   endsAt: Date;
 };
 
@@ -94,6 +96,7 @@ function build(
         price: opts.price === undefined ? 500 : opts.price,
         consultationPrice: opts.consultationPrice === undefined ? 200 : opts.consultationPrice,
         slotMinutes: 30,
+        specialtyId: DOCTOR_SPECIALTY,
         user: { fullName: 'Dr. Hala Ibrahim' },
       }),
     },
@@ -306,6 +309,7 @@ const CAIRO_NOON_OFFERS: OfferRow[] = [
     titleAr: 'عشرة',
     titleEn: 'Ten',
     discountPercent: { toString: () => '10' },
+    discountAmount: null,
     endsAt: new Date('2026-12-20T00:00:00Z'),
   },
   {
@@ -313,11 +317,24 @@ const CAIRO_NOON_OFFERS: OfferRow[] = [
     titleAr: 'خمسة وعشرون',
     titleEn: 'Twenty-five',
     discountPercent: { toString: () => '25' },
+    discountAmount: null,
     endsAt: new Date('2026-12-15T00:00:00Z'),
   },
 ];
 
 describe('offers at booking (card 6.3, FR-O6, BR-14 to BR-16)', () => {
+  it('offers a doctor only the offers of that doctor\'s specialization, or offers made without a type (card 3 follow-up)', async () => {
+    const { service, offerFindMany } = build();
+    await service.create(patient, request);
+    expect(offerFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: [{ offerTypeId: null }, { offerType: { specialtyId: DOCTOR_SPECIALTY } }],
+        }),
+      }),
+    );
+  });
+
   it('asks only for appointment offers running at the booking time, not removed (D-233)', async () => {
     const { service, offerFindMany } = build();
     await service.create(patient, request);

@@ -11,6 +11,7 @@ const TYPE_SELECT = {
   nameEn: true,
   specialtyId: true,
   bookNow: true,
+  discountMode: true,
   specialty: { select: { nameAr: true, nameEn: true } },
 } as const;
 
@@ -20,6 +21,7 @@ type TypeRow = {
   nameEn: string;
   specialtyId: string | null;
   bookNow: boolean;
+  discountMode: string;
   specialty: { nameAr: string; nameEn: string } | null;
 };
 
@@ -34,6 +36,7 @@ function toDto(row: TypeRow) {
     /** appointment: a doctor visit type. general: no specialization (price, no discount). */
     targetType: offerTargetFor(row.specialtyId),
     bookNow: row.bookNow,
+    discountMode: row.discountMode === 'amount' ? 'amount' : 'percent',
   };
 }
 
@@ -76,6 +79,7 @@ export class OfferTypesService {
         nameEn: input.nameEn,
         specialtyId: input.specialtyId,
         bookNow: input.bookNow,
+        discountMode: input.specialtyId === null ? 'percent' : input.discountMode,
       },
       select: TYPE_SELECT,
     });
@@ -98,6 +102,18 @@ export class OfferTypesService {
         );
       }
     }
+    // A type with offers keeps its discount kind: a percent offer and an amount offer cannot share one type.
+    const discountMode = input.specialtyId === null ? 'percent' : (fields.discountMode ?? current.discountMode);
+    if (discountMode !== current.discountMode) {
+      const used = await this.prisma.offer.count({
+        where: { clinicId: actor.clinicId, offerTypeId: id },
+      });
+      if (used > 0) {
+        throw new ConflictException(
+          'This type has offers, so its discount cannot change between percent and amount. Make a new type instead.',
+        );
+      }
+    }
     const row = await this.prisma.offerType.update({
       where: { id },
       data: {
@@ -105,6 +121,7 @@ export class OfferTypesService {
         nameEn: input.nameEn,
         specialtyId: input.specialtyId,
         bookNow: input.bookNow,
+        discountMode,
       },
       select: TYPE_SELECT,
     });
@@ -125,6 +142,7 @@ export class OfferTypesService {
       nameEn: fields.nameEn,
       specialtyId: fields.specialtyId ?? null,
       bookNow: fields.bookNow ?? true,
+      discountMode: fields.discountMode,
     });
     if (!check.ok) throw new BadRequestException(check.reason);
     return check.value;
@@ -139,9 +157,9 @@ export class OfferTypesService {
   private async load(actor: AuthUser, id: string) {
     const row = await this.prisma.offerType.findFirst({
       where: { id, clinicId: actor.clinicId, removedAt: null },
-      select: { id: true, specialtyId: true },
+      select: { id: true, specialtyId: true, discountMode: true },
     });
     if (!row) throw new NotFoundException('Offer type not found.');
-    return row;
+    return { ...row, discountMode: row.discountMode === 'amount' ? 'amount' : 'percent' };
   }
 }
