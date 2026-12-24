@@ -1107,3 +1107,10 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 - Card 4 (branch `claude/manager-patient-booking-status`, PR open against `dev-1.1`): a new manager tab, Patient bookings, with the counts of patient bookings per doctor and per specialization. Active and cancelled are separate counts. The tab can show all time, one day or one month, and filter by doctor and specialization (ziad asked for this in the thread, 24 Dec). Backend: `GET /manager/patient-bookings?from=&to=` (super admin and manager). Decisions D-338 to D-341.
 - No migration and no Supabase change.
 - The three open items from card 3 were decided by Ziad: keep the current state (a fixed price above the doctor's price is not refused, the currency display is unchanged, card 148's medicine item stays ticked as "toggle exists"). No code changes.
+
+## 24 Dec 2026, fix: offer price override and visit-only offers
+
+- Booking failed for a fixed offer above the doctor price (database check `appointments_price_check`). Fixed: migration `20261224190000_appointment_offer_price` relaxes the check. Needs `npm run db:deploy` on production.
+- Offers apply to doctor visits only. A consultation takes no offer (D-342).
+- Decision D-343 records that a fixed offer price overrides the visit price, even when higher.
+- Known, not fixed here: the reports recompute a fixed-price visit's offer discount from the percent only, so the net in reports can differ from the amount paid.

@@ -454,6 +454,13 @@ describe('consultations and queue numbers (card 10.3, D-205, D-206)', () => {
     expect(tx.appointment.create.mock.calls[0][0].data.queueNumber).toBe(1);
   });
 
+  it('a consultation never takes an offer (ziad, 24 Dec): no offer query and no discount', async () => {
+    const { service, offerFindMany } = build();
+    const price = await service.pricePreview(patient, DOCTOR, 'consultation');
+    expect(offerFindMany).not.toHaveBeenCalled();
+    expect(price).toMatchObject({ kind: 'consultation', offer: null });
+  });
+
   it('prices a consultation preview at the consultation price', async () => {
     const { service } = build();
     expect(await service.pricePreview(patient, DOCTOR, 'consultation')).toMatchObject({
