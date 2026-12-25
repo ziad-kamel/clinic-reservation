@@ -71,6 +71,12 @@ export class StaffLabController {
     return this.labDay.dayBookings(actor.clinicId, query.date);
   }
 
+  /** The front desk confirms a guest's lab offer booking (D-354). */
+  @Post('guest-offer-bookings/:id/confirm')
+  confirmGuestBooking(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.labDay.confirmGuest(actor, id);
+  }
+
   /** Confirms an online-booked lab booking at the front desk (card F, D-313). */
   @Post('lab-bookings/:id/confirm')
   confirmBooking(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {

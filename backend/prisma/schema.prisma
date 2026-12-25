@@ -760,6 +760,9 @@ model OfferBooking {
   phone         String
   /// Lab offer bookings only: the gender the tests are read against (male or female). Empty for general offers.
   gender        String?
+  /// Lab offer bookings only: when the front desk confirmed the guest booking (D-354). Empty until then.
+  confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  confirmedByUserId String? @map("confirmed_by_user_id") @db.Uuid
   /// The offer's title and price when it was booked, so the record stays right if the offer changes.
   offerTitleAr  String   @map("offer_title_ar")
   offerTitleEn  String   @map("offer_title_en")

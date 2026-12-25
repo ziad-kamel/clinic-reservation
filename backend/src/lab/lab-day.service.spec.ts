@@ -76,6 +76,7 @@ describe('lab day list: guest lab offer bookings (D-353)', () => {
             createdAt: NOW,
             fullName: 'Guest Name',
             phone: '01000000003',
+            confirmedAt: null,
             labTests: [{ nameAr: 'سكر', nameEn: 'CBC' }],
           },
         ]),
@@ -91,8 +92,38 @@ describe('lab day list: guest lab offer bookings (D-353)', () => {
         patientPhone: '01000000003',
         tests: [{ nameAr: 'سكر', nameEn: 'CBC' }],
         status: 'guest',
-        confirmable: false,
+        confirmable: true,
+        guestConfirmed: false,
       },
     ]);
+  });
+
+  it('keeps a confirmed guest booking as guest, with its confirmed mark and no button', async () => {
+    const prisma = {
+      clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
+      labBooking: { findMany: jest.fn().mockResolvedValue([]) },
+      offerBooking: {
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'g2', createdAt: NOW, fullName: 'G', phone: '01000000004', confirmedAt: NOW, labTests: [] },
+        ]),
+      },
+    } as unknown as PrismaService;
+    const [item] = (await new LabDayService(prisma).dayBookings(CLINIC, '2026-12-17', NOW)).items;
+    expect([item.status, item.confirmable, item.guestConfirmed]).toEqual(['guest', false, true]);
+  });
+
+  it('confirms a guest booking once and refuses one that is not a guest booking', async () => {
+    const offerBooking = {
+      findFirst: jest.fn().mockResolvedValue({ id: 'g1', confirmedAt: null }),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    };
+    const svc = new LabDayService({ offerBooking } as unknown as PrismaService);
+    await expect(svc.confirmGuest(STAFF, 'g1', NOW)).resolves.toEqual({ id: 'g1', confirmed: true });
+    expect(offerBooking.updateMany).toHaveBeenCalledWith({
+      where: { id: 'g1', clinicId: CLINIC, confirmedAt: null },
+      data: { confirmedAt: NOW, confirmedByUserId: STAFF.subjectId },
+    });
+    offerBooking.findFirst.mockResolvedValueOnce(null);
+    await expect(svc.confirmGuest(STAFF, 'x', NOW)).rejects.toBeInstanceOf(NotFoundException);
   });
 });

@@ -191,7 +191,8 @@
       "status": {
         "waiting": "Waiting for confirmation",
         "confirmed": "Confirmed",
-        "guest": "Guest offer, not booked yet"
+        "guest": "Guest offer, not booked yet",
+        "guestConfirmed": "Guest offer, confirmed by the desk"
       },
       "confirm": "Confirm",
       "previous": "Previous",

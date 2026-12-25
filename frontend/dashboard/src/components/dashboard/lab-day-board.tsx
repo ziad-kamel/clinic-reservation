@@ -16,6 +16,8 @@ type DayItem = {
   tests: { nameAr: string; nameEn: string }[];
   status: 'waiting' | 'confirmed' | 'guest';
   confirmable: boolean;
+  /** A guest booking the front desk has confirmed (D-354). It keeps the guest status. */
+  guestConfirmed: boolean;
 };
 type DayResponse = { date: string; items: DayItem[] };
 type StatusFilter = 'all' | 'waiting' | 'confirmed' | 'guest';
@@ -79,10 +81,12 @@ export function LabDayBoard() {
   });
   const testName = (test: { nameAr: string; nameEn: string }) => (locale === 'ar' ? test.nameAr : test.nameEn);
 
-  async function confirm(id: string) {
-    setBusy(id);
+  async function confirm(item: DayItem) {
+    setBusy(item.id);
     try {
-      await apiFetch(`/staff/lab-bookings/${id}/confirm`, { method: 'POST' });
+      // A guest booking has its own confirm route (D-354). An online booking keeps its own.
+      const path = item.source === 'guest_offer' ? 'guest-offer-bookings' : 'lab-bookings';
+      await apiFetch(`/staff/${path}/${item.id}/confirm`, { method: 'POST' });
       setReload((n) => n + 1);
     } catch {
       setError(t('confirmFailed'));
@@ -166,7 +170,7 @@ export function LabDayBoard() {
                     </TableCell>
                     <TableCell>
                       <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
-                        {t(`status.${item.status}`)}
+                        {item.guestConfirmed ? t('status.guestConfirmed') : t(`status.${item.status}`)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -175,7 +179,7 @@ export function LabDayBoard() {
                           size="sm"
                           variant="outline"
                           disabled={busy === item.id}
-                          onClick={() => confirm(item.id)}
+                          onClick={() => confirm(item)}
                         >
                           {t('confirm')}
                         </Button>
