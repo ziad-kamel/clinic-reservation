@@ -190,7 +190,8 @@
       },
       "status": {
         "waiting": "Waiting for confirmation",
-        "confirmed": "Confirmed"
+        "confirmed": "Confirmed",
+        "guest": "Guest offer, not booked yet"
       },
       "confirm": "Confirm",
       "previous": "Previous",

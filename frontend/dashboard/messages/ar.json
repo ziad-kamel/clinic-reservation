@@ -190,7 +190,8 @@
       },
       "status": {
         "waiting": "بانتظار التأكيد",
-        "confirmed": "مؤكد"
+        "confirmed": "مؤكد",
+        "guest": "حجز زائر من عرض، لم يُحجز بعد"
       },
       "confirm": "تأكيد",
       "previous": "السابق",

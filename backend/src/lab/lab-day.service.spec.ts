@@ -53,12 +53,46 @@ describe('lab day list: waiting and confirmed rows', () => {
     const prisma = {
       clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
       labBooking: { findMany: jest.fn().mockResolvedValue(rows) },
+      offerBooking: { findMany: jest.fn().mockResolvedValue([]) },
     } as unknown as PrismaService;
     const result = await new LabDayService(prisma).dayBookings(CLINIC, '2026-12-17', NOW);
     expect(result.date).toBe('2026-12-17');
     expect(result.items.map((i) => [i.id, i.status, i.confirmable])).toEqual([
       ['a', 'waiting', true],
       ['b', 'confirmed', false],
+    ]);
+  });
+});
+
+describe('lab day list: guest lab offer bookings (D-353)', () => {
+  it('shows a guest booking as guest, not confirmable, with its tests', async () => {
+    const prisma = {
+      clinic: { findUnique: jest.fn().mockResolvedValue({ timezone: 'Africa/Cairo' }) },
+      labBooking: { findMany: jest.fn().mockResolvedValue([]) },
+      offerBooking: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'g1',
+            createdAt: NOW,
+            fullName: 'Guest Name',
+            phone: '01000000003',
+            labTests: [{ nameAr: 'سكر', nameEn: 'CBC' }],
+          },
+        ]),
+      },
+    } as unknown as PrismaService;
+    const result = await new LabDayService(prisma).dayBookings(CLINIC, '2026-12-17', NOW);
+    expect(result.items).toEqual([
+      {
+        id: 'g1',
+        createdAt: NOW,
+        source: 'guest_offer',
+        patientName: 'Guest Name',
+        patientPhone: '01000000003',
+        tests: [{ nameAr: 'سكر', nameEn: 'CBC' }],
+        status: 'guest',
+        confirmable: false,
+      },
     ]);
   });
 });

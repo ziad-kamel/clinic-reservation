@@ -14,11 +14,11 @@ type DayItem = {
   patientName: string;
   patientPhone: string;
   tests: { nameAr: string; nameEn: string }[];
-  status: 'waiting' | 'confirmed';
+  status: 'waiting' | 'confirmed' | 'guest';
   confirmable: boolean;
 };
 type DayResponse = { date: string; items: DayItem[] };
-type StatusFilter = 'all' | 'waiting' | 'confirmed';
+type StatusFilter = 'all' | 'waiting' | 'confirmed' | 'guest';
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +26,7 @@ const PAGE_SIZE = 10;
 const STATUS_STYLE: Record<DayItem['status'], string> = {
   waiting: 'bg-amber-100 text-amber-900',
   confirmed: 'bg-emerald-100 text-emerald-900',
+  guest: 'bg-sky-100 text-sky-900',
 };
 
 /** Today's date as the browser sees it, YYYY-MM-DD. */
@@ -122,6 +123,7 @@ export function LabDayBoard() {
               <option value="all">{t('all')}</option>
               <option value="waiting">{t('status.waiting')}</option>
               <option value="confirmed">{t('status.confirmed')}</option>
+              <option value="guest">{t('status.guest')}</option>
             </select>
           </label>
         </div>
