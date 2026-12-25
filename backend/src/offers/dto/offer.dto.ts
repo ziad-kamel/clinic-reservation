@@ -90,4 +90,23 @@ export class OfferFieldsDto {
   @IsOptional()
   @IsString()
   labTestIds?: string;
+
+  @ApiProperty({
+    required: false,
+    enum: ['percent', 'price'],
+    description:
+      'Lab offers: "percent" (percent off each test, the default) or "price" (a typed price per test, one bundle, D-347).',
+  })
+  @IsOptional()
+  @IsString()
+  labPricing?: string;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'Lab offers with labPricing "price": a JSON list of { labTestId, price } for each test in the bundle (D-347).',
+  })
+  @IsOptional()
+  @IsString()
+  labTestPrices?: string;
 }

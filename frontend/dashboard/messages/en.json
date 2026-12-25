@@ -840,6 +840,15 @@
       "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
     },
+    "labPricing": {
+      "title": "How the lab offer is priced",
+      "percent": "Percent off each test",
+      "price": "Price per test (one bundle)",
+      "priceHint": "Each picked test gets its own price for this offer. A patient books all of them together. The patient-type discount does not add to these prices.",
+      "total": "Total of the prices",
+      "listShown": "Bundle of {count} tests",
+      "needTests": "Pick the tests and type a price for each."
+    },
     "amountShown": "Price {amount}"
   },
   "offerTypes": {

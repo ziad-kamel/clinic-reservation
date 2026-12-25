@@ -1142,3 +1142,8 @@ Known, not fixed:
 - Reports recompute a fixed-price visit's offer discount from the percent only, so report nets can differ from the amount paid.
 - A fixed price above the doctor price shows a negative "offer discount" in the price breakdown. The stored final price is right.
 
+
+25 Dec 2026: lab offer price per test (branch `claude/lab-offer-price-per-test`, base `dev-1.1`). The marketer's lab offer form has a toggle: a percent off each test, or a typed price per test as one bundle. Typed prices can be above the normal price. The patient card lists each test and the total, with the line "Offer {total}: {test} {price}, ...". Decisions D-347 to D-352 (D-348 bundle, D-349 no stacking with the patient-type discount, D-350 lower price wins on overlap, D-351 front desk keeps single picks, D-352 wording is a draft).
+- Migration `20261225100000_lab_offer_price_per_test` adds `offers.lab_pricing` and `offer_lab_tests.price`. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend` (not run by Claude).
+- Tests: backend 83 suites, 678 tests pass. New spec `backend/src/lab/lab-offer-price.spec.ts`. Frontend type-check and lint clean. Not run in a browser.
+- Known, not fixed: reports recompute a lab test's offer discount from the percent only, so a typed-price line reports its net as the normal price. Same known issue as fixed-price visits. Money is hidden in 1.1 (D-275, D-276).

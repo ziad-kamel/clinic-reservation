@@ -40,6 +40,7 @@ import { LabService } from './lab.service';
 import { LabDayService } from './lab-day.service';
 import { LabDayQueryDto } from './dto/lab-day.dto';
 import { LabTestsService } from './lab-tests.service';
+import { offerPriceFor } from './lab.rules';
 import { LabTestDto, SetMainLabTestDto } from './dto/lab-test.dto';
 
 /** Headers for a printable PDF: shown inline, never cached. */
@@ -140,14 +141,14 @@ export class MainLabTestsController {
     const offers = await this.lab.offerForEachTest(
       actor.clinicId,
       new Date(),
-      tests.map((test) => test.id),
+      tests.map((test) => ({ id: test.id, price: Number(test.price) })),
     );
     const items = tests.map((test) => {
-      const offer = offers.get(test.id);
-      const offerDiscountPercent = offer ? offer.discountPercent : null;
-      const finalPrice = offer
-        ? Math.round(test.price * (1 - offer.discountPercent / 100) * 100) / 100
-        : test.price;
+      const { finalPrice, offerDiscountPercent } = offerPriceFor(
+        offers.get(test.id) ?? null,
+        test.id,
+        Number(test.price),
+      );
       return { ...test, offerDiscountPercent, finalPrice };
     });
     return { items };

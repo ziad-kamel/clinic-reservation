@@ -39,6 +39,10 @@ export interface LabOffer {
   allLabTests?: boolean;
   /** The tests an offer covers when allLabTests is false (card 12.13). */
   labTestIds?: string[];
+  /** 'percent' (the default): percent off each test. 'price': a typed price per test, one bundle (D-347). */
+  pricing?: 'percent' | 'price';
+  /** Price offers only: the typed price of each test the offer covers (D-347). */
+  testPrices?: Record<string, number>;
 }
 
 export interface LabTestPrice {
@@ -70,13 +74,57 @@ export function biggestLabOffer(offers: readonly LabOffer[]): LabOffer | null {
   return pickBiggestOffer(offers);
 }
 
-/** The biggest offer that covers this lab test (card 12.13). One offer per test, as before. */
-export function offerForTest(offers: readonly LabOffer[], testId: string): LabOffer | null {
-  return biggestLabOffer(
-    offers.filter(
-      (offer) => offer.allLabTests !== false || (offer.labTestIds ?? []).includes(testId),
-    ),
-  );
+function coversLabTest(offer: LabOffer, testId: string): boolean {
+  return offer.allLabTests !== false || (offer.labTestIds ?? []).includes(testId);
+}
+
+/**
+ * The price of one test under one offer, before any patient-type discount (D-347). A percent offer takes the percent
+ * off the test price. A price offer uses the typed price for that test.
+ */
+export function offerFinalPrice(offer: LabOffer, testId: string, testPrice: number): number {
+  if (offer.pricing === 'price') return offer.testPrices?.[testId] ?? testPrice;
+  return Math.round(testPrice * (1 - offer.discountPercent / 100) * 100) / 100;
+}
+
+/**
+ * The one offer that covers this lab test (card 12.13). The lowest price for the test wins (D-350). For percent offers
+ * that is the biggest percent, as before; then the bigger percent, then the one that ends first.
+ */
+export function offerForTest(
+  offers: readonly LabOffer[],
+  test: { id: string; price: number },
+): LabOffer | null {
+  let best: LabOffer | null = null;
+  let bestPrice = Infinity;
+  for (const offer of offers) {
+    if (!coversLabTest(offer, test.id)) continue;
+    const price = offerFinalPrice(offer, test.id, test.price);
+    const beats =
+      best === null ||
+      price < bestPrice ||
+      (price === bestPrice &&
+        (offer.discountPercent > best.discountPercent ||
+          (offer.discountPercent === best.discountPercent && offer.endsAt < best.endsAt)));
+    if (beats) {
+      best = offer;
+      bestPrice = price;
+    }
+  }
+  return best;
+}
+
+/** The offer's effect on one test for the lists before a patient is chosen: the final price and the percent shown. */
+export function offerPriceFor(
+  offer: LabOffer | null,
+  testId: string,
+  testPrice: number,
+): { finalPrice: number; offerDiscountPercent: number | null } {
+  if (!offer) return { finalPrice: testPrice, offerDiscountPercent: null };
+  if (offer.pricing === 'price') {
+    return { finalPrice: offerFinalPrice(offer, testId, testPrice), offerDiscountPercent: null };
+  }
+  return { finalPrice: offerFinalPrice(offer, testId, testPrice), offerDiscountPercent: offer.discountPercent };
 }
 
 /**
@@ -88,6 +136,25 @@ export function priceLabTest(
   typeDiscountPercent: number,
   offer: LabOffer | null,
 ): LabPriceLine {
+  // A price offer sets the test's price for the offer (D-347). The patient-type discount does not stack on it (D-349).
+  const typed = offer?.pricing === 'price' ? offer.testPrices?.[test.id] : undefined;
+  if (offer && typed !== undefined) {
+    const fixed = priceBreakdown({
+      doctorPrice: test.price,
+      typeDiscountPercent: 0,
+      offerFixedPrice: typed,
+    });
+    return {
+      labTestId: test.id,
+      nameAr: test.nameAr,
+      nameEn: test.nameEn,
+      priceSnapshot: fixed.doctorPrice,
+      typeDiscountPercent: 0,
+      offerId: offer.id,
+      offerDiscountPercent: null,
+      finalPrice: fixed.finalPrice,
+    };
+  }
   const breakdown = priceBreakdown({
     doctorPrice: test.price,
     typeDiscountPercent,

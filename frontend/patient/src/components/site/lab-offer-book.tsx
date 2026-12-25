@@ -36,9 +36,17 @@ type Quote = { lines: Line[]; total: number };
 type Booked = { id: string; finalPrice: number };
 type Gender = 'male' | 'female';
 
-/** The offer's tests on the card: the old price struck through, and the price after the offer under it. */
-export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
+/**
+ * The offer's tests on the card: the old price struck through, and the price after the offer under it.
+ * A price-per-test offer (bundle) also says what the total is made of (D-347, D-348).
+ */
+export function LabOfferTestPrices({ tests, bundle = false }: { tests: LabOfferTest[]; bundle?: boolean }) {
   const locale = useLocale();
+  const t = useTranslations('labBooking');
+  const plain = useMemo(
+    () => new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 2 }),
+    [locale],
+  );
   const money = useMemo(
     () =>
       new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
@@ -47,20 +55,35 @@ export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
       }),
     [locale],
   );
+  const total = Math.round(tests.reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100;
   return (
-    <ul className="flex flex-col gap-1 text-sm">
-      {tests.map((test) => (
-        <li key={test.id} className="flex items-baseline justify-between gap-3">
-          <span className="truncate">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
-          <span className="flex shrink-0 items-baseline gap-2">
-            <span className="text-xs text-muted-foreground line-through">
-              {money.format(test.price)}
+    <>
+      <ul className="flex flex-col gap-1 text-sm">
+        {tests.map((test) => (
+          <li key={test.id} className="flex items-baseline justify-between gap-3">
+            <span className="truncate">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
+            <span className="flex shrink-0 items-baseline gap-2">
+              {!bundle && (
+                <span className="text-xs text-muted-foreground line-through">
+                  {money.format(test.price)}
+                </span>
+              )}
+              <span className="font-medium text-navy">{money.format(test.finalPrice)}</span>
             </span>
-            <span className="font-medium text-navy">{money.format(test.finalPrice)}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      {bundle && (
+        <p className="text-sm font-medium text-navy">
+          {t('bundleLine', {
+            total: money.format(total),
+            parts: tests
+              .map((test) => `${locale === 'ar' ? test.nameAr : test.nameEn} ${plain.format(test.finalPrice)}`)
+              .join(', '),
+          })}
+        </p>
+      )}
+    </>
   );
 }
 

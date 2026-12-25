@@ -17,7 +17,7 @@ type OfferStatus = 'upcoming' | 'active' | 'ended' | 'removed';
  */
 type OfferTargetType = 'appointment' | 'general' | 'lab_test' | 'medicine';
 
-type LabTestOption = { id: string; nameAr: string; nameEn: string };
+type LabTestOption = { id: string; nameAr: string; nameEn: string; price: number };
 
 /** An offer type from the Offer types page, as the offers form lists it. */
 type OfferTypeOption = {
@@ -40,6 +40,9 @@ type Offer = {
   /** Lab offers: false when the offer covers only the tests in labTestIds (card 12.13). */
   allLabTests?: boolean;
   labTestIds?: string[];
+  /** Lab offers: a percent off each test, or a typed price per test as one bundle (D-347). */
+  labPricing?: 'percent' | 'price';
+  labTestPrices?: { labTestId: string; price: number | null }[];
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -77,6 +80,8 @@ type Draft = {
   pick: string;
   allLabTests: boolean;
   labTestIds: string[];
+  labPricing: 'percent' | 'price';
+  labPrices: Record<string, string>;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -95,6 +100,8 @@ const EMPTY_DRAFT: Draft = {
   // A new offer covers only the tests it names, so a lab offer never reaches every test by accident (D-308).
   allLabTests: false,
   labTestIds: [],
+  labPricing: 'percent',
+  labPrices: {},
   titleAr: '',
   titleEn: '',
   descriptionAr: '',
@@ -184,6 +191,9 @@ export function OffersScreen() {
   const pickedType = offerTypes.find((type) => `type:${type.id}` === draft.pick);
   const isAmount = !isGeneral && (pickedType ? pickedType.discountMode === 'amount' : editing?.discountAmount != null);
   const isLab = pickedKind === 'lab_test';
+  // A price-per-test lab offer: each picked test has its own typed price, and the patient books them together (D-347, D-348).
+  const isLabPrice = isLab && draft.labPricing === 'price';
+  const labPriceTotal = draft.labTestIds.reduce((sum, id) => sum + (Number(draft.labPrices[id]) || 0), 0);
 
   // The preview is a local object URL; it is released when the image changes or the screen closes.
   useEffect(() => {
@@ -223,6 +233,12 @@ export function OffersScreen() {
           : `legacy:${offer.targetType}`,
       allLabTests: offer.allLabTests ?? true,
       labTestIds: offer.labTestIds ?? [],
+      labPricing: offer.labPricing ?? 'percent',
+      labPrices: Object.fromEntries(
+        (offer.labTestPrices ?? [])
+          .filter((item) => item.price !== null)
+          .map((item) => [item.labTestId, String(item.price)]),
+      ),
       titleAr: offer.titleAr,
       titleEn: offer.titleEn,
       descriptionAr: offer.descriptionAr,
@@ -279,17 +295,28 @@ export function OffersScreen() {
       setFormError(t('errors.imageRequired'));
       return;
     }
+    if (isLabPrice && draft.labTestIds.length === 0) {
+      setFormError(t('labPricing.needTests'));
+      return;
+    }
     const body = new FormData();
     // A type sends its id, and the server takes the kind from the type. Lab and older offers send their kind.
     body.append('offerTypeId', draft.pick.startsWith('type:') ? draft.pick.slice('type:'.length) : '');
     body.append('targetType', pickedKind);
-    body.append('allLabTests', draft.allLabTests ? 'true' : 'false');
+    body.append('allLabTests', isLabPrice ? 'false' : draft.allLabTests ? 'true' : 'false');
     body.append('labTestIds', JSON.stringify(draft.labTestIds));
+    body.append('labPricing', isLabPrice ? 'price' : 'percent');
+    body.append(
+      'labTestPrices',
+      isLabPrice
+        ? JSON.stringify(draft.labTestIds.map((id) => ({ labTestId: id, price: Number(draft.labPrices[id]) })))
+        : '',
+    );
     body.append('titleAr', draft.titleAr.trim());
     body.append('titleEn', draft.titleEn.trim());
     body.append('descriptionAr', draft.descriptionAr.trim());
     body.append('descriptionEn', draft.descriptionEn.trim());
-    body.append('discountPercent', isGeneral || isAmount ? '' : draft.discountPercent.trim());
+    body.append('discountPercent', isGeneral || isAmount || isLabPrice ? '' : draft.discountPercent.trim());
     body.append('discountAmount', isAmount ? draft.discountAmount.trim() : '');
     body.append('price', isGeneral ? draft.price.trim() : '');
     body.append('startsAt', new Date(draft.startsAt).toISOString());
@@ -361,41 +388,116 @@ export function OffersScreen() {
         </label>
         {isLab && (
           <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
-            <legend className="px-1">{t('labScope.title')}</legend>
+            <legend className="px-1">{t('labPricing.title')}</legend>
             <label className="flex items-center gap-2">
               <input
-                type="checkbox"
-                checked={draft.allLabTests}
-                onChange={(e) => setDraft({ ...draft, allLabTests: e.target.checked, labTestIds: [] })}
+                type="radio"
+                name="labPricing"
+                checked={draft.labPricing === 'percent'}
+                onChange={() => setDraft({ ...draft, labPricing: 'percent', allLabTests: false, labTestIds: [], labPrices: {} })}
               />
-              {t('labScope.all')}
+              {t('labPricing.percent')}
             </label>
-            {!draft.allLabTests &&
-              (labTests.length === 0 ? (
-                <p className="text-muted-foreground">{t('labScope.none')}</p>
-              ) : (
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {labTests.map((test) => (
-                    <li key={test.id}>
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={draft.labTestIds.includes(test.id)}
-                          onChange={() =>
-                            setDraft({
-                              ...draft,
-                              labTestIds: draft.labTestIds.includes(test.id)
-                                ? draft.labTestIds.filter((id) => id !== test.id)
-                                : [...draft.labTestIds, test.id],
-                            })
-                          }
-                        />
-                        {locale === 'ar' ? test.nameAr : test.nameEn}
-                      </label>
-                    </li>
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="labPricing"
+                checked={draft.labPricing === 'price'}
+                onChange={() => setDraft({ ...draft, labPricing: 'price', allLabTests: false, labTestIds: [], labPrices: {} })}
+              />
+              {t('labPricing.price')}
+            </label>
+            {isLabPrice ? (
+              <>
+                <p className="text-muted-foreground">{t('labPricing.priceHint')}</p>
+                {labTests.length === 0 ? (
+                  <p className="text-muted-foreground">{t('labScope.none')}</p>
+                ) : (
+                  <ul className="grid gap-2">
+                    {labTests.map((test) => {
+                      const picked = draft.labTestIds.includes(test.id);
+                      const name = locale === 'ar' ? test.nameAr : test.nameEn;
+                      return (
+                        <li key={test.id} className="flex flex-wrap items-center gap-3">
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={picked}
+                              onChange={() =>
+                                setDraft({
+                                  ...draft,
+                                  labTestIds: picked
+                                    ? draft.labTestIds.filter((id) => id !== test.id)
+                                    : [...draft.labTestIds, test.id],
+                                })
+                              }
+                            />
+                            {name}
+                            <span className="text-muted-foreground">· {test.price.toFixed(2)}</span>
+                          </label>
+                          {picked && (
+                            <input
+                              required
+                              type="number"
+                              inputMode="decimal"
+                              min={0.01}
+                              step="0.01"
+                              dir="ltr"
+                              aria-label={name}
+                              value={draft.labPrices[test.id] ?? ''}
+                              onChange={(e) =>
+                                setDraft({ ...draft, labPrices: { ...draft.labPrices, [test.id]: e.target.value } })
+                              }
+                              className={`${INPUT} w-32`}
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <p className="font-medium" dir="ltr">
+                  {t('labPricing.total')}: {labPriceTotal.toFixed(2)}
+                </p>
+              </>
+            ) : (
+              <>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.allLabTests}
+                    onChange={(e) => setDraft({ ...draft, allLabTests: e.target.checked, labTestIds: [] })}
+                  />
+                  {t('labScope.all')}
+                </label>
+                {!draft.allLabTests &&
+                  (labTests.length === 0 ? (
+                    <p className="text-muted-foreground">{t('labScope.none')}</p>
+                  ) : (
+                    <ul className="grid gap-2 sm:grid-cols-2">
+                      {labTests.map((test) => (
+                        <li key={test.id}>
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={draft.labTestIds.includes(test.id)}
+                              onChange={() =>
+                                setDraft({
+                                  ...draft,
+                                  labTestIds: draft.labTestIds.includes(test.id)
+                                    ? draft.labTestIds.filter((id) => id !== test.id)
+                                    : [...draft.labTestIds, test.id],
+                                })
+                              }
+                            />
+                            {locale === 'ar' ? test.nameAr : test.nameEn}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
                   ))}
-                </ul>
-              ))}
+              </>
+            )}
           </fieldset>
         )}
         <label className="flex flex-col gap-1 text-sm">
@@ -414,7 +516,7 @@ export function OffersScreen() {
           {t('fields.descriptionAr')}
           <textarea required rows={3} maxLength={500} value={draft.descriptionAr} onChange={(e) => setDraft({ ...draft, descriptionAr: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
         </label>
-        {isGeneral ? (
+        {isLabPrice ? null : isGeneral ? (
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.price')}
             <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={INPUT} />
@@ -492,7 +594,9 @@ export function OffersScreen() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium" dir="ltr">
                         {offer.titleEn} ·{' '}
-                        {offer.discountPercent !== null
+                        {offer.labPricing === 'price'
+                          ? t('labPricing.listShown', { count: offer.labTestPrices?.length ?? 0 })
+                          : offer.discountPercent !== null
                           ? `${offer.discountPercent}%`
                           : offer.discountAmount !== null
                             ? t('amountShown', { amount: offer.discountAmount })
