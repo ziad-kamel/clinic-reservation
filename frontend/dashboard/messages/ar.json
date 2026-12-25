@@ -1479,6 +1479,11 @@
       "next": "التالي",
       "of": "صفحة {current} من {total}",
       "showing": "عرض {from} إلى {to} من {total}"
+    },
+    "labTestsTitle": "التحاليل",
+    "genders": {
+      "male": "ذكر",
+      "female": "أنثى"
     }
   },
   "patientBookings": {

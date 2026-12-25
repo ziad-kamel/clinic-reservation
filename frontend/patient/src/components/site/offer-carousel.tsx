@@ -36,6 +36,8 @@ type ActiveOffer = {
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
+  /** Lab offers only: 'price' is a typed price per test, one bundle (D-347). */
+  labPricing?: 'percent' | 'price';
 };
 
 // The offers sit in at most two boxes (D-310): 4 offers give 2 per box, 3 give 2 and 1, 2 give 1 per box, 1 fills one box.
@@ -73,7 +75,11 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-              {offer.discountPercent !== null
+              {offer.labPricing === 'price'
+                ? t('priceOnly', {
+                    price: Math.round((offer.tests ?? []).reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100,
+                  })
+                : offer.discountPercent !== null
                 ? t('percentOff', { percent: offer.discountPercent })
                 : offer.discountAmount !== null
                   ? t('amountOff', { amount: offer.discountAmount })
@@ -93,9 +99,9 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         </p>
         {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
           <div className="flex flex-col gap-2">
-            <LabOfferTestPrices tests={offer.tests} />
+            <LabOfferTestPrices tests={offer.tests} bundle={offer.labPricing === 'price'} />
             <div>
-              <LabOfferBook offerTitle={title} tests={offer.tests} />
+              <LabOfferBook offerId={offer.id} offerTitle={title} tests={offer.tests} />
             </div>
           </div>
         )}

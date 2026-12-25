@@ -99,6 +99,7 @@ export function ActiveOffers() {
                   <LabOfferTestPrices tests={offer.tests} bundle={offer.labPricing === 'price'} />
                   <div>
                     <LabOfferBook
+                      offerId={offer.id}
                       offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
                       tests={offer.tests}
                     />

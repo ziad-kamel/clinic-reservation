@@ -1479,6 +1479,11 @@
       "next": "Next",
       "of": "Page {current} of {total}",
       "showing": "Showing {from} to {to} of {total}"
+    },
+    "labTestsTitle": "Lab tests",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
     }
   },
   "patientBookings": {

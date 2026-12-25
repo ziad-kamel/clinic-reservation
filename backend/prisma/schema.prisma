@@ -57,6 +57,7 @@ model Clinic {
   offers                 Offer[]
   offerTypes             OfferType[]
   offerBookings          OfferBooking[]
+  offerBookingLabTests   OfferBookingLabTest[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -474,6 +475,26 @@ model Offer {
   @@map("offers")
 }
 
+/// One lab test in a guest's booking of a lab offer (D-353): the name, the normal price and the price after the offer.
+model OfferBookingLabTest {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId       String   @map("clinic_id") @db.Uuid
+  offerBookingId String   @map("offer_booking_id") @db.Uuid
+  labTestId      String   @map("lab_test_id") @db.Uuid
+  nameAr         String   @map("name_ar")
+  nameEn         String   @map("name_en")
+  normalPrice    Decimal  @map("normal_price") @db.Decimal(10, 2)
+  finalPrice     Decimal  @map("final_price") @db.Decimal(10, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic       @relation(fields: [clinicId], references: [id])
+  booking OfferBooking @relation(fields: [offerBookingId], references: [id], onDelete: Cascade)
+  labTest LabTest      @relation(fields: [labTestId], references: [id])
+
+  @@index([offerBookingId])
+  @@map("offer_booking_lab_tests")
+}
+
 /// A kind of offer the marketer runs (card 3). A type has one specialization, or none for a general type (medicine,
 /// and later radiology). Its name is what the offers list shows. bookNow is the patient dashboard button toggle.
 model OfferType {
@@ -542,6 +563,7 @@ model LabTest {
   clinic       Clinic           @relation(fields: [clinicId], references: [id])
   bookingItems LabBookingItem[]
   offerLabTests OfferLabTest[]
+  offerBookingLabTests OfferBookingLabTest[]
 
   @@index([clinicId, active])
   @@map("lab_tests")
@@ -736,6 +758,8 @@ model OfferBooking {
   patientId     String?  @map("patient_id") @db.Uuid
   fullName      String   @map("full_name")
   phone         String
+  /// Lab offer bookings only: the gender the tests are read against (male or female). Empty for general offers.
+  gender        String?
   /// The offer's title and price when it was booked, so the record stays right if the offer changes.
   offerTitleAr  String   @map("offer_title_ar")
   offerTitleEn  String   @map("offer_title_en")
@@ -745,6 +769,8 @@ model OfferBooking {
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   offer   Offer    @relation(fields: [offerId], references: [id])
   patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  /// The tests of a lab offer booked by a guest (D-353). Empty for general offers.
+  labTests OfferBookingLabTest[]
 
   @@index([clinicId, createdAt])
   @@map("offer_bookings")
