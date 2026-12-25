@@ -1,9 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
+import { priceBreakdown } from '../appointments/pricing';
+import { DoctorBrowseService } from '../doctors/browse/doctor-browse.service';
 import { isValidDateString, nextDateString, zonedTimeToUtc } from '../doctors/timezone';
 import { LAB_GENDERS } from '../lab/lab.rules';
 import type { LabOffer } from '../lab/lab.rules';
 import { checkOfferBookingInput, isOfferBookable } from '../offers/offer-booking.rules';
+import type { GuestDoctorOfferBookingDto } from './dto/offer-booking.dto';
 import { labTestsOfOffer } from '../offers/lab-offer-tests';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -25,7 +28,10 @@ const OFFER_SELECT = {
  */
 @Injectable()
 export class OfferBookingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly doctors: DoctorBrowseService,
+  ) {}
 
   /** A signed-in patient books a general offer. The name and phone come from the account. */
   async bookForPatient(actor: AuthUser, offerId: string, now = new Date()) {
@@ -186,6 +192,10 @@ export class OfferBookingsService {
         offerTitleEn: true,
         priceSnapshot: true,
         gender: true,
+        confirmedAt: true,
+        windowStartsAt: true,
+        windowEndsAt: true,
+        doctor: { select: { user: { select: { fullName: true } } } },
         labTests: { select: { nameAr: true, nameEn: true, normalPrice: true, finalPrice: true } },
         // The description is the offer's current one, read from the offer it was booked on.
         offer: { select: { descriptionAr: true, descriptionEn: true } },
@@ -205,6 +215,11 @@ export class OfferBookingsService {
         offerDescriptionEn: row.offer.descriptionEn,
         price: Number(row.priceSnapshot.toString()),
         gender: row.gender,
+        // A doctor offer booking (D-355): the doctor, the working window, and whether the desk has confirmed it.
+        doctorName: row.doctor?.user.fullName ?? null,
+        windowStartsAt: row.windowStartsAt?.toISOString() ?? null,
+        windowEndsAt: row.windowEndsAt?.toISOString() ?? null,
+        confirmed: row.confirmedAt !== null,
         labTests: row.labTests.map((test) => ({
           nameAr: test.nameAr,
           nameEn: test.nameEn,
@@ -213,6 +228,112 @@ export class OfferBookingsService {
         })),
       })),
     };
+  }
+
+  /**
+   * A guest books a doctor offer from the offer card (D-355): the name, phone and gender they type, the doctor, and the
+   * working window they pick. The window must still be free. The booking waits on the Other bookings page until the front
+   * desk confirms it and books the visit. It is not a visit, and it makes no patient record.
+   */
+  async bookDoctorAsGuest(clinicId: string, offerId: string, dto: GuestDoctorOfferBookingDto, now = new Date()) {
+    const check = checkOfferBookingInput(dto);
+    if (!check.ok) throw new BadRequestException(check.reason);
+    if (typeof dto.gender !== 'string' || !(LAB_GENDERS as readonly string[]).includes(dto.gender)) {
+      throw new BadRequestException('Choose male or female.');
+    }
+    if (!isValidDateString(dto.date)) throw new BadRequestException('date must be YYYY-MM-DD');
+    const windowStart = new Date(dto.windowStartsAt);
+    if (Number.isNaN(windowStart.getTime()) || windowStart <= now) {
+      throw new BadRequestException('Choose a time that has not passed.');
+    }
+    const offer = await this.prisma.offer.findFirst({
+      where: { id: offerId, clinicId, targetType: 'appointment' },
+      select: {
+        titleAr: true,
+        titleEn: true,
+        removedAt: true,
+        startsAt: true,
+        endsAt: true,
+        discountPercent: true,
+        discountAmount: true,
+        offerType: { select: { specialtyId: true, bookNow: true } },
+      },
+    });
+    if (!offer) throw new NotFoundException('Offer not found.');
+    const running = offer.removedAt === null && offer.startsAt <= now && offer.endsAt > now;
+    if (!running || (offer.offerType !== null && !offer.offerType.bookNow)) {
+      throw new ConflictException('This offer cannot be booked right now.');
+    }
+    const doctor = await this.prisma.doctor.findFirst({
+      where: { id: dto.doctorId, clinicId, user: { isActive: true } },
+      select: { id: true, price: true, specialtyId: true, user: { select: { fullName: true } } },
+    });
+    if (!doctor) throw new NotFoundException('Doctor not found.');
+    // An offer made for one specialization covers only that specialization's doctors (D-336).
+    const offerSpecialtyId = offer.offerType?.specialtyId ?? null;
+    if (offerSpecialtyId !== null && doctor.specialtyId !== offerSpecialtyId) {
+      throw new BadRequestException('This doctor does not take this offer.');
+    }
+    if (doctor.price === null) {
+      throw new ConflictException('This doctor has no visit price yet.');
+    }
+    const availability = await this.doctors.availability(clinicId, doctor.id, dto.date, now);
+    const window = availability.windows.find(
+      (w) => w.free && new Date(w.startsAt).getTime() === windowStart.getTime(),
+    );
+    if (!window) {
+      throw new ConflictException('That time is no longer free. Choose another time.');
+    }
+    // The same price rule as a signed-in visit, with no patient-type discount for a guest (D-337).
+    const price = priceBreakdown({
+      doctorPrice: Number(doctor.price.toString()),
+      typeDiscountPercent: 0,
+      offerDiscountPercent: offer.discountPercent === null ? 0 : Number(offer.discountPercent.toString()),
+      offerFixedPrice: offer.discountAmount === null ? undefined : Number(offer.discountAmount.toString()),
+    });
+    const row = await this.prisma.offerBooking.create({
+      data: {
+        clinicId,
+        offerId,
+        patientId: null,
+        fullName: check.value.fullName,
+        phone: check.value.phone,
+        gender: dto.gender,
+        offerTitleAr: offer.titleAr,
+        offerTitleEn: offer.titleEn,
+        priceSnapshot: price.finalPrice,
+        doctorId: doctor.id,
+        windowStartsAt: new Date(window.startsAt),
+        windowEndsAt: new Date(window.endsAt),
+      },
+      select: { id: true },
+    });
+    return {
+      id: row.id,
+      offerTitleAr: offer.titleAr,
+      offerTitleEn: offer.titleEn,
+      price: price.finalPrice,
+      doctorName: doctor.user.fullName,
+      startsAt: window.startsAt,
+    };
+  }
+
+  /** The front desk confirms a guest's doctor offer booking (D-355). Calling it again changes nothing. */
+  async confirmDoctorGuest(actor: AuthUser, id: string, now = new Date()) {
+    const row = await this.prisma.offerBooking.findFirst({
+      where: { id, clinicId: actor.clinicId, doctorId: { not: null } },
+      select: { id: true, confirmedAt: true },
+    });
+    if (!row) {
+      throw new NotFoundException('Guest doctor booking not found.');
+    }
+    if (row.confirmedAt === null) {
+      await this.prisma.offerBooking.updateMany({
+        where: { id, clinicId: actor.clinicId, confirmedAt: null },
+        data: { confirmedAt: now, confirmedByUserId: actor.subjectId },
+      });
+    }
+    return { id, confirmed: true };
   }
 
   private async book(

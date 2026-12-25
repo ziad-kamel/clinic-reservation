@@ -211,6 +211,7 @@ model Doctor {
   appointments  Appointment[]
   prescriptions Prescription[]
   ratings       Rating[]
+  offerBookings OfferBooking[]
 
   @@index([clinicId])
   @@map("doctors")
@@ -763,6 +764,10 @@ model OfferBooking {
   /// Lab offer bookings only: when the front desk confirmed the guest booking (D-354). Empty until then.
   confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(3)
   confirmedByUserId String? @map("confirmed_by_user_id") @db.Uuid
+  /// Doctor offer bookings only (D-355): the doctor the guest chose and the working window they picked.
+  doctorId       String?   @map("doctor_id") @db.Uuid
+  windowStartsAt DateTime? @map("window_starts_at") @db.Timestamptz(3)
+  windowEndsAt   DateTime? @map("window_ends_at") @db.Timestamptz(3)
   /// The offer's title and price when it was booked, so the record stays right if the offer changes.
   offerTitleAr  String   @map("offer_title_ar")
   offerTitleEn  String   @map("offer_title_en")
@@ -774,6 +779,7 @@ model OfferBooking {
   patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
   /// The tests of a lab offer booked by a guest (D-353). Empty for general offers.
   labTests OfferBookingLabTest[]
+  doctor   Doctor?  @relation(fields: [doctorId], references: [id], onDelete: SetNull)
 
   @@index([clinicId, createdAt])
   @@map("offer_bookings")

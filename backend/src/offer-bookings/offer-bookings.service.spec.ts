@@ -19,7 +19,7 @@ function build(offer: Record<string, unknown> | null) {
     },
     patient: { findFirst: jest.fn().mockResolvedValue({ id: 'p1', fullName: 'Ali Hassan', phone: '+201001234567' }) },
   };
-  return { service: new OfferBookingsService(prisma as never), prisma };
+  return { service: new OfferBookingsService(prisma as never, { availability: jest.fn() } as never), prisma };
 }
 
 const runningGeneral = {

@@ -1469,7 +1469,8 @@
     "signedIn": "Signed-in patient",
     "guest": "Guest",
     "errors": {
-      "load": "Could not load the bookings."
+      "load": "Could not load the bookings.",
+      "confirm": "Could not confirm. Please try again."
     },
     "filters": {
       "search": "Search",
@@ -1490,7 +1491,12 @@
     "genders": {
       "male": "Male",
       "female": "Female"
-    }
+    },
+    "doctorTitle": "Doctor: {doctor}",
+    "windowRange": "{from} to {to}",
+    "confirm": "Confirm",
+    "confirming": "Confirming…",
+    "confirmed": "Confirmed by the desk"
   },
   "patientBookings": {
     "title": "Patient bookings",

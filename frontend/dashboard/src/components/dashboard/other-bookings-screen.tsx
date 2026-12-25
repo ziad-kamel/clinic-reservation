@@ -24,6 +24,11 @@ type OtherBooking = {
   /** Lab offers booked by a guest: the gender and the tests with their prices (D-353). */
   gender: 'male' | 'female' | null;
   labTests: { nameAr: string; nameEn: string; normalPrice: number; finalPrice: number }[];
+  /** Doctor offers booked by a guest (D-355): the doctor, the window picked, and whether the desk confirmed it. */
+  doctorName: string | null;
+  windowStartsAt: string | null;
+  windowEndsAt: string | null;
+  confirmed: boolean;
 };
 
 type ListResponse = { timeZone: string; items: OtherBooking[] };
@@ -54,6 +59,8 @@ export function OtherBookingsScreen() {
   const [offerFilter, setOfferFilter] = useState('all');
   const [accountFilter, setAccountFilter] = useState<'all' | 'signed-in' | 'guest'>('all');
   const [page, setPage] = useState(1);
+  const [reload, setReload] = useState(0);
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   useEffect(() => {
     setData(null);
@@ -63,13 +70,36 @@ export function OtherBookingsScreen() {
         setError(null);
       })
       .catch(() => setError(t('errors.load')));
-  }, [day, t]);
+  }, [day, t, reload]);
+
+  // The desk confirms a guest's doctor offer booking (D-355). The row stays, with its confirmed mark.
+  async function confirmDoctor(id: string) {
+    setConfirming(id);
+    try {
+      await apiFetch(`/staff/doctor-offer-bookings/${id}/confirm`, { method: 'POST' });
+      setReload((n) => n + 1);
+    } catch {
+      setError(t('errors.confirm'));
+    } finally {
+      setConfirming(null);
+    }
+  }
 
   // Back to the first page whenever the day or a filter changes.
   useEffect(() => {
     setPage(1);
   }, [day, query, offerFilter, accountFilter]);
 
+  const timeOnly = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: data?.timeZone,
+      }),
+    [locale, data?.timeZone],
+  );
   const offerName = (item: OtherBooking) => (locale === 'ar' ? item.offerTitleAr : item.offerTitleEn);
   const offerDescription = (item: OtherBooking) =>
     locale === 'ar' ? item.offerDescriptionAr : item.offerDescriptionEn;
@@ -218,6 +248,20 @@ export function OtherBookingsScreen() {
                 <TableCell>
                   <p className="font-medium">{offerName(item)}</p>
                   <p className="text-sm text-muted-foreground">{offerDescription(item)}</p>
+                  {item.doctorName && item.windowStartsAt && item.windowEndsAt && (
+                    <div className="mt-1 text-sm">
+                      <p>
+                        {t('doctorTitle', { doctor: item.doctorName })}
+                        {item.gender ? ` · ${t(`genders.${item.gender}`)}` : ''}
+                      </p>
+                      <p dir="ltr">
+                        {t('windowRange', {
+                          from: timeOnly.format(new Date(item.windowStartsAt)),
+                          to: timeOnly.format(new Date(item.windowEndsAt)),
+                        })}
+                      </p>
+                    </div>
+                  )}
                   {item.labTests.length > 0 && (
                     <div className="mt-1 text-sm">
                       <p>
@@ -235,7 +279,22 @@ export function OtherBookingsScreen() {
                   )}
                 </TableCell>
                 <TableCell>{money.format(item.price)}</TableCell>
-                <TableCell>{item.signedIn ? t('signedIn') : t('guest')}</TableCell>
+                <TableCell>
+                  <p>{item.signedIn ? t('signedIn') : t('guest')}</p>
+                  {item.doctorName &&
+                    (item.confirmed ? (
+                      <p className="text-sm text-muted-foreground">{t('confirmed')}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={confirming === item.id}
+                        onClick={() => void confirmDoctor(item.id)}
+                        className="mt-1 rounded-xl border border-primary/40 px-3 py-1 text-sm font-medium text-navy hover:border-primary disabled:opacity-50"
+                      >
+                        {confirming === item.id ? t('confirming') : t('confirm')}
+                      </button>
+                    ))}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

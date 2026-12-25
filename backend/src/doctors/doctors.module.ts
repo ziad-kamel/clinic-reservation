@@ -45,5 +45,6 @@ import { DoctorBrowseService } from './browse/doctor-browse.service';
       },
     },
   ],
+  exports: [DoctorBrowseService],
 })
 export class DoctorsModule {}

@@ -9,6 +9,8 @@ import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { OfferCardsSkeleton } from './loading-shapes';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 import { GeneralOfferBook } from './general-offer-book';
+import { DoctorOfferBook } from './doctor-offer-book';
+import { usePatientSession } from './use-patient-session';
 
 type ActiveOffer = {
   id: string;
@@ -25,6 +27,8 @@ type ActiveOffer = {
   price: number | null;
   /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
   bookNow: boolean;
+  /** Doctor visit offers: the specialization the offer is for, so the popup lists its doctors (D-355). */
+  specialtyId?: string | null;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
@@ -37,6 +41,7 @@ type ActiveOffer = {
 export function ActiveOffers() {
   const t = useTranslations('offers');
   const locale = useLocale();
+  const session = usePatientSession();
   const [offers, setOffers] = useState<ActiveOffer[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -115,10 +120,16 @@ export function ActiveOffers() {
                       offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
                       price={offer.price}
                     />
-                  ) : (
+                  ) : session.status === 'patient' ? (
                     <Button asChild>
                       <Link href="/doctors">{t('bookNow')}</Link>
                     </Button>
+                  ) : (
+                    <DoctorOfferBook
+                      offerId={offer.id}
+                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                      specialtyId={offer.specialtyId ?? null}
+                    />
                   )}
                 </div>
               )}

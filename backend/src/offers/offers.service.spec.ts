@@ -143,6 +143,7 @@ describe('OffersService.listActive', () => {
       discountPercent: 20,
       discountAmount: null,
       price: null,
+      specialtyId: null,
       bookNow: true,
       endsAt: hours(3).toISOString(),
     });

@@ -1469,7 +1469,8 @@
     "signedIn": "مريض مسجّل الدخول",
     "guest": "زائر",
     "errors": {
-      "load": "تعذر تحميل الحجوزات."
+      "load": "تعذر تحميل الحجوزات.",
+      "confirm": "تعذر التأكيد. حاول مرة أخرى."
     },
     "filters": {
       "search": "بحث",
@@ -1490,7 +1491,12 @@
     "genders": {
       "male": "ذكر",
       "female": "أنثى"
-    }
+    },
+    "doctorTitle": "الطبيب: {doctor}",
+    "windowRange": "من {from} إلى {to}",
+    "confirm": "تأكيد",
+    "confirming": "جارٍ التأكيد…",
+    "confirmed": "أكده الاستقبال"
   },
   "patientBookings": {
     "title": "حجوزات المرضى",

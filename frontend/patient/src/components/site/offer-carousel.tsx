@@ -17,6 +17,8 @@ import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 import { GeneralOfferBook } from './general-offer-book';
+import { DoctorOfferBook } from './doctor-offer-book';
+import { usePatientSession } from './use-patient-session';
 
 type ActiveOffer = {
   id: string;
@@ -33,6 +35,8 @@ type ActiveOffer = {
   price: number | null;
   /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
   bookNow: boolean;
+  /** Doctor visit offers: the specialization the offer is for, so the popup lists its doctors (D-355). */
+  specialtyId?: string | null;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
@@ -63,6 +67,7 @@ type CardProps = {
 // One offer card. Lab offers list their main tests with both prices and a Book button (card E, D-309).
 function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   const title = locale === 'ar' ? offer.titleAr : offer.titleEn;
+  const session = usePatientSession();
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
       {offer.imageUrl && (
@@ -110,10 +115,12 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
           <div className="mt-auto">
             {offer.targetType === 'general' ? (
               <GeneralOfferBook offerId={offer.id} offerTitle={title} price={offer.price} />
-            ) : (
+            ) : session.status === 'patient' ? (
               <Button asChild size="sm">
                 <Link href="/doctors">{t('bookNow')}</Link>
               </Button>
+            ) : (
+              <DoctorOfferBook offerId={offer.id} offerTitle={title} specialtyId={offer.specialtyId ?? null} />
             )}
           </div>
         )}

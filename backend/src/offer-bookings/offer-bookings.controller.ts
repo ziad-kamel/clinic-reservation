@@ -5,7 +5,12 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
-import { GuestLabOfferBookingDto, GuestOfferBookingDto, OfferBookingsDayQueryDto } from './dto/offer-booking.dto';
+import {
+  GuestDoctorOfferBookingDto,
+  GuestLabOfferBookingDto,
+  GuestOfferBookingDto,
+  OfferBookingsDayQueryDto,
+} from './dto/offer-booking.dto';
 import { OfferBookingsService } from './offer-bookings.service';
 
 /** Booking a general offer (card 3). Guests type a name and phone; a signed-in patient's account is used. */
@@ -30,6 +35,22 @@ export class OfferBookingsController {
   @ApiConflictResponse({ description: 'The offer is not running or covers no lab test right now' })
   guestLabBook(@Param('id', ParseUUIDPipe) id: string, @Body() dto: GuestLabOfferBookingDto) {
     return this.bookings.bookLabAsGuest(dto.clinicId, id, dto);
+  }
+
+  /** A guest books a doctor offer: name, phone, gender, doctor and working window (D-355). Open without login, and throttled. */
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('offers/:id/doctor-book')
+  @ApiConflictResponse({ description: 'The offer is not running, or the chosen time is no longer free' })
+  guestDoctorBook(@Param('id', ParseUUIDPipe) id: string, @Body() dto: GuestDoctorOfferBookingDto) {
+    return this.bookings.bookDoctorAsGuest(dto.clinicId, id, dto);
+  }
+
+  /** The front desk confirms a guest's doctor offer booking (D-355). Staff only. */
+  @Roles('staff')
+  @Post('staff/doctor-offer-bookings/:id/confirm')
+  confirmDoctorGuest(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.bookings.confirmDoctorGuest(actor, id);
   }
 
   /** A signed-in patient books a general offer with the name and phone on their account. */
