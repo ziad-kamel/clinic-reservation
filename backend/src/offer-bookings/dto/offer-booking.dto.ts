@@ -18,6 +18,14 @@ export class GuestOfferBookingDto {
   phone?: string;
 }
 
+/** A guest's booking of a lab offer (D-353): the name, phone and gender they type. */
+export class GuestLabOfferBookingDto extends GuestOfferBookingDto {
+  @ApiProperty({ enum: ['male', 'female'], description: 'The gender the tests are read against' })
+  @IsOptional()
+  @IsString()
+  gender?: string;
+}
+
 /** The staff list of one clinic day, in the clinic's time zone. */
 export class OfferBookingsDayQueryDto {
   @ApiProperty({ example: '2026-12-24', description: 'YYYY-MM-DD in the clinic time zone' })

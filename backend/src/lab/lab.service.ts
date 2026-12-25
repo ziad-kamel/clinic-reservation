@@ -73,12 +73,16 @@ export class LabService {
    * The biggest lab offer that covers each of these tests right now, before any patient-type discount. Used by the
    * front desk's main tests drawer, which shows offer prices before a patient is chosen (card C fix, D-308).
    */
-  async offerForEachTest(clinicId: string, now: Date, testIds: string[]): Promise<Map<string, LabOffer>> {
+  async offerForEachTest(
+    clinicId: string,
+    now: Date,
+    tests: { id: string; price: number }[],
+  ): Promise<Map<string, LabOffer>> {
     const offers = await this.activeLabOffers(this.prisma, clinicId, now);
     const found = new Map<string, LabOffer>();
-    for (const id of testIds) {
-      const offer = offerForTest(offers, id);
-      if (offer) found.set(id, offer);
+    for (const test of tests) {
+      const offer = offerForTest(offers, test);
+      if (offer) found.set(test.id, offer);
     }
     return found;
   }
@@ -214,6 +218,50 @@ export class LabService {
       page: range.page,
       pageSize: range.pageSize,
       pageCount: pageCount(total, range.pageSize),
+    };
+  }
+
+  /**
+   * Lab test bookings a guest made from a lab offer card (D-353), newest first. They are not lab bookings yet: no
+   * patient record, no payment and no results, so the lab shows them in their own list.
+   */
+  async guestOfferBookings(clinicId: string, limit = 50) {
+    const rows = await this.prisma.offerBooking.findMany({
+      where: { clinicId, labTests: { some: {} } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+      select: {
+        id: true,
+        createdAt: true,
+        fullName: true,
+        phone: true,
+        gender: true,
+        priceSnapshot: true,
+        offerTitleAr: true,
+        offerTitleEn: true,
+        labTests: {
+          orderBy: { nameEn: 'asc' },
+          select: { nameAr: true, nameEn: true, normalPrice: true, finalPrice: true },
+        },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        createdAt: row.createdAt,
+        patientName: row.fullName,
+        patientPhone: row.phone,
+        patientGender: row.gender,
+        offerTitleAr: row.offerTitleAr,
+        offerTitleEn: row.offerTitleEn,
+        finalPrice: Number(row.priceSnapshot),
+        tests: row.labTests.map((test) => ({
+          nameAr: test.nameAr,
+          nameEn: test.nameEn,
+          normalPrice: Number(test.normalPrice),
+          finalPrice: Number(test.finalPrice),
+        })),
+      })),
     };
   }
 
@@ -739,16 +787,19 @@ export class LabService {
     const byId = new Map([...selected, ...extra].map((test) => [test.id, test]));
     const priced = (id: string, charged: boolean) => {
       const test = byId.get(id)!;
+      const price = charged ? Number(test.price) : 0;
+      // The offer that covers this test (card 12.13, D-350). A test with no charge takes a percent offer only, so a
+      // typed price never charges a free panel test (D-347).
+      const pool = charged ? offers : offers.filter((offer) => offer.pricing !== 'price');
       const line = priceLabTest(
         {
           id: test.id,
           nameAr: test.nameAr,
           nameEn: test.nameEn,
-          price: charged ? Number(test.price) : 0,
+          price,
         },
         typeDiscount,
-        // The biggest offer that covers this test (card 12.13).
-        offerForTest(offers, id),
+        offerForTest(pool, { id, price }),
       );
       return {
         ...line,
@@ -810,7 +861,8 @@ export class LabService {
         discountPercent: true,
         endsAt: true,
         allLabTests: true,
-        labTests: { select: { labTestId: true } },
+        labPricing: true,
+        labTests: { select: { labTestId: true, price: true } },
       },
       orderBy: [{ discountPercent: 'desc' }, { endsAt: 'asc' }],
     });
@@ -822,6 +874,12 @@ export class LabService {
       discountPercent: Number(row.discountPercent?.toString() ?? 0),
       allLabTests: row.allLabTests,
       labTestIds: row.labTests.map((link) => link.labTestId),
+      pricing: row.labPricing === 'price' ? 'price' : 'percent',
+      testPrices: Object.fromEntries(
+        row.labTests
+          .filter((link) => link.price !== null)
+          .map((link) => [link.labTestId, Number(link.price?.toString())]),
+      ),
     }));
   }
 }

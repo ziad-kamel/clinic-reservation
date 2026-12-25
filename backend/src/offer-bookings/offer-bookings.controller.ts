@@ -5,7 +5,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthUser } from '../auth/auth.types';
-import { GuestOfferBookingDto, OfferBookingsDayQueryDto } from './dto/offer-booking.dto';
+import { GuestLabOfferBookingDto, GuestOfferBookingDto, OfferBookingsDayQueryDto } from './dto/offer-booking.dto';
 import { OfferBookingsService } from './offer-bookings.service';
 
 /** Booking a general offer (card 3). Guests type a name and phone; a signed-in patient's account is used. */
@@ -21,6 +21,15 @@ export class OfferBookingsController {
   @ApiConflictResponse({ description: 'The offer is not running, is removed, or has Book now off' })
   guestBook(@Param('id', ParseUUIDPipe) id: string, @Body() dto: GuestOfferBookingDto) {
     return this.bookings.bookAsGuest(dto.clinicId, id, dto);
+  }
+
+  /** A guest books a lab offer with the name, phone and gender they type (D-353). Open without login, and throttled. */
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post('offers/:id/lab-book')
+  @ApiConflictResponse({ description: 'The offer is not running or covers no lab test right now' })
+  guestLabBook(@Param('id', ParseUUIDPipe) id: string, @Body() dto: GuestLabOfferBookingDto) {
+    return this.bookings.bookLabAsGuest(dto.clinicId, id, dto);
   }
 
   /** A signed-in patient books a general offer with the name and phone on their account. */

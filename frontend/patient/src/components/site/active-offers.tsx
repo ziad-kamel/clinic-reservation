@@ -28,6 +28,8 @@ type ActiveOffer = {
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
+  /** Lab offers: 'price' is a typed price per test, one bundle (D-347). */
+  labPricing?: 'percent' | 'price';
 };
 
 // Offers running now, biggest discount first. The list is fetched on each visit, so an offer that has ended
@@ -75,7 +77,11 @@ export function ActiveOffers() {
             )}
             <div className="flex flex-1 flex-col gap-3 p-5">
               <p className="text-3xl font-bold text-primary">
-                {offer.discountPercent !== null
+                {offer.labPricing === 'price'
+                  ? t('priceOnly', {
+                      price: Math.round((offer.tests ?? []).reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100,
+                    })
+                  : offer.discountPercent !== null
                   ? t('percentOff', { percent: offer.discountPercent })
                   : offer.discountAmount !== null
                     ? t('amountOff', { amount: offer.discountAmount })
@@ -90,9 +96,10 @@ export function ActiveOffers() {
               {/* Lab offers list their main tests with the old and new price, and book from here (card E, D-309). */}
               {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  <LabOfferTestPrices tests={offer.tests} />
+                  <LabOfferTestPrices tests={offer.tests} bundle={offer.labPricing === 'price'} />
                   <div>
                     <LabOfferBook
+                      offerId={offer.id}
                       offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
                       tests={offer.tests}
                     />

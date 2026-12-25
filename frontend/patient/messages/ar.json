@@ -60,7 +60,8 @@
       "female": "أنثى"
     },
     "genderRequired": "اختر جنسك للحجز. يُحفظ على ملفك الشخصي.",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "bundleLine": "العرض {total}: {parts}"
   },
   "landing": {
     "phraseLead": "احجز زيارتك",
