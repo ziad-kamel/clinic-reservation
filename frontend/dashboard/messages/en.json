@@ -272,7 +272,11 @@
     "manageTests": "Manage tests",
     "pastReports": "Past reports",
     "labToLabSheet": "Lab-to-lab sheet",
-    "chronicDiseases": "Chronic diseases"
+    "chronicDiseases": "Chronic diseases",
+    "guestOffers": {
+      "title": "Guest offer bookings",
+      "hint": "Booked by guests from a lab offer card. They are not lab bookings yet, so there is no payment or result here. The front desk books the tests in the lab system."
+    }
   },
   "login": {
     "title": "Staff sign in",

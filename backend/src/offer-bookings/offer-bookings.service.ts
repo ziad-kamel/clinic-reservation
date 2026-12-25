@@ -168,6 +168,8 @@ export class OfferBookingsService {
     const rows = await this.prisma.offerBooking.findMany({
       where: {
         clinicId,
+        // Lab offer bookings are on the lab page, not here (D-353). This page is for general offers (D-333).
+        labTests: { none: {} },
         createdAt: {
           gte: zonedTimeToUtc(date, 0, timeZone),
           lt: zonedTimeToUtc(nextDateString(date), 0, timeZone),

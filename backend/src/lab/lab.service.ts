@@ -221,6 +221,50 @@ export class LabService {
     };
   }
 
+  /**
+   * Lab test bookings a guest made from a lab offer card (D-353), newest first. They are not lab bookings yet: no
+   * patient record, no payment and no results, so the lab shows them in their own list.
+   */
+  async guestOfferBookings(clinicId: string, limit = 50) {
+    const rows = await this.prisma.offerBooking.findMany({
+      where: { clinicId, labTests: { some: {} } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+      select: {
+        id: true,
+        createdAt: true,
+        fullName: true,
+        phone: true,
+        gender: true,
+        priceSnapshot: true,
+        offerTitleAr: true,
+        offerTitleEn: true,
+        labTests: {
+          orderBy: { nameEn: 'asc' },
+          select: { nameAr: true, nameEn: true, normalPrice: true, finalPrice: true },
+        },
+      },
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        createdAt: row.createdAt,
+        patientName: row.fullName,
+        patientPhone: row.phone,
+        patientGender: row.gender,
+        offerTitleAr: row.offerTitleAr,
+        offerTitleEn: row.offerTitleEn,
+        finalPrice: Number(row.priceSnapshot),
+        tests: row.labTests.map((test) => ({
+          nameAr: test.nameAr,
+          nameEn: test.nameEn,
+          normalPrice: Number(test.normalPrice),
+          finalPrice: Number(test.finalPrice),
+        })),
+      })),
+    };
+  }
+
   /** One booking with its tests and prices, as they were when it was booked (card 12.3). Lab role only. */
   async getBooking(clinicId: string, bookingId: string) {
     const row = await this.prisma.labBooking.findFirst({

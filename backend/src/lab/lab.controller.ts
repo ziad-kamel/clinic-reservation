@@ -326,6 +326,12 @@ export class LabStaffController {
     return this.lab.listBookings(actor.clinicId, query.page, query.pageSize);
   }
 
+  /** Lab tests a guest booked from a lab offer card (D-353). Not lab bookings yet: no payment or results. */
+  @Get('guest-offer-bookings')
+  guestOfferBookings(@CurrentUser() actor: AuthUser) {
+    return this.lab.guestOfferBookings(actor.clinicId);
+  }
+
   @Get('bookings/:id')
   detail(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.lab.getBooking(actor.clinicId, id);
