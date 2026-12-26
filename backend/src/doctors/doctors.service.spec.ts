@@ -98,3 +98,28 @@ describe('DoctorsService: consultation price and photo', () => {
     expect(photos.remove).toHaveBeenCalledWith('clinic-1/doc-1-42.jpg');
   });
 });
+
+describe('DoctorsService: super admin edits another doctor (D-366)', () => {
+  const admin = {
+    subjectId: 'admin-1',
+    clinicId: 'clinic-1',
+    role: 'super_admin',
+  } as unknown as AuthUser;
+
+  it('looks up the chosen doctor and records the admin as the actor', async () => {
+    const { service, prisma, audit } = fakes();
+    await service.updateOwnProfile(admin, { price: 120, slotMinutes: 20 } as never, 'user-9');
+    expect(prisma.doctor.findFirst.mock.calls[0][0].where).toEqual({
+      userId: 'user-9',
+      clinicId: 'clinic-1',
+    });
+    expect(audit.record).toHaveBeenCalledWith(admin, 'update', 'doctors', 'doc-1');
+  });
+
+  it('keeps the signed-in doctor as the default target', async () => {
+    const { service, prisma } = fakes();
+    prisma.doctor.findFirst.mockResolvedValueOnce(null);
+    await expect(service.getOwnProfile(actor)).rejects.toThrow('Doctor profile not found.');
+    expect(prisma.doctor.findFirst.mock.calls[0][0].where.userId).toBe('user-1');
+  });
+});

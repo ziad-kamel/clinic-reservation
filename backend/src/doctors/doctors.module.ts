@@ -6,10 +6,15 @@ import { AuditModule } from '../audit/audit.module';
 import { DOCTOR_PHOTO_STORE, SupabaseDoctorPhotoStore } from './doctor-photo-store';
 import { DoctorAvailabilityService } from './doctor-availability.service';
 import {
+  AdminDoctorAvailabilityController,
   DoctorScheduleController,
   DoctorTimeOffController,
 } from './doctor-availability.controller';
-import { AdminDoctorsController, DoctorProfileController } from './doctors.controller';
+import {
+  AdminDoctorSettingsController,
+  AdminDoctorsController,
+  DoctorProfileController,
+} from './doctors.controller';
 import { DoctorsService } from './doctors.service';
 import { DoctorBrowseController } from './browse/doctor-browse.controller';
 import { DoctorBrowseService } from './browse/doctor-browse.service';
@@ -19,6 +24,8 @@ import { DoctorBrowseService } from './browse/doctor-browse.service';
   controllers: [
     DoctorProfileController,
     AdminDoctorsController,
+    AdminDoctorSettingsController,
+    AdminDoctorAvailabilityController,
     DoctorScheduleController,
     DoctorTimeOffController,
     DoctorBrowseController,

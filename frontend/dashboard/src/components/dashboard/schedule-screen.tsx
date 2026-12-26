@@ -26,8 +26,10 @@ function toInput(minutes: number): string {
 }
 
 // The doctor's weekly hours and days off (D-147 to D-150). Times are clinic time.
-export function ScheduleScreen() {
+// A super admin passes the doctor's user id to edit another doctor's hours (D-366).
+export function ScheduleScreen({ doctorUserId }: { doctorUserId?: string } = {}) {
   const t = useTranslations('schedule');
+  const base = doctorUserId ? `/admin/doctors/${doctorUserId}` : '/doctor';
   const locale = useLocale();
   const dayNames = t.raw('days') as string[];
   const keyCounter = useRef(0);
@@ -47,8 +49,8 @@ export function ScheduleScreen() {
   const load = useCallback(async () => {
     try {
       const [schedule, offs] = await Promise.all([
-        apiFetch<{ windows: ApiWindow[] }>('/doctor/schedule'),
-        apiFetch<TimeOffList>('/doctor/time-off'),
+        apiFetch<{ windows: ApiWindow[] }>(`${base}/schedule`),
+        apiFetch<TimeOffList>(`${base}/time-off`),
       ]);
       setWindows(
         schedule.windows.map((w) => ({
@@ -63,7 +65,7 @@ export function ScheduleScreen() {
     } catch {
       setLoadError(t('errors.load'));
     }
-  }, [t]);
+  }, [t, base]);
 
   useEffect(() => {
     void load();
@@ -97,7 +99,7 @@ export function ScheduleScreen() {
           endMinute: toMinutes(w.end, true),
         })),
       };
-      const saved = await apiFetch<{ windows: ApiWindow[] }>('/doctor/schedule', { method: 'PUT', body });
+      const saved = await apiFetch<{ windows: ApiWindow[] }>(`${base}/schedule`, { method: 'PUT', body });
       setWindows(
         saved.windows.map((w) => ({ key: nextKey(), weekday: w.weekday, start: toInput(w.startMinute), end: toInput(w.endMinute) })),
       );
@@ -123,10 +125,10 @@ export function ScheduleScreen() {
         endMinute: allDay ? null : toMinutes(String(data.get('end') ?? ''), true),
         reason: String(data.get('reason') ?? '').trim() || null,
       };
-      await apiFetch('/doctor/time-off', { method: 'POST', body });
+      await apiFetch(`${base}/time-off`, { method: 'POST', body });
       form.reset();
       setAllDay(true);
-      setTimeOff(await apiFetch<TimeOffList>('/doctor/time-off'));
+      setTimeOff(await apiFetch<TimeOffList>(`${base}/time-off`));
     } catch (err) {
       setTimeOffError(err instanceof ApiError && err.status === 400 ? t('errors.timeOff') : t('errors.network'));
     } finally {
@@ -138,8 +140,8 @@ export function ScheduleScreen() {
     setRemovingId(id);
     setTimeOffError(null);
     try {
-      await apiFetch(`/doctor/time-off/${id}`, { method: 'DELETE' });
-      setTimeOff(await apiFetch<TimeOffList>('/doctor/time-off'));
+      await apiFetch(`${base}/time-off/${id}`, { method: 'DELETE' });
+      setTimeOff(await apiFetch<TimeOffList>(`${base}/time-off`));
     } catch {
       setTimeOffError(t('errors.network'));
     } finally {

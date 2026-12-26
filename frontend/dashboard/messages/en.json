@@ -52,7 +52,8 @@
     "break": "Break",
     "heroPicture": "Clinic picture",
     "heroText": "Hero text",
-    "patientBookings": "Patient bookings"
+    "patientBookings": "Patient bookings",
+    "doctorSettings": "Doctor settings"
   },
   "break": {
     "title": "Break",
@@ -1562,6 +1563,15 @@
       "tooLong": "A text can be 120 characters at most.",
       "oneLine": "A text must be one line.",
       "color": "The colour must be a hex colour such as #ffffff."
+    }
+  },
+  "doctorSettings": {
+    "title": "Doctor settings",
+    "intro": "Choose a doctor to change their visit price, slot length, working hours and time off. Every change is recorded in the audit log.",
+    "pick": "Doctor",
+    "empty": "No doctors yet.",
+    "errors": {
+      "load": "Could not load the doctors. Try again."
     }
   }
 }

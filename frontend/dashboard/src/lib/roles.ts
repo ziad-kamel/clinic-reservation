@@ -12,6 +12,7 @@ export type MenuKey =
   | 'patientTypes'
   | 'heroPicture'
   | 'heroText'
+  | 'doctorSettings'
   | 'reports'
   | 'schedule'
   | 'today'
@@ -63,9 +64,12 @@ export const MENU: readonly MenuItem[] = [
   { key: 'patients', href: '/patients', roles: ['staff'], live: true },
   // Card 4 (24 Dec): patient bookings per doctor and per specialization, active and cancelled apart.
   { key: 'patientBookings', href: '/patient-bookings', roles: ['super_admin', 'manager'], live: true },
-  { key: 'offers', href: '/offers', roles: ['marketer'], live: true },
+  // Doctor settings (D-366): the super admin edits each doctor's price, slot, working hours and time off.
+  { key: 'doctorSettings', href: '/doctor-settings', roles: ['super_admin'], live: true },
+  // Offers and offer types: marketer, and super admin with full edit control (D-365).
+  { key: 'offers', href: '/offers', roles: ['super_admin', 'marketer'], live: true },
   // Card 3: the offer types the offers page picks from (name, specialization, Book now).
-  { key: 'offerTypes', href: '/offer-types', roles: ['marketer'], live: true },
+  { key: 'offerTypes', href: '/offer-types', roles: ['super_admin', 'marketer'], live: true },
   { key: 'profile', href: '/profile', roles: ['doctor'], live: true },
   // Card 14.5: the doctor's own past paychecks.
   { key: 'paychecks', href: '/paychecks', roles: ['doctor'], live: true },

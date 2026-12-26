@@ -1163,3 +1163,6 @@ Known, not fixed:
 26 Dec 2026, same PR: the super admin can also change the clinic picture and the hero text, like the manager (D-361). Routes and menu accept both roles. Route paths keep the `/manager/...` prefix.
 26 Dec 2026, same PR: the patient greeting moved from the hero to the top bar, before the account name (D-362).
 26 Dec 2026, same PR: the greeting is removed from the top bar as well (D-363). It no longer shows on the patient home or in the top bar.
+
+26 Dec 2026: super admin full edit control, step 1 (D-365). The super admin can create, edit, end and remove offers and offer types, as the marketer does. Backend roles on both controllers and the two menu items now accept the super admin. Route paths unchanged. Map of what the manager and super admin can edit is in the thread, not in the repo.
+26 Dec 2026: super admin full edit control, step 2 (D-366, D-367). The super admin edits each doctor's visit price, consultation price, slot length, working hours and time off from a new Doctor settings page. The doctor's own screens are unchanged; the new admin routes call the same service code with the chosen doctor. Photo stays with the doctor.
