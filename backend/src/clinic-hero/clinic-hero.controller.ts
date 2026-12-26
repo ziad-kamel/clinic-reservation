@@ -19,7 +19,7 @@ import { OFFER_IMAGE_MAX_BYTES } from '../offers/offer.rules';
 import { HeroTextDto } from './clinic-hero-text.dto';
 import { ClinicHeroService, type UploadedHeroImage } from './clinic-hero.service';
 
-/** The patient home picture (card 1). Reading is open, like the doctor list. Only the manager uploads. */
+/** The patient home picture (card 1). Reading is open, like the doctor list. Only the manager and the super admin upload. */
 @ApiTags('clinic-hero')
 @Controller()
 export class ClinicHeroController {
@@ -31,7 +31,7 @@ export class ClinicHeroController {
     return this.hero.picture(clinicId);
   }
 
-  @Roles('manager')
+  @Roles('super_admin', 'manager')
   @Put('manager/clinic/hero')
   @UseInterceptors(
     FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }),
@@ -57,13 +57,13 @@ export class ClinicHeroController {
   }
 
   /** The hero text and colour (D-356, D-357). Empty values keep the built-in text and colour. */
-  @Roles('manager')
+  @Roles('super_admin', 'manager')
   @Put('manager/clinic/hero-text')
   updateText(@CurrentUser() actor: AuthUser, @Body() body: HeroTextDto) {
     return this.hero.updateText(actor, body);
   }
 
-  @Roles('manager')
+  @Roles('super_admin', 'manager')
   @Delete('manager/clinic/hero')
   remove(@CurrentUser() actor: AuthUser) {
     return this.hero.remove(actor);

@@ -45,9 +45,9 @@ export const MENU: readonly MenuItem[] = [
   { key: 'specialties', href: '/specialties', roles: ['super_admin', 'manager'], live: true },
   { key: 'patientTypes', href: '/patient-types', roles: ['super_admin', 'manager'], live: true },
   // Card 1: one clinic picture for the patient home hero. The manager uploads it.
-  { key: 'heroPicture', href: '/hero-picture', roles: ['manager'], live: true },
+  { key: 'heroPicture', href: '/hero-picture', roles: ['super_admin', 'manager'], live: true },
   // Hero text and colour (D-356, D-357): the manager edits the large text at the top of the patient home.
-  { key: 'heroText', href: '/hero-text', roles: ['manager'], live: true },
+  { key: 'heroText', href: '/hero-text', roles: ['super_admin', 'manager'], live: true },
   // Hidden in 1.1: the whole Reports page, including visit statistics and the offers report (D-293).
   { key: 'reports', href: '/reports', roles: ['super_admin', 'manager'], live: true, hiddenIn11: true },
   // Card 14.6: money out totals per type, with each money out listed for one type.
