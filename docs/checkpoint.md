@@ -1063,7 +1063,7 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 
 - Ziad's answers on 20 Dec, with no decision number yet: the demo is non-commercial; only test patients until the Egypt legal check (PDPL 151/2020); waiting about a minute after a quiet period is fine; no domain; production Supabase in Frankfurt; every merge to `1.1` goes live; Ziad runs the migrations by hand.
 - Production Supabase project created in Frankfurt on the Free plan. Whether the migrations and the seed have run on it is not confirmed.
-- Backend host: not confirmed. Render asked for a card even on its free plan, and Railway was offered as a no-card option.
+- Backend host: Railway (see the 21 Dec section above). Render asked for a card even on its free plan, so it was not used.
 - Patient site on Vercel is live from branch `1.1` (commit 6626769). The Book buttons do not show yet: a doctor card shows Book only after that doctor sets a visit price and a slot length on the Profile page. Staff cannot set these.
 - The contact footer and the floating buttons did not show on production after `NEXT_PUBLIC_CLINIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CLINIC_FACEBOOK_URL` and `NEXT_PUBLIC_CLINIC_PHONE` were added in Vercel. Next.js bakes these values in at build time, so a new build without the build cache is needed. The result of that build is not confirmed.
 - Vercel environment values are entered without quote marks.
@@ -1118,3 +1118,12 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 ## 24 Dec 2026, manager total covers all bookings
 
 - The Patient bookings tab now also counts lab bookings and general offer bookings, and shows a total of every booking on the system (ziad, 24 Dec). Decision D-344.
+
+## 26 Dec 2026, deployment check (Trello cards 137 to 144)
+
+- Patient site (Vercel) builds from `1.1` to Production. Production branch is set to `1.1` in Environments, Production, Branch Tracking (set by Ziad, 20 Dec). GitHub shows the `1.1` commit 6626769 deployed to Production, which includes PR 215 (doctor pages back, contact options always open, D-325) and PR 216 (booking windows, D-326 to D-328).
+- Staff dashboard is live at `clinic-reservation-staff.vercel.app`. Both frontends call the backend through `/api` on their own domain (PR 212).
+- Book buttons on production: a doctor card shows Book only after that doctor sets a visit price and a slot length on the Profile page. Doctors can open Profile again after PR 215. Staff and managers cannot set them. This is a data setting, not a code fault. Not yet confirmed on production; the check needs the production database, which was not visible here.
+- Contact buttons: PR 215 made them always open. PR 219 (icon only) and PR 220 (WhatsApp and Facebook brand icons) are merged into `1.1` and replace that look.
+- Not yet confirmed: Railway placeholder values `PATIENT_APP_URL` and `DASHBOARD_APP_URL` (should be `https://clinic-reservation-flax.vercel.app` and `https://clinic-reservation-staff.vercel.app`); deletion of the extra Railway services and the old Render service; the manual backup routine (Supabase Free has no backups); the Supabase Security Advisor check.
+- Open for Ziad: set the doctor's price and slot length on production (doc1 first); confirm the Railway placeholder values; delete the extra Railway services and the Render service.
