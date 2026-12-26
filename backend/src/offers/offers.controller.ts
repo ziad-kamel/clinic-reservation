@@ -35,9 +35,9 @@ const IMAGE_BODY = {
   },
 };
 
-/** The marketer's offers (card 6.1). Marketer role only (D-186). */
+/** The marketer's offers (card 6.1). Marketer and super admin (D-186, D-365). */
 @ApiTags('marketer-offers')
-@Roles('marketer')
+@Roles('marketer', 'super_admin')
 @Controller('marketer/offers')
 export class OffersController {
   constructor(private readonly offers: OffersService) {}
