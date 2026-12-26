@@ -10,6 +10,7 @@ import { HIDE_1_1_FEATURES } from '@/lib/version';
 // Header links: a signed-in patient sees their pages and can sign out; a visitor sees Sign in (card 2.6 fix).
 export function SiteNav() {
   const t = useTranslations('nav');
+  const tLanding = useTranslations('landing');
   const router = useRouter();
   const session = usePatientSession();
 
@@ -36,6 +37,8 @@ export function SiteNav() {
       </Link>
       {session.status === 'patient' && (
         <>
+          {/* The greeting moved here from the home hero (ziad, 26 Dec). */}
+          <span className="font-medium text-primary">{tLanding('welcomeBack', { name: session.name })}</span>
           <span className="flex items-center gap-2 border-s ps-4" aria-label={t('accountLabel')}>
             <span className="font-medium">{session.name}</span>
             <span className="text-muted-foreground">{t('patientType')}</span>

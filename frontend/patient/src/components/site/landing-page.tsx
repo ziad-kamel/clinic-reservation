@@ -6,7 +6,6 @@ import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
 import { SectionHeading } from './section-heading';
-import { usePatientSession } from './use-patient-session';
 
 type HeroPicture = { url: string | null };
 // The manager's hero text and colour (D-356, D-357). A null language means the built-in text for it.
@@ -29,7 +28,6 @@ function HeadlineText({ text, accentClass }: { text: string; accentClass: string
 export function LandingPage() {
   const t = useTranslations('landing');
   const locale = useLocale();
-  const session = usePatientSession();
   // The clinic's picture (card 1). Null when none is uploaded: the hero keeps its gradient.
   const [picture, setPicture] = useState<string | null>(null);
   // Text colour for the picture hero: white on a dark picture, navy on a light one (read from the picture's lower part).
@@ -94,11 +92,6 @@ export function LandingPage() {
       <p className="text-2xl font-semibold leading-snug sm:text-4xl" style={heroText?.color ? { color: heroText.color } : undefined}>
         <HeadlineText text={savedText ?? builtInText} accentClass={accentClass} />
       </p>
-      {session.status === 'patient' && (
-        <p className={`mt-3 text-base sm:text-lg ${textTone === 'dark' ? 'text-primary' : 'text-bright-teal'}`}>
-          {t('welcomeBack', { name: session.name })}
-        </p>
-      )}
     </div>
   );
 
