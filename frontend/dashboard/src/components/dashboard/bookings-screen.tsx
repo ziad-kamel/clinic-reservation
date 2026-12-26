@@ -17,6 +17,9 @@ import { HIDE_1_1_FEATURES } from '@/lib/version';
 // Shape returned by GET /staff/appointments. The complaint is never sent to the desk (FR-S5).
 type DeskItem = {
   id: string;
+  /** 'guest_offer': a guest's doctor offer request (D-355), confirmed here by the desk, not a visit yet. */
+  source: 'appointment' | 'guest_offer';
+  guestConfirmed?: boolean;
   startsAt: string;
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -25,7 +28,7 @@ type DeskItem = {
   finalPrice: number;
   breakdown: PriceBreakdown;
   doctor: { id: string; name: string };
-  patient: { id: string; name: string; phone: string };
+  patient: { id: string | null; name: string; phone: string };
   paid: boolean;
   actions: { confirm: boolean; cancel: boolean; noShow: boolean; pay: boolean };
 };
@@ -119,7 +122,9 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     setActionError(null);
     setBusy(item.id);
     try {
-      await apiFetch(`/staff/appointments/${item.id}/${action}`, { method: 'POST' });
+      // A guest's doctor offer request has its own confirm route (D-355). Other actions do not apply to it.
+      const path = item.source === 'guest_offer' ? `/staff/doctor-offer-bookings/${item.id}` : `/staff/appointments/${item.id}`;
+      await apiFetch(`${path}/${action}`, { method: 'POST' });
       await load();
     } catch (err) {
       setActionError(explain(err));
@@ -170,7 +175,17 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
 
   // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
   function canMove(item: DeskItem) {
-    return (item.status === 'pending' || item.status === 'confirmed') && new Date(item.startsAt) > new Date();
+    return (
+      item.source === 'appointment' &&
+      (item.status === 'pending' || item.status === 'confirmed') &&
+      new Date(item.startsAt) > new Date()
+    );
+  }
+
+  // A guest's doctor offer request shows its own status, not the visit status (D-355).
+  function statusText(item: DeskItem) {
+    if (item.source === 'guest_offer') return item.guestConfirmed ? t('guest.confirmed') : t('guest.label');
+    return statusLabel(item.status);
   }
 
   function statusLabel(status: DeskItem['status']) {
@@ -351,8 +366,13 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                     {timeFormat(day.timeZone).format(new Date(item.startsAt))}
                   </TableCell>
                   <TableCell>
-                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
-                      {statusLabel(item.status)}
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                        item.source === 'guest_offer' ? 'bg-sky-100 text-sky-900' : STATUS_STYLE[item.status],
+                      )}
+                    >
+                      {statusText(item)}
                     </span>
                   </TableCell>
                   <TableCell>{renderActions(item)}</TableCell>

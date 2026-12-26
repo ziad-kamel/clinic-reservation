@@ -586,6 +586,10 @@
       "time": "Time",
       "status": "Status",
       "actions": "Actions"
+    },
+    "guest": {
+      "label": "Guest offer",
+      "confirmed": "Guest offer, confirmed by the desk"
     }
   },
   "patients": {
@@ -1469,8 +1473,7 @@
     "signedIn": "Signed-in patient",
     "guest": "Guest",
     "errors": {
-      "load": "Could not load the bookings.",
-      "confirm": "Could not confirm. Please try again."
+      "load": "Could not load the bookings."
     },
     "filters": {
       "search": "Search",
@@ -1491,12 +1494,7 @@
     "genders": {
       "male": "Male",
       "female": "Female"
-    },
-    "doctorTitle": "Doctor: {doctor}",
-    "windowRange": "{from} to {to}",
-    "confirm": "Confirm",
-    "confirming": "Confirming…",
-    "confirmed": "Confirmed by the desk"
+    }
   },
   "patientBookings": {
     "title": "Patient bookings",

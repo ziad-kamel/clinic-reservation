@@ -176,6 +176,8 @@ export class OfferBookingsService {
         clinicId,
         // Lab offer bookings are on the lab page, not here (D-353). This page is for general offers (D-333).
         labTests: { none: {} },
+        // Doctor offer requests are on the staff doctor bookings table, not here (D-355).
+        doctorId: null,
         createdAt: {
           gte: zonedTimeToUtc(date, 0, timeZone),
           lt: zonedTimeToUtc(nextDateString(date), 0, timeZone),
@@ -192,10 +194,6 @@ export class OfferBookingsService {
         offerTitleEn: true,
         priceSnapshot: true,
         gender: true,
-        confirmedAt: true,
-        windowStartsAt: true,
-        windowEndsAt: true,
-        doctor: { select: { user: { select: { fullName: true } } } },
         labTests: { select: { nameAr: true, nameEn: true, normalPrice: true, finalPrice: true } },
         // The description is the offer's current one, read from the offer it was booked on.
         offer: { select: { descriptionAr: true, descriptionEn: true } },
@@ -215,11 +213,6 @@ export class OfferBookingsService {
         offerDescriptionEn: row.offer.descriptionEn,
         price: Number(row.priceSnapshot.toString()),
         gender: row.gender,
-        // A doctor offer booking (D-355): the doctor, the working window, and whether the desk has confirmed it.
-        doctorName: row.doctor?.user.fullName ?? null,
-        windowStartsAt: row.windowStartsAt?.toISOString() ?? null,
-        windowEndsAt: row.windowEndsAt?.toISOString() ?? null,
-        confirmed: row.confirmedAt !== null,
         labTests: row.labTests.map((test) => ({
           nameAr: test.nameAr,
           nameEn: test.nameEn,

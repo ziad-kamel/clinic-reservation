@@ -586,6 +586,10 @@
       "time": "الوقت",
       "status": "الحالة",
       "actions": "إجراءات"
+    },
+    "guest": {
+      "label": "حجز زائر من عرض",
+      "confirmed": "حجز زائر من عرض، أكده الاستقبال"
     }
   },
   "patients": {
@@ -1469,8 +1473,7 @@
     "signedIn": "مريض مسجّل الدخول",
     "guest": "زائر",
     "errors": {
-      "load": "تعذر تحميل الحجوزات.",
-      "confirm": "تعذر التأكيد. حاول مرة أخرى."
+      "load": "تعذر تحميل الحجوزات."
     },
     "filters": {
       "search": "بحث",
@@ -1491,12 +1494,7 @@
     "genders": {
       "male": "ذكر",
       "female": "أنثى"
-    },
-    "doctorTitle": "الطبيب: {doctor}",
-    "windowRange": "من {from} إلى {to}",
-    "confirm": "تأكيد",
-    "confirming": "جارٍ التأكيد…",
-    "confirmed": "أكده الاستقبال"
+    }
   },
   "patientBookings": {
     "title": "حجوزات المرضى",
