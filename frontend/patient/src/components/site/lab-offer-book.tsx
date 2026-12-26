@@ -10,8 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { apiFetch, ApiError } from '@/lib/api';
-import { Link } from '@/i18n/navigation';
+import { apiFetch, ApiError, CLINIC_ID } from '@/lib/api';
 import { usePatientSession } from './use-patient-session';
 import { LabTestRowsSkeleton } from './loading-shapes';
 
@@ -36,9 +35,17 @@ type Quote = { lines: Line[]; total: number };
 type Booked = { id: string; finalPrice: number };
 type Gender = 'male' | 'female';
 
-/** The offer's tests on the card: the old price struck through, and the price after the offer under it. */
-export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
+/**
+ * The offer's tests on the card: the old price struck through, and the price after the offer under it.
+ * A price-per-test offer (bundle) also says what the total is made of (D-347, D-348).
+ */
+export function LabOfferTestPrices({ tests, bundle = false }: { tests: LabOfferTest[]; bundle?: boolean }) {
   const locale = useLocale();
+  const t = useTranslations('labBooking');
+  const plain = useMemo(
+    () => new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 2 }),
+    [locale],
+  );
   const money = useMemo(
     () =>
       new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
@@ -47,20 +54,35 @@ export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
       }),
     [locale],
   );
+  const total = Math.round(tests.reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100;
   return (
-    <ul className="flex flex-col gap-1 text-sm">
-      {tests.map((test) => (
-        <li key={test.id} className="flex items-baseline justify-between gap-3">
-          <span className="truncate">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
-          <span className="flex shrink-0 items-baseline gap-2">
-            <span className="text-xs text-muted-foreground line-through">
-              {money.format(test.price)}
+    <>
+      <ul className="flex flex-col gap-1 text-sm">
+        {tests.map((test) => (
+          <li key={test.id} className="flex items-baseline justify-between gap-3">
+            <span className="truncate">{locale === 'ar' ? test.nameAr : test.nameEn}</span>
+            <span className="flex shrink-0 items-baseline gap-2">
+              {!bundle && (
+                <span className="text-xs text-muted-foreground line-through">
+                  {money.format(test.price)}
+                </span>
+              )}
+              <span className="font-medium text-navy">{money.format(test.finalPrice)}</span>
             </span>
-            <span className="font-medium text-navy">{money.format(test.finalPrice)}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      {bundle && (
+        <p className="text-sm font-medium text-navy">
+          {t('bundleLine', {
+            total: money.format(total),
+            parts: tests
+              .map((test) => `${locale === 'ar' ? test.nameAr : test.nameEn} ${plain.format(test.finalPrice)}`)
+              .join(', '),
+          })}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -69,9 +91,11 @@ export function LabOfferTestPrices({ tests }: { tests: LabOfferTest[] }) {
  * the price for this patient, and the gender. Confirming books those tests, and no other lab test is bookable online.
  */
 export function LabOfferBook({
+  offerId,
   offerTitle,
   tests,
 }: {
+  offerId: string;
   offerTitle: string;
   tests: LabOfferTest[];
 }) {
@@ -86,7 +110,11 @@ export function LabOfferBook({
   const [booked, setBooked] = useState<Booked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // A guest types a name and phone, like the general offer popup (D-353). A signed-in patient uses the account.
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
   const ids = useMemo(() => tests.map((test) => test.id), [tests]);
+  const cardTotal = Math.round(tests.reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100;
 
   const money = useMemo(
     () =>
@@ -132,6 +160,26 @@ export function LabOfferBook({
     setOpen(true);
   };
 
+  const bookAsGuest = async () => {
+    if (!gender) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await apiFetch<Booked>(`/offers/${offerId}/lab-book`, {
+        method: 'POST',
+        body: { clinicId: CLINIC_ID, fullName: guestName.trim(), phone: guestPhone.trim(), gender },
+      });
+      setBooked(result);
+      setGender(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 400) setError(to('booking.errors.invalid'));
+      else if (err instanceof ApiError && err.status === 409) setError(to('booking.errors.unavailable'));
+      else setError(to('booking.errors.save'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const book = async () => {
     if (!gender) return;
     setBusy(true);
@@ -153,6 +201,27 @@ export function LabOfferBook({
     }
   };
 
+  const genderField = (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="font-medium">{t('genderTitle')}</legend>
+      <div className="flex gap-4">
+        {(['male', 'female'] as const).map((g) => (
+          <label key={g} className="flex items-center gap-2">
+            <input
+              type="radio"
+              name={`lab-offer-gender-${ids.join('-')}`}
+              value={g}
+              checked={gender === g}
+              onChange={() => setGender(g)}
+            />
+            {t(`genders.${g}`)}
+          </label>
+        ))}
+      </div>
+      {!gender && <p className="text-xs text-muted-foreground">{t('genderRequired')}</p>}
+    </fieldset>
+  );
+
   return (
     <>
       <Button size="sm" onClick={openPopup}>
@@ -169,12 +238,63 @@ export function LabOfferBook({
           <div className="flex flex-col gap-5">
             {session.status === 'loading' && <LabTestRowsSkeleton label={t('loading')} count={2} />}
 
-            {session.status === 'guest' && (
-              <p className="text-sm">
-                <Link href="/login" className="underline">
-                  {t('signIn')}
-                </Link>
-              </p>
+            {session.status === 'guest' && !booked && (
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void bookAsGuest();
+                }}
+              >
+                <ul className="flex flex-col gap-1 text-sm">
+                  {tests.map((test) => (
+                    <li key={test.id} className="flex justify-between gap-3">
+                      <span>{name(test)}</span>
+                      <span>
+                        <span className="me-2 text-muted-foreground line-through">{money.format(test.price)}</span>
+                        {money.format(test.finalPrice)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex justify-between rounded-xl bg-muted/60 px-4 py-3 font-semibold text-navy">
+                  <span>{t('total')}</span>
+                  <span>{money.format(cardTotal)}</span>
+                </div>
+                <label className="flex flex-col gap-1 text-sm">
+                  {to('booking.name')}
+                  <input
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-sm">
+                  {to('booking.phone')}
+                  <input
+                    required
+                    dir="ltr"
+                    inputMode="tel"
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                  />
+                </label>
+                {genderField}
+                {error && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
+                <div>
+                  <Button type="submit" disabled={busy || !gender}>
+                    {busy ? to('booking.saving') : to('booking.confirm')}
+                  </Button>
+                </div>
+              </form>
             )}
 
             {session.status === 'patient' && (
@@ -206,24 +326,7 @@ export function LabOfferBook({
                   </div>
                 )}
 
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="font-medium">{t('genderTitle')}</legend>
-                  <div className="flex gap-4">
-                    {(['male', 'female'] as const).map((g) => (
-                      <label key={g} className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name={`lab-offer-gender-${ids.join('-')}`}
-                          value={g}
-                          checked={gender === g}
-                          onChange={() => setGender(g)}
-                        />
-                        {t(`genders.${g}`)}
-                      </label>
-                    ))}
-                  </div>
-                  {!gender && <p className="text-xs text-muted-foreground">{t('genderRequired')}</p>}
-                </fieldset>
+                {genderField}
 
                 <div>
                   <Button onClick={book} disabled={busy || !gender || !quote}>

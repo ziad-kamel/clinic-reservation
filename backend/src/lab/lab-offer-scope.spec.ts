@@ -15,14 +15,14 @@ const offer = (id: string, discountPercent: number, extra: Partial<LabOffer> = {
 
 describe('offerForTest (card 12.13)', () => {
   it('covers every lab test when the offer covers all of them', () => {
-    expect(offerForTest([offer('all', 20, { allLabTests: true })], T1)?.id).toBe('all');
-    expect(offerForTest([offer('legacy', 20)], T2)?.id).toBe('legacy');
+    expect(offerForTest([offer('all', 20, { allLabTests: true })], { id: T1, price: 100 })?.id).toBe('all');
+    expect(offerForTest([offer('legacy', 20)], { id: T2, price: 100 })?.id).toBe('legacy');
   });
 
   it('covers only the tests an offer names', () => {
     const offers = [offer('only-t1', 30, { allLabTests: false, labTestIds: [T1] })];
-    expect(offerForTest(offers, T1)?.id).toBe('only-t1');
-    expect(offerForTest(offers, T2)).toBeNull();
+    expect(offerForTest(offers, { id: T1, price: 100 })?.id).toBe('only-t1');
+    expect(offerForTest(offers, { id: T2, price: 100 })).toBeNull();
   });
 
   it('picks the biggest offer that covers the test', () => {
@@ -31,8 +31,8 @@ describe('offerForTest (card 12.13)', () => {
       offer('t2-40', 40, { allLabTests: false, labTestIds: [T2] }),
       offer('t1-25', 25, { allLabTests: false, labTestIds: [T1] }),
     ];
-    expect(offerForTest(offers, T1)?.id).toBe('t1-25');
-    expect(offerForTest(offers, T2)?.id).toBe('t2-40');
+    expect(offerForTest(offers, { id: T1, price: 100 })?.id).toBe('t1-25');
+    expect(offerForTest(offers, { id: T2, price: 100 })?.id).toBe('t2-40');
   });
 });
 

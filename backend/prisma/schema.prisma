@@ -57,6 +57,7 @@ model Clinic {
   offers                 Offer[]
   offerTypes             OfferType[]
   offerBookings          OfferBooking[]
+  offerBookingLabTests   OfferBookingLabTest[]
   payments               Payment[]
   labTests               LabTest[]
   labChronicDiseases     LabChronicDisease[]
@@ -210,6 +211,7 @@ model Doctor {
   appointments  Appointment[]
   prescriptions Prescription[]
   ratings       Rating[]
+  offerBookings OfferBooking[]
 
   @@index([clinicId])
   @@map("doctors")
@@ -454,6 +456,10 @@ model Offer {
   offerTypeId     String?   @map("offer_type_id") @db.Uuid
   /// Lab offers only: true covers every lab test, false covers the tests listed in offer_lab_tests (card 12.13).
   allLabTests     Boolean   @default(true) @map("all_lab_tests")
+  /// Lab offers only: 'percent' (percent off each test) or 'price' (a typed price per test, a bundle; 25 Dec, D-347).
+  labPricing      String    @default("percent") @map("lab_pricing")
+  /// True: guests see the offer but cannot book it; they see a Log in to book button instead (26 Dec, ziad). Default off.
+  loggedInOnly    Boolean   @default(false) @map("logged_in_only")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
   endsAt          DateTime  @map("ends_at") @db.Timestamptz(3)
   removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)
@@ -470,6 +476,26 @@ model Offer {
 
   @@index([clinicId, startsAt])
   @@map("offers")
+}
+
+/// One lab test in a guest's booking of a lab offer (D-353): the name, the normal price and the price after the offer.
+model OfferBookingLabTest {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicId       String   @map("clinic_id") @db.Uuid
+  offerBookingId String   @map("offer_booking_id") @db.Uuid
+  labTestId      String   @map("lab_test_id") @db.Uuid
+  nameAr         String   @map("name_ar")
+  nameEn         String   @map("name_en")
+  normalPrice    Decimal  @map("normal_price") @db.Decimal(10, 2)
+  finalPrice     Decimal  @map("final_price") @db.Decimal(10, 2)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic  Clinic       @relation(fields: [clinicId], references: [id])
+  booking OfferBooking @relation(fields: [offerBookingId], references: [id], onDelete: Cascade)
+  labTest LabTest      @relation(fields: [labTestId], references: [id])
+
+  @@index([offerBookingId])
+  @@map("offer_booking_lab_tests")
 }
 
 /// A kind of offer the marketer runs (card 3). A type has one specialization, or none for a general type (medicine,
@@ -540,6 +566,7 @@ model LabTest {
   clinic       Clinic           @relation(fields: [clinicId], references: [id])
   bookingItems LabBookingItem[]
   offerLabTests OfferLabTest[]
+  offerBookingLabTests OfferBookingLabTest[]
 
   @@index([clinicId, active])
   @@map("lab_tests")
@@ -712,6 +739,8 @@ model OfferLabTest {
   clinicId  String   @map("clinic_id") @db.Uuid
   offerId   String   @map("offer_id") @db.Uuid
   labTestId String   @map("lab_test_id") @db.Uuid
+  /// The typed price of this test in a price-per-test lab offer (D-347). Empty for percent offers.
+  price     Decimal? @db.Decimal(10, 2)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
@@ -732,6 +761,15 @@ model OfferBooking {
   patientId     String?  @map("patient_id") @db.Uuid
   fullName      String   @map("full_name")
   phone         String
+  /// Lab offer bookings only: the gender the tests are read against (male or female). Empty for general offers.
+  gender        String?
+  /// Lab offer bookings only: when the front desk confirmed the guest booking (D-354). Empty until then.
+  confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  confirmedByUserId String? @map("confirmed_by_user_id") @db.Uuid
+  /// Doctor offer bookings only (D-355): the doctor the guest chose and the working window they picked.
+  doctorId       String?   @map("doctor_id") @db.Uuid
+  windowStartsAt DateTime? @map("window_starts_at") @db.Timestamptz(3)
+  windowEndsAt   DateTime? @map("window_ends_at") @db.Timestamptz(3)
   /// The offer's title and price when it was booked, so the record stays right if the offer changes.
   offerTitleAr  String   @map("offer_title_ar")
   offerTitleEn  String   @map("offer_title_en")
@@ -741,6 +779,9 @@ model OfferBooking {
   clinic  Clinic   @relation(fields: [clinicId], references: [id])
   offer   Offer    @relation(fields: [offerId], references: [id])
   patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  /// The tests of a lab offer booked by a guest (D-353). Empty for general offers.
+  labTests OfferBookingLabTest[]
+  doctor   Doctor?  @relation(fields: [doctorId], references: [id], onDelete: SetNull)
 
   @@index([clinicId, createdAt])
   @@map("offer_bookings")

@@ -190,7 +190,9 @@
       },
       "status": {
         "waiting": "Waiting for confirmation",
-        "confirmed": "Confirmed"
+        "confirmed": "Confirmed",
+        "guest": "Guest offer",
+        "guestConfirmed": "Guest offer, confirmed by the desk"
       },
       "confirm": "Confirm",
       "previous": "Previous",
@@ -272,7 +274,11 @@
     "manageTests": "Manage tests",
     "pastReports": "Past reports",
     "labToLabSheet": "Lab-to-lab sheet",
-    "chronicDiseases": "Chronic diseases"
+    "chronicDiseases": "Chronic diseases",
+    "guestOffers": {
+      "title": "Guest offer bookings",
+      "hint": "Booked by guests from a lab offer card. They are not lab bookings yet, so there is no payment or result here. The front desk books the tests in the lab system."
+    }
   },
   "login": {
     "title": "Staff sign in",
@@ -580,6 +586,10 @@
       "time": "Time",
       "status": "Status",
       "actions": "Actions"
+    },
+    "guest": {
+      "label": "Guest offer",
+      "confirmed": "Guest offer, confirmed by the desk"
     }
   },
   "patients": {
@@ -790,6 +800,8 @@
       "imageReplace": "Replace the image (optional)",
       "amountOff": "Offer price"
     },
+    "loggedInOnly": "Logged-in users only",
+    "loggedInOnlyHint": "Guests see this offer, but cannot book it. They see a Log in to book button instead.",
     "offerTypeHint": "The types come from the Offer types page.",
     "choose": "Choose what the offer is for",
     "legacy": "(made before offer types)",
@@ -839,6 +851,15 @@
       "all": "All lab tests",
       "none": "No main lab tests yet. Lab staff add them on the lab tests page first.",
       "hint": "Pick the tests this offer covers, or choose all lab tests."
+    },
+    "labPricing": {
+      "title": "How the lab offer is priced",
+      "percent": "Percent off each test",
+      "price": "Price per test (one bundle)",
+      "priceHint": "Each picked test gets its own price for this offer. A patient books all of them together. The patient-type discount does not add to these prices.",
+      "total": "Total of the prices",
+      "listShown": "Bundle of {count} tests",
+      "needTests": "Pick the tests and type a price for each."
     },
     "amountShown": "Price {amount}"
   },
@@ -1470,6 +1491,11 @@
       "next": "Next",
       "of": "Page {current} of {total}",
       "showing": "Showing {from} to {to} of {total}"
+    },
+    "labTestsTitle": "Lab tests",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
     }
   },
   "patientBookings": {

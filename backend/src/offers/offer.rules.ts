@@ -80,7 +80,40 @@ export interface OfferInput {
   targetType: OfferTargetType;
   /** Lab offers: every lab test, or only the tests in labTestIds (card 12.13). */
   allLabTests?: boolean;
+  /** True: only signed-in patients can book the offer (26 Dec). Guests see it with a Log in to book button. */
+  loggedInOnly?: boolean;
   labTestIds?: string[];
+  /** Lab offers: a percent off each test, or a typed price per test (D-347). Missing means percent. */
+  labPricing?: LabPricing;
+  /** Lab offers with a typed price per test: the price of each test in the bundle (D-347). */
+  labTestPrices?: LabTestPrice[];
+}
+
+/** How a lab offer prices its tests (D-347): a percent off each test, or a typed price per test as one bundle. */
+export const LAB_PRICINGS = ['percent', 'price'] as const;
+export type LabPricing = (typeof LAB_PRICINGS)[number];
+
+export interface LabTestPrice {
+  labTestId: string;
+  price: number;
+}
+
+export function isLabPricing(value: unknown): value is LabPricing {
+  return typeof value === 'string' && (LAB_PRICINGS as readonly string[]).includes(value);
+}
+
+/** The typed prices of a price-per-test lab offer. Ids must be unique; each price is checked like a general price. */
+export const LAB_PRICE_NEEDS_TESTS = 'Choose the lab tests in this offer and type a price for each.';
+export const LAB_PRICE_INVALID = `Each lab test price must be more than 0 and at most ${OFFER_PRICE_MAX}, with at most 2 decimals.`;
+export const LAB_PRICE_DUPLICATE = 'Each lab test can be picked once in the offer.';
+
+/** Checks the typed prices of a price-per-test lab offer (D-347). Returns the reason when one is not right. */
+export function checkLabTestPrices(prices: readonly LabTestPrice[] | undefined): string | null {
+  if (!prices || prices.length === 0) return LAB_PRICE_NEEDS_TESTS;
+  const ids = new Set(prices.map((item) => item.labTestId));
+  if (ids.size !== prices.length) return LAB_PRICE_DUPLICATE;
+  if (!prices.every((item) => isPrice(item.price))) return LAB_PRICE_INVALID;
+  return null;
 }
 
 export const LAB_OFFER_NEEDS_TESTS =
@@ -136,6 +169,9 @@ export function checkOfferInput(input: OfferInput, now: Date): OfferCheck {
         reason: `The price must be more than 0 and at most ${OFFER_PRICE_MAX}, with at most 2 decimals.`,
       };
     }
+  } else if (input.targetType === 'lab_test' && input.labPricing === 'price') {
+    const reason = checkLabTestPrices(input.labTestPrices);
+    if (reason) return { ok: false, reason };
   } else if (input.amountOff) {
     if (!isPrice(input.discountAmount)) {
       return {

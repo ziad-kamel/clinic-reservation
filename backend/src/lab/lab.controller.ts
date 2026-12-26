@@ -40,6 +40,7 @@ import { LabService } from './lab.service';
 import { LabDayService } from './lab-day.service';
 import { LabDayQueryDto } from './dto/lab-day.dto';
 import { LabTestsService } from './lab-tests.service';
+import { offerPriceFor } from './lab.rules';
 import { LabTestDto, SetMainLabTestDto } from './dto/lab-test.dto';
 
 /** Headers for a printable PDF: shown inline, never cached. */
@@ -68,6 +69,12 @@ export class StaffLabController {
   @Get('lab-bookings')
   dayBookings(@CurrentUser() actor: AuthUser, @Query() query: LabDayQueryDto) {
     return this.labDay.dayBookings(actor.clinicId, query.date);
+  }
+
+  /** The front desk confirms a guest's lab offer booking (D-354). */
+  @Post('guest-offer-bookings/:id/confirm')
+  confirmGuestBooking(@CurrentUser() actor: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.labDay.confirmGuest(actor, id);
   }
 
   /** Confirms an online-booked lab booking at the front desk (card F, D-313). */
@@ -140,14 +147,14 @@ export class MainLabTestsController {
     const offers = await this.lab.offerForEachTest(
       actor.clinicId,
       new Date(),
-      tests.map((test) => test.id),
+      tests.map((test) => ({ id: test.id, price: Number(test.price) })),
     );
     const items = tests.map((test) => {
-      const offer = offers.get(test.id);
-      const offerDiscountPercent = offer ? offer.discountPercent : null;
-      const finalPrice = offer
-        ? Math.round(test.price * (1 - offer.discountPercent / 100) * 100) / 100
-        : test.price;
+      const { finalPrice, offerDiscountPercent } = offerPriceFor(
+        offers.get(test.id) ?? null,
+        test.id,
+        Number(test.price),
+      );
       return { ...test, offerDiscountPercent, finalPrice };
     });
     return { items };
@@ -323,6 +330,12 @@ export class LabStaffController {
   @Get('bookings')
   list(@CurrentUser() actor: AuthUser, @Query() query: LabBookingsQueryDto) {
     return this.lab.listBookings(actor.clinicId, query.page, query.pageSize);
+  }
+
+  /** Lab tests a guest booked from a lab offer card (D-353). Not lab bookings yet: no payment or results. */
+  @Get('guest-offer-bookings')
+  guestOfferBookings(@CurrentUser() actor: AuthUser) {
+    return this.lab.guestOfferBookings(actor.clinicId);
   }
 
   @Get('bookings/:id')

@@ -1063,7 +1063,7 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 
 - Ziad's answers on 20 Dec, with no decision number yet: the demo is non-commercial; only test patients until the Egypt legal check (PDPL 151/2020); waiting about a minute after a quiet period is fine; no domain; production Supabase in Frankfurt; every merge to `1.1` goes live; Ziad runs the migrations by hand.
 - Production Supabase project created in Frankfurt on the Free plan. Whether the migrations and the seed have run on it is not confirmed.
-- Backend host: not confirmed. Render asked for a card even on its free plan, and Railway was offered as a no-card option.
+- Backend host: Railway (see the 21 Dec section above). Render asked for a card even on its free plan, so it was not used.
 - Patient site on Vercel is live from branch `1.1` (commit 6626769). The Book buttons do not show yet: a doctor card shows Book only after that doctor sets a visit price and a slot length on the Profile page. Staff cannot set these.
 - The contact footer and the floating buttons did not show on production after `NEXT_PUBLIC_CLINIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CLINIC_FACEBOOK_URL` and `NEXT_PUBLIC_CLINIC_PHONE` were added in Vercel. Next.js bakes these values in at build time, so a new build without the build cache is needed. The result of that build is not confirmed.
 - Vercel environment values are entered without quote marks.
@@ -1118,3 +1118,43 @@ Card B, "Main lab tests list (lab staff)", on branch `claude/project-thread-01mq
 ## 24 Dec 2026, manager total covers all bookings
 
 - The Patient bookings tab now also counts lab bookings and general offer bookings, and shows a total of every booking on the system (ziad, 24 Dec). Decision D-344.
+
+## 26 Dec 2026, deployment check (Trello cards 137 to 144)
+
+- Patient site (Vercel) builds from `1.1` to Production. Production branch is set to `1.1` in Environments, Production, Branch Tracking (set by Ziad, 20 Dec). GitHub shows the `1.1` commit 6626769 deployed to Production, which includes PR 215 (doctor pages back, contact options always open, D-325) and PR 216 (booking windows, D-326 to D-328).
+- Staff dashboard is live at `clinic-reservation-staff.vercel.app`. Both frontends call the backend through `/api` on their own domain (PR 212).
+- Book buttons on production: a doctor card shows Book only after that doctor sets a visit price and a slot length on the Profile page. Doctors can open Profile again after PR 215. Staff and managers cannot set them. This is a data setting, not a code fault. Not yet confirmed on production; the check needs the production database, which was not visible here.
+- Contact buttons: PR 215 made them always open. PR 219 (icon only) and PR 220 (WhatsApp and Facebook brand icons) are merged into `1.1` and replace that look.
+- Not yet confirmed: Railway placeholder values `PATIENT_APP_URL` and `DASHBOARD_APP_URL` (should be `https://clinic-reservation-flax.vercel.app` and `https://clinic-reservation-staff.vercel.app`); deletion of the extra Railway services and the old Render service; the manual backup routine (Supabase Free has no backups); the Supabase Security Advisor check.
+- Open for Ziad: set the doctor's price and slot length on production (doc1 first); confirm the Railway placeholder values; delete the extra Railway services and the Render service.
+
+## 24 Dec 2026, day summary (cards 1 to 4, PRs 222 to 234)
+
+Cards and PRs, all into `dev-1.1` unless noted:
+- Card 1, PR 224: clinic hero picture on the patient home (merged).
+- Card 2, PR 223: staff front desk and lab booking hidden in 1.1 (merged).
+- PR 222: offer card picture on top in the home carousel (merged).
+- Card 3, PR 225: marketer offer types, general offers, Other bookings page (merged). Trello card 148 complete.
+- PR 226: percent or fixed offer, specialization-only offers, fixed price for the visit (merged). Migration `20261224180000_offer_discount_amount`.
+- PR 228: checkpoint entry for cards 1 to 3 (merged).
+- Card 4, PR 229: manager Patient bookings tab, with day and month filters and doctor and specialization filters (merged). Trello card 149 complete.
+- PR 231: a fixed offer price above the doctor price saves as the visit price, and consultations take no offer. Migration `20261224190000_appointment_offer_price`. Decisions D-342 and D-343 (merged).
+- PR 233: the manager total covers lab bookings and general offer bookings too (merged). Decision D-344.
+- Into `1.1`: PR 230 (the first batch), PR 232 (the offer fix), PR 234 (the manager total). Each merge deploys to production.
+
+Production steps still with ziad:
+- `npm run db:deploy` on the production database for `20261224190000_appointment_offer_price` (and the earlier migrations if not yet run). Then `npm run db:generate -w @clinic/backend`.
+
+Decisions for the open items from card 3 (ziad, 24 Dec): keep the current state. A fixed price above the doctor price is allowed (D-343). The currency display is unchanged (D-345). Card 148's medicine item stays ticked as "toggle exists" (D-346).
+
+Known, not fixed:
+- Reports recompute a fixed-price visit's offer discount from the percent only, so report nets can differ from the amount paid.
+- A fixed price above the doctor price shows a negative "offer discount" in the price breakdown. The stored final price is right.
+
+
+25 Dec 2026: lab offer price per test (branch `claude/lab-offer-price-per-test`, base `dev-1.1`). The marketer's lab offer form has a toggle: a percent off each test, or a typed price per test as one bundle. Typed prices can be above the normal price. The patient card lists each test and the total, with the line "Offer {total}: {test} {price}, ...". Decisions D-347 to D-352 (D-348 bundle, D-349 no stacking with the patient-type discount, D-350 lower price wins on overlap, D-351 front desk keeps single picks, D-352 wording is a draft).
+- Migration `20261225100000_lab_offer_price_per_test` adds `offers.lab_pricing` and `offer_lab_tests.price`. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend` (not run by Claude).
+- Tests: backend 83 suites, 678 tests pass. New spec `backend/src/lab/lab-offer-price.spec.ts`. Frontend type-check and lint clean. Not run in a browser.
+- Known, not fixed: reports recompute a lab test's offer discount from the percent only, so a typed-price line reports its net as the normal price. Same known issue as fixed-price visits. Money is hidden in 1.1 (D-275, D-276).
+- 26 Dec 2026, same PR: a guest can book a lab offer from the offer card with name, phone and gender (D-353). The booking shows on the staff Other bookings page with its tests. It is not a lab booking yet. Migration `20261226100000_guest_lab_offer_booking` (gender on offer bookings, table `offer_booking_lab_tests`). Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.
+- 26 Dec 2026, guest doctor offer booking (D-355): a guest books a doctor offer from the offer card with name, phone, gender, doctor, day and window. Saved as a guest request for staff to confirm on Other bookings. Migration `20261226120000_guest_doctor_offer_booking`. Ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend`.

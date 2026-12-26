@@ -14,11 +14,13 @@ type DayItem = {
   patientName: string;
   patientPhone: string;
   tests: { nameAr: string; nameEn: string }[];
-  status: 'waiting' | 'confirmed';
+  status: 'waiting' | 'confirmed' | 'guest';
   confirmable: boolean;
+  /** A guest booking the front desk has confirmed (D-354). It keeps the guest status. */
+  guestConfirmed: boolean;
 };
 type DayResponse = { date: string; items: DayItem[] };
-type StatusFilter = 'all' | 'waiting' | 'confirmed';
+type StatusFilter = 'all' | 'waiting' | 'confirmed' | 'guest';
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +28,7 @@ const PAGE_SIZE = 10;
 const STATUS_STYLE: Record<DayItem['status'], string> = {
   waiting: 'bg-amber-100 text-amber-900',
   confirmed: 'bg-emerald-100 text-emerald-900',
+  guest: 'bg-sky-100 text-sky-900',
 };
 
 /** Today's date as the browser sees it, YYYY-MM-DD. */
@@ -78,10 +81,12 @@ export function LabDayBoard() {
   });
   const testName = (test: { nameAr: string; nameEn: string }) => (locale === 'ar' ? test.nameAr : test.nameEn);
 
-  async function confirm(id: string) {
-    setBusy(id);
+  async function confirm(item: DayItem) {
+    setBusy(item.id);
     try {
-      await apiFetch(`/staff/lab-bookings/${id}/confirm`, { method: 'POST' });
+      // A guest booking has its own confirm route (D-354). An online booking keeps its own.
+      const path = item.source === 'guest_offer' ? 'guest-offer-bookings' : 'lab-bookings';
+      await apiFetch(`/staff/${path}/${item.id}/confirm`, { method: 'POST' });
       setReload((n) => n + 1);
     } catch {
       setError(t('confirmFailed'));
@@ -122,6 +127,7 @@ export function LabDayBoard() {
               <option value="all">{t('all')}</option>
               <option value="waiting">{t('status.waiting')}</option>
               <option value="confirmed">{t('status.confirmed')}</option>
+              <option value="guest">{t('status.guest')}</option>
             </select>
           </label>
         </div>
@@ -164,7 +170,7 @@ export function LabDayBoard() {
                     </TableCell>
                     <TableCell>
                       <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
-                        {t(`status.${item.status}`)}
+                        {item.guestConfirmed ? t('status.guestConfirmed') : t(`status.${item.status}`)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -173,7 +179,7 @@ export function LabDayBoard() {
                           size="sm"
                           variant="outline"
                           disabled={busy === item.id}
-                          onClick={() => confirm(item.id)}
+                          onClick={() => confirm(item)}
                         >
                           {t('confirm')}
                         </Button>

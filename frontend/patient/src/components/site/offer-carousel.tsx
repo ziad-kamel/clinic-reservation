@@ -17,6 +17,9 @@ import { isBookableOffer, type OfferTargetType } from './offer-type';
 import { SectionHeading } from './section-heading';
 import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer-book';
 import { GeneralOfferBook } from './general-offer-book';
+import { DoctorOfferBook } from './doctor-offer-book';
+import { usePatientSession } from './use-patient-session';
+import { LoggedInOnlyGate } from './logged-in-only-gate';
 
 type ActiveOffer = {
   id: string;
@@ -33,9 +36,15 @@ type ActiveOffer = {
   price: number | null;
   /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
   bookNow: boolean;
+  /** Only signed-in patients can book: a guest sees a Log in to book button instead (26 Dec, ziad). */
+  loggedInOnly?: boolean;
+  /** Doctor visit offers: the specialization the offer is for, so the popup lists its doctors (D-355). */
+  specialtyId?: string | null;
   endsAt: string;
   /** Lab offers only: the main lab tests this offer applies to (card E). */
   tests?: LabOfferTest[];
+  /** Lab offers only: 'price' is a typed price per test, one bundle (D-347). */
+  labPricing?: 'percent' | 'price';
 };
 
 // The offers sit in at most two boxes (D-310): 4 offers give 2 per box, 3 give 2 and 1, 2 give 1 per box, 1 fills one box.
@@ -61,6 +70,7 @@ type CardProps = {
 // One offer card. Lab offers list their main tests with both prices and a Book button (card E, D-309).
 function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
   const title = locale === 'ar' ? offer.titleAr : offer.titleEn;
+  const session = usePatientSession();
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
       {offer.imageUrl && (
@@ -73,7 +83,11 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 items-center gap-2">
             <span className="shrink-0 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
-              {offer.discountPercent !== null
+              {offer.labPricing === 'price'
+                ? t('priceOnly', {
+                    price: Math.round((offer.tests ?? []).reduce((sum, test) => sum + test.finalPrice, 0) * 100) / 100,
+                  })
+                : offer.discountPercent !== null
                 ? t('percentOff', { percent: offer.discountPercent })
                 : offer.discountAmount !== null
                   ? t('amountOff', { amount: offer.discountAmount })
@@ -93,22 +107,28 @@ function OfferCard({ offer, t, locale, endsFormat }: CardProps) {
         </p>
         {offer.targetType === 'lab_test' && offer.tests && offer.tests.length > 0 && (
           <div className="flex flex-col gap-2">
-            <LabOfferTestPrices tests={offer.tests} />
+            <LabOfferTestPrices tests={offer.tests} bundle={offer.labPricing === 'price'} />
             <div>
-              <LabOfferBook offerTitle={title} tests={offer.tests} />
+              <LoggedInOnlyGate loggedInOnly={!!offer.loggedInOnly}>
+                <LabOfferBook offerId={offer.id} offerTitle={title} tests={offer.tests} />
+              </LoggedInOnlyGate>
             </div>
           </div>
         )}
         {/* Only doctor appointment offers can be booked from the card; lab and medicine offers show their details (D-232). */}
         {isBookableOffer(offer.targetType) && offer.bookNow && (
           <div className="mt-auto">
-            {offer.targetType === 'general' ? (
-              <GeneralOfferBook offerId={offer.id} offerTitle={title} price={offer.price} />
-            ) : (
-              <Button asChild size="sm">
-                <Link href="/doctors">{t('bookNow')}</Link>
-              </Button>
-            )}
+            <LoggedInOnlyGate loggedInOnly={!!offer.loggedInOnly}>
+              {offer.targetType === 'general' ? (
+                <GeneralOfferBook offerId={offer.id} offerTitle={title} price={offer.price} />
+              ) : session.status === 'patient' ? (
+                <Button asChild size="sm">
+                  <Link href="/doctors">{t('bookNow')}</Link>
+                </Button>
+              ) : (
+                <DoctorOfferBook offerId={offer.id} offerTitle={title} specialtyId={offer.specialtyId ?? null} />
+              )}
+            </LoggedInOnlyGate>
           </div>
         )}
       </div>

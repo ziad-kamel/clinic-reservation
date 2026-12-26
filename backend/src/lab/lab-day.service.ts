@@ -34,9 +34,39 @@ export class LabDayService {
         items: { select: { nameAr: true, nameEn: true }, orderBy: { id: 'asc' } },
       },
     });
-    return {
-      date: day,
-      items: rows.map((row) => {
+    // Lab tests a guest booked from a lab offer card (D-353). They are not lab bookings yet, so they show here as
+    // "guest, not booked yet": no confirm, no payment, no results.
+    const guestRows = await this.prisma.offerBooking.findMany({
+      where: {
+        clinicId,
+        labTests: { some: {} },
+        createdAt: {
+          gte: zonedTimeToUtc(day, 0, timeZone),
+          lt: zonedTimeToUtc(nextDateString(day), 0, timeZone),
+        },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        createdAt: true,
+        fullName: true,
+        phone: true,
+        confirmedAt: true,
+        labTests: { select: { nameAr: true, nameEn: true }, orderBy: { nameEn: 'asc' } },
+      },
+    });
+    const guests = guestRows.map((row) => ({
+      id: row.id,
+      createdAt: row.createdAt,
+      source: 'guest_offer',
+      patientName: row.fullName,
+      patientPhone: row.phone,
+      tests: row.labTests.map((test) => ({ nameAr: test.nameAr, nameEn: test.nameEn })),
+      status: 'guest' as const,
+      confirmable: row.confirmedAt === null,
+      guestConfirmed: row.confirmedAt !== null,
+    }));
+    const bookings = rows.map((row) => {
         const waiting = row.source === 'patient' && row.confirmedAt === null;
         return {
           id: row.id,
@@ -45,11 +75,36 @@ export class LabDayService {
           patientName: row.patient.fullName,
           patientPhone: row.patient.phone,
           tests: row.items.map((item) => ({ nameAr: item.nameAr, nameEn: item.nameEn })),
-          status: waiting ? 'waiting' : 'confirmed',
+          status: waiting ? ('waiting' as const) : ('confirmed' as const),
           confirmable: waiting,
+          guestConfirmed: false,
         };
-      }),
-    };
+      });
+    const items = [...bookings, ...guests].sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
+    );
+    return { date: day, items };
+  }
+
+  /**
+   * The front desk confirms a guest's lab offer booking (D-354). It stays a guest booking, with its own mark. Calling it
+   * again changes nothing.
+   */
+  async confirmGuest(actor: AuthUser, id: string, now = new Date()) {
+    const row = await this.prisma.offerBooking.findFirst({
+      where: { id, clinicId: actor.clinicId, labTests: { some: {} } },
+      select: { id: true, confirmedAt: true },
+    });
+    if (!row) {
+      throw new NotFoundException('Guest lab booking not found.');
+    }
+    if (row.confirmedAt === null) {
+      await this.prisma.offerBooking.updateMany({
+        where: { id, clinicId: actor.clinicId, confirmedAt: null },
+        data: { confirmedAt: now, confirmedByUserId: actor.subjectId },
+      });
+    }
+    return { id, confirmed: true };
   }
 
   /** Confirms an online-booked lab booking. Calling it again on a confirmed booking changes nothing. */

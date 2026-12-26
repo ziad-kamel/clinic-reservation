@@ -605,7 +605,7 @@ export function LabBookingForm({ paths, embedded = false }: { paths: LabBookingP
               <li key={line.labTestId} className="flex justify-between gap-3">
                 <span>{name(line)}</span>
                 <span>
-                  {line.offerDiscountPercent !== null || line.typeDiscountPercent > 0 ? (
+                  {line.finalPrice !== line.priceSnapshot || line.typeDiscountPercent > 0 ? (
                     <span className="me-2 text-muted-foreground line-through">
                       {money.format(line.priceSnapshot)}
                     </span>
