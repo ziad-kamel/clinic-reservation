@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { apiFetch, CLINIC_ID } from '@/lib/api';
 import { OfferCarousel } from './offer-carousel';
 import { DoctorBrowse } from './doctor-browse';
@@ -9,20 +9,41 @@ import { SectionHeading } from './section-heading';
 import { usePatientSession } from './use-patient-session';
 
 type HeroPicture = { url: string | null };
+// The manager's hero text and colour (D-356, D-357). A null language means the built-in text for it.
+type HeroText = { ar: string | null; en: string | null; color: string | null };
+
+// The hero text is one value. Words between *stars* show in the accent colour, as the built-in text always did (D-356).
+function HeadlineText({ text, accentClass }: { text: string; accentClass: string }) {
+  return text.split(/\*([^*]+)\*/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span key={index} className={accentClass}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
 
 // Home page for everyone, signed in or not (D-209): a clinic card, the offers, the lab test booking (card 12.2), then the doctor cards with search (D-229).
 export function LandingPage() {
   const t = useTranslations('landing');
+  const locale = useLocale();
   const session = usePatientSession();
   // The clinic's picture (card 1). Null when none is uploaded: the hero keeps its gradient.
   const [picture, setPicture] = useState<string | null>(null);
   // Text colour for the picture hero: white on a dark picture, navy on a light one (read from the picture's lower part).
   const [textTone, setTextTone] = useState<'light' | 'dark'>('light');
+  // The manager's text and colour (D-356, D-357). Null when none is saved: the built-in text and colour stay.
+  const [heroText, setHeroText] = useState<HeroText | null>(null);
 
   useEffect(() => {
     apiFetch<HeroPicture>(`/clinic/hero?clinicId=${CLINIC_ID}`)
       .then((result) => setPicture(result.url))
       .catch(() => setPicture(null));
+    apiFetch<HeroText>(`/clinic/hero-text?clinicId=${CLINIC_ID}`)
+      .then(setHeroText)
+      .catch(() => setHeroText(null));
   }, []);
 
   useEffect(() => {
@@ -63,11 +84,15 @@ export function LandingPage() {
     };
   }, [picture]);
 
+  // The built-in text keeps its two parts: the lead, then the accent words (same look as before the manager could edit it).
+  const builtInText = `${t('phraseLead')} *${t('phraseHighlight')}*`;
+  const savedText = locale === 'ar' ? heroText?.ar : heroText?.en;
+  const accentClass = textTone === 'dark' ? 'text-primary' : 'text-[#40e0d0]';
+
   const text = (
     <div className="relative max-w-2xl">
-      <p className="text-2xl font-semibold leading-snug sm:text-4xl">
-        {t('phraseLead')}{' '}
-        <span className={textTone === 'dark' ? 'text-primary' : 'text-[#40e0d0]'}>{t('phraseHighlight')}</span>
+      <p className="text-2xl font-semibold leading-snug sm:text-4xl" style={heroText?.color ? { color: heroText.color } : undefined}>
+        <HeadlineText text={savedText ?? builtInText} accentClass={accentClass} />
       </p>
       {session.status === 'patient' && (
         <p className={`mt-3 text-base sm:text-lg ${textTone === 'dark' ? 'text-primary' : 'text-bright-teal'}`}>
