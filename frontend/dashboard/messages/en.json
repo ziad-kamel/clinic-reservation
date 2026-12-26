@@ -800,6 +800,8 @@
       "imageReplace": "Replace the image (optional)",
       "amountOff": "Offer price"
     },
+    "loggedInOnly": "Logged-in users only",
+    "loggedInOnlyHint": "Guests see this offer, but cannot book it. They see a Log in to book button instead.",
     "offerTypeHint": "The types come from the Offer types page.",
     "choose": "Choose what the offer is for",
     "legacy": "(made before offer types)",

@@ -115,6 +115,7 @@ const OFFER_SELECT = {
   offerType: { select: { nameAr: true, nameEn: true, bookNow: true, discountMode: true, specialtyId: true } },
   allLabTests: true,
   labPricing: true,
+  loggedInOnly: true,
   labTests: { select: { labTestId: true, price: true } },
   startsAt: true,
   endsAt: true,
@@ -136,6 +137,7 @@ type OfferRow = {
   offerType: { nameAr: string; nameEn: string; bookNow: boolean; discountMode: string; specialtyId: string | null } | null;
   allLabTests: boolean;
   labPricing: string;
+  loggedInOnly: boolean;
   labTests: { labTestId: string; price: { toString(): string } | null }[];
   startsAt: Date;
   endsAt: Date;
@@ -216,6 +218,7 @@ export class OffersService {
         discountAmount: dto.discountAmount,
         price: dto.price,
         bookNow: dto.bookNow,
+        loggedInOnly: dto.loggedInOnly,
         endsAt: dto.endsAt,
       };
       // A doctor offer also names its specialization, so the booking popup lists only that specialization's doctors (D-355).
@@ -280,6 +283,7 @@ export class OffersService {
           offerTypeId: input.offerTypeId,
           allLabTests: scope.allLabTests,
           labPricing: input.targetType === 'lab_test' ? (input.labPricing ?? 'percent') : 'percent',
+          loggedInOnly: input.loggedInOnly === true,
           labTests: {
             create: scope.labTestIds.map((labTestId) => ({
               clinicId: actor.clinicId,
@@ -342,6 +346,7 @@ export class OffersService {
         offerTypeId: input.offerTypeId,
         allLabTests: scope.allLabTests,
         labPricing: input.targetType === 'lab_test' ? (input.labPricing ?? 'percent') : 'percent',
+        loggedInOnly: input.loggedInOnly === true,
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         ...(imagePath ? { imagePath } : {}),
@@ -436,6 +441,7 @@ export class OffersService {
       startsAt: new Date(fields.startsAt),
       endsAt: new Date(fields.endsAt),
       allLabTests: fields.allLabTests !== 'false',
+      loggedInOnly: fields.loggedInOnly === 'true',
       labTestIds: parseIds(fields.labTestIds),
       labPricing: isLabPricing(fields.labPricing) ? fields.labPricing : 'percent',
       labTestPrices: parseLabTestPrices(fields.labTestPrices),
@@ -535,6 +541,7 @@ export class OffersService {
       offerTypeNameEn: row.offerType?.nameEn ?? null,
       discountMode: row.offerType?.discountMode === 'amount' ? 'amount' : 'percent',
       bookNow: offerBookNow(row.targetType, row.offerType),
+      loggedInOnly: row.loggedInOnly,
       allLabTests: row.allLabTests,
       labTestIds: row.labTests.map((link) => link.labTestId),
       labPricing: row.labPricing === 'price' ? 'price' : 'percent',

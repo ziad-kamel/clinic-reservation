@@ -458,6 +458,8 @@ model Offer {
   allLabTests     Boolean   @default(true) @map("all_lab_tests")
   /// Lab offers only: 'percent' (percent off each test) or 'price' (a typed price per test, a bundle; 25 Dec, D-347).
   labPricing      String    @default("percent") @map("lab_pricing")
+  /// True: guests see the offer but cannot book it; they see a Log in to book button instead (26 Dec, ziad). Default off.
+  loggedInOnly    Boolean   @default(false) @map("logged_in_only")
   startsAt        DateTime  @map("starts_at") @db.Timestamptz(3)
   endsAt          DateTime  @map("ends_at") @db.Timestamptz(3)
   removedAt       DateTime? @map("removed_at") @db.Timestamptz(3)
