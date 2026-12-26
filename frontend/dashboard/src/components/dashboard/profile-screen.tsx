@@ -22,8 +22,11 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
 
 // The doctor's own profile: price and slot length (D-41). The specialty is set by an admin.
-export function ProfileScreen() {
+// A super admin passes the doctor's user id to edit another doctor's price and slot (D-366).
+// The photo is the doctor's own, so it is left out for the super admin.
+export function ProfileScreen({ doctorUserId }: { doctorUserId?: string } = {}) {
   const t = useTranslations('profile');
+  const profilePath = doctorUserId ? `/admin/doctors/${doctorUserId}/profile` : '/doctor/profile';
   const locale = useLocale();
   const [profile, setProfile] = useState<DoctorProfile | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export function ProfileScreen() {
 
   useEffect(() => {
     let active = true;
-    apiFetch<DoctorProfile>('/doctor/profile')
+    apiFetch<DoctorProfile>(profilePath)
       .then((data) => {
         if (!active) return;
         setProfile(data);
@@ -54,7 +57,7 @@ export function ProfileScreen() {
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [t, profilePath]);
 
   async function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +65,7 @@ export function ProfileScreen() {
     setSaved(false);
     setBusy(true);
     try {
-      const updated = await apiFetch<DoctorProfile>('/doctor/profile', {
+      const updated = await apiFetch<DoctorProfile>(profilePath, {
         method: 'PUT',
         body: {
           price: Number(price),
@@ -198,37 +201,39 @@ export function ProfileScreen() {
         </div>
       </form>
 
-      <form onSubmit={onUploadPhoto} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
-        <h2 className="text-lg font-semibold text-navy">{t('photoTitle')}</h2>
-        {profile.photoUrl && (
-          <img src={profile.photoUrl} alt="" className="h-24 w-24 rounded-full object-cover" />
-        )}
-        <label className="flex flex-col gap-1 text-sm">
-          {t('photoChoose')}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-            className="text-sm"
-          />
-          <span className="text-xs text-muted-foreground">{t('photoHint')}</span>
-        </label>
-        <div className="flex flex-col gap-2">
-          <Button type="submit" disabled={photoBusy || !photo} className="w-fit">
-            {photoBusy ? t('saving') : t('photoSave')}
-          </Button>
-          {photoSaved && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t('photoSaved')}
-            </p>
+      {!doctorUserId && (
+        <form onSubmit={onUploadPhoto} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5">
+          <h2 className="text-lg font-semibold text-navy">{t('photoTitle')}</h2>
+          {profile.photoUrl && (
+            <img src={profile.photoUrl} alt="" className="h-24 w-24 rounded-full object-cover" />
           )}
-          {photoError && (
-            <p role="alert" className="text-sm text-destructive">
-              {photoError}
-            </p>
-          )}
-        </div>
-      </form>
+          <label className="flex flex-col gap-1 text-sm">
+            {t('photoChoose')}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              className="text-sm"
+            />
+            <span className="text-xs text-muted-foreground">{t('photoHint')}</span>
+          </label>
+          <div className="flex flex-col gap-2">
+            <Button type="submit" disabled={photoBusy || !photo} className="w-fit">
+              {photoBusy ? t('saving') : t('photoSave')}
+            </Button>
+            {photoSaved && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t('photoSaved')}
+              </p>
+            )}
+            {photoError && (
+              <p role="alert" className="text-sm text-destructive">
+                {photoError}
+              </p>
+            )}
+          </div>
+        </form>
+      )}
     </section>
   );
 }

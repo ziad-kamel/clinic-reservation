@@ -6,9 +6,9 @@ import type { AuthUser } from '../auth/auth.types';
 import { OfferTypeFieldsDto } from './dto/offer-type.dto';
 import { OfferTypesService } from './offer-types.service';
 
-/** The offer types the marketer offers pick from (card 3). Marketer role only. */
+/** The offer types the marketer offers pick from (card 3). Marketer and super admin (D-365). */
 @ApiTags('marketer-offer-types')
-@Roles('marketer')
+@Roles('marketer', 'super_admin')
 @Controller('marketer/offer-types')
 export class OfferTypesController {
   constructor(private readonly offerTypes: OfferTypesService) {}

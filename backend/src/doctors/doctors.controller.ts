@@ -75,3 +75,33 @@ export class AdminDoctorsController {
     return this.doctors.assignSpecialty(actor, userId, dto);
   }
 }
+
+/**
+ * A super admin's edit control over each doctor (D-366): the list of doctors, and the price, slot
+ * length and consultation price of any doctor in the clinic. Managers keep only the specialty above.
+ */
+@ApiTags('doctors')
+@Roles('super_admin')
+@Controller('admin/doctors')
+export class AdminDoctorSettingsController {
+  constructor(private readonly doctors: DoctorsService) {}
+
+  @Get()
+  list(@CurrentUser() actor: AuthUser) {
+    return this.doctors.listDoctors(actor);
+  }
+
+  @Get(':userId/profile')
+  get(@CurrentUser() actor: AuthUser, @Param('userId', ParseUUIDPipe) userId: string) {
+    return this.doctors.getOwnProfile(actor, userId);
+  }
+
+  @Put(':userId/profile')
+  update(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: UpdateDoctorProfileDto,
+  ) {
+    return this.doctors.updateOwnProfile(actor, dto, userId);
+  }
+}

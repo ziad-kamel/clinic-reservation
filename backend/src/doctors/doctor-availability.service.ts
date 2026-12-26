@@ -16,8 +16,8 @@ export class DoctorAvailabilityService {
     private readonly audit: AuditService,
   ) {}
 
-  async getSchedule(actor: AuthUser) {
-    const doctor = await this.ownDoctor(actor);
+  async getSchedule(actor: AuthUser, userId = actor.subjectId) {
+    const doctor = await this.doctorFor(actor, userId);
     const windows = await this.prisma.doctorSchedule.findMany({
       where: { doctorId: doctor.id, clinicId: actor.clinicId },
       orderBy: [{ weekday: 'asc' }, { startMinute: 'asc' }],
@@ -27,8 +27,8 @@ export class DoctorAvailabilityService {
   }
 
   /** Replaces the whole weekly schedule in one transaction, so a half-saved week is never stored. */
-  async replaceSchedule(actor: AuthUser, dto: ReplaceScheduleDto) {
-    const doctor = await this.ownDoctor(actor);
+  async replaceSchedule(actor: AuthUser, dto: ReplaceScheduleDto, userId = actor.subjectId) {
+    const doctor = await this.doctorFor(actor, userId);
     const problem = checkScheduleWindows(dto.windows);
     if (problem) {
       throw new BadRequestException(problem);
@@ -46,12 +46,12 @@ export class DoctorAvailabilityService {
       }),
     ]);
     await this.audit.record(actor, 'update', 'doctor_schedules', doctor.id);
-    return this.getSchedule(actor);
+    return this.getSchedule(actor, userId);
   }
 
   /** Time off that has not ended yet, soonest first. timeZone lets the screen show times in clinic time. */
-  async listTimeOff(actor: AuthUser) {
-    const doctor = await this.ownDoctor(actor);
+  async listTimeOff(actor: AuthUser, userId = actor.subjectId) {
+    const doctor = await this.doctorFor(actor, userId);
     const items = await this.prisma.doctorTimeOff.findMany({
       where: { doctorId: doctor.id, clinicId: actor.clinicId, endsAt: { gt: new Date() } },
       orderBy: { startsAt: 'asc' },
@@ -61,8 +61,8 @@ export class DoctorAvailabilityService {
     return { timeZone: await this.clinicTimeZone(actor.clinicId), items };
   }
 
-  async createTimeOff(actor: AuthUser, dto: CreateTimeOffDto) {
-    const doctor = await this.ownDoctor(actor);
+  async createTimeOff(actor: AuthUser, dto: CreateTimeOffDto, userId = actor.subjectId) {
+    const doctor = await this.doctorFor(actor, userId);
     const timeZone = await this.clinicTimeZone(actor.clinicId);
     const { startsAt, endsAt } = resolveTimeOff(dto, timeZone);
     const row = await this.prisma.doctorTimeOff.create({
@@ -80,8 +80,8 @@ export class DoctorAvailabilityService {
     return row;
   }
 
-  async deleteTimeOff(actor: AuthUser, id: string) {
-    const doctor = await this.ownDoctor(actor);
+  async deleteTimeOff(actor: AuthUser, id: string, userId = actor.subjectId) {
+    const doctor = await this.doctorFor(actor, userId);
     const row = await this.prisma.doctorTimeOff.findFirst({
       where: { id, doctorId: doctor.id, clinicId: actor.clinicId },
       select: { id: true },
@@ -93,9 +93,10 @@ export class DoctorAvailabilityService {
     await this.audit.record(actor, 'delete', 'doctor_time_off', row.id);
   }
 
-  private async ownDoctor(actor: AuthUser): Promise<{ id: string }> {
+  /** The doctor the call is about: the signed-in doctor, or the doctor a super admin picks (D-366). */
+  private async doctorFor(actor: AuthUser, userId: string): Promise<{ id: string }> {
     const doctor = await this.prisma.doctor.findFirst({
-      where: { userId: actor.subjectId, clinicId: actor.clinicId },
+      where: { userId, clinicId: actor.clinicId },
       select: { id: true },
     });
     if (!doctor) {
