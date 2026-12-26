@@ -46,7 +46,7 @@ export class DoctorAvailabilityService {
       }),
     ]);
     await this.audit.record(actor, 'update', 'doctor_schedules', doctor.id);
-    return this.getSchedule(actor);
+    return this.getSchedule(actor, userId);
   }
 
   /** Time off that has not ended yet, soonest first. timeZone lets the screen show times in clinic time. */
