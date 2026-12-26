@@ -10,13 +10,15 @@ import { CalendarCheck, CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PaymentDialog, type PriceBreakdown } from '@/components/dashboard/payment-dialog';
-import { ChangeTimePanel } from '@/components/dashboard/change-time-panel';
 import { apiFetch, ApiError } from '@/lib/api';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 
 // Shape returned by GET /staff/appointments. The complaint is never sent to the desk (FR-S5).
 type DeskItem = {
   id: string;
+  /** 'guest_offer': a guest's doctor offer request (D-355), confirmed here by the desk, not a visit yet. */
+  source: 'appointment' | 'guest_offer';
+  guestConfirmed?: boolean;
   startsAt: string;
   endsAt: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
@@ -25,7 +27,7 @@ type DeskItem = {
   finalPrice: number;
   breakdown: PriceBreakdown;
   doctor: { id: string; name: string };
-  patient: { id: string; name: string; phone: string };
+  patient: { id: string | null; name: string; phone: string };
   paid: boolean;
   actions: { confirm: boolean; cancel: boolean; noShow: boolean; pay: boolean };
 };
@@ -67,7 +69,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const [busy, setBusy] = useState<string | null>(null);
   const [paying, setPaying] = useState<DeskItem | null>(null);
   // The booking whose time is being changed (D-287).
-  const [changing, setChanging] = useState<string | null>(null);
   // Search and filters for the day table (name, phone, doctor, status), and the table page.
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | DeskItem['status']>('all');
@@ -119,7 +120,9 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     setActionError(null);
     setBusy(item.id);
     try {
-      await apiFetch(`/staff/appointments/${item.id}/${action}`, { method: 'POST' });
+      // A guest's doctor offer request has its own confirm route (D-355). Other actions do not apply to it.
+      const path = item.source === 'guest_offer' ? `/staff/doctor-offer-bookings/${item.id}` : `/staff/appointments/${item.id}`;
+      await apiFetch(`${path}/${action}`, { method: 'POST' });
       await load();
     } catch (err) {
       setActionError(explain(err));
@@ -137,7 +140,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
     return t('errors.network');
   }
 
-  const changingItem = day?.items.find((i) => i.id === changing) ?? null;
 
   // Doctors that have bookings on this day, for the doctor filter.
   const doctors = useMemo(() => {
@@ -168,9 +170,10 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
   const pageStart = (currentPage - 1) * PAGE_SIZE;
   const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
 
-  // A booking can move while it is pending or confirmed and has not started yet (the server checks this too).
-  function canMove(item: DeskItem) {
-    return (item.status === 'pending' || item.status === 'confirmed') && new Date(item.startsAt) > new Date();
+  // A guest's doctor offer request shows its own status, not the visit status (D-355).
+  function statusText(item: DeskItem) {
+    if (item.source === 'guest_offer') return item.guestConfirmed ? t('guest.confirmed') : t('guest.label');
+    return statusLabel(item.status);
   }
 
   function statusLabel(status: DeskItem['status']) {
@@ -189,16 +192,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
         {item.actions.confirm && (
           <DeskButton size="sm" disabled={isBusy} onClick={() => run(item, 'confirm')}>
             {t('actions.confirm')}
-          </DeskButton>
-        )}
-        {canMove(item) && (
-          <DeskButton
-            size="sm"
-            variant="outline"
-            disabled={isBusy}
-            onClick={() => setChanging(changing === item.id ? null : item.id)}
-          >
-            {t('actions.changeTime')}
           </DeskButton>
         )}
         {item.actions.noShow && (
@@ -351,8 +344,13 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
                     {timeFormat(day.timeZone).format(new Date(item.startsAt))}
                   </TableCell>
                   <TableCell>
-                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[item.status])}>
-                      {statusLabel(item.status)}
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                        item.source === 'guest_offer' ? 'bg-sky-100 text-sky-900' : STATUS_STYLE[item.status],
+                      )}
+                    >
+                      {statusText(item)}
                     </span>
                   </TableCell>
                   <TableCell>{renderActions(item)}</TableCell>
@@ -386,19 +384,6 @@ export function BookingsScreen({ embedded = false }: { embedded?: boolean } = {}
               </DeskButton>
             </div>
           </nav>
-        )}
-
-        {changingItem && (
-          <ChangeTimePanel
-            appointmentId={changingItem.id}
-            doctorId={changingItem.doctor.id}
-            currentStartsAt={changingItem.startsAt}
-            onDone={() => {
-              setChanging(null);
-              void load();
-            }}
-            onClose={() => setChanging(null)}
-          />
         )}
       </section>
     </section>

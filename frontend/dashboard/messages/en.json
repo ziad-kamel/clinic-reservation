@@ -586,6 +586,10 @@
       "time": "Time",
       "status": "Status",
       "actions": "Actions"
+    },
+    "guest": {
+      "label": "Guest offer",
+      "confirmed": "Guest offer, confirmed by the desk"
     }
   },
   "patients": {

@@ -21,9 +21,6 @@ type OtherBooking = {
   offerDescriptionAr: string;
   offerDescriptionEn: string;
   price: number;
-  /** Lab offers booked by a guest: the gender and the tests with their prices (D-353). */
-  gender: 'male' | 'female' | null;
-  labTests: { nameAr: string; nameEn: string; normalPrice: number; finalPrice: number }[];
 };
 
 type ListResponse = { timeZone: string; items: OtherBooking[] };
@@ -218,21 +215,6 @@ export function OtherBookingsScreen() {
                 <TableCell>
                   <p className="font-medium">{offerName(item)}</p>
                   <p className="text-sm text-muted-foreground">{offerDescription(item)}</p>
-                  {item.labTests.length > 0 && (
-                    <div className="mt-1 text-sm">
-                      <p>
-                        {t('labTestsTitle')}
-                        {item.gender ? ` · ${t(`genders.${item.gender}`)}` : ''}
-                      </p>
-                      <ul>
-                        {item.labTests.map((test) => (
-                          <li key={test.nameEn} dir="ltr">
-                            {locale === 'ar' ? test.nameAr : test.nameEn} · {test.finalPrice.toFixed(2)}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                 </TableCell>
                 <TableCell>{money.format(item.price)}</TableCell>
                 <TableCell>{item.signedIn ? t('signedIn') : t('guest')}</TableCell>

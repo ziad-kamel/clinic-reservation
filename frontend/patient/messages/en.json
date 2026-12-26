@@ -332,7 +332,36 @@
         "save": "Could not book. Please try again."
       }
     },
-    "amountOff": "Price {amount}"
+    "amountOff": "Price {amount}",
+    "doctorBook": {
+      "open": "Book now",
+      "intro": "Pick your name, phone and gender, then a doctor, a day and a free time. The clinic confirms your visit.",
+      "close": "Close",
+      "name": "Name",
+      "phone": "Phone",
+      "genderTitle": "Gender",
+      "genders": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "doctor": "Doctor",
+      "chooseDoctor": "Choose a doctor",
+      "date": "Day",
+      "window": "Free times",
+      "noWindows": "No free times on this day. Pick another day.",
+      "windowRange": "{from} to {to}",
+      "confirm": "Send booking",
+      "saving": "Booking…",
+      "done": "Your request is in with Dr {doctor} at {time}. The clinic will confirm it.",
+      "errors": {
+        "load": "The doctors could not be loaded. Please refresh the page.",
+        "invalid": "Check your name, phone, gender and time.",
+        "taken": "That time is no longer free. Choose another time.",
+        "save": "Could not book. Please try again."
+      },
+      "chooseDay": "Choose a day the doctor works",
+      "noDays": "No free days for this doctor yet"
+    }
   },
   "password": {
     "title": "Change your password",

@@ -112,7 +112,7 @@ const OFFER_SELECT = {
   price: true,
   targetType: true,
   offerTypeId: true,
-  offerType: { select: { nameAr: true, nameEn: true, bookNow: true, discountMode: true } },
+  offerType: { select: { nameAr: true, nameEn: true, bookNow: true, discountMode: true, specialtyId: true } },
   allLabTests: true,
   labPricing: true,
   labTests: { select: { labTestId: true, price: true } },
@@ -133,7 +133,7 @@ type OfferRow = {
   price: { toString(): string } | null;
   targetType: string;
   offerTypeId: string | null;
-  offerType: { nameAr: string; nameEn: string; bookNow: boolean; discountMode: string } | null;
+  offerType: { nameAr: string; nameEn: string; bookNow: boolean; discountMode: string; specialtyId: string | null } | null;
   allLabTests: boolean;
   labPricing: string;
   labTests: { labTestId: string; price: { toString(): string } | null }[];
@@ -218,6 +218,8 @@ export class OffersService {
         bookNow: dto.bookNow,
         endsAt: dto.endsAt,
       };
+      // A doctor offer also names its specialization, so the booking popup lists only that specialization's doctors (D-355).
+      if (row.targetType === 'appointment') return { ...base, specialtyId: row.offerType?.specialtyId ?? null };
       if (row.targetType !== 'lab_test') return base;
       const tests = mainTests
         .filter((test) => offerForTest(labOffers, { id: test.id, price: Number(test.price) })?.id === row.id)

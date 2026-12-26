@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import { IsIn, IsISO8601, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
 
 /** A guest's booking of a general offer: the name and phone they type. Checked in checkOfferBookingInput. */
 export class GuestOfferBookingDto {
@@ -24,6 +24,25 @@ export class GuestLabOfferBookingDto extends GuestOfferBookingDto {
   @IsOptional()
   @IsString()
   gender?: string;
+}
+
+/** A guest's booking of a doctor offer (D-355): the name, phone and gender they type, then the doctor and the window. */
+export class GuestDoctorOfferBookingDto extends GuestLabOfferBookingDto {
+  @ApiProperty({ enum: ['male', 'female'] })
+  @IsIn(['male', 'female'])
+  declare gender: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  doctorId!: string;
+
+  @ApiProperty({ example: '2026-12-27', description: 'YYYY-MM-DD in the clinic time zone' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'date must be YYYY-MM-DD' })
+  date!: string;
+
+  @ApiProperty({ description: 'The start of the working window the guest picked (ISO 8601)' })
+  @IsISO8601()
+  windowStartsAt!: string;
 }
 
 /** The staff list of one clinic day, in the clinic's time zone. */
