@@ -30,6 +30,7 @@ export function DoctorOfferBook({ offerId, offerTitle, specialtyId }: { offerId:
   const [doctors, setDoctors] = useState<DoctorOption[]>([]);
   const [doctorId, setDoctorId] = useState('');
   const [date, setDate] = useState('');
+  const [days, setDays] = useState<string[] | null>(null);
   const [timeZone, setTimeZone] = useState('Africa/Cairo');
   const [windows, setWindows] = useState<DayWindow[]>([]);
   const [windowStart, setWindowStart] = useState('');
@@ -47,6 +48,31 @@ export function DoctorOfferBook({ offerId, offerTitle, specialtyId }: { offerId:
       .then((list) => setDoctors(list.filter((d) => d.bookable)))
       .catch(() => setError(t('errors.load')));
   }, [open, specialtyQuery, t]);
+
+  // The days this doctor works and has a free time, for this month and the next (the same list the doctor page uses).
+  // A guest picks only from these days.
+  useEffect(() => {
+    setDays(null);
+    setDate('');
+    if (!open || !doctorId) return;
+    const now = new Date();
+    const months = [0, 1].map((add) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + add, 1));
+      return d.toISOString().slice(0, 7);
+    });
+    Promise.all(
+      months.map((month) =>
+        apiFetch<{ dates: string[]; timeZone: string }>(
+          `/doctors/${doctorId}/bookable-dates?clinicId=${CLINIC_ID}&month=${month}`,
+        ),
+      ),
+    )
+      .then((results) => {
+        setTimeZone(results[0].timeZone);
+        setDays(results.flatMap((r) => r.dates).filter((d) => d >= today));
+      })
+      .catch(() => setError(t('errors.load')));
+  }, [open, doctorId, today, t]);
 
   // The free working windows of the chosen doctor on the chosen day.
   useEffect(() => {
@@ -177,17 +203,25 @@ export function DoctorOfferBook({ offerId, offerTitle, specialtyId }: { offerId:
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm">
-                {t('date')}
-                <input
-                  required
-                  type="date"
-                  min={today}
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="h-11 rounded-xl border border-input bg-background px-3"
-                />
-              </label>
+              {doctorId && (
+                <label className="flex flex-col gap-1 text-sm">
+                  {t('date')}
+                  <select
+                    required
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    disabled={days === null}
+                    className="h-11 rounded-xl border border-input bg-background px-3"
+                  >
+                    <option value="">{days !== null && days.length === 0 ? t('noDays') : t('chooseDay')}</option>
+                    {(days ?? []).map((d) => (
+                      <option key={d} value={d}>
+                        {new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {doctorId && date && (
                 <fieldset className="flex flex-col gap-2">
                   <legend className="font-medium">{t('window')}</legend>

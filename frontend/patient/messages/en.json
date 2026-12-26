@@ -358,7 +358,9 @@
         "invalid": "Check your name, phone, gender and time.",
         "taken": "That time is no longer free. Choose another time.",
         "save": "Could not book. Please try again."
-      }
+      },
+      "chooseDay": "Choose a day the doctor works",
+      "noDays": "No free days for this doctor yet"
     }
   },
   "password": {
