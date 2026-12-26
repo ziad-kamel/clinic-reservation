@@ -49,9 +49,10 @@ export class DoctorsService {
     @Inject(DOCTOR_PHOTO_STORE) private readonly photos: DoctorPhotoStore,
   ) {}
 
-  async getOwnProfile(actor: AuthUser) {
+  /** A doctor's profile: the signed-in doctor's own, or the one a super admin picks (D-366). */
+  async getOwnProfile(actor: AuthUser, userId = actor.subjectId) {
     const row = await this.prisma.doctor.findFirst({
-      where: { userId: actor.subjectId, clinicId: actor.clinicId },
+      where: { userId, clinicId: actor.clinicId },
       select: PROFILE_SELECT,
     });
     if (!row) {
@@ -60,9 +61,10 @@ export class DoctorsService {
     return toApi(row, this.photos.publicUrl(row.photoPath));
   }
 
-  async updateOwnProfile(actor: AuthUser, dto: UpdateDoctorProfileDto) {
+  /** Saves price and slot length. A super admin can save another doctor's (D-366); the audit row names the admin. */
+  async updateOwnProfile(actor: AuthUser, dto: UpdateDoctorProfileDto, userId = actor.subjectId) {
     const existing = await this.prisma.doctor.findFirst({
-      where: { userId: actor.subjectId, clinicId: actor.clinicId },
+      where: { userId, clinicId: actor.clinicId },
       select: { id: true },
     });
     if (!existing) {
@@ -117,6 +119,19 @@ export class DoctorsService {
     }
     await this.audit.record(actor, 'update', 'doctors', existing.id);
     return toApi(row, this.photos.publicUrl(row.photoPath));
+  }
+
+  /** Every doctor in the clinic, for the super admin's doctor settings page (D-366). */
+  async listDoctors(actor: AuthUser) {
+    const rows = await this.prisma.doctor.findMany({
+      where: { clinicId: actor.clinicId },
+      orderBy: { user: { fullName: 'asc' } },
+      take: 500,
+      select: PROFILE_SELECT,
+    });
+    return {
+      items: rows.map((row) => toApi(row, this.photos.publicUrl(row.photoPath))),
+    };
   }
 
   /** Super-admin or manager sets the specialty of a doctor account. */

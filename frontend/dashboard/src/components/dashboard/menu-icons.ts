@@ -46,4 +46,5 @@ export const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   break: Gamepad2,
   heroPicture: ImageIcon,
   heroText: Type,
+  doctorSettings: Stethoscope,
 };

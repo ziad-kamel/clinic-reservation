@@ -47,3 +47,52 @@ export class DoctorTimeOffController {
     return this.availability.deleteTimeOff(actor, id);
   }
 }
+
+/**
+ * A super admin's edit control over a doctor's weekly hours and time off (D-366). The same rules
+ * as the doctor's own screens apply, and each change is audited with the admin as the actor.
+ */
+@ApiTags('doctors')
+@Roles('super_admin')
+@Controller('admin/doctors')
+export class AdminDoctorAvailabilityController {
+  constructor(private readonly availability: DoctorAvailabilityService) {}
+
+  @Get(':userId/schedule')
+  getSchedule(@CurrentUser() actor: AuthUser, @Param('userId', ParseUUIDPipe) userId: string) {
+    return this.availability.getSchedule(actor, userId);
+  }
+
+  @Put(':userId/schedule')
+  replaceSchedule(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: ReplaceScheduleDto,
+  ) {
+    return this.availability.replaceSchedule(actor, dto, userId);
+  }
+
+  @Get(':userId/time-off')
+  listTimeOff(@CurrentUser() actor: AuthUser, @Param('userId', ParseUUIDPipe) userId: string) {
+    return this.availability.listTimeOff(actor, userId);
+  }
+
+  @Post(':userId/time-off')
+  createTimeOff(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: CreateTimeOffDto,
+  ) {
+    return this.availability.createTimeOff(actor, dto, userId);
+  }
+
+  @Delete(':userId/time-off/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeTimeOff(
+    @CurrentUser() actor: AuthUser,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.availability.deleteTimeOff(actor, id, userId);
+  }
+}
