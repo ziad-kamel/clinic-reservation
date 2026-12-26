@@ -303,6 +303,7 @@
     "priceOnly": "السعر {price}",
     "endsAt": "ينتهي {when}",
     "bookNow": "احجز الآن",
+    "loginToBook": "سجّل الدخول للحجز",
     "bookLab": "احجز هذا العرض",
     "labTestsTitle": "فحوصات المختبر في هذا العرض",
     "confirmBook": "تأكيد الحجز",

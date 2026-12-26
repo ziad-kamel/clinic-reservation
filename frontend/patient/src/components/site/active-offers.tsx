@@ -11,6 +11,7 @@ import { LabOfferBook, LabOfferTestPrices, type LabOfferTest } from './lab-offer
 import { GeneralOfferBook } from './general-offer-book';
 import { DoctorOfferBook } from './doctor-offer-book';
 import { usePatientSession } from './use-patient-session';
+import { LoggedInOnlyGate } from './logged-in-only-gate';
 
 type ActiveOffer = {
   id: string;
@@ -27,6 +28,8 @@ type ActiveOffer = {
   price: number | null;
   /** Doctor visit offers: whether the offer's type shows a Book now button (card 3). */
   bookNow: boolean;
+  /** Only signed-in patients can book: a guest sees a Log in to book button instead (26 Dec, ziad). */
+  loggedInOnly?: boolean;
   /** Doctor visit offers: the specialization the offer is for, so the popup lists its doctors (D-355). */
   specialtyId?: string | null;
   endsAt: string;
@@ -103,34 +106,38 @@ export function ActiveOffers() {
                 <div className="flex flex-col gap-2">
                   <LabOfferTestPrices tests={offer.tests} bundle={offer.labPricing === 'price'} />
                   <div>
-                    <LabOfferBook
-                      offerId={offer.id}
-                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
-                      tests={offer.tests}
-                    />
+                    <LoggedInOnlyGate loggedInOnly={!!offer.loggedInOnly}>
+                      <LabOfferBook
+                        offerId={offer.id}
+                        offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                        tests={offer.tests}
+                      />
+                    </LoggedInOnlyGate>
                   </div>
                 </div>
               )}
               {/* Only a doctor visit offer whose type has Book now can be booked; other offers show their details only (D-232, card 3). */}
               {isBookableOffer(offer.targetType) && offer.bookNow && (
                 <div className="mt-auto">
-                  {offer.targetType === 'general' ? (
-                    <GeneralOfferBook
-                      offerId={offer.id}
-                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
-                      price={offer.price}
-                    />
-                  ) : session.status === 'patient' ? (
-                    <Button asChild>
-                      <Link href="/doctors">{t('bookNow')}</Link>
-                    </Button>
-                  ) : (
-                    <DoctorOfferBook
-                      offerId={offer.id}
-                      offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
-                      specialtyId={offer.specialtyId ?? null}
-                    />
-                  )}
+                  <LoggedInOnlyGate loggedInOnly={!!offer.loggedInOnly}>
+                    {offer.targetType === 'general' ? (
+                      <GeneralOfferBook
+                        offerId={offer.id}
+                        offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                        price={offer.price}
+                      />
+                    ) : session.status === 'patient' ? (
+                      <Button asChild>
+                        <Link href="/doctors">{t('bookNow')}</Link>
+                      </Button>
+                    ) : (
+                      <DoctorOfferBook
+                        offerId={offer.id}
+                        offerTitle={locale === 'ar' ? offer.titleAr : offer.titleEn}
+                        specialtyId={offer.specialtyId ?? null}
+                      />
+                    )}
+                  </LoggedInOnlyGate>
                 </div>
               )}
             </div>

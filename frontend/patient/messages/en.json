@@ -303,6 +303,7 @@
     "priceOnly": "Price {price}",
     "endsAt": "Ends {when}",
     "bookNow": "Book now",
+    "loginToBook": "Log in to book",
     "bookLab": "Book this offer",
     "labTestsTitle": "Lab tests in this offer",
     "confirmBook": "Confirm booking",

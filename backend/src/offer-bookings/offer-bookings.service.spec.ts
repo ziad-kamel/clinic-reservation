@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
 import { OfferBookingsService } from './offer-bookings.service';
 
@@ -70,6 +70,17 @@ describe('OfferBookingsService', () => {
       );
       expect(prisma.offerBooking.create).not.toHaveBeenCalled();
     }
+  });
+
+  it('refuses a guest on an offer for signed-in patients only, and still books the signed-in patient (26 Dec)', async () => {
+    const loggedInOnly = { ...runningGeneral, loggedInOnly: true };
+    const { service, prisma } = build(loggedInOnly);
+    await expect(service.bookAsGuest('c1', 'o1', { fullName: 'Sara', phone: '01001234567' }, NOW)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(prisma.offerBooking.create).not.toHaveBeenCalled();
+    await service.bookForPatient(patient, 'o1', NOW);
+    expect(prisma.offerBooking.create).toHaveBeenCalledTimes(1);
   });
 
   it('refuses a day that is not a date', async () => {

@@ -104,6 +104,15 @@ export class OfferFieldsDto {
   @ApiProperty({
     required: false,
     description:
+      '"true" when only signed-in patients can book the offer; guests see it with a Log in to book button. Missing or "false" means everyone can book (26 Dec).',
+  })
+  @IsOptional()
+  @IsString()
+  loggedInOnly?: string;
+
+  @ApiProperty({
+    required: false,
+    description:
       'Lab offers with labPricing "price": a JSON list of { labTestId, price } for each test in the bundle (D-347).',
   })
   @IsOptional()

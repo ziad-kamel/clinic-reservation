@@ -42,6 +42,8 @@ type Offer = {
   labTestIds?: string[];
   /** Lab offers: a percent off each test, or a typed price per test as one bundle (D-347). */
   labPricing?: 'percent' | 'price';
+  /** True: guests see the offer but cannot book it (26 Dec). */
+  loggedInOnly?: boolean;
   labTestPrices?: { labTestId: string; price: number | null }[];
   titleAr: string;
   titleEn: string;
@@ -82,6 +84,7 @@ type Draft = {
   labTestIds: string[];
   labPricing: 'percent' | 'price';
   labPrices: Record<string, string>;
+  loggedInOnly: boolean;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
@@ -102,6 +105,8 @@ const EMPTY_DRAFT: Draft = {
   labTestIds: [],
   labPricing: 'percent',
   labPrices: {},
+  // Off by default: every offer stays open to guests unless the marketer turns this on (26 Dec).
+  loggedInOnly: false,
   titleAr: '',
   titleEn: '',
   descriptionAr: '',
@@ -234,6 +239,7 @@ export function OffersScreen() {
       allLabTests: offer.allLabTests ?? true,
       labTestIds: offer.labTestIds ?? [],
       labPricing: offer.labPricing ?? 'percent',
+      loggedInOnly: offer.loggedInOnly ?? false,
       labPrices: Object.fromEntries(
         (offer.labTestPrices ?? [])
           .filter((item) => item.price !== null)
@@ -306,6 +312,7 @@ export function OffersScreen() {
     body.append('allLabTests', isLabPrice ? 'false' : draft.allLabTests ? 'true' : 'false');
     body.append('labTestIds', JSON.stringify(draft.labTestIds));
     body.append('labPricing', isLabPrice ? 'price' : 'percent');
+    body.append('loggedInOnly', draft.loggedInOnly ? 'true' : 'false');
     body.append(
       'labTestPrices',
       isLabPrice
@@ -543,6 +550,15 @@ export function OffersScreen() {
           </label>
         </div>
 
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={draft.loggedInOnly}
+            onChange={(e) => setDraft({ ...draft, loggedInOnly: e.target.checked })}
+          />
+          {t('loggedInOnly')}
+        </label>
+        <p className="-mt-2 text-xs text-muted-foreground sm:col-span-2">{t('loggedInOnlyHint')}</p>
         <div className="flex flex-col gap-2 text-sm sm:col-span-2">
           <label className="flex flex-col gap-1">
             {editing ? t('fields.imageReplace') : t('fields.image')}

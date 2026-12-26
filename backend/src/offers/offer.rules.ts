@@ -80,6 +80,8 @@ export interface OfferInput {
   targetType: OfferTargetType;
   /** Lab offers: every lab test, or only the tests in labTestIds (card 12.13). */
   allLabTests?: boolean;
+  /** True: only signed-in patients can book the offer (26 Dec). Guests see it with a Log in to book button. */
+  loggedInOnly?: boolean;
   labTestIds?: string[];
   /** Lab offers: a percent off each test, or a typed price per test (D-347). Missing means percent. */
   labPricing?: LabPricing;

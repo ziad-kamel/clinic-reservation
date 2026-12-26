@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
 import { priceBreakdown } from '../appointments/pricing';
 import { DoctorBrowseService } from '../doctors/browse/doctor-browse.service';
@@ -46,10 +46,17 @@ export class OfferBookingsService {
     return this.book(actor.clinicId, offerId, { patientId: patient.id, fullName: patient.fullName, phone: patient.phone }, now);
   }
 
+  /** A guest cannot book an offer that is for signed-in patients only (26 Dec). The offer card hides the button too. */
+  private async refuseLoggedInOnly(clinicId: string, offerId: string) {
+    const offer = await this.prisma.offer.findFirst({ where: { id: offerId, clinicId }, select: { loggedInOnly: true } });
+    if (offer?.loggedInOnly) throw new ForbiddenException('Log in to book this offer.');
+  }
+
   /** A guest books a general offer with the name and phone they typed. */
   async bookAsGuest(clinicId: string, offerId: string, fields: { fullName?: unknown; phone?: unknown }, now = new Date()) {
     const check = checkOfferBookingInput(fields);
     if (!check.ok) throw new BadRequestException(check.reason);
+    await this.refuseLoggedInOnly(clinicId, offerId);
     return this.book(clinicId, offerId, { patientId: null, ...check.value }, now);
   }
 
@@ -71,9 +78,10 @@ export class OfferBookingsService {
     }
     const offer = await this.prisma.offer.findFirst({
       where: { id: offerId, clinicId, targetType: 'lab_test' },
-      select: { id: true, titleAr: true, titleEn: true },
+      select: { id: true, titleAr: true, titleEn: true, loggedInOnly: true },
     });
     if (!offer) throw new NotFoundException('Offer not found.');
+    if (offer.loggedInOnly) throw new ForbiddenException('Log in to book this offer.');
     const tests = await this.runningLabTests(clinicId, offerId, now);
     if (tests.length === 0) {
       throw new ConflictException('This offer cannot be booked right now.');
@@ -244,6 +252,7 @@ export class OfferBookingsService {
       select: {
         titleAr: true,
         titleEn: true,
+        loggedInOnly: true,
         removedAt: true,
         startsAt: true,
         endsAt: true,
@@ -253,6 +262,7 @@ export class OfferBookingsService {
       },
     });
     if (!offer) throw new NotFoundException('Offer not found.');
+    if (offer.loggedInOnly) throw new ForbiddenException('Log in to book this offer.');
     const running = offer.removedAt === null && offer.startsAt <= now && offer.endsAt > now;
     if (!running || (offer.offerType !== null && !offer.offerType.bookNow)) {
       throw new ConflictException('This offer cannot be booked right now.');
