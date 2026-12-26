@@ -10,6 +10,7 @@ import {
   ImageIcon,
   Pill,
   Percent,
+  Type,
   Stethoscope,
   Tag,
   Ticket,
@@ -44,4 +45,5 @@ export const MENU_ICONS: Record<MenuKey, LucideIcon> = {
   moneyOut: Banknote,
   break: Gamepad2,
   heroPicture: ImageIcon,
+  heroText: Type,
 };

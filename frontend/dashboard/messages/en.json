@@ -51,6 +51,7 @@
     "moneyOut": "Money out",
     "break": "Break",
     "heroPicture": "Clinic picture",
+    "heroText": "Hero text",
     "patientBookings": "Patient bookings"
   },
   "break": {
@@ -1538,5 +1539,29 @@
     "showingAll": "Showing all time.",
     "showingPeriod": "Showing {from} to {to}, by the day the booking was made.",
     "totalNote": "Lab and general offer bookings are not per doctor, so while a doctor or specialization filter is on, the total counts doctor visits only."
+  },
+  "heroText": {
+    "title": "Hero text",
+    "subtitle": "The large text at the top of the patient home page, in Arabic and English. An empty language shows the built-in text. Put *stars* around words to show them in the accent colour.",
+    "textAr": "Arabic text",
+    "textEn": "English text",
+    "hint": "Leave empty for the built-in text. Up to 120 characters, one line.",
+    "colorTitle": "Text colour",
+    "colorDefault": "Built-in colour",
+    "useDefaultColor": "Use the built-in colour",
+    "previewTitle": "Preview",
+    "previewEmptyAr": "Built-in text",
+    "previewEmptyEn": "Built-in text",
+    "save": "Save text",
+    "saving": "Saving…",
+    "saved": "Text saved. The patient home shows it now.",
+    "loading": "Loading…",
+    "errors": {
+      "load": "The hero text could not be loaded. Try again.",
+      "save": "The hero text could not be saved. Try again.",
+      "tooLong": "A text can be 120 characters at most.",
+      "oneLine": "A text must be one line.",
+      "color": "The colour must be a hex colour such as #ffffff."
+    }
   }
 }

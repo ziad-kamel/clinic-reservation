@@ -4,6 +4,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { checkOfferImage } from '../offers/offer.rules';
 import type { OfferImageStore } from '../offers/offer-image-store';
 import { PrismaService } from '../prisma/prisma.service';
+import { checkHeroText, type HeroTextInput, type HeroTextValue } from './clinic-hero-text.rules';
 import { CLINIC_HERO_IMAGE_STORE } from './clinic-hero.tokens';
 
 export interface UploadedHeroImage {
@@ -69,5 +70,33 @@ export class ClinicHeroService {
       await this.images.remove(current.heroImagePath).catch(() => undefined);
     }
     return { url: null };
+  }
+
+  /** The hero text and colour, as the manager saved them. Null for a language means its built-in text. */
+  async text(clinicId: string): Promise<HeroTextValue> {
+    const clinic = await this.prisma.clinic.findUnique({
+      where: { id: clinicId },
+      select: { heroTextAr: true, heroTextEn: true, heroTextColor: true },
+    });
+    return {
+      ar: clinic?.heroTextAr ?? null,
+      en: clinic?.heroTextEn ?? null,
+      color: clinic?.heroTextColor ?? null,
+    };
+  }
+
+  /** Manager saves the hero text and colour. Empty values go back to the built-in text and colour (D-356, D-357). */
+  async updateText(actor: AuthUser, input: HeroTextInput): Promise<HeroTextValue> {
+    const check = checkHeroText(input);
+    if (!check.ok) throw new BadRequestException(check.reason);
+    await this.prisma.clinic.update({
+      where: { id: actor.clinicId },
+      data: {
+        heroTextAr: check.value.ar,
+        heroTextEn: check.value.en,
+        heroTextColor: check.value.color,
+      },
+    });
+    return check.value;
   }
 }
