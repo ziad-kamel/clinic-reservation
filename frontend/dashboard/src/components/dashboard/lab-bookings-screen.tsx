@@ -21,6 +21,18 @@ type ListItem = {
   paid: boolean;
   published: boolean;
 };
+/** A lab test a guest booked from a lab offer card (D-353). Not a lab booking yet. */
+type GuestItem = {
+  id: string;
+  createdAt: string;
+  patientName: string;
+  patientPhone: string;
+  patientGender: Gender | null;
+  offerTitleAr: string;
+  offerTitleEn: string;
+  finalPrice: number;
+  tests: { nameAr: string; nameEn: string; normalPrice: number; finalPrice: number }[];
+};
 type ListResponse = {
   items: ListItem[];
   total: number;
@@ -58,8 +70,15 @@ export function LabBookingsScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [guests, setGuests] = useState<GuestItem[] | null>(null);
   // The receipt dialog opens either to record the payment or to print the receipt (card 12.5).
   const [receiptMode, setReceiptMode] = useState<'pay' | 'print' | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ items: GuestItem[] }>('/lab/guest-offer-bookings')
+      .then((res) => setGuests(res.items))
+      .catch(() => setGuests([]));
+  }, []);
 
   useEffect(() => {
     apiFetch<ListResponse>(`/lab/bookings?page=${page}&pageSize=20`)
@@ -140,6 +159,38 @@ export function LabBookingsScreen() {
           {t('chronicDiseases')}
         </Link>
       </div>
+
+      {guests && guests.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-navy">{t('guestOffers.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('guestOffers.hint')}</p>
+          <ul className="flex flex-col gap-2">
+            {guests.map((g) => (
+              <li key={g.id} className="flex flex-col gap-1 rounded-md border bg-card px-4 py-3 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="font-medium">
+                    {g.patientName} · <span dir="ltr">{g.patientPhone}</span> · {genderLabel(g.patientGender)}
+                  </span>
+                  <span className="text-muted-foreground">{when.format(new Date(g.createdAt))}</span>
+                </div>
+                <span className="text-muted-foreground">{locale === 'ar' ? g.offerTitleAr : g.offerTitleEn}</span>
+                <ul>
+                  {g.tests.map((test) => (
+                    <li key={test.nameEn} className="flex justify-between gap-3">
+                      <span>{locale === 'ar' ? test.nameAr : test.nameEn}</span>
+                      <span>
+                        <span className="me-2 text-muted-foreground line-through">{money.format(test.normalPrice)}</span>
+                        {money.format(test.finalPrice)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <span className="self-end font-semibold">{money.format(g.finalPrice)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-destructive">

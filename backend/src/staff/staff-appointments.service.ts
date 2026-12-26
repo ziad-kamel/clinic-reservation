@@ -82,10 +82,41 @@ export class StaffAppointmentsService {
       select: DESK_SELECT,
     });
 
-    return {
-      timeZone,
-      items: rows.map((row) => toDeskItem(row, now, timeZone)),
-    };
+    // Guest doctor offer requests (D-355) sit in the same day table, marked as guest offers until the desk confirms them.
+    // They are not visits, so a filter on a visit status other than pending or confirmed leaves them out.
+    const guestRows =
+      filter.status === undefined || filter.status === 'pending' || filter.status === 'confirmed'
+        ? await this.prisma.offerBooking.findMany({
+            where: {
+              clinicId: actor.clinicId,
+              doctorId: { not: null },
+              ...(range ? { windowStartsAt: range } : {}),
+            },
+            orderBy: { windowStartsAt: 'asc' },
+            take: 500,
+            select: {
+              id: true,
+              fullName: true,
+              phone: true,
+              doctorId: true,
+              windowStartsAt: true,
+              windowEndsAt: true,
+              confirmedAt: true,
+              priceSnapshot: true,
+              offer: { select: { discountPercent: true, discountAmount: true } },
+              doctor: { select: { price: true, user: { select: { fullName: true } } } },
+            },
+          })
+        : [];
+
+    const items = [
+      ...rows.map((row) => toDeskItem(row, now, timeZone)),
+      ...guestRows
+        .filter((row) => row.windowStartsAt !== null && row.windowEndsAt !== null && row.doctorId !== null)
+        .map((row) => toGuestDeskItem(row, now)),
+    ];
+    items.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return { timeZone, items: items.slice(0, 500) };
   }
 
   /** Applies a staff action. The update only succeeds while the status is still the one that was checked. */
@@ -254,12 +285,61 @@ export function visitBreakdown(row: {
   });
 }
 
+/** A guest's doctor offer request (D-355), shaped like a desk row. Its status is pending until the desk confirms it. */
+export function toGuestDeskItem(
+  row: {
+    id: string;
+    fullName: string;
+    phone: string;
+    doctorId: string | null;
+    windowStartsAt: Date | null;
+    windowEndsAt: Date | null;
+    confirmedAt: Date | null;
+    priceSnapshot: unknown;
+    offer: { discountPercent: unknown; discountAmount: unknown };
+    doctor: { price: unknown; user: { fullName: string } } | null;
+  },
+  now: Date,
+) {
+  const confirmed = row.confirmedAt !== null;
+  const doctorPrice = row.doctor?.price === null || row.doctor?.price === undefined ? 0 : Number(row.doctor.price);
+  const breakdown = priceBreakdown({
+    doctorPrice,
+    typeDiscountPercent: 0,
+    offerDiscountPercent: row.offer.discountPercent === null ? 0 : Number(row.offer.discountPercent),
+    offerFixedPrice: row.offer.discountAmount === null ? undefined : Number(row.offer.discountAmount),
+  });
+  return {
+    id: row.id,
+    source: 'guest_offer' as const,
+    startsAt: (row.windowStartsAt as Date).toISOString(),
+    endsAt: (row.windowEndsAt as Date).toISOString(),
+    status: confirmed ? ('confirmed' as const) : ('pending' as const),
+    kind: 'appointment' as const,
+    queueNumber: null,
+    finalPrice: Number(row.priceSnapshot),
+    breakdown,
+    paid: false,
+    doctor: { id: row.doctorId as string, name: row.doctor?.user.fullName ?? '' },
+    patient: { id: null, name: row.fullName, phone: row.phone },
+    actions: {
+      confirm: !confirmed && (row.windowStartsAt as Date) > now,
+      cancel: false,
+      noShow: false,
+      pay: false,
+      changeTime: false,
+    },
+    guestConfirmed: confirmed,
+  };
+}
+
 export function toDeskItem(row: DeskRow, now: Date, timeZone: string) {
   const onToday = sameClinicDay(row.startsAt, now, timeZone);
   const allowed = (action: StaffAction) =>
     staffActionBlock(action, row.status, row.startsAt, now, onToday) === null;
   return {
     id: row.id,
+    source: 'appointment' as const,
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
     status: row.status,
