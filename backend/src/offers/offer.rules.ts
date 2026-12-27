@@ -250,8 +250,12 @@ export function checkOfferImage(bytes: Uint8Array): ImageCheck {
 }
 
 /** Where the image sits in the public bucket: clinic, then offer, so a file name never reveals anything. */
-export function offerImagePath(clinicId: string, offerId: string, extension: string): string {
-  return `${clinicId}/${offerId}.${extension}`;
+/**
+ * The storage path of an offer image. A version makes each upload a new file: the store does not
+ * overwrite (upsert is off), so replacing an image with the same name would fail (D-369).
+ */
+export function offerImagePath(clinicId: string, offerId: string, extension: string, version = Date.now()): string {
+  return `${clinicId}/${offerId}-${version}.${extension}`;
 }
 
 /**

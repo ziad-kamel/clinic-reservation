@@ -171,7 +171,8 @@ describe('checkOfferImage', () => {
 
 describe('offerImagePath', () => {
   it('puts the image under the clinic and the offer id', () => {
-    expect(offerImagePath('c1', 'o1', 'webp')).toBe('c1/o1.webp');
+    expect(offerImagePath('c1', 'o1', 'webp', 1000)).toBe('c1/o1-1000.webp');
+    expect(offerImagePath('c1', 'o1', 'webp', 2000)).not.toBe(offerImagePath('c1', 'o1', 'webp', 1000));
   });
 });
 
