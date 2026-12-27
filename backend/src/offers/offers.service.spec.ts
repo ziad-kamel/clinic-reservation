@@ -67,12 +67,25 @@ const fields = {
 };
 
 describe('OffersService', () => {
-  it('refuses an edit once the offer has started, without touching the row', async () => {
-    const { service, prisma } = build(row({ startsAt: hours(-1), endsAt: hours(3) }));
+  it('refuses an edit once the offer has ended, without touching the row', async () => {
+    const { service, prisma } = build(row({ startsAt: hours(-5), endsAt: hours(-1) }));
     await expect(service.update(actor, 'o1', fields, undefined, NOW)).rejects.toBeInstanceOf(
       ConflictException,
     );
     expect(prisma.offer.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('a running offer changes only its text, image and end date (D-368)', async () => {
+    const { service, prisma } = build(row({ startsAt: hours(-1), endsAt: hours(3) }));
+    await service.update(actor, 'o1', fields, undefined, NOW);
+    const call = prisma.offer.updateMany.mock.calls[0][0];
+    expect(call.where).toEqual(expect.objectContaining({ id: 'o1', clinicId: 'c1', endsAt: { gt: NOW } }));
+    expect(call.where).not.toHaveProperty('startsAt');
+    expect(call.data).toEqual(expect.objectContaining({ titleEn: 'Offer', endsAt: hours(6) }));
+    for (const locked of ['discountPercent', 'discountAmount', 'price', 'targetType', 'startsAt', 'offerTypeId', 'allLabTests', 'labPricing', 'loggedInOnly']) {
+      expect(call.data).not.toHaveProperty(locked);
+    }
+    expect(prisma.offerLabTest.deleteMany).not.toHaveBeenCalled();
   });
 
   it('edits an upcoming offer through a conditional update that still requires it not to have started', async () => {

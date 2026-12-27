@@ -1176,3 +1176,5 @@ Known, not fixed:
 - Production migrations: `npm run db:deploy` and `npm run db:generate -w @clinic/backend` still need Ziad's terminal, with the production strings set there only. This covers every migration from 25 and 26 Dec, starting with `20261225100000_lab_offer_price_per_test`, and any 24 Dec migration not yet run. Claude did not run them.
 - Open for Ziad: whether the super admin should also manage lab tests and chronic diseases (the lab dashboard is hidden in 1.1). The SRS role table and FR-O5 (offers edited only before they start) are not changed yet, because the super admin role changed in this work. Say if the SRS should move to 1.5, with the PDF regenerated.
 - Open for Ziad: the Arabic labels for the Doctor settings page (D-367) and the logged-in-only option (D-364) are drafts.
+
+27 Dec 2026: running offers can be edited in part, for the marketer and the super admin (D-368). Name, description, image and end date change while the offer runs. Discount, price, type, target, lab tests, logged-in-only and start stay fixed. Upcoming offers keep full edit. The offers page shows Edit for running offers too.

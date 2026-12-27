@@ -863,7 +863,8 @@
       "listShown": "Bundle of {count} tests",
       "needTests": "Pick the tests and type a price for each."
     },
-    "amountShown": "Price {amount}"
+    "amountShown": "Price {amount}",
+    "editHintRunning": "This offer is running. You can change its name, text, image and end date. The rest stays as it was."
   },
   "offerTypes": {
     "title": "Offer types",

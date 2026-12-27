@@ -50,6 +50,14 @@ export function canEditOffer(offer: OfferTimes, now: Date): boolean {
   return offerStatus(offer, now) === 'upcoming';
 }
 
+/**
+ * A running offer (D-368): only its name, text, image and end date can change. Its money terms,
+ * type, lab tests and start stay as they were, so bookings made under them are not disturbed.
+ */
+export function canEditRunningOffer(offer: OfferTimes, now: Date): boolean {
+  return offerStatus(offer, now) === 'active';
+}
+
 /** Ending early is allowed only for an offer that is running now (FR-O5). */
 export function canEndOffer(offer: OfferTimes, now: Date): boolean {
   return offerStatus(offer, now) === 'active';
