@@ -1,6 +1,7 @@
 'use client';
 
 import { SectionTitle } from '@/components/dashboard/section-title';
+import { useSession } from '@/components/dashboard/dashboard-shell';
 import { Percent } from 'lucide-react';
 import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -215,9 +216,16 @@ export function OffersScreen() {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
+  // Deleted (removed) offers are shown only to the super admin (D-371); the marketer does not see them.
+  const session = useSession();
+  const canSeeRemoved = session.role === 'super_admin';
   const grouped = useMemo(
-    () => STATUSES.map((status) => ({ status, offers: (items ?? []).filter((o) => o.status === status) })),
-    [items],
+    () =>
+      STATUSES.filter((status) => canSeeRemoved || status !== 'removed').map((status) => ({
+        status,
+        offers: (items ?? []).filter((o) => o.status === status),
+      })),
+    [items, canSeeRemoved],
   );
 
   function resetForm() {

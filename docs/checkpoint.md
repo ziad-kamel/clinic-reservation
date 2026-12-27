@@ -1182,3 +1182,5 @@ Known, not fixed:
 27 Dec 2026: replacing an offer picture no longer fails. Each upload gets a new file name (D-369), since the store does not overwrite.
 
 27 Dec 2026: ended offers have a Relaunch button for the marketer and the super admin (D-370). It opens the edit form with the data filled and the dates blank, and saves new dates to the same offer.
+
+27 Dec 2026: deleted offers are hidden from the marketer on the offers page and still shown to the super admin (D-371).
