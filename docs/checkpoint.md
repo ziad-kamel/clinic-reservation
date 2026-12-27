@@ -1184,3 +1184,8 @@ Known, not fixed:
 27 Dec 2026: ended offers have a Relaunch button for the marketer and the super admin (D-370). It opens the edit form with the data filled and the dates blank, and saves new dates to the same offer.
 
 27 Dec 2026: deleted offers are hidden from the marketer on the offers page and still shown to the super admin (D-371).
+
+## 27 Dec 2026, role home pages menu buttons (PR 245)
+
+- PR 245 (branch `claude/project-thread-7tikqw`, base `dev-1.1`): the home page of the super admin, manager, lab, marketer and doctor roles shows one button per sidebar item, with the same icon and label. Staff keep their bookings home. The buttons come from the same menu list as the sidebar, so the 1.1 hidden items stay hidden. Doctor shows both "Today's patients" and "Prescriptions", which open the same page, as the sidebar does. No migration, no decision row (a display change only).
+- Next step: ziad tests the five roles on the branch and merges PR 245.
