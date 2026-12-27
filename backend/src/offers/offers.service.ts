@@ -341,16 +341,23 @@ export class OffersService {
     fields: OfferFieldsDto,
     image: UploadedOfferImage | undefined,
     now = new Date(),
+    relaunch = false,
   ) {
     const current = await this.loadOffer(actor, id);
-    const running = canEditRunningOffer(current, now);
-    if (!running && !canEditOffer(current, now)) {
+    if (relaunch && offerStatus(current, now) !== 'ended') {
+      throw new ConflictException('Only an offer that has ended can be relaunched.');
+    }
+    const running = !relaunch && canEditRunningOffer(current, now);
+    if (!relaunch && !running && !canEditOffer(current, now)) {
       throw new ConflictException('This offer has ended or been removed, so it can no longer be edited.');
     }
     const parsed = await this.resolveInput(actor.clinicId, this.parseFields(fields));
     const input = running ? keepRunningTerms(parsed, current) : parsed;
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
+    if (relaunch && input.startsAt <= now) {
+      throw new BadRequestException('The new start must be in the future.');
+    }
     const scope = running
       ? { allLabTests: current.allLabTests, labTestIds: current.labTests.map((link) => link.labTestId) }
       : await this.checkLabTests(actor.clinicId, input);
@@ -389,7 +396,9 @@ export class OffersService {
     const result = await this.prisma.offer.updateMany({
       where: running
         ? { id, clinicId: actor.clinicId, removedAt: null, endsAt: { gt: now } }
-        : { id, clinicId: actor.clinicId, removedAt: null, startsAt: { gt: now } },
+        : relaunch
+          ? { id, clinicId: actor.clinicId, removedAt: null, endsAt: { lte: now } }
+          : { id, clinicId: actor.clinicId, removedAt: null, startsAt: { gt: now } },
       data: { ...text, ...terms },
     });
     if (result.count === 0) {
@@ -397,7 +406,9 @@ export class OffersService {
       throw new ConflictException(
         running
           ? 'This offer has ended, so it can no longer be edited.'
-          : 'This offer has started, so it can no longer be edited. You can end it or remove it.',
+          : relaunch
+            ? 'This offer is running again or has been removed, so it cannot be relaunched.'
+            : 'This offer has started, so it can no longer be edited. You can end it or remove it.',
       );
     }
     if (!running) {
@@ -419,6 +430,20 @@ export class OffersService {
     }
     await this.audit.record(actor, 'update', 'offers', id);
     return this.toDto(await this.loadOffer(actor, id), now);
+  }
+
+  /**
+   * Runs an ended offer again (D-370): the same offer gets new dates, and the form's other data. Past
+   * bookings keep their own price snapshot.
+   */
+  async relaunch(
+    actor: AuthUser,
+    id: string,
+    fields: OfferFieldsDto,
+    image: UploadedOfferImage | undefined,
+    now = new Date(),
+  ) {
+    return this.update(actor, id, fields, image, now, true);
   }
 
   /** Ends a running offer now (FR-O5). Bookings made during it keep their snapshot. */

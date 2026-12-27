@@ -103,6 +103,23 @@ describe('OffersService', () => {
     );
   });
 
+  it('relaunches an ended offer with new dates, through a conditional update on the ended state (D-370)', async () => {
+    const { service, prisma } = build(row({ startsAt: hours(-5), endsAt: hours(-1) }));
+    const newDates = { ...fields, startsAt: hours(2).toISOString(), endsAt: hours(6).toISOString() };
+    await service.relaunch(actor, 'o1', newDates as never, undefined, NOW);
+    const call = prisma.offer.updateMany.mock.calls[0][0];
+    expect(call.where).toEqual(expect.objectContaining({ id: 'o1', clinicId: 'c1', endsAt: { lte: NOW } }));
+    expect(call.data).toEqual(expect.objectContaining({ startsAt: hours(2), endsAt: hours(6) }));
+  });
+
+  it('refuses to relaunch an offer that has not ended', async () => {
+    const { service, prisma } = build(row());
+    await expect(service.relaunch(actor, 'o1', fields as never, undefined, NOW)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(prisma.offer.updateMany).not.toHaveBeenCalled();
+  });
+
   it('ends a running offer now and refuses one that is not running', async () => {
     const running = build(row({ startsAt: hours(-1), endsAt: hours(3) }));
     await running.service.end(actor, 'o1', NOW);

@@ -1180,3 +1180,5 @@ Known, not fixed:
 27 Dec 2026: running offers can be edited in part, for the marketer and the super admin (D-368). Name, description, image and end date change while the offer runs. Discount, price, type, target, lab tests, logged-in-only and start stay fixed. Upcoming offers keep full edit. The offers page shows Edit for running offers too.
 
 27 Dec 2026: replacing an offer picture no longer fails. Each upload gets a new file name (D-369), since the store does not overwrite.
+
+27 Dec 2026: ended offers have a Relaunch button for the marketer and the super admin (D-370). It opens the edit form with the data filled and the dates blank, and saves new dates to the same offer.

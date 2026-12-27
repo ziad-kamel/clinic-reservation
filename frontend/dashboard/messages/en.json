@@ -864,7 +864,10 @@
       "needTests": "Pick the tests and type a price for each."
     },
     "amountShown": "Price {amount}",
-    "editHintRunning": "This offer is running. You can change its name, text, image and end date. The rest stays as it was."
+    "editHintRunning": "This offer is running. You can change its name, text, image and end date. The rest stays as it was.",
+    "relaunch": "Relaunch",
+    "relaunchTitle": "Relaunch offer",
+    "relaunchHint": "Enter new dates to run this offer again. The rest of the data stays as it was."
   },
   "offerTypes": {
     "title": "Offer types",
