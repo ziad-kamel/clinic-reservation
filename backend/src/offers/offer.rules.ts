@@ -50,6 +50,14 @@ export function canEditOffer(offer: OfferTimes, now: Date): boolean {
   return offerStatus(offer, now) === 'upcoming';
 }
 
+/**
+ * A running offer (D-368): only its name, text, image and end date can change. Its money terms,
+ * type, lab tests and start stay as they were, so bookings made under them are not disturbed.
+ */
+export function canEditRunningOffer(offer: OfferTimes, now: Date): boolean {
+  return offerStatus(offer, now) === 'active';
+}
+
 /** Ending early is allowed only for an offer that is running now (FR-O5). */
 export function canEndOffer(offer: OfferTimes, now: Date): boolean {
   return offerStatus(offer, now) === 'active';
@@ -242,8 +250,12 @@ export function checkOfferImage(bytes: Uint8Array): ImageCheck {
 }
 
 /** Where the image sits in the public bucket: clinic, then offer, so a file name never reveals anything. */
-export function offerImagePath(clinicId: string, offerId: string, extension: string): string {
-  return `${clinicId}/${offerId}.${extension}`;
+/**
+ * The storage path of an offer image. A version makes each upload a new file: the store does not
+ * overwrite (upsert is off), so replacing an image with the same name would fail (D-369).
+ */
+export function offerImagePath(clinicId: string, offerId: string, extension: string, version = Date.now()): string {
+  return `${clinicId}/${offerId}-${version}.${extension}`;
 }
 
 /**

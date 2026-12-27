@@ -1,6 +1,7 @@
 'use client';
 
 import { SectionTitle } from '@/components/dashboard/section-title';
+import { useSession } from '@/components/dashboard/dashboard-shell';
 import { Percent } from 'lucide-react';
 import { ListRowsSkeleton } from './loading-shapes';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -126,6 +127,10 @@ export function OffersScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<Offer | null>(null);
+  // Relaunching an ended offer (D-370): the form opens with the data filled and the dates left blank.
+  const [relaunching, setRelaunching] = useState(false);
+  // A running offer (D-368): only the name, text, image and end date can change, so the rest is locked.
+  const running = editing?.status === 'active';
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [image, setImage] = useState<File | null>(null);
@@ -211,23 +216,32 @@ export function OffersScreen() {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
+  // Deleted (removed) offers are shown only to the super admin (D-371); the marketer does not see them.
+  const session = useSession();
+  const canSeeRemoved = session.role === 'super_admin';
   const grouped = useMemo(
-    () => STATUSES.map((status) => ({ status, offers: (items ?? []).filter((o) => o.status === status) })),
-    [items],
+    () =>
+      STATUSES.filter((status) => canSeeRemoved || status !== 'removed').map((status) => ({
+        status,
+        offers: (items ?? []).filter((o) => o.status === status),
+      })),
+    [items, canSeeRemoved],
   );
 
   function resetForm() {
     setEditing(null);
+    setRelaunching(false);
     setDraft(EMPTY_DRAFT);
     setImage(null);
     setFormError(null);
     setFormKey((k) => k + 1);
   }
 
-  function startEdit(offer: Offer) {
+  function startEdit(offer: Offer, relaunch = false) {
     setFormError(null);
     setConfirmId(null);
     setEditing(offer);
+    setRelaunching(relaunch);
     setImage(null);
     setFormKey((k) => k + 1);
     setDraft({
@@ -252,8 +266,8 @@ export function OffersScreen() {
       discountPercent: offer.discountPercent === null ? '' : String(offer.discountPercent),
       discountAmount: offer.discountAmount === null ? '' : String(offer.discountAmount),
       price: offer.price === null ? '' : String(offer.price),
-      startsAt: toLocalInput(offer.startsAt),
-      endsAt: toLocalInput(offer.endsAt),
+      startsAt: relaunch ? '' : toLocalInput(offer.startsAt),
+      endsAt: relaunch ? '' : toLocalInput(offer.endsAt),
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -334,7 +348,7 @@ export function OffersScreen() {
     setBusy('save');
     try {
       if (editing) {
-        await apiUpload(`/marketer/offers/${editing.id}`, body, 'PUT');
+        await apiUpload(relaunching ? `/marketer/offers/${editing.id}/relaunch` : `/marketer/offers/${editing.id}`, body, 'PUT');
       } else {
         await apiUpload('/marketer/offers', body);
       }
@@ -376,12 +390,12 @@ export function OffersScreen() {
       </div>
 
       <form key={formKey} onSubmit={onSubmit} className="grid gap-4 rounded-2xl border bg-card p-6 shadow-sm shadow-navy/5 sm:grid-cols-2">
-        <h2 className="text-lg font-semibold text-navy sm:col-span-2">{editing ? t('editTitle') : t('newTitle')}</h2>
-        {editing && <p className="text-sm text-muted-foreground sm:col-span-2">{t('editHint')}</p>}
+        <h2 className="text-lg font-semibold text-navy sm:col-span-2">{editing ? (relaunching ? t('relaunchTitle') : t('editTitle')) : t('newTitle')}</h2>
+        {editing && <p className="text-sm text-muted-foreground sm:col-span-2">{relaunching ? t('relaunchHint') : running ? t('editHintRunning') : t('editHint')}</p>}
 
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
           {t('fields.offerType')}
-          <select required value={draft.pick} onChange={(e) => setDraft({ ...draft, pick: e.target.value })} className={INPUT}>
+          <select required disabled={running} value={draft.pick} onChange={(e) => setDraft({ ...draft, pick: e.target.value })} className={INPUT}>
             <option value="" disabled>
               {t('choose')}
             </option>
@@ -394,7 +408,7 @@ export function OffersScreen() {
           <span className="text-xs text-muted-foreground">{t('offerTypeHint')}</span>
         </label>
         {isLab && (
-          <fieldset className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
+          <fieldset disabled={running} className="flex flex-col gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
             <legend className="px-1">{t('labPricing.title')}</legend>
             <label className="flex items-center gap-2">
               <input
@@ -526,23 +540,23 @@ export function OffersScreen() {
         {isLabPrice ? null : isGeneral ? (
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.price')}
-            <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={INPUT} />
+            <input required disabled={running} type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} className={INPUT} />
           </label>
         ) : isAmount ? (
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.amountOff')}
-            <input required type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.discountAmount} onChange={(e) => setDraft({ ...draft, discountAmount: e.target.value })} className={INPUT} />
+            <input required disabled={running} type="number" inputMode="decimal" min={0.01} step="0.01" dir="ltr" value={draft.discountAmount} onChange={(e) => setDraft({ ...draft, discountAmount: e.target.value })} className={INPUT} />
           </label>
         ) : (
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.discount')}
-            <input required type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className={INPUT} />
+            <input required disabled={running} type="number" inputMode="decimal" min={1} max={90} step="0.01" dir="ltr" value={draft.discountPercent} onChange={(e) => setDraft({ ...draft, discountPercent: e.target.value })} className={INPUT} />
           </label>
         )}
         <div className="grid gap-4 sm:grid-cols-2 sm:col-span-1">
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.startsAt')}
-            <input required type="datetime-local" dir="ltr" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
+            <input required disabled={running} type="datetime-local" dir="ltr" value={draft.startsAt} onChange={(e) => setDraft({ ...draft, startsAt: e.target.value })} className="h-11 rounded-xl border border-input bg-background px-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none" />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             {t('fields.endsAt')}
@@ -554,6 +568,7 @@ export function OffersScreen() {
           <input
             type="checkbox"
             checked={draft.loggedInOnly}
+            disabled={running}
             onChange={(e) => setDraft({ ...draft, loggedInOnly: e.target.checked })}
           />
           {t('loggedInOnly')}
@@ -625,7 +640,12 @@ export function OffersScreen() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {offer.status === 'upcoming' && (
+                      {offer.status === 'ended' && (
+                        <Button size="sm" variant="outline" onClick={() => startEdit(offer, true)}>
+                          {t('relaunch')}
+                        </Button>
+                      )}
+                      {(offer.status === 'upcoming' || offer.status === 'active') && (
                         <Button size="sm" variant="outline" onClick={() => startEdit(offer)}>
                           {t('edit')}
                         </Button>

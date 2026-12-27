@@ -11,6 +11,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   canEditOffer,
+  canEditRunningOffer,
   canEndOffer,
   canRemoveOffer,
   checkOfferImage,
@@ -84,6 +85,31 @@ function applyLabPricing(input: OfferInput): OfferInput {
     amountOff: false,
     allLabTests: false,
     labTestIds: prices.map((item) => item.labTestId),
+  };
+}
+
+/**
+ * A running offer keeps its money terms, type, lab tests, start and logged-in-only rule (D-368). The form's
+ * values for those are ignored, so only the name, text, image and end date are taken from the form.
+ */
+function keepRunningTerms(input: OfferInput, current: OfferRow): OfferInput {
+  const num = (value: { toString(): string } | null) => (value === null ? null : Number(value.toString()));
+  return {
+    ...input,
+    startsAt: current.startsAt,
+    targetType: current.targetType as OfferTargetType,
+    offerTypeId: current.offerTypeId,
+    discountPercent: num(current.discountPercent),
+    discountAmount: num(current.discountAmount),
+    amountOff: current.offerType?.discountMode === 'amount',
+    price: num(current.price),
+    allLabTests: current.allLabTests,
+    labPricing: isLabPricing(current.labPricing) ? current.labPricing : 'percent',
+    loggedInOnly: current.loggedInOnly,
+    labTestIds: current.labTests.map((link) => link.labTestId),
+    labTestPrices: current.labTests
+      .filter((link) => link.price !== null)
+      .map((link) => ({ labTestId: link.labTestId, price: Number(link.price?.toString()) })),
   };
 }
 
@@ -305,24 +331,36 @@ export class OffersService {
     return this.toDto(row, now);
   }
 
-  /** Edits an offer before it starts (FR-O5). A new image replaces the old one. */
+  /**
+   * Edits an upcoming offer in full (FR-O5), or a running offer in part (D-368): its name, text, image
+   * and end date. A new image replaces the old one.
+   */
   async update(
     actor: AuthUser,
     id: string,
     fields: OfferFieldsDto,
     image: UploadedOfferImage | undefined,
     now = new Date(),
+    relaunch = false,
   ) {
     const current = await this.loadOffer(actor, id);
-    if (!canEditOffer(current, now)) {
-      throw new ConflictException(
-        'This offer has started, so it can no longer be edited. You can end it or remove it.',
-      );
+    if (relaunch && offerStatus(current, now) !== 'ended') {
+      throw new ConflictException('Only an offer that has ended can be relaunched.');
     }
-    const input = await this.resolveInput(actor.clinicId, this.parseFields(fields));
+    const running = !relaunch && canEditRunningOffer(current, now);
+    if (!relaunch && !running && !canEditOffer(current, now)) {
+      throw new ConflictException('This offer has ended or been removed, so it can no longer be edited.');
+    }
+    const parsed = await this.resolveInput(actor.clinicId, this.parseFields(fields));
+    const input = running ? keepRunningTerms(parsed, current) : parsed;
     const check = checkOfferInput(input, now);
     if (!check.ok) throw new BadRequestException(check.reason);
-    const scope = await this.checkLabTests(actor.clinicId, input);
+    if (relaunch && input.startsAt <= now) {
+      throw new BadRequestException('The new start must be in the future.');
+    }
+    const scope = running
+      ? { allLabTests: current.allLabTests, labTestIds: current.labTests.map((link) => link.labTestId) }
+      : await this.checkLabTests(actor.clinicId, input);
 
     let imagePath: string | undefined;
     if (image) {
@@ -332,49 +370,80 @@ export class OffersService {
       await this.images.upload(imagePath, image.buffer, image.mimetype);
     }
 
+    const text = {
+      titleAr: input.titleAr.trim(),
+      titleEn: input.titleEn.trim(),
+      descriptionAr: input.descriptionAr.trim(),
+      descriptionEn: input.descriptionEn.trim(),
+      endsAt: input.endsAt,
+      ...(imagePath ? { imagePath } : {}),
+    };
+    // The money terms, type, lab tests and start only change before the offer starts.
+    const terms = running
+      ? {}
+      : {
+          discountPercent: input.discountPercent,
+          discountAmount: input.discountAmount,
+          price: input.price,
+          targetType: input.targetType,
+          offerTypeId: input.offerTypeId,
+          allLabTests: scope.allLabTests,
+          labPricing: input.targetType === 'lab_test' ? (input.labPricing ?? 'percent') : 'percent',
+          loggedInOnly: input.loggedInOnly === true,
+          startsAt: input.startsAt,
+        };
+
     const result = await this.prisma.offer.updateMany({
-      where: { id, clinicId: actor.clinicId, removedAt: null, startsAt: { gt: now } },
-      data: {
-        titleAr: input.titleAr.trim(),
-        titleEn: input.titleEn.trim(),
-        descriptionAr: input.descriptionAr.trim(),
-        descriptionEn: input.descriptionEn.trim(),
-        discountPercent: input.discountPercent,
-        discountAmount: input.discountAmount,
-        price: input.price,
-        targetType: input.targetType,
-        offerTypeId: input.offerTypeId,
-        allLabTests: scope.allLabTests,
-        labPricing: input.targetType === 'lab_test' ? (input.labPricing ?? 'percent') : 'percent',
-        loggedInOnly: input.loggedInOnly === true,
-        startsAt: input.startsAt,
-        endsAt: input.endsAt,
-        ...(imagePath ? { imagePath } : {}),
-      },
+      where: running
+        ? { id, clinicId: actor.clinicId, removedAt: null, endsAt: { gt: now } }
+        : relaunch
+          ? { id, clinicId: actor.clinicId, removedAt: null, endsAt: { lte: now } }
+          : { id, clinicId: actor.clinicId, removedAt: null, startsAt: { gt: now } },
+      data: { ...text, ...terms },
     });
     if (result.count === 0) {
       if (imagePath) await this.images.remove(imagePath).catch(() => undefined);
       throw new ConflictException(
-        'This offer has started, so it can no longer be edited. You can end it or remove it.',
+        running
+          ? 'This offer has ended, so it can no longer be edited.'
+          : relaunch
+            ? 'This offer is running again or has been removed, so it cannot be relaunched.'
+            : 'This offer has started, so it can no longer be edited. You can end it or remove it.',
       );
     }
-    // The lab tests the offer covers are replaced with the ones the form sent (card 12.13).
-    await this.prisma.offerLabTest.deleteMany({ where: { offerId: id, clinicId: actor.clinicId } });
-    if (scope.labTestIds.length > 0) {
-      await this.prisma.offerLabTest.createMany({
-        data: scope.labTestIds.map((labTestId) => ({
-          clinicId: actor.clinicId,
-          offerId: id,
-          labTestId,
-          price: labPriceOf(input, labTestId),
-        })),
-      });
+    if (!running) {
+      // The lab tests the offer covers are replaced with the ones the form sent (card 12.13).
+      await this.prisma.offerLabTest.deleteMany({ where: { offerId: id, clinicId: actor.clinicId } });
+      if (scope.labTestIds.length > 0) {
+        await this.prisma.offerLabTest.createMany({
+          data: scope.labTestIds.map((labTestId) => ({
+            clinicId: actor.clinicId,
+            offerId: id,
+            labTestId,
+            price: labPriceOf(input, labTestId),
+          })),
+        });
+      }
     }
     if (imagePath && imagePath !== current.imagePath) {
       await this.images.remove(current.imagePath).catch(() => undefined);
     }
     await this.audit.record(actor, 'update', 'offers', id);
     return this.toDto(await this.loadOffer(actor, id), now);
+  }
+
+  /**
+   * Runs an ended offer again (D-370): the same offer gets new dates, and the form's other data. Past
+   * bookings keep their own price snapshot.
+   */
+  async relaunch(
+    actor: AuthUser,
+    id: string,
+    fields: OfferFieldsDto,
+    image: UploadedOfferImage | undefined,
+    now = new Date(),
+  ) {
+    return this.update(actor, id, fields, image, now, true);
   }
 
   /** Ends a running offer now (FR-O5). Bookings made during it keep their snapshot. */
