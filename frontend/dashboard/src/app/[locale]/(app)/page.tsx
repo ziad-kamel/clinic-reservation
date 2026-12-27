@@ -7,9 +7,10 @@ import { SectionTitle } from '@/components/dashboard/section-title';
 import { BookingsScreen } from '@/components/dashboard/bookings-screen';
 import { DeskBooking } from '@/components/dashboard/desk-booking';
 import { MoneyOutPanel } from '@/components/dashboard/money-out-panel';
+import { HomeMenu } from '@/components/dashboard/home-menu';
 import { HIDE_1_1_FEATURES } from '@/lib/version';
 
-// Home page: a welcome for each role. The modules are in the sidebar, so the home page no longer repeats them as cards.
+// Home page: a welcome for each role. Staff see their bookings here. The other roles get buttons for their menu (ziad 27 Dec).
 export default function DashboardHomePage() {
   const t = useTranslations();
   const session = useSession();
@@ -29,6 +30,8 @@ export default function DashboardHomePage() {
       {/* Front desk booking is hidden in 1.1 (card 2). Only the patient dashboard books visits. Code kept. */}
       {role === 'staff' && !HIDE_1_1_FEATURES && <DeskBooking />}
       {role === 'staff' && !HIDE_1_1_FEATURES && <MoneyOutPanel />}
+
+      {role !== 'staff' && <HomeMenu role={role} />}
 
       {role === 'staff' && <BookingsScreen embedded />}
     </section>

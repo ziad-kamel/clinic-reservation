@@ -1166,3 +1166,26 @@ Known, not fixed:
 
 26 Dec 2026: super admin full edit control, step 1 (D-365). The super admin can create, edit, end and remove offers and offer types, as the marketer does. Backend roles on both controllers and the two menu items now accept the super admin. Route paths unchanged. Map of what the manager and super admin can edit is in the thread, not in the repo.
 26 Dec 2026: super admin full edit control, step 2 (D-366, D-367). The super admin edits each doctor's visit price, consultation price, slot length, working hours and time off from a new Doctor settings page. The doctor's own screens are unchanged; the new admin routes call the same service code with the chosen doctor. Photo stays with the doctor.
+
+# 26 Dec 2026 evening: logged-in-only offers, super admin edits, merges into 1.1 (PRs 238 to 243)
+
+- PR 238 (branch `claude/project-thread-xe7x6u`, merged into `dev-1.1`): an offer can be "Logged-in users only" (off by default). Guests see the offer card with "Log in to book" in place of Book. The guest booking endpoints refuse these offers. Signed-in booking is unchanged. Decision D-364. Migration `20261226130000_offer_logged_in_only`. The dashboard offers list does not show the flag yet. The Arabic labels are a draft.
+- PR 241 (branch `claude/project-thread-5d2oh4`, merged into `dev-1.1`): the manager edits the patient hero text and colour (D-356 to D-360). The greeting moved from the hero to the top bar, then was removed from the top bar too (D-362, D-363). Migration `20261226140000_clinic_hero_text`.
+- PR 242 (branch `claude/project-thread-2wgzqx`, merged into `dev-1.1`): the super admin has full edit control. Offers and offer types (D-365). Each doctor's visit price, consultation price, slot length, working hours and time off, on a new Doctor settings page (D-366, D-367). The clinic picture and hero text, as the manager has them (D-361). Fix (commit `22f1520`): a false error after the super admin saves doctor hours. No migration in this PR.
+- PR 243 (`dev-1.1` into `1.1`, merge commit `c7dabb0`): brings PRs 241 and 242 into `1.1`. PR 240 (`dev-1.1` into `1.1`, merge `e5d75ea`) was merged earlier on 26 Dec.
+- Production migrations: `npm run db:deploy` and `npm run db:generate -w @clinic/backend` still need Ziad's terminal, with the production strings set there only. This covers every migration from 25 and 26 Dec, starting with `20261225100000_lab_offer_price_per_test`, and any 24 Dec migration not yet run. Claude did not run them.
+- Open for Ziad: whether the super admin should also manage lab tests and chronic diseases (the lab dashboard is hidden in 1.1). The SRS role table and FR-O5 (offers edited only before they start) are not changed yet, because the super admin role changed in this work. Say if the SRS should move to 1.5, with the PDF regenerated.
+- Open for Ziad: the Arabic labels for the Doctor settings page (D-367) and the logged-in-only option (D-364) are drafts.
+
+27 Dec 2026: running offers can be edited in part, for the marketer and the super admin (D-368). Name, description, image and end date change while the offer runs. Discount, price, type, target, lab tests, logged-in-only and start stay fixed. Upcoming offers keep full edit. The offers page shows Edit for running offers too.
+
+27 Dec 2026: replacing an offer picture no longer fails. Each upload gets a new file name (D-369), since the store does not overwrite.
+
+27 Dec 2026: ended offers have a Relaunch button for the marketer and the super admin (D-370). It opens the edit form with the data filled and the dates blank, and saves new dates to the same offer.
+
+27 Dec 2026: deleted offers are hidden from the marketer on the offers page and still shown to the super admin (D-371).
+
+## 27 Dec 2026, role home pages menu buttons (PR 245)
+
+- PR 245 (branch `claude/project-thread-7tikqw`, base `dev-1.1`): the home page of the super admin, manager, lab, marketer and doctor roles shows one button per sidebar item, with the same icon and label. Staff keep their bookings home. The buttons come from the same menu list as the sidebar, so the 1.1 hidden items stay hidden. Doctor shows both "Today's patients" and "Prescriptions", which open the same page, as the sidebar does. No migration, no decision row (a display change only).
+- Next step: ziad tests the five roles on the branch and merges PR 245.
