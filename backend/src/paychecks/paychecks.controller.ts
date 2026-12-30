@@ -8,7 +8,7 @@ import { PaychecksService } from './paychecks.service';
 
 /** Doctor paychecks for a clinic day (card 14.2). Staff confirm them; managers see them too (card 14.6). Doctors never do. */
 @ApiTags('money')
-@Roles('staff', 'manager', 'super_admin')
+@Roles('staff', 'manager', 'super_admin', 'chef_admin')
 @Controller('money')
 export class PaychecksController {
   constructor(private readonly paychecks: PaychecksService) {}

@@ -8,7 +8,7 @@ import { SpecialtiesService } from './specialties.service';
 
 /** Specialties offered by the clinic. Super-admin and manager only (FR-A2). */
 @ApiTags('specialties')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('admin/specialties')
 export class SpecialtiesController {
   constructor(private readonly specialties: SpecialtiesService) {}

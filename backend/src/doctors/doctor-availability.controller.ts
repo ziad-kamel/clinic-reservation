@@ -53,7 +53,7 @@ export class DoctorTimeOffController {
  * as the doctor's own screens apply, and each change is audited with the admin as the actor.
  */
 @ApiTags('doctors')
-@Roles('super_admin')
+@Roles('super_admin', 'chef_admin')
 @Controller('admin/doctors')
 export class AdminDoctorAvailabilityController {
   constructor(private readonly availability: DoctorAvailabilityService) {}

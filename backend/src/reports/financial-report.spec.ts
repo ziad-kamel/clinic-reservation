@@ -127,3 +127,11 @@ describe('totals per organization (card 11.9, D-220)', () => {
     expect(totalsByOrganization([])).toEqual([]);
   });
 });
+
+describe('visitMoney with a free consultation (D-378)', () => {
+  it('a visit with a 0 fee has 0 gross, 0 discounts and 0 net', () => {
+    expect(
+      visitMoney({ priceSnapshot: 0, typeDiscountPercent: 10, offerDiscountPercent: 20 }),
+    ).toEqual({ gross: 0, typeDiscount: 0, offerDiscount: 0, net: 0 });
+  });
+});

@@ -124,6 +124,15 @@ export class AuthController {
     this.clearSessionCookies(res, type);
   }
 
+  /** A signed-in staff member changes their own password, for every staff role (ziad, 30 Dec). */
+  @Post('staff/password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Password changed' })
+  @ApiUnauthorizedResponse({ description: 'The current password is not right' })
+  changeStaffPassword(@CurrentUser() actor: AuthUser, @Body() body: ChangePasswordDto) {
+    return this.auth.changeStaffPassword(actor, body.currentPassword, body.newPassword);
+  }
+
   /** A signed-in patient changes their password (card 10.7, D-212). */
   @Post('patients/password')
   @HttpCode(HttpStatus.OK)

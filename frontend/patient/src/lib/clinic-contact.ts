@@ -9,8 +9,11 @@ export type ClinicContact = {
   telUrl: string | null;
 };
 
-// Prefilled WhatsApp text. Kept in English until the clinic approves Arabic wording.
-const WHATSAPP_TEXT = 'i need help';
+// Prefilled WhatsApp text, one per language. Arabic is the clinic's approved wording.
+const WHATSAPP_TEXT: Record<'ar' | 'en', string> = {
+  ar: 'احتاج مساعدة',
+  en: 'i need help',
+};
 
 function httpUrl(value: string | undefined): string | null {
   const trimmed = (value ?? '').trim();
@@ -23,7 +26,9 @@ function httpUrl(value: string | undefined): string | null {
   }
 }
 
-export function getClinicContact(): ClinicContact {
+// The prefilled WhatsApp text follows the page language: Arabic for "ar", English for anything else.
+export function getClinicContact(locale: string = 'en'): ClinicContact {
+  const whatsappText = WHATSAPP_TEXT[locale === 'ar' ? 'ar' : 'en'];
   const whatsappDigits = (process.env.NEXT_PUBLIC_CLINIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
   const phoneAsTyped = (process.env.NEXT_PUBLIC_CLINIC_PHONE ?? '').trim();
   const phoneDialable = phoneAsTyped.replace(/[^\d+]/g, '');
@@ -31,7 +36,7 @@ export function getClinicContact(): ClinicContact {
 
   return {
     whatsappUrl: whatsappDigits
-      ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(WHATSAPP_TEXT)}`
+      ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(whatsappText)}`
       : null,
     facebookUrl: httpUrl(process.env.NEXT_PUBLIC_CLINIC_FACEBOOK_URL),
     phone: hasPhone ? phoneAsTyped : null,

@@ -77,7 +77,7 @@ export function ProfileScreen({ doctorUserId }: { doctorUserId?: string } = {}) 
       setSaved(true);
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) {
-        setFormError(consultation.trim() !== '' && Number(consultation) <= 0 ? t('errors.consultationInvalid') : t('errors.invalid'));
+        setFormError(consultation.trim() !== '' && Number(consultation) < 0 ? t('errors.consultationInvalid') : t('errors.invalid'));
       } else {
         setFormError(t('errors.network'));
       }
@@ -161,7 +161,7 @@ export function ProfileScreen({ doctorUserId }: { doctorUserId?: string } = {}) 
           <input
             type="number"
             dir="ltr"
-            min={0.01}
+            min={0}
             step="0.01"
             value={consultation}
             onChange={(e) => setConsultation(e.target.value)}

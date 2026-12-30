@@ -43,7 +43,7 @@ describe('assign specialty validation', () => {
   });
 });
 
-describe('consultation price validation (D-205)', () => {
+describe('consultation price validation (D-205, D-378)', () => {
   function withConsultation(consultationPrice: unknown): UpdateDoctorProfileDto {
     return Object.assign(new UpdateDoctorProfileDto(), {
       price: 100,
@@ -52,14 +52,18 @@ describe('consultation price validation (D-205)', () => {
     });
   }
 
-  it.each([undefined, null, 0.01, 250])(
-    'accepts consultation price %p',
+  it.each([undefined, null, 0, 0.01, 250])(
+    'accepts consultation price %p (0 is a free consultation)',
     async (consultationPrice) => {
       expect(await validate(withConsultation(consultationPrice))).toHaveLength(0);
     },
   );
 
-  it.each([0, -5, 12.345])('refuses consultation price %p', async (consultationPrice) => {
+  it.each([-5, -0.01, 12.345])('refuses consultation price %p', async (consultationPrice) => {
     expect((await validate(withConsultation(consultationPrice))).length).toBeGreaterThan(0);
+  });
+
+  it('still refuses a visit price of 0 (only the consultation may be free)', async () => {
+    expect(await validate(profile(0, 15))).not.toHaveLength(0);
   });
 });

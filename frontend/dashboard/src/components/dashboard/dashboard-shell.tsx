@@ -8,15 +8,50 @@ import { LanguageSwitcher } from '@/components/language-switcher';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { MENU_ICONS } from '@/components/dashboard/menu-icons';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { apiFetch, ApiError } from '@/lib/api';
-import { canAccess, menuFor, type Role } from '@/lib/roles';
+import { apiFetch, ApiError, VIEW_AS_STORAGE_KEY } from '@/lib/api';
+import { canAccess, menuFor, VIEWABLE_ROLES, type Role } from '@/lib/roles';
 
 export type StaffSession = {
   subjectType: 'staff' | 'patient';
   subjectId: string;
   clinicId: string;
   role?: Role;
+  /** The role in the token. Differs from role only when a chef-admin views as another role (ziad, 30 Dec). */
+  actualRole?: Role;
 };
+
+// The chef-admin's view-as choice. Empty means its own view. The page reloads so every screen loads as that role.
+function ViewAsSelect() {
+  const t = useTranslations();
+  const [choice, setChoice] = useState<string>(() =>
+    typeof window === 'undefined' ? '' : (window.localStorage.getItem(VIEW_AS_STORAGE_KEY) ?? ''),
+  );
+
+  function onChange(value: string) {
+    if (value) window.localStorage.setItem(VIEW_AS_STORAGE_KEY, value);
+    else window.localStorage.removeItem(VIEW_AS_STORAGE_KEY);
+    setChoice(value);
+    window.location.reload();
+  }
+
+  return (
+    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      {t('viewAs.label')}
+      <select
+        value={choice}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 rounded-lg border border-input bg-background px-2 text-foreground"
+      >
+        <option value="">{t('viewAs.own')}</option>
+        {VIEWABLE_ROLES.map((role) => (
+          <option key={role} value={role}>
+            {t(`roles.${role}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 const SessionContext = createContext<StaffSession | null>(null);
 
@@ -171,6 +206,7 @@ export function DashboardShell({ children }: Readonly<{ children: ReactNode }>) 
           <header className="flex flex-wrap items-center justify-between gap-3 border-b bg-background px-6 py-3">
             <span className="text-sm text-muted-foreground">{t(`roles.${staffRole}`)}</span>
             <div className="flex items-center gap-3">
+              {session.actualRole === 'chef_admin' && <ViewAsSelect />}
               <LanguageSwitcher />
               <Button variant="outline" onClick={signOut}>
                 {t('nav.signOut')}

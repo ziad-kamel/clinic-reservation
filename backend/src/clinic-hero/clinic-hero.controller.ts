@@ -31,7 +31,7 @@ export class ClinicHeroController {
     return this.hero.picture(clinicId);
   }
 
-  @Roles('super_admin', 'manager')
+  @Roles('super_admin', 'chef_admin', 'manager')
   @Put('manager/clinic/hero')
   @UseInterceptors(
     FileInterceptor('image', { limits: { fileSize: OFFER_IMAGE_MAX_BYTES, files: 1 } }),
@@ -57,13 +57,13 @@ export class ClinicHeroController {
   }
 
   /** The hero text and colour (D-356, D-357). Empty values keep the built-in text and colour. */
-  @Roles('super_admin', 'manager')
+  @Roles('super_admin', 'chef_admin', 'manager')
   @Put('manager/clinic/hero-text')
   updateText(@CurrentUser() actor: AuthUser, @Body() body: HeroTextDto) {
     return this.hero.updateText(actor, body);
   }
 
-  @Roles('super_admin', 'manager')
+  @Roles('super_admin', 'chef_admin', 'manager')
   @Delete('manager/clinic/hero')
   remove(@CurrentUser() actor: AuthUser) {
     return this.hero.remove(actor);

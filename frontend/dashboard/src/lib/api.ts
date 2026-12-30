@@ -21,6 +21,15 @@ export const CLINIC_ID = process.env.NEXT_PUBLIC_CLINIC_ID ?? '';
 
 const SESSION_HEADERS = { 'X-Session-Type': 'staff' };
 
+// A chef-admin picks a role to view as (ziad, 30 Dec). The choice is kept in this browser and sent on every request.
+export const VIEW_AS_STORAGE_KEY = 'clinic.viewAs';
+
+function viewAsHeaders(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  const role = window.localStorage.getItem(VIEW_AS_STORAGE_KEY);
+  return role ? { 'X-View-As-Role': role } : {};
+}
+
 export class ApiError extends Error {
   /** The message the API sent in its error body, when it sent one (for example a rule the form broke). */
   readonly serverMessage?: string;
@@ -77,6 +86,7 @@ export async function apiFetch<T>(
       credentials: 'include',
       headers: {
         ...SESSION_HEADERS,
+        ...viewAsHeaders(),
         ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
