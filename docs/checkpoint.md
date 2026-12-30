@@ -1192,7 +1192,7 @@ Known, not fixed:
 
 ## 30 Dec 2026, chef-admin role, account management, staff password, view-as
 - New role `chef_admin` (one account, added by hand in the database). Migration `20261230120000_chef_admin_role` adds the value. D-372.
-- The chef-admin has every super-admin right in the role guards and menus, and can manage manager, doctor, staff, marketer and lab accounts (D-373, changes D-139 for the chef-admin only).
+- The chef-admin has every super-admin right in the role guards and menus, and can manage manager, doctor, staff, marketer and lab accounts, and super-admin accounts (D-373, D-376). Changes D-139 for the chef-admin only.
 - Every staff role can change its own password on the new "Change password" page (`POST /auth/staff/password`). No database change. D-374.
 - View-as: a chef-admin picks a role in the header, sent as `X-View-As-Role`. Only a chef-admin token can use it (D-375).
 - Tests: backend 716 tests pass (88 suites). Backend and dashboard typecheck pass.
