@@ -9,6 +9,7 @@ import { MedicalHistoryModule } from './medical-history/medical-history.module';
 import { OffersModule } from './offers/offers.module';
 import { OfferTypesModule } from './offer-types/offer-types.module';
 import { OfferBookingsModule } from './offer-bookings/offer-bookings.module';
+import { BreakGamesModule } from './break-games/break-games.module';
 import { ClinicHeroModule } from './clinic-hero/clinic-hero.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
@@ -54,6 +55,7 @@ import { StaffModule } from './staff/staff.module';
     OfferTypesModule,
     OfferBookingsModule,
     ClinicHeroModule,
+    BreakGamesModule,
     LabModule,
     ReportsModule,
     ManagerBookingsModule,

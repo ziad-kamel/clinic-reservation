@@ -32,6 +32,7 @@ export type MenuKey =
   | 'paychecks'
   | 'moneyOut'
   | 'break'
+  | 'breakGames'
   | 'password';
 
 // live: the screen is built, so the menu links to it. Other items show as coming soon.
@@ -85,6 +86,8 @@ export const MENU: readonly MenuItem[] = [
   { key: 'labBooking', href: '/lab-booking', roles: ['staff'], live: true },
   // Break page (card 130, ziad 20 Dec): a games page for the staff role only. The games are client-only, so no backend check is needed.
   { key: 'break', href: '/break', roles: ['staff'], live: true },
+  // Break games on or off (D-377, ziad 30 Dec): only the chef-admin switches games.
+  { key: 'breakGames', href: '/break-games', roles: ['chef_admin'], live: true },
   // Change password (ziad, 30 Dec): every staff role sets its own password here.
   { key: 'password', href: '/password', roles: ROLES, live: true },
 ];

@@ -1194,6 +1194,7 @@ Known, not fixed:
 - New role `chef_admin` (one account, added by hand in the database). Migration `20261230120000_chef_admin_role` adds the value. D-372.
 - The chef-admin has every super-admin right in the role guards and menus, and can manage manager, doctor, staff, marketer and lab accounts, and super-admin accounts (D-373, D-376). Changes D-139 for the chef-admin only.
 - Every staff role can change its own password on the new "Change password" page (`POST /auth/staff/password`). No database change. D-374.
+- Break games: the chef-admin switches each staff break game on or off on the Break games page (D-377). Off games are hidden from the break page and their pages show a note. Migration `20261230150000_break_games_off`.
 - View-as: a chef-admin picks a role in the header, sent as `X-View-As-Role`. Only a chef-admin token can use it (D-375).
 - Tests: backend 716 tests pass (88 suites). Backend and dashboard typecheck pass.
 - Database after merge (ziad, production and dev): `npm run db:deploy`, then `npm run db:generate -w @clinic/backend`. Then add the chef-admin row by hand (steps in the thread).

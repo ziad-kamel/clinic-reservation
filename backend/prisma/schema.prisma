@@ -45,6 +45,8 @@ model Clinic {
   heroTextEn    String? @map("hero_text_en")
   // The colour of the hero text as #rrggbb (D-357). Empty means the built-in colour.
   heroTextColor String? @map("hero_text_color")
+  // Break games the chef-admin has switched off (D-377). Empty means every game is on.
+  breakGamesOff String[] @default([]) @map("break_games_off")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

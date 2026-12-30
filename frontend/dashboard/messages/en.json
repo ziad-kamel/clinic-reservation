@@ -54,7 +54,8 @@
     "heroText": "Hero text",
     "patientBookings": "Patient bookings",
     "doctorSettings": "Doctor settings",
-    "password": "Change password"
+    "password": "Change password",
+    "breakGames": "Break games"
   },
   "break": {
     "title": "Break",
@@ -1599,5 +1600,18 @@
       "wrongCurrent": "The current password is not right.",
       "network": "Could not reach the server. Try again."
     }
+  },
+  "breakPage": {
+    "off": "This game is switched off for now.",
+    "back": "Back to the break page"
+  },
+  "breakGamesAdmin": {
+    "title": "Break games",
+    "subtitle": "Switch each game on or off for the staff break page.",
+    "on": "On",
+    "off": "Off",
+    "save": "Save",
+    "saved": "Saved.",
+    "error": "Could not save. Try again."
   }
 }
