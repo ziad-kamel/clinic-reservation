@@ -1200,3 +1200,12 @@ Known, not fixed:
 - Tests: backend 89 suites, 721 tests pass. Backend and dashboard typecheck and ESLint pass on the changed files.
 - Database after merge (dev, then production, with that database's strings set in the terminal only): `npm run db:deploy`, then `npm run db:generate -w @clinic/backend`. Then add the chef-admin row by hand (steps given in the thread). Earlier production migrations from 24 to 27 Dec still need to be confirmed.
 - Test steps are in the thread and PR 247 is open into `dev-1.1`. Not merged.
+
+## 30 Dec 2026, free consultation (D-378)
+
+- A doctor can set the consultation price to 0, a free consultation. The visit price still must be above 0. Backend DTO `UpdateDoctorProfileDto.consultationPrice` uses `@Min(0)`. Dashboard profile form accepts 0 (negative or empty is refused; the field minimum is 0). Arabic and English hint and error text updated; the Arabic wording is a draft to check with ziad.
+- Migration `20261230160000_allow_zero_consultation` changes `appointments_price_check`: a consultation may have a price of 0, a visit still must be above 0, and the final price is never negative.
+- Paychecks, reports and the offer math handle a 0 fee with no code change. Tests added: DTO (0 accepted for consultation, visit price 0 still refused), pricing (0 fee with type and percent offers), report money (0 visit).
+- Tests: backend 89 suites, 726 tests pass. Backend and dashboard type-check and ESLint pass on the changed files.
+- Database: ziad runs `npm run db:deploy` and `npm run db:generate -w @clinic/backend` on dev, then on production, with the strings set in his terminal only. Claude did not run any database command.
+- Known, not fixed: a fixed-price offer on a free consultation shows a negative "offer discount" in the breakdown, the same as a fixed price above any doctor price (D-343). The stored final price is right.
