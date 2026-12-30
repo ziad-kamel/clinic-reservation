@@ -13,6 +13,17 @@ describe('account rules', () => {
     expect(canManageAccount('super_admin', 'doctor')).toBe(true);
   });
 
+  it('lets the chef-admin manage the same roles as the super-admin, managers included (ziad, 30 Dec)', () => {
+    expect(manageableRolesFor('chef_admin')).toEqual(['manager', 'doctor', 'staff', 'marketer', 'lab']);
+    expect(canManageAccount('chef_admin', 'manager')).toBe(true);
+    expect(canManageAccount('chef_admin', 'lab')).toBe(true);
+  });
+
+  it('never lets the chef-admin manage a super-admin or another chef-admin through this API', () => {
+    expect(canManageAccount('chef_admin', 'super_admin')).toBe(false);
+    expect(canManageAccount('chef_admin', 'chef_admin')).toBe(false);
+  });
+
   it('lets a manager manage doctor, staff, marketer and lab, but never another manager', () => {
     expect(manageableRolesFor('manager')).toEqual(['doctor', 'staff', 'marketer', 'lab']);
     expect(canManageAccount('manager', 'doctor')).toBe(true);

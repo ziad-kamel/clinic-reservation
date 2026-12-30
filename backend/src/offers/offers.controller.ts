@@ -37,7 +37,7 @@ const IMAGE_BODY = {
 
 /** The marketer's offers (card 6.1). Marketer and super admin (D-186, D-365). */
 @ApiTags('marketer-offers')
-@Roles('marketer', 'super_admin')
+@Roles('marketer', 'super_admin', 'chef_admin')
 @Controller('marketer/offers')
 export class OffersController {
   constructor(private readonly offers: OffersService) {}

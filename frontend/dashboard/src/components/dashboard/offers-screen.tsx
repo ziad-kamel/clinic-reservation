@@ -218,7 +218,7 @@ export function OffersScreen() {
 
   // Deleted (removed) offers are shown only to the super admin (D-371); the marketer does not see them.
   const session = useSession();
-  const canSeeRemoved = session.role === 'super_admin';
+  const canSeeRemoved = session.role === 'super_admin' || session.role === 'chef_admin';
   const grouped = useMemo(
     () =>
       STATUSES.filter((status) => canSeeRemoved || status !== 'removed').map((status) => ({

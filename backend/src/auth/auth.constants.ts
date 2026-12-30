@@ -15,6 +15,13 @@ export function refreshCookieName(subjectType: SubjectType): string {
   return `${subjectType}_refresh_token`;
 }
 
+/**
+ * View-as (ziad, 30 Dec). Only a chef-admin token may name a role in this header. The request then runs with
+ * that role's rights, so every @Roles check and every role rule sees it. Audit rows keep the real user id.
+ */
+export const VIEW_AS_HEADER = 'x-view-as-role';
+export const VIEWABLE_ROLES = ['super_admin', 'manager', 'doctor', 'staff', 'marketer', 'lab'] as const;
+
 /** The session type from the X-Session-Type header, or undefined when it is missing or unknown. */
 export function sessionTypeOf(headers: IncomingHttpHeaders): SubjectType | undefined {
   const value = headers[SESSION_TYPE_HEADER];

@@ -8,7 +8,7 @@ import { ManagerBookingsService } from './manager-bookings.service';
 
 /** Card 4 (24 Dec): patient bookings per doctor and per specialization. Super-admin and manager, as the menu shows. */
 @ApiTags('manager-bookings')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('manager')
 export class ManagerBookingsController {
   constructor(private readonly bookings: ManagerBookingsService) {}

@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { IS_PUBLIC_KEY, accessCookieName, sessionTypeOf } from '../auth.constants';
+import { IS_PUBLIC_KEY, VIEWABLE_ROLES, VIEW_AS_HEADER, accessCookieName, sessionTypeOf } from '../auth.constants';
 import type { AccessTokenPayload, AuthRequest } from '../auth.types';
 
 /**
@@ -40,12 +40,26 @@ export class JwtAuthGuard implements CanActivate {
         subjectType: payload.subjectType,
         subjectId: payload.sub,
         clinicId: payload.clinicId,
-        role: payload.role,
+        role: this.effectiveRole(request, payload),
+        actualRole: payload.role,
       };
       return true;
     } catch {
       throw new UnauthorizedException();
     }
+  }
+
+  /** A chef-admin may view as another role (VIEW_AS_HEADER). Any other token keeps its own role. */
+  private effectiveRole(request: AuthRequest, payload: AccessTokenPayload): AccessTokenPayload['role'] {
+    const viewAs = request.headers[VIEW_AS_HEADER];
+    if (
+      payload.role === 'chef_admin' &&
+      typeof viewAs === 'string' &&
+      (VIEWABLE_ROLES as readonly string[]).includes(viewAs)
+    ) {
+      return viewAs as AccessTokenPayload['role'];
+    }
+    return payload.role;
   }
 
   private extractToken(request: AuthRequest): string | undefined {

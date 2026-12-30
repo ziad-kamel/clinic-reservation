@@ -28,7 +28,7 @@ type Notice = { name: string; password: string; created: boolean };
 
 // Mirrors the backend rules in backend/src/accounts/account-rules.ts (D-48, D-139, D-234).
 function creatableRoles(actorRole: Role): Role[] {
-  if (actorRole === 'super_admin') {
+  if (actorRole === 'super_admin' || actorRole === 'chef_admin') {
     return ['manager', 'doctor', 'staff', 'marketer', 'lab'];
   }
   if (actorRole === 'manager') {

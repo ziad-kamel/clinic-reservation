@@ -29,6 +29,7 @@ enum UserRole {
   staff
   marketer
   lab
+  chef_admin
 
   @@map("user_role")
 }

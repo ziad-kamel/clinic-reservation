@@ -26,7 +26,7 @@ export class MoneyController {
 
   /** Cash position for a day. Managers and super-admins see it too (card 14.6). */
   @Get('cash-position')
-  @Roles('staff', 'manager', 'super_admin')
+  @Roles('staff', 'manager', 'super_admin', 'chef_admin')
   cashPosition(@CurrentUser() actor: AuthUser, @Query() query: CashPositionQueryDto) {
     return this.money.cashPosition(actor, query.date);
   }
