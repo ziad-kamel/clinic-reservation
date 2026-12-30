@@ -1190,11 +1190,13 @@ Known, not fixed:
 - PR 245 (branch `claude/project-thread-7tikqw`, base `dev-1.1`): the home page of the super admin, manager, lab, marketer and doctor roles shows one button per sidebar item, with the same icon and label. Staff keep their bookings home. The buttons come from the same menu list as the sidebar, so the 1.1 hidden items stay hidden. Doctor shows both "Today's patients" and "Prescriptions", which open the same page, as the sidebar does. No migration, no decision row (a display change only).
 - Next step: ziad tests the five roles on the branch and merges PR 245.
 
-## 30 Dec 2026, chef-admin role, account management, staff password, view-as
-- New role `chef_admin` (one account, added by hand in the database). Migration `20261230120000_chef_admin_role` adds the value. D-372.
-- The chef-admin has every super-admin right in the role guards and menus, and can manage manager, doctor, staff, marketer and lab accounts, and super-admin accounts (D-373, D-376). Changes D-139 for the chef-admin only.
-- Every staff role can change its own password on the new "Change password" page (`POST /auth/staff/password`). No database change. D-374.
-- Break games: the chef-admin switches each staff break game on or off on the Break games page (D-377). Off games are hidden from the break page and their pages show a note. Migration `20261230150000_break_games_off`.
-- View-as: a chef-admin picks a role in the header, sent as `X-View-As-Role`. Only a chef-admin token can use it (D-375).
-- Tests: backend 716 tests pass (88 suites). Backend and dashboard typecheck pass.
-- Database after merge (ziad, production and dev): `npm run db:deploy`, then `npm run db:generate -w @clinic/backend`. Then add the chef-admin row by hand (steps in the thread).
+## 30 Dec 2026, chef-admin role, accounts, password, view-as, break games (PR 247)
+- Role `chef_admin`: one account, added by hand in the database. Migration `20261230120000_chef_admin_role` adds the enum value. D-372.
+- The chef-admin has every super-admin right in the role guards and menus (16 `@Roles` lists, plus the specialties routes, which an earlier edit had missed).
+- Accounts: the chef-admin lists, creates, edits, enables, disables and resets passwords for manager, doctor, staff, marketer, lab and super-admin accounts. It cannot manage another chef-admin, change its own role, or disable itself. Super-admins still cannot manage super-admins. D-373 (changes D-139 for the chef-admin only) and D-376 (chef-admin manages super-admins too).
+- Every staff role changes its own password on the new "Change password" page (`POST /auth/staff/password`). No database change. D-374.
+- View-as: a chef-admin picks a role in the header. The browser sends `X-View-As-Role`, and the JWT guard runs the request as that role. Only a chef-admin token can use it. Audit rows keep the real user id. D-375.
+- Break games: the chef-admin turns XO, Sudoku, Memory and 2048 on or off on the "Break games" page. Off games are hidden from the staff break page, and their pages show a note. Migration `20261230150000_break_games_off` adds `clinics.break_games_off` (text list, empty by default). D-377.
+- Tests: backend 89 suites, 721 tests pass. Backend and dashboard typecheck and ESLint pass on the changed files.
+- Database after merge (dev, then production, with that database's strings set in the terminal only): `npm run db:deploy`, then `npm run db:generate -w @clinic/backend`. Then add the chef-admin row by hand (steps given in the thread). Earlier production migrations from 24 to 27 Dec still need to be confirmed.
+- Test steps are in the thread and PR 247 is open into `dev-1.1`. Not merged.
