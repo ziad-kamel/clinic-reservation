@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { apiFetch, ApiError } from '@/lib/api';
 import { PatientTypeFilter } from '@/components/dashboard/patient-type-filter';
+import { PatientContactButtons } from '@/components/dashboard/patient-contact-buttons';
 
 // Shape returned by GET /staff/patients. Identity and type only (FR-S5).
 export type PatientSummary = {
@@ -127,10 +128,11 @@ export function PatientsScreen() {
       {data && data.items.length > 0 && (
         <ul className="divide-y rounded-2xl border bg-card shadow-sm shadow-navy/5">
           {data.items.map((patient) => (
-            <li key={patient.id}>
+            <li key={patient.id} className="flex flex-wrap items-center gap-2 px-5 py-4 transition-colors hover:bg-accent">
+              {/* The contact buttons sit beside the link, not inside it, so they are not nested in a link. */}
               <Link
                 href={`/patients/${patient.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 transition-colors hover:bg-accent"
+                className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2"
               >
                 <span className="font-semibold text-navy">{patient.fullName}</span>
                 <span className="text-sm text-muted-foreground" dir="ltr">
@@ -140,6 +142,7 @@ export function PatientsScreen() {
                   {locale === 'ar' ? patient.patientType.nameAr : patient.patientType.nameEn}
                 </span>
               </Link>
+              <PatientContactButtons name={patient.fullName} phone={patient.phone} />
             </li>
           ))}
         </ul>
