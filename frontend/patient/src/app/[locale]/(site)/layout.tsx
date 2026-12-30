@@ -5,9 +5,11 @@ import { RatingPrompt } from '@/components/site/rating-prompt';
 import { SiteHeader } from '@/components/site/site-header';
 import { getClinicContact } from '@/lib/clinic-contact';
 import { PageTransition } from '@/components/site/page-transition';
+import { getLocale } from 'next-intl/server';
 
 // Header and footer shared by every public page of the patient site.
-export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const contact = getClinicContact(await getLocale());
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -15,7 +17,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
         <PageTransition>{children}</PageTransition>
       </main>
       <SiteFooter />
-      <ContactFab contact={getClinicContact()} />
+      <ContactFab contact={contact} />
       <PasswordGate />
       <RatingPrompt />
     </div>

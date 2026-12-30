@@ -1,10 +1,10 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getClinicContact } from '@/lib/clinic-contact';
 
 export async function SiteFooter() {
   const t = await getTranslations('footer');
   const c = await getTranslations('contact');
-  const contact = getClinicContact();
+  const contact = getClinicContact(await getLocale());
   const hasContact = Boolean(contact.whatsappUrl || contact.facebookUrl || contact.telUrl);
   const linkClass = 'text-primary underline-offset-4 hover:underline';
 
