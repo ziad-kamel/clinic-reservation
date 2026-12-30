@@ -673,6 +673,12 @@
       "label": "الجهة",
       "input": "اسم الجهة",
       "hint": "مطلوب لهذا النوع من المرضى. يظهر في الحجوزات والتقارير."
+    },
+    "contact": {
+      "whatsapp": "واتساب",
+      "call": "اتصال",
+      "whatsappLabel": "فتح محادثة واتساب مع {name}",
+      "callLabel": "اتصال بـ {name}"
     }
   },
   "prescriptions": {

@@ -673,6 +673,12 @@
       "label": "Organization",
       "input": "Organization name",
       "hint": "Required for this patient type. Shown on the bookings and reports."
+    },
+    "contact": {
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "whatsappLabel": "Open a WhatsApp chat with {name}",
+      "callLabel": "Call {name}"
     }
   },
   "prescriptions": {
