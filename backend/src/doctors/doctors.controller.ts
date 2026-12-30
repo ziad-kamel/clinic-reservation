@@ -61,7 +61,7 @@ export class DoctorProfileController {
 
 /** Specialty of a doctor account, set by super-admin or manager (FR-A2, FR-D8). */
 @ApiTags('doctors')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('admin/doctors')
 export class AdminDoctorsController {
   constructor(private readonly doctors: DoctorsService) {}
@@ -81,7 +81,7 @@ export class AdminDoctorsController {
  * length and consultation price of any doctor in the clinic. Managers keep only the specialty above.
  */
 @ApiTags('doctors')
-@Roles('super_admin')
+@Roles('super_admin', 'chef_admin')
 @Controller('admin/doctors')
 export class AdminDoctorSettingsController {
   constructor(private readonly doctors: DoctorsService) {}

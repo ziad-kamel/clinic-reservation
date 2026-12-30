@@ -9,7 +9,7 @@ import { ReportsService } from './reports.service';
 
 /** Manager dashboard and reports (card 7.1). Super-admin and manager, as the menu shows (D-136). */
 @ApiTags('manager-reports')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('manager')
 export class ReportsController {
   constructor(private readonly reports: ReportsService) {}

@@ -9,7 +9,7 @@ import { UpdateAccountDto } from './dto/update-account.dto';
 
 /** Staff account administration. Super-admin and manager only, with the role rules in account-rules.ts. */
 @ApiTags('accounts')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('admin/accounts')
 export class AccountsController {
   constructor(private readonly accounts: AccountsService) {}

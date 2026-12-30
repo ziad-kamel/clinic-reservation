@@ -146,6 +146,27 @@ export class AuthService {
     };
   }
 
+  /**
+   * A signed-in staff member sets a new password (ziad, 30 Dec, for every staff role). The old one must be right.
+   * Other sessions stay open, the same as the patient change (D-212).
+   */
+  async changeStaffPassword(actor: AuthUser, currentPassword: string, newPassword: string) {
+    if (actor.subjectType !== 'staff') {
+      throw new ForbiddenException('Only staff can change this password.');
+    }
+    const user = await this.prisma.user.findFirst({
+      where: { id: actor.subjectId, clinicId: actor.clinicId, isActive: true },
+    });
+    if (!user || !user.passwordHash || !(await verifyPassword(user.passwordHash, currentPassword))) {
+      throw new UnauthorizedException('The current password is not right.');
+    }
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(newPassword) },
+    });
+    return { ok: true };
+  }
+
   /** A patient sets a new password. The old one must be right. Clears the must-change flag (D-212). */
   async changePatientPassword(actor: AuthUser, currentPassword: string, newPassword: string) {
     if (actor.subjectType !== 'patient') {

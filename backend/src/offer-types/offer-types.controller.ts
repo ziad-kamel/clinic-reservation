@@ -8,7 +8,7 @@ import { OfferTypesService } from './offer-types.service';
 
 /** The offer types the marketer offers pick from (card 3). Marketer and super admin (D-365). */
 @ApiTags('marketer-offer-types')
-@Roles('marketer', 'super_admin')
+@Roles('marketer', 'super_admin', 'chef_admin')
 @Controller('marketer/offer-types')
 export class OfferTypesController {
   constructor(private readonly offerTypes: OfferTypesService) {}

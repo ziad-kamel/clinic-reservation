@@ -8,8 +8,10 @@ export interface AuthUser {
   subjectType: SubjectType;
   subjectId: string;
   clinicId: string;
-  /** Staff only. Patients have no role. */
+  /** Staff only. Patients have no role. With view-as this is the role the request runs as. */
   role?: UserRole;
+  /** Staff only. The role in the token, which differs from role only for a chef-admin viewing as another role. */
+  actualRole?: UserRole;
 }
 
 /** Access token payload. */

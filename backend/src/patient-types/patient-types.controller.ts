@@ -8,7 +8,7 @@ import { PatientTypesService } from './patient-types.service';
 
 /** Patient types and their discounts. Super-admin and manager only (FR-A2). */
 @ApiTags('patient-types')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('admin/patient-types')
 export class PatientTypesController {
   constructor(private readonly patientTypes: PatientTypesService) {}

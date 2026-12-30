@@ -9,7 +9,7 @@ import { ReportsExportService } from './reports-export.service';
 
 /** Report exports as PDF or Excel (card 7.4). Super-admin and manager, as the reports (D-198). */
 @ApiTags('manager-reports')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('manager')
 export class ReportsExportController {
   constructor(private readonly exports: ReportsExportService) {}

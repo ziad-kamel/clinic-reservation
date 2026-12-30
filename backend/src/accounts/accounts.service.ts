@@ -41,8 +41,8 @@ export class AccountsService {
 
   /** Creates a staff account and a temporary password. The password is returned once and never stored in clear. */
   async create(actor: AuthUser, dto: CreateAccountDto) {
-    if (dto.role === 'manager' && actor.role !== 'super_admin') {
-      throw new ForbiddenException('Only the super-admin can create manager accounts.');
+    if (dto.role === 'manager' && actor.role !== 'super_admin' && actor.role !== 'chef_admin') {
+      throw new ForbiddenException('Only the super-admin or chef-admin can create manager accounts.');
     }
     if (!canManageAccount(actor.role, dto.role)) {
       throw new ForbiddenException('You are not allowed to create this kind of account.');

@@ -8,7 +8,7 @@ import { ManagerMoneyService } from './manager-money.service';
 
 /** The manager's money pages (card 14.6). Super-admin and manager only, as the menu shows. */
 @ApiTags('manager-money')
-@Roles('super_admin', 'manager')
+@Roles('super_admin', 'chef_admin', 'manager')
 @Controller('manager/money')
 export class ManagerMoneyController {
   constructor(private readonly money: ManagerMoneyService) {}
